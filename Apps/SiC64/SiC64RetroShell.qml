@@ -110,8 +110,22 @@ Rectangle {
             property bool isAnimated: true
             property int cursorPos: Math.max(0, textArea.length + controller.cursorPos - 1)
 
-            x: textArea.positionToRectangle(cursorPos).x
-            y: textArea.positionToRectangle(cursorPos).y
+            /* The cursor rectangle depends on the text layout, which is not
+             * final when the text changes while the console is hidden (e.g.,
+             * the output of the startup script) or before the text area has
+             * its width. Reading the layout properties makes the binding
+             * re-evaluate once the layout has settled.
+             */
+            readonly property rect cursorRect: {
+                textArea.width
+                textArea.contentWidth
+                textArea.contentHeight
+                root.visible
+                return textArea.positionToRectangle(cursorPos)
+            }
+
+            x: cursorRect.x
+            y: cursorRect.y
 
             SequentialAnimation on opacity {
 
