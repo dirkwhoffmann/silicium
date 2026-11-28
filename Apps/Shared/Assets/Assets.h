@@ -123,6 +123,7 @@ public:
         RomDemo,
         RomDiag,
         RomEmutos,
+        RomKickslopstart,
         SiIcon,
         Snapshot,
         State0,

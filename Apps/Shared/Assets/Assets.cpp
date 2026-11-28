@@ -106,6 +106,7 @@ Assets::getIconUrl(Icon icon)
         case Icon::RomDemo:             return QUrl("qrc:/images/rom-demo.png");
         case Icon::RomDiag:             return QUrl("qrc:/images/rom-diag.png");
         case Icon::RomEmutos:           return QUrl("qrc:/images/rom-emutos.png");
+        case Icon::RomKickslopstart:    return QUrl("qrc:/images/rom-kickslopstart.png");
         case Icon::SiIcon:              return QUrl("qrc:/images/si-icon.png");
         case Icon::Snapshot:            return QUrl("qrc:/images/snapshot.png");
         case Icon::State0:              return QUrl("qrc:/images/state0.png");

@@ -66,6 +66,7 @@ Item {
             case "DIAG":      return Assets.iconUrl(Assets.RomDiag)
             case "DEMO":      return Assets.iconUrl(Assets.RomDemo)
             case "EMUTOS":    return Assets.iconUrl(Assets.RomEmutos)
+            case "THAOLIA":   return Assets.iconUrl(Assets.RomKickslopstart)
             default:          return Assets.iconUrl(Assets.RomUnknown)
         }
     }
@@ -143,12 +144,25 @@ Item {
                         enabled: !root.locked
 
                         SuMenuItem {
-                            text: qsTr("Version 1.3 (newest)")
+                            text: qsTr("Version 2.0 (newest)")
+                            onTriggered: controller.media.installDiagRom(0x157CE67A)
+                        }
+                        SuMenuItem {
+                            text: qsTr("Version 1.3")
                             onTriggered: controller.media.installDiagRom(0x55E2E127)
                         }
                         SuMenuItem {
                             text: qsTr("Version 1.2.1")
                             onTriggered: controller.media.installDiagRom(0x850209CD)
+                        }
+                    },
+                    SuMenu {
+                        title: qsTr("Install Kickslopstart")
+                        enabled: !root.locked
+
+                        SuMenuItem {
+                            text: qsTr("Version 0.2.72")
+                            onTriggered: controller.media.installKickslopstart()
                         }
                     },
                     SuMenuItem {

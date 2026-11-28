@@ -142,6 +142,7 @@ SiAmConfigController::getRomIcon(const RomTraits &traits) const
         case RomVendor::AROS:      return Assets::getIconUrl(Assets::Icon::RomAros);
         case RomVendor::HYPERION:  return Assets::getIconUrl(Assets::Icon::RomHyperion);
         case RomVendor::EMUTOS:    return Assets::getIconUrl(Assets::Icon::RomEmutos);
+        case RomVendor::THAOLIA:   return Assets::getIconUrl(Assets::Icon::RomKickslopstart);
         default:                   return Assets::getIconUrl(hasRom ? Assets::Icon::RomUnknown : Assets::Icon::RomPlain);
     }
 }

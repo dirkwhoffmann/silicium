@@ -413,7 +413,8 @@ SiAmMediaController::installDiagRom(quint32 crc32)
         switch (crc32) {
 
             case retro::vault::CRC32_DIAG121: rom = "diagrom-121"; break; // v1.2.1, Jul 2020
-            case retro::vault::CRC32_DIAG13:  rom = "diagrom-13";  break; // v1.3, Apr 2023 (newest)
+            case retro::vault::CRC32_DIAG13:  rom = "diagrom-13";  break; // v1.3, Apr 2023
+            case retro::vault::CRC32_DIAG20:  rom = "diagrom-20";  break; // v2.0, Mar 2026 (newest)
 
             default:
                 throw std::runtime_error("No bundled DiagROM matches this version.");
@@ -446,5 +447,24 @@ SiAmMediaController::installEmuTOS()
     } catch (const std::exception &e) {
 
         showError("Failed to install EmuTOS.", e.what());
+    }
+}
+
+void
+SiAmMediaController::installKickslopstart()
+{
+    try {
+
+        // Version 0.2.72 (November 2026); the only version bundled here.
+        auto rom = readRomResource(":/Roms/kickslopstart-00-02-72.rom");
+        auto &core = SiAmController::core();
+
+        core.mem.loadRom((const u8 *)rom.constData(), rom.size());
+
+        parent->getConfigController()->queryRoms();
+
+    } catch (const std::exception &e) {
+
+        showError("Failed to install Kickslopstart.", e.what());
     }
 }
