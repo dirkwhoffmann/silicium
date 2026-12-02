@@ -34,7 +34,7 @@ VirtualMachine::reload()
      */
     auto uuid = getManifest().uuid;
 
-    svm->readManifest();
+    capsule->readManifest();
 
     if (getManifest().uuid != uuid) {
 
@@ -62,7 +62,7 @@ VirtualMachine::persist() const
 {
     LogTask task("Persisting virtual machine...");
 
-    svm->persist();
+    capsule->persist();
 }
 
 void
@@ -129,7 +129,7 @@ VirtualMachine::deleteSnapshot(const SnapshotInfo *info)
             std::filesystem::remove(binary, ec);
             std::filesystem::remove(screenshot, ec);
 
-            // Update the SVM
+            // Update the capsule
             persist();
 
             return true;

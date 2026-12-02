@@ -40,7 +40,7 @@ struct SidebarItem {
     int level() const { return type == ItemType::Platform ? 0 : type == ItemType::VM ? 1 : 2; }
     VMState state() const;
     QString stateIcon() const;
-    QString svm() const;
+    QString capsule() const;
     QString title() const;
     bool readOnly() const;
 };
@@ -63,7 +63,7 @@ public:
         ExpandableRole,
         ExpandedRole,
         UUIDRole,
-        SVMRole,
+        CapsuleRole,
         HiddenRole,
         IconSrcRole,
         StateSrcRole,

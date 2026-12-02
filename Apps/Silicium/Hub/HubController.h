@@ -237,7 +237,7 @@ class HubController : public Controller {
     QProcess *createProcess(UUID vUUID, UUID sUUID);
 
     // Assembles the emulator command line parameters
-    static QStringList buildArguments(const QString &svmPath, const Manifest &manifest, UUID sUUID);
+    static QStringList buildArguments(const QString &capsulePath, const Manifest &manifest, UUID sUUID);
 
     // Processes a JSON-RPC packet received from an emulator process
     void processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject &rpc);
@@ -251,8 +251,8 @@ class HubController : public Controller {
     // Sends a fire-and-forget JSON-RPC notification to a single process
     void sendRpc(QProcess *process, const QString &method, const QJsonValue &params = QJsonValue());
 
-    // Tells an emulator instance that its SVM file is outdated
-    void notifySvmChanged(UUID vUUID);
+    // Tells an emulator instance that its capsule is outdated
+    void notifyCapsuleChanged(UUID vUUID);
 
     // Shuts down a launched machine
     void shutdown(UUID uuid);

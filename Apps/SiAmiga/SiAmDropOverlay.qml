@@ -59,7 +59,7 @@ DropOverlay {
     }
 
     /* Dropping a hard drive is not the quick, reversible thing dropping a
-     * floppy is: it stops the machine and writes into the SVM, so it asks
+     * floppy is: it stops the machine and writes into the capsule, so it asks
      * first. The copy and the attach are the dialog's job, not this one's --
      * all that happens here is telling it what was dropped where.
      */

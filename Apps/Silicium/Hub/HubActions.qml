@@ -11,7 +11,7 @@ Item {
     required property HubSidebarController sc
     required property OnboardingController oc
     required property var preferencesWindow
-    required property var openSvmFileDialog
+    required property var openCapsuleDialog
     required property var cloneDialog
 
     property alias preferences: preferencesAction
@@ -43,7 +43,7 @@ Item {
         id: openAction
         text: "Open Virtual Machine"
         shortcut: StandardKey.Open
-        onTriggered: openSvmFileDialog.open()
+        onTriggered: openCapsuleDialog.open()
     }
 
     /* Reveals the assistant on a given page.

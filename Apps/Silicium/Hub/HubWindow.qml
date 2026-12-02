@@ -99,7 +99,7 @@ SiWindow {
         sc: HubController.sidebarController
         oc: oc
         preferencesWindow: preferences
-        openSvmFileDialog: dialogs.openSvmFile
+        openCapsuleDialog: dialogs.openCapsule
         cloneDialog: dialogs.clone
     }
 

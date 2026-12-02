@@ -171,7 +171,7 @@ qt_add_executable(silicium
         "Silicium/main.cpp")
 
 # Silicium carries a plist of its own because it is the app that declares the
-# .svm/.svmz document types; SiC64 and SiAmiga stay on Qt's stock template.
+# .capsule document type; SiC64 and SiAmiga stay on Qt's stock template.
 set_target_properties(silicium PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Silicium/Info.plist.in"

@@ -12,7 +12,7 @@ Item {
     id: root
     required property OnboardingController controller
     readonly property string name: controller.name
-    readonly property string svmName: name !== "" ? name + ".svm" : "Untitled.svm"
+    readonly property string capsuleName: name !== "" ? name + ".capsule" : "Untitled.capsule"
 
     Component.onCompleted: {
 
@@ -27,7 +27,7 @@ Item {
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         fileMode: FileDialog.SaveFile
 
-        defaultSuffix: "svm"
+        defaultSuffix: "capsule"
 
         onAccepted: {
 
@@ -54,7 +54,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "Almost Done!"
-            description: "Name your virtual machine and click Save to create the machine as an .svm file on disk."
+            description: "Name your virtual machine and click Save to create the machine as a .capsule file on disk."
         }
 
         VSpacer {}

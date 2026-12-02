@@ -179,8 +179,8 @@ SiAmController::installBundledRomFiles(const QString &dir)
 fs::path
 SiAmController::workspaceFolder() const
 {
-    if (!svm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "workspace");
-    return svm->root() / CapsuleFile::workspaceDir;
+    if (!capsule) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "workspace");
+    return capsule->root() / CapsuleFile::workspaceDir;
 }
 
 bool
@@ -199,7 +199,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiAmiga - Amiga emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("svm", "The SVM file to load.");
+    parser.addPositionalArgument("capsule", "The capsule to load.");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -235,25 +235,25 @@ SiAmController::parseArguments(const QCoreApplication &app)
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
     const QStringList positionalArgs = parser.positionalArguments();
-    const QString svmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
+    const QString capsulePath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
 
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
         execCommands.push_back(command.toStdString());
     }
 
-    if (svmPath.isEmpty()) {
-        errorMessage = "No SVM file specified";
+    if (capsulePath.isEmpty()) {
+        errorMessage = "No capsule specified";
         qCWarning(siLog).noquote() << errorMessage;
         return false;
     }
 
     try {
-        svm = make_unique<CapsuleFile>(svmPath.toStdString());
+        capsule = make_unique<CapsuleFile>(capsulePath.toStdString());
         return true;
     } catch (std::exception &e) {
         errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open SVM file:" << errorMessage;
+        qCWarning(siLog).noquote() << "Failed to open capsule:" << errorMessage;
         return false;
     }
 }
@@ -404,7 +404,7 @@ void
 SiAmController::windowDidOpen()
 {
     try {
-        core().amiga.loadWorkspace(*svm);
+        core().amiga.loadWorkspace(*capsule);
     } catch (const std::exception &e) {
         showError("Failed to load workspace.", e.what());
     }
@@ -479,19 +479,19 @@ SiAmController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 bool
 SiAmController::getReadOnly() const
 {
-    return svm ? svm->isReadOnly() : false;
+    return capsule ? capsule->isReadOnly() : false;
 }
 
 QString
 SiAmController::getUUID() const
 {
-    return svm ? QString::fromStdString(svm->getManifest().uuid.toString()) : "";
+    return capsule ? QString::fromStdString(capsule->getManifest().uuid.toString()) : "";
 }
 
 QString
 SiAmController::getName() const
 {
-    return svm ? QString::fromStdString(svm->getManifest().name) : "";
+    return capsule ? QString::fromStdString(capsule->getManifest().name) : "";
 }
 
 void
@@ -518,7 +518,7 @@ SiAmController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         m_savingSnapshot = hibernateSnapshot;
         emit busyChanged();
 
-        core().amiga.hibernateAsync(*svm, hibernateSnapshot, hibernateWorkspace);
+        core().amiga.hibernateAsync(*capsule, hibernateSnapshot, hibernateWorkspace);
 
     } catch (const std::exception &e) {
 
@@ -549,7 +549,7 @@ SiAmController::hibernateDidFinish(std::exception_ptr exception)
 bool
 SiAmController::isSnapshotStorageFull() const
 {
-    return svm && svm->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
+    return capsule && capsule->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 bool
@@ -567,7 +567,7 @@ SiAmController::makeRoomForSnapshot(bool autoDelete)
      */
     const int limit = preferences().getMaxSnapshots();
 
-    if (svm->getManifest().numSnapshots() < limit) return true;
+    if (capsule->getManifest().numSnapshots() < limit) return true;
 
     if (!autoDelete) {
 
@@ -589,7 +589,7 @@ SiAmController::attachHdAsync(int nr, const fs::path &path)
         setStatus(tr("Attaching the hard drive..."));
         emit busyChanged();
 
-        core().hd[nr]->attachAsync(path, *svm);
+        core().hd[nr]->attachAsync(path, *capsule);
         return true;
 
     } catch (const std::exception &e) {
@@ -613,7 +613,7 @@ SiAmController::createHd(int nr, int megabytes, int fsFormat, const std::string 
     try {
 
         // Quick, even for a large drive
-        core().hd[nr]->create(*svm, megabytes, fsType, name);
+        core().hd[nr]->create(*capsule, megabytes, fsType, name);
 
         if (fsType == retro::vault::amiga::FSFormat::NODOS || importPath.empty()) {
 
@@ -674,7 +674,7 @@ SiAmController::hdDidArrive(int nr)
     core().hardResetAsync();
 
     /* Write the machine out, so config.retrosh carries the attach line and the
-     * drive is still there the next time the SVM is opened. These are all
+     * drive is still there the next time the capsule is opened. These are all
      * commands for the emulator thread, which carries them out in this order,
      * so the saved configuration describes a machine with the drive. The
      * image itself is left alone -- see Amiga::saveWorkspace(), which keeps
@@ -718,7 +718,7 @@ SiAmController::saveWorkspaceAsync()
         emit busyChanged();
 
         // The core replaces the workspace and updates the manifest itself
-        core().amiga.saveWorkspaceAsync(*svm);
+        core().amiga.saveWorkspaceAsync(*capsule);
         return true;
 
     } catch (const std::exception &e) {
@@ -749,7 +749,7 @@ SiAmController::workspaceDidSave(std::exception_ptr exception)
 
     emit workspaceSaved();
     notifyPersist();
-    notifySvmChanged("workspace");
+    notifyCapsuleChanged("workspace");
 }
 
 bool
@@ -766,7 +766,7 @@ SiAmController::saveSnapshotAsync()
         emit busyChanged();
 
         // The core adds the snapshot to the manifest itself
-        core().amiga.saveSnapshotAsync(*svm, Compressor::LZ4);
+        core().amiga.saveSnapshotAsync(*capsule, Compressor::LZ4);
         return true;
 
     } catch (const std::exception &e) {
@@ -795,20 +795,20 @@ SiAmController::snapshotDidSave(std::exception_ptr exception)
         return;
     }
 
-    if (auto *info = svm->getManifest().lookupLatestSnapshot()) {
+    if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
 
         const auto uuid = QString::fromStdString(info->uuid.toString());
 
         notifyPersist();
         emit snapshotSaved(uuid);
-        notifySvmChanged("snapshot", uuid);
+        notifyCapsuleChanged("snapshot", uuid);
     }
 }
 
 void
 SiAmController::revertSnapshot()
 {
-    auto *info = svm->getManifest().lookupLatestSnapshot();
+    auto *info = capsule->getManifest().lookupLatestSnapshot();
     if (!info) {
         showError("Failed to load snapshot.", "This virtual machine has no snapshots yet.");
         return;
@@ -821,7 +821,7 @@ SiAmController::browseSnapshots()
 {
     try {
 
-        const auto folder = svm->root() / CapsuleFile::snapshotDir;
+        const auto folder = capsule->root() / CapsuleFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -837,7 +837,7 @@ SiAmController::browseSnapshots()
 void
 SiAmController::shrinkSnapshotStorage(int count)
 {
-    svm->getManifest().snapshots.shrink(count);
+    capsule->getManifest().snapshots.shrink(count);
 }
 
 void
@@ -875,12 +875,12 @@ SiAmController::rpcReceive(const string &payload)
             // A malformed UUID in a packet must not take the app down
             qCWarning(siLog).noquote() << "Invalid loadSnapshot request:" << e.what();
         }
-    } else if (method == "svmChanged") {
+    } else if (method == "capsuleChanged") {
         try {
-            svm->readManifest();
-            qCDebug(siLog) << "Reloaded manifest:" << svm->getManifest().numSnapshots() << "snapshot(s)";
+            capsule->readManifest();
+            qCDebug(siLog) << "Reloaded manifest:" << capsule->getManifest().numSnapshots() << "snapshot(s)";
         } catch (const std::exception &e) {
-            qCWarning(siLog).noquote() << "Failed to re-read the SVM manifest:" << e.what();
+            qCWarning(siLog).noquote() << "Failed to re-read the capsule manifest:" << e.what();
         }
     }
 }
@@ -895,13 +895,13 @@ SiAmController::rpcSend(const string &payload)
 void
 SiAmController::loadSnapshot(const utl::UUID &uuid)
 {
-    auto *info = svm->getManifest().lookupSnapshot(uuid);
+    auto *info = capsule->getManifest().lookupSnapshot(uuid);
     if (!info) {
         showError("Failed to load snapshot.", "The requested snapshot could not be found.");
         return;
     }
     try {
-        auto path = svm->root() / CapsuleFile::snapshotDir / info->binary;
+        auto path = capsule->root() / CapsuleFile::snapshotDir / info->binary;
         core().amiga.loadSnapshot(path);
     } catch (const std::exception &e) {
         showError("Failed to load snapshot.", e.what());
@@ -924,11 +924,11 @@ SiAmController::reportState(VMState state)
 }
 
 void
-SiAmController::notifySvmChanged(const QString &kind, const QString &uuid)
+SiAmController::notifyCapsuleChanged(const QString &kind, const QString &uuid)
 {
     QJsonObject params { { "kind", kind } };
     if (!uuid.isEmpty()) params["uuid"] = uuid;
-    const QJsonObject rpc { { "jsonrpc", "2.0" }, { "method", "svmChanged" }, { "params", params } };
+    const QJsonObject rpc { { "jsonrpc", "2.0" }, { "method", "capsuleChanged" }, { "params", params } };
     const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
     core().remoteManager.send(ServerType::RPC, packet.toStdString());
 }

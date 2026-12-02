@@ -71,13 +71,13 @@ public:
     Q_INVOKABLE bool hdWriteProtected(int nr) const;
     Q_INVOKABLE void setHdWriteProtected(int nr, bool value);
 
-    // Checks whether the SVM contains an existing hard-drive image
+    // Checks whether the capsule contains an existing hard-drive image
     Q_INVOKABLE QString hdExistingImage(int nr) const;
 
-    // Copies an existing hard drive into the SVM and attaches it
+    // Copies an existing hard drive into the capsule and attaches it
     Q_INVOKABLE void attachHdAsync(int nr, const QUrl &url);
 
-    // Creates a new machine inside the SVM and attaches it
+    // Creates a new machine inside the capsule and attaches it
     Q_INVOKABLE void attachHdAsync(int nr, int mb, int fsFormat, const QString &name,
                                    const QUrl &importUrl = {});
 

@@ -37,7 +37,7 @@ SidebarItem::stateIcon() const
 }
 
 QString
-SidebarItem::svm() const
+SidebarItem::capsule() const
 {
     auto &library = Silicium::instance().getLibrary();
 
@@ -114,7 +114,7 @@ HubSidebarModel::roleNames() const
 
     roles[TypeRole]       = "type";
     roles[UUIDRole]       = "uuid";
-    roles[SVMRole]        = "svm";
+    roles[CapsuleRole]    = "capsule";
     roles[LevelRole]      = "level";
     roles[ExpandableRole] = "isExpandable";
     roles[ExpandedRole]   = "isExpanded";
@@ -139,7 +139,7 @@ HubSidebarModel::data(const QModelIndex &index, int role) const
 
         case UUIDRole:       return item.quuid();
         case TypeRole:       return (int)item.type;
-        case SVMRole:        return item.svm();
+        case CapsuleRole:    return item.capsule();
         case LevelRole:      return item.level();
         case ExpandableRole: return item.isExpandable();
         case ExpandedRole:   return expanded.contains(item.uuid);

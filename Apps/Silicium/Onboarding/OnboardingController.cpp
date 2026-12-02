@@ -213,28 +213,28 @@ OnboardingController::create(const fs::path &path)
 {
     LogTask task("Creating new virtual machine...");
 
-    // Create the full file name of the SVM
-    fs::path svmPath = utl::makeUniquePath(utl::ensureExtension(path, CapsuleFile::suffix));
+    // Create the full file name of the capsule
+    fs::path capsulePath = utl::makeUniquePath(utl::ensureExtension(path, CapsuleFile::suffix));
 
     try {
 
-        // Create SVM on disk
-        CapsuleFile svm(CapsuleFile::Create, svmPath);
+        // Create the capsule on disk
+        CapsuleFile capsule(CapsuleFile::Create, capsulePath);
 
         // Update the manifest
-        auto &manifest    = svm.getManifest();
+        auto &manifest    = capsule.getManifest();
         manifest.name     = m_name.toStdString();
         manifest.platform = m_platform == "c64" ? Platform::C64 : Platform::AMIGA;
 
         // Create the workspace
         if (manifest.isAmiga()) {
-            createAmigaWorkspace(svm);
+            createAmigaWorkspace(capsule);
         } else {
-            createC64Workspace(svm);
+            createC64Workspace(capsule);
         }
 
         // Save changes
-        svm.persist();
+        capsule.persist();
 
     } catch (const std::exception &e) {
 
@@ -242,22 +242,22 @@ OnboardingController::create(const fs::path &path)
         return QUrl();
     }
 
-    return QUrl::fromLocalFile(QString::fromStdString(svmPath.string()));
+    return QUrl::fromLocalFile(QString::fromStdString(capsulePath.string()));
 }
 
 void
-OnboardingController::createC64Workspace(CapsuleFile &svm)
+OnboardingController::createC64Workspace(CapsuleFile &capsule)
 {
-    createC64ConfigScript(svm, prepareWorkspaceFolder(svm) / "config.retrosh");
+    createC64ConfigScript(capsule, prepareWorkspaceFolder(capsule) / "config.retrosh");
 }
 
 void
-OnboardingController::createAmigaWorkspace(CapsuleFile &svm)
+OnboardingController::createAmigaWorkspace(CapsuleFile &capsule)
 {
-    const auto folder = prepareWorkspaceFolder(svm);
+    const auto folder = prepareWorkspaceFolder(capsule);
 
     /* The Roms are copied into the workspace rather than referenced where they
-     * happen to sit today: an SVM is meant to be self-contained, so that
+     * happen to sit today: a capsule is meant to be self-contained, so that
      * moving it to another machine (or emptying the Rom library) leaves a
      * machine that still boots. 'rom.bin' and 'ext.bin' are the names
      * Amiga::saveWorkspace() uses, so a later save overwrites these rather
@@ -279,7 +279,7 @@ OnboardingController::createAmigaWorkspace(CapsuleFile &svm)
         installBundledRom(CRC32_DIAG13, folder / "rom.bin");
     }
 
-    createAmigaConfigScript(svm, folder / "config.retrosh");
+    createAmigaConfigScript(capsule, folder / "config.retrosh");
 }
 
 void
@@ -316,13 +316,13 @@ OnboardingController::installBundledRom(u32 crc, const fs::path &dest)
 }
 
 fs::path
-OnboardingController::prepareWorkspaceFolder(CapsuleFile &svm)
+OnboardingController::prepareWorkspaceFolder(CapsuleFile &capsule)
 {
-    /* The SVM was created moments ago and has nothing in it but a manifest,
+    /* The capsule was created moments ago and has nothing in it but a manifest,
      * so the workspace folder has to be brought into being before the config
      * script can be written into it.
      */
-    const auto folder = svm.root() / CapsuleFile::workspaceDir;
+    const auto folder = capsule.root() / CapsuleFile::workspaceDir;
 
     std::error_code ec;
     fs::create_directories(folder, ec);
@@ -332,7 +332,7 @@ OnboardingController::prepareWorkspaceFolder(CapsuleFile &svm)
 }
 
 void
-OnboardingController::createC64ConfigScript(CapsuleFile &svm, const fs::path &scriptFile)
+OnboardingController::createC64ConfigScript(CapsuleFile &capsule, const fs::path &scriptFile)
 {
     std::ofstream os(scriptFile);
     if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);
@@ -365,7 +365,7 @@ OnboardingController::createC64ConfigScript(CapsuleFile &svm, const fs::path &sc
 }
 
 void
-OnboardingController::createAmigaConfigScript(CapsuleFile &svm, const fs::path &scriptFile)
+OnboardingController::createAmigaConfigScript(CapsuleFile &capsule, const fs::path &scriptFile)
 {
     std::ofstream os(scriptFile);
     if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);

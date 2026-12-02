@@ -12,7 +12,7 @@ Item {
     required property Window window
 
     // property alias error: errorDialog
-    property alias openSvmFile: openSvmFileDialog
+    property alias openCapsule: openCapsuleDialog
     property alias clone: cloneDialog
     property alias close: closeDialog
 
@@ -25,10 +25,10 @@ Item {
 
     FileDialog {
 
-        id: openSvmFileDialog
+        id: openCapsuleDialog
         title: "Select a Virtual Machine"
 
-        nameFilters: ["Virtual machines (*.svm)"]
+        nameFilters: ["Capsules (*.capsule)"]
 
         onAccepted: {
             try {
@@ -48,8 +48,8 @@ Item {
         title: "Save As"
         fileMode: FileDialog.SaveFile
 
-        nameFilters: ["Virtual machines (*.svm)"]
-        defaultSuffix: "svm"
+        nameFilters: ["Capsules (*.capsule)"]
+        defaultSuffix: "capsule"
 
         function openWithUUID(uuid) {
 

@@ -170,28 +170,28 @@ C64Controller::installOpenRomFiles(const QString &dir)
 bool
 C64Controller::getReadOnly() const
 {
-    return svm ? svm->isReadOnly() : false;
+    return capsule ? capsule->isReadOnly() : false;
 }
 
 QString
 C64Controller::getUUID() const
 {
-    return svm ? QString::fromStdString(svm->getManifest().uuid.toString()) : "";
+    return capsule ? QString::fromStdString(capsule->getManifest().uuid.toString()) : "";
 }
 
 QString
 C64Controller::getName() const
 {
-    return svm ? QString::fromStdString(svm->getManifest().name) : "";
+    return capsule ? QString::fromStdString(capsule->getManifest().name) : "";
 }
 
 bool
 C64Controller::parseArguments(const QCoreApplication &app)
 {
-    /* SiC64 [options] [svm]
+    /* SiC64 [options] [capsule]
      *
      * Positional arguments:
-     *   svm                SVM file to load.
+     *   capsule            Capsule to load.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -212,7 +212,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiC64 - Commodore 64 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("svm", "The SVM file to load.");
+    parser.addPositionalArgument("capsule", "The capsule to load.");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -248,7 +248,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
     const QStringList positionalArgs = parser.positionalArguments();
-    const QString svmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
+    const QString capsulePath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
 
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
@@ -256,23 +256,23 @@ C64Controller::parseArguments(const QCoreApplication &app)
         execCommands.push_back(command.toStdString());
     }
 
-    printf("SVM: %s\n", svmPath.toStdString().c_str());
+    printf("Capsule: %s\n", capsulePath.toStdString().c_str());
 
-    if (svmPath.isEmpty()) {
-        errorMessage = "No SVM file specified";
+    if (capsulePath.isEmpty()) {
+        errorMessage = "No capsule specified";
         qCWarning(siLog).noquote() << errorMessage;
         return false;
     }
 
     try {
 
-        svm = make_unique<CapsuleFile>(svmPath.toStdString());
+        capsule = make_unique<CapsuleFile>(capsulePath.toStdString());
         return true;
 
     } catch (std::exception &e) {
 
         errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open SVM file:" << errorMessage;
+        qCWarning(siLog).noquote() << "Failed to open capsule:" << errorMessage;
         return false;
     }
 }
@@ -473,12 +473,12 @@ C64Controller::windowDidOpen()
     // Power on the emulator
     core().c64.installOpenRoms();
 
-    // A corrupted SVM can throw here. This runs inside a Qt signal handler
+    // A corrupted capsule can throw here. This runs inside a Qt signal handler
     // (see attachWindow()), and Qt does not tolerate an exception escaping
     // one, so the failure must be caught here rather than left to propagate.
     try {
 
-        core().c64.loadWorkspace(*svm);
+        core().c64.loadWorkspace(*capsule);
 
     } catch (const std::exception &e) {
 
@@ -781,7 +781,7 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         m_savingSnapshot = hibernateSnapshot;
         emit busyChanged();
 
-        core().c64.hibernateAsync(*svm, hibernateSnapshot, hibernateWorkspace);
+        core().c64.hibernateAsync(*capsule, hibernateSnapshot, hibernateWorkspace);
 
     } catch (const std::exception &e) {
 
@@ -812,7 +812,7 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
 bool
 C64Controller::isSnapshotStorageFull() const
 {
-    return svm && svm->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
+    return capsule && capsule->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 bool
@@ -830,7 +830,7 @@ C64Controller::makeRoomForSnapshot(bool autoDelete)
      */
     const int limit = preferences().getMaxSnapshots();
 
-    if (svm->getManifest().numSnapshots() < limit) return true;
+    if (capsule->getManifest().numSnapshots() < limit) return true;
 
     if (!autoDelete) {
 
@@ -853,7 +853,7 @@ C64Controller::saveWorkspaceAsync()
         emit busyChanged();
 
         // The core replaces the workspace and updates the manifest itself
-        core().c64.saveWorkspaceAsync(*svm);
+        core().c64.saveWorkspaceAsync(*capsule);
         return true;
 
     } catch (const std::exception &e) {
@@ -884,7 +884,7 @@ C64Controller::workspaceDidSave(std::exception_ptr exception)
 
     emit workspaceSaved();
     notifyPersist();
-    notifySvmChanged("workspace");
+    notifyCapsuleChanged("workspace");
 }
 
 bool
@@ -901,7 +901,7 @@ C64Controller::saveSnapshotAsync()
         emit busyChanged();
 
         // The core adds the snapshot to the manifest itself
-        core().c64.saveSnapshotAsync(*svm, Compressor::LZ4);
+        core().c64.saveSnapshotAsync(*capsule, Compressor::LZ4);
         return true;
 
     } catch (const std::exception &e) {
@@ -930,13 +930,13 @@ C64Controller::snapshotDidSave(std::exception_ptr exception)
         return;
     }
 
-    if (auto *info = svm->getManifest().lookupLatestSnapshot()) {
+    if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
 
         const auto uuid = QString::fromStdString(info->uuid.toString());
 
         notifyPersist();
         emit snapshotSaved(uuid);
-        notifySvmChanged("snapshot", uuid);
+        notifyCapsuleChanged("snapshot", uuid);
     }
 }
 
@@ -945,7 +945,7 @@ C64Controller::browseSnapshots()
 {
     try {
 
-        const auto folder = svm->root() / CapsuleFile::snapshotDir;
+        const auto folder = capsule->root() / CapsuleFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -968,7 +968,7 @@ C64Controller::revertSnapshot()
      * whichever is more recent. Reverting means going back to the last state
      * that was captured, not the last one the user captured by hand.
      */
-    auto *info = svm->getManifest().lookupLatestSnapshot();
+    auto *info = capsule->getManifest().lookupLatestSnapshot();
 
     if (!info) {
 
@@ -987,7 +987,7 @@ void
 C64Controller::shrinkSnapshotStorage(int count)
 {
     // Drops the oldest entries first (see SnapshotPool::shrink)
-    svm->getManifest().snapshots.shrink(count);
+    capsule->getManifest().snapshots.shrink(count);
 }
 
 void
@@ -1022,7 +1022,7 @@ C64Controller::reportState(VMState state)
 }
 
 void
-C64Controller::notifySvmChanged(const QString &kind, const QString &uuid)
+C64Controller::notifyCapsuleChanged(const QString &kind, const QString &uuid)
 {
     // An object payload (like notifyFatalError's) rather than a bare string:
     // for a snapshot save the Hub wants to know *which* snapshot appeared, so
@@ -1034,7 +1034,7 @@ C64Controller::notifySvmChanged(const QString &kind, const QString &uuid)
     // "vmState" packet (no "id", so the Hub must not reply).
     const QJsonObject rpc {
         { "jsonrpc", "2.0" },
-        { "method", "svmChanged" },
+        { "method", "capsuleChanged" },
         { "params", params }
     };
     const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
@@ -1484,9 +1484,9 @@ C64Controller::rpcReceive(const string &payload)
             qCWarning(siLog).noquote() << "Invalid loadSnapshot request:" << e.what();
         }
 
-    } else if (method == "svmChanged") {
+    } else if (method == "capsuleChanged") {
 
-        /* The Hub rewrote our SVM file (see HubController::notifySvmChanged).
+        /* The Hub rewrote our capsule (see HubController::notifyCapsuleChanged).
          * Only the manifest is re-read: what the Hub changes is bookkeeping,
          * and a full reload() would clear and refill the working folder this
          * machine is running from. Files the manifest no longer mentions are
@@ -1494,12 +1494,12 @@ C64Controller::rpcReceive(const string &payload)
          */
         try {
 
-            svm->readManifest();
-            qCDebug(siLog) << "Reloaded manifest:" << svm->getManifest().numSnapshots() << "snapshot(s)";
+            capsule->readManifest();
+            qCDebug(siLog) << "Reloaded manifest:" << capsule->getManifest().numSnapshots() << "snapshot(s)";
 
         } catch (const std::exception &e) {
 
-            qCWarning(siLog).noquote() << "Failed to re-read the SVM manifest:" << e.what();
+            qCWarning(siLog).noquote() << "Failed to re-read the capsule manifest:" << e.what();
         }
     }
 }
@@ -1516,7 +1516,7 @@ C64Controller::rpcSend(const string &payload)
 void
 C64Controller::loadSnapshot(const utl::UUID &uuid)
 {
-    auto *info = svm->getManifest().lookupSnapshot(uuid);
+    auto *info = capsule->getManifest().lookupSnapshot(uuid);
 
     if (!info) {
 
@@ -1526,7 +1526,7 @@ C64Controller::loadSnapshot(const utl::UUID &uuid)
 
     try {
 
-        auto path = svm->root() / CapsuleFile::snapshotDir / info->binary;
+        auto path = capsule->root() / CapsuleFile::snapshotDir / info->binary;
         core().c64.loadSnapshot(path);
 
     } catch (const std::exception &e) {

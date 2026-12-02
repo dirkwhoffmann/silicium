@@ -16,7 +16,7 @@ import Sulfur
 /* Asks before a dropped hard disk image is taken into the machine.
  *
  * Dropping a hard drive is not the quick, reversible thing dropping a floppy
- * is: it copies the image into the SVM, plugs in a controller if the slot
+ * is: it copies the image into the capsule, plugs in a controller if the slot
  * has none, resets the machine and rewrites the config script. So it asks
  * first, and then gets out of the way: the emulator thread does the copy
  * while the window shows that it is busy (see SiAmController::attachHdAsync).

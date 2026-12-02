@@ -140,7 +140,7 @@ Pane {
 
                 VSpacer { size: Style.largeSpacing }
 
-                KeyValueRow { keyLabel: "Location:"; valueLabel: vInfo.svmpath ?? "" }
+                KeyValueRow { keyLabel: "Location:"; valueLabel: vInfo.capsulepath ?? "" }
                 KeyValueRow { keyLabel: "Version:"; valueLabel: vInfo.version ?? "" }
                 KeyValueRow { keyLabel: "UUID:"; valueLabel: vInfo.uuid ?? "" }
                 KeyValueRow { keyLabel: "Name:"; valueLabel: vInfo.name ?? "" }

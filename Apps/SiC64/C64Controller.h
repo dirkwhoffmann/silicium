@@ -38,10 +38,10 @@ class C64Controller : public Controller {
     // Command line arguments
     std::vector<std::string> execCommands;
 
-    // Associated SVM file
-    std::unique_ptr<CapsuleFile> svm;
+    // Associated capsule
+    std::unique_ptr<CapsuleFile> capsule;
 
-    // Describes why the SVM file could not be opened, set by parseArguments()
+    // Describes why the capsule could not be opened, set by parseArguments()
     QString errorMessage;
 
     //
@@ -125,9 +125,9 @@ public:
 
     void initialize();
 
-    // Parses the command line, opens the SVM file it names into 'svm', and
+    // Parses the command line, opens the capsule it names into 'capsule', and
     // collects any --exec (-e) commands into execCommands. Returns false if
-    // no SVM file was given or it could not be opened, in which case
+    // no capsule was given or it could not be opened, in which case
     // errorMessage describes the failure.
     bool parseArguments(const QCoreApplication &app);
 
@@ -429,7 +429,7 @@ private:
     void reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
 
-    // Loads a specific snapshot from this VM's own SVM
+    // Loads a specific snapshot from this VM's own capsule
     void loadSnapshot(const utl::UUID &uuid);
 
     // Called within the message receiver
@@ -444,8 +444,8 @@ private:
     // Updates the VM state and reports it through the RPC server
     void reportState(VMState state);
 
-    // Reports that the SVM file was just written to disk through the RPC server
-    void notifySvmChanged(const QString &kind, const QString &uuid = {});
+    // Reports that the capsule was just written to disk through the RPC server
+    void notifyCapsuleChanged(const QString &kind, const QString &uuid = {});
 
     /* Tells the Hub that we wrote to the machine it gave us, so it can
      * refresh the manifest it holds. A no-op when nothing is listening,

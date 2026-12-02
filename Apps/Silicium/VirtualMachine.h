@@ -18,8 +18,8 @@ using retro::vault::SnapshotInfo;
 
 class VirtualMachine : public SiObject {
 
-    // The associated SVM file
-    std::unique_ptr<CapsuleFile> svm;
+    // The associated capsule
+    std::unique_ptr<CapsuleFile> capsule;
 
 
     //
@@ -28,33 +28,33 @@ class VirtualMachine : public SiObject {
 
   public:
 
-    explicit VirtualMachine(std::unique_ptr<CapsuleFile> svmFile) : svm(std::move(svmFile)) { }
+    explicit VirtualMachine(std::unique_ptr<CapsuleFile> capsuleFile) : capsule(std::move(capsuleFile)) { }
 
     // Virtual machine factory
     static std::unique_ptr<VirtualMachine> make(const std::filesystem::path &path);
 
 
     //
-    // Acessing the SVM
+    // Accessing the capsule
     //
 
   public:
 
-    Manifest &getManifest() const { return svm->getManifest(); }
+    Manifest &getManifest() const { return capsule->getManifest(); }
 
     // Re-reads the manifest (and already-extracted assets) from disk,
     // discarding whatever is currently held in memory. Used when another
-    // process (e.g. a running SiC64 instance) has modified the SVM file.
+    // process (e.g. a running SiC64 instance) has modified the capsule.
     // The machine's UUID is deliberately preserved across this -- see the
     // implementation.
     void reload();
 
-    const std::filesystem::path &getSourcePath() const { return svm->getSourcePath(); }
-    const std::filesystem::path &root() const { return svm->root(); }
+    const std::filesystem::path &getSourcePath() const { return capsule->getSourcePath(); }
+    const std::filesystem::path &root() const { return capsule->root(); }
 
     bool isPreinstalled() const { return getManifest().isPreinstalled(); }
-    bool isReadOnly() const { return svm->isReadOnly(); }
-    bool isOutdated() const { return svm->isOutdated(); }
+    bool isReadOnly() const { return capsule->isReadOnly(); }
+    bool isOutdated() const { return capsule->isOutdated(); }
 
     void persist() const;
     void rename(const std::string &name);
