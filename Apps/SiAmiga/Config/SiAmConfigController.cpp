@@ -306,6 +306,7 @@ SiAmConfigController::restoreHardwareDefaults()
     restoreDefaults(Opt::DENISE_FRAME_SKIPPING);
     restoreDefaults(Opt::CPU_REVISION);
     restoreDefaults(Opt::CPU_OVERCLOCKING);
+    restoreDefaults(Opt::CPU_COPROCESSOR);
     restoreDefaults(Opt::CPU_RESET_VAL);
     restoreDefaults(Opt::RTC_MODEL);
     restoreDefaults(Opt::MOBO_MODEL);
@@ -323,15 +324,18 @@ SiAmConfigController::restoreHardwareDefaults()
 }
 
 void
-SiAmConfigController::restoreChipsetDefaults()
+SiAmConfigController::applyModelPreset(int model)
 {
-    restoreDefaults(Opt::AMIGA_VIDEO_FORMAT);
-    restoreDefaults(Opt::CPU_REVISION);
-    restoreDefaults(Opt::CPU_OVERCLOCKING);
-    restoreDefaults(Opt::AGNUS_REVISION);
-    restoreDefaults(Opt::DENISE_REVISION);
-    restoreDefaults(Opt::CIA_REVISION, { CiaA, CiaB });
-    restoreDefaults(Opt::RTC_MODEL);
+    try {
+
+        auto &core = SiAmController::core();
+        auto format = core.get(Opt::AMIGA_VIDEO_FORMAT);
+
+        // The preset sets PAL. The queued requests run in order.
+        core.setAsync(ModelPreset(model));
+        core.setAsync(Opt::AMIGA_VIDEO_FORMAT, format);
+
+    } catch (...) { }
 
     emit configChanged();
 }

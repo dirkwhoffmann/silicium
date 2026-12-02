@@ -221,6 +221,7 @@ class SiAmConfigController : public Controller {
     Q_PROPERTY(bool DENISE_CLX_PLF_PLF READ deniseClxPlfPlf WRITE setDeniseClxPlfPlf NOTIFY configChanged)
     Q_PROPERTY(int CPU_REVISION READ cpuRevision WRITE setCpuRevision NOTIFY configChanged)
     Q_PROPERTY(int CPU_OVERCLOCKING READ overclocking WRITE setOverclocking NOTIFY configChanged)
+    Q_PROPERTY(int CPU_COPROCESSOR READ coprocessor WRITE setCoprocessor NOTIFY configChanged)
     Q_PROPERTY(int CPU_RESET_VAL READ cpuResetVal WRITE setCpuResetVal NOTIFY configChanged)
     Q_PROPERTY(int RTC_MODEL READ rtcModel WRITE setRtcModel NOTIFY configChanged)
     Q_PROPERTY(int MOBO_MODEL READ motherboard WRITE setMotherboard NOTIFY configChanged)
@@ -244,10 +245,10 @@ class SiAmConfigController : public Controller {
     // SiC64ConfigController's VICII cutout options.
     Q_INVOKABLE void restoreHardwareDefaults();
 
-    // Restores the factory settings of the chipset only: the video format, the
-    // CPU, Agnus, Denise, the CIAs and the RTC. This is what a model preset
-    // starts from (see SiAmHardwareConfig.qml).
-    Q_INVOKABLE void restoreChipsetDefaults();
+    // Configures the machine as one of the core's Amiga models (the raw value of
+    // a ModelPreset), keeping the video format. Like the core's preset, this
+    // powers the machine off and hard-resets it (see SiAmHardwareConfig.qml).
+    Q_INVOKABLE void applyModelPreset(int model);
 
     int videoFormat() const { return (int)get(vamiga::Opt::AMIGA_VIDEO_FORMAT); }
     void setVideoFormat(int value) { set(vamiga::Opt::AMIGA_VIDEO_FORMAT, (i64)value); }
@@ -279,6 +280,8 @@ class SiAmConfigController : public Controller {
     void setCpuRevision(int value) { set(vamiga::Opt::CPU_REVISION, (i64)value); }
     int overclocking() const { return (int)get(vamiga::Opt::CPU_OVERCLOCKING); }
     void setOverclocking(int value) { set(vamiga::Opt::CPU_OVERCLOCKING, (i64)value); }
+    int coprocessor() const { return (int)get(vamiga::Opt::CPU_COPROCESSOR); }
+    void setCoprocessor(int value) { set(vamiga::Opt::CPU_COPROCESSOR, (i64)value); }
     int cpuResetVal() const { return (int)get(vamiga::Opt::CPU_RESET_VAL); }
     void setCpuResetVal(int value) { set(vamiga::Opt::CPU_RESET_VAL, (i64)value); }
     int rtcModel() const { return (int)get(vamiga::Opt::RTC_MODEL); }

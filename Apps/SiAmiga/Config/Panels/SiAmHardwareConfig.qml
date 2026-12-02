@@ -18,9 +18,8 @@ import Sulfur
 // ConfigGrid/ConfigSection cards, one per hardware component, matching
 // SiC64HardwareConfig's layout.
 //
-// The toolbar menu lists the Amiga models (Amiga 500/1000/2000/500+/1200) and
-// sets the machine up accordingly, as HardwareSettingsViewController.preset(tag:)
-// does (see applyModel()).
+// The toolbar menu lists the Amiga models and sets the machine up with the
+// core's model presets, as vAmiga's Summary panel does (see applyModel()).
 SettingsPage {
 
     id: root
@@ -48,9 +47,24 @@ SettingsPage {
 
     function cpuInfo(rev) {
         switch (rev) {
-            case 0: return ["Motorola MC68000", "Original Amigas"]
-            case 1: return ["Motorola MC68010", ""]
-            case 2: return ["Motorola 68EC020", "A1200, A2500"]
+            case 0: return ["Motorola MC68000", "A500, A1000, A2000"]
+            case 1: return ["Motorola MC68010", "CPU upgrade"]
+            case 2: return ["Motorola MC68EC020", "A1200"]
+            case 3: return ["Motorola MC68020", "A2620 accelerator"]
+            case 4: return ["Motorola MC68EC030", "A4000/030"]
+            case 5: return ["Motorola MC68030", "A3000"]
+            case 6: return ["Motorola MC68EC040", "CPU upgrade"]
+            case 7: return ["Motorola MC68LC040", "CPU upgrade"]
+            case 8: return ["Motorola MC68040", "A4000/040"]
+            default: return ["Invalid", ""]
+        }
+    }
+
+    function fpuInfo(rev) {
+        switch (rev) {
+            case 0: return ["", ""]
+            case 1: return ["Motorola MC68881", "Floating-point unit"]
+            case 2: return ["Motorola MC68882", "Floating-point unit"]
             default: return ["Invalid", ""]
         }
     }
@@ -92,37 +106,18 @@ SettingsPage {
         }
     }
 
-    // The Amiga models: the chipset, the memory and the RTC they came with.
-    // The values are the raw values of the core's enums (CPURevision,
-    // AgnusRevision, DeniseRevision, MotherboardModel, RTCRevision).
+    // The Amiga models, in the order of the core's ModelPreset enum
     readonly property var models: [
-
-        { name: "Amiga 500",  cpu: 0, overclocking: 0, agnus: 2, denise: 0,
-          mobo: 0, chipRam:  512, rtc: 0 },
-        { name: "Amiga 1000", cpu: 0, overclocking: 0, agnus: 0, denise: 0,
-          mobo: 3, chipRam:  512, rtc: 0 },
-        { name: "Amiga 2000", cpu: 0, overclocking: 0, agnus: 3, denise: 0,
-          mobo: 5, chipRam:  512, rtc: 1 },
-        { name: "Amiga 500+", cpu: 0, overclocking: 0, agnus: 3, denise: 1,
-          mobo: 1, chipRam: 1024, rtc: 1 },
-        { name: "Amiga 1200", cpu: 2, overclocking: 2, agnus: 4, denise: 2,
-          mobo: 6, chipRam: 2048, rtc: 1 }
+        "Amiga 500", "Amiga 1000", "Amiga 2000", "Amiga 500+",
+        "Amiga 600", "Amiga 1200", "Amiga 3000", "Amiga 4000"
     ]
 
-    // Sets the machine up as the given model. Like vAmiga's own preset, this
-    // first reverts the chipset to the standard settings and then changes the
-    // options that make up the model.
-    function applyModel(model) {
+    // Sets the machine up as the given model (the index into 'models'). The
+    // core's preset sets the hardware and the peripherals, but leaves the
+    // Kickstart Rom and the video format untouched.
+    function applyModel(index) {
 
-        config.restoreChipsetDefaults()
-
-        config.CPU_REVISION = model.cpu
-        config.CPU_OVERCLOCKING = model.overclocking
-        config.AGNUS_REVISION = model.agnus
-        config.DENISE_REVISION = model.denise
-        config.MOBO_MODEL = model.mobo
-        config.MEM_CHIP_RAM = model.chipRam
-        config.RTC_MODEL = model.rtc
+        config.applyModelPreset(index)
     }
 
     toolbar: ConfigToolbar {
@@ -132,31 +127,45 @@ SettingsPage {
         // Some of these options can only be changed while the machine is off
         // (see 'locked'), so the models are not on offer while it is on.
         menuContent: [
-
             SuMenuItem {
-                text: root.models[0].name
+                text: root.models[0]
                 enabled: !root.locked
-                onTriggered: root.applyModel(root.models[0])
+                onTriggered: root.applyModel(0)
             },
             SuMenuItem {
-                text: root.models[1].name
+                text: root.models[1]
                 enabled: !root.locked
-                onTriggered: root.applyModel(root.models[1])
+                onTriggered: root.applyModel(1)
             },
             SuMenuItem {
-                text: root.models[2].name
+                text: root.models[2]
                 enabled: !root.locked
-                onTriggered: root.applyModel(root.models[2])
+                onTriggered: root.applyModel(2)
             },
             SuMenuItem {
-                text: root.models[3].name
+                text: root.models[3]
                 enabled: !root.locked
-                onTriggered: root.applyModel(root.models[3])
+                onTriggered: root.applyModel(3)
             },
             SuMenuItem {
-                text: root.models[4].name
+                text: root.models[4]
                 enabled: !root.locked
-                onTriggered: root.applyModel(root.models[4])
+                onTriggered: root.applyModel(4)
+            },
+            SuMenuItem {
+                text: root.models[5]
+                enabled: !root.locked
+                onTriggered: root.applyModel(5)
+            },
+            SuMenuItem {
+                text: root.models[6]
+                enabled: !root.locked
+                onTriggered: root.applyModel(6)
+            },
+            SuMenuItem {
+                text: root.models[7]
+                enabled: !root.locked
+                onTriggered: root.applyModel(7)
             }
         ]
 
@@ -245,7 +254,8 @@ SettingsPage {
 
                     l: "CPU:"
                     lwidth: root.labelWidth
-                    model: ["68000", "68010", "68EC020"]
+                    model: ["68000", "68010", "68EC020", "68020", "68EC030",
+                            "68030", "68EC040", "68LC040", "68040"]
                     currentIndex: config.CPU_REVISION
                     onCurrentIndexChanged: config.CPU_REVISION = currentIndex
                 }
@@ -264,6 +274,21 @@ SettingsPage {
                     tags: [0, 2, 4, 8]
                     currentIndex: config.CPU_OVERCLOCKING
                     onCurrentIndexChanged: config.CPU_OVERCLOCKING = currentIndex
+                }
+            }
+
+            ConfigBox {
+
+                title: root.fpuInfo(config.CPU_COPROCESSOR)[0]
+                subtitle: root.fpuInfo(config.CPU_COPROCESSOR)[1]
+
+                SuLabeledComboBox {
+
+                    l: "FPU:"
+                    lwidth: root.labelWidth
+                    model: ["None", "68881", "68882"]
+                    currentIndex: config.CPU_COPROCESSOR
+                    onCurrentIndexChanged: config.CPU_COPROCESSOR = currentIndex
                 }
             }
 
