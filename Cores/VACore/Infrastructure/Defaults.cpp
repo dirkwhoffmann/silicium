@@ -59,6 +59,9 @@ Defaults::fallbacks()
     registerDefault(Opt::DENISE_FRAME_SKIPPING,     16);
 
     registerDefault(Opt::MON_PALETTE,               (i64)Palette::COLOR);
+    registerDefault(Opt::MON_GAMMA_IN,              280);
+    registerDefault(Opt::MON_GAMMA_OUT,             220);
+    registerDefault(Opt::MON_BRIGHTNESS,            50);
     registerDefault(Opt::MON_BRIGHTNESS,            50);
     registerDefault(Opt::MON_CONTRAST,              100);
     registerDefault(Opt::MON_SATURATION,            50);
@@ -87,7 +90,7 @@ Defaults::fallbacks()
     registerDefault(Opt::MON_FLICKER_FIXER,         false);
     registerDefault(Opt::MON_FLICKER_JITTER,        250);
 
-    registerDefault(Opt::XRAY_MODE,                 (i64)XRayMode::XRAY_NONE);
+    registerDefault(Opt::XRAY_MODE,                 (i64)XRayMode::NONE);
     registerDefault(Opt::XRAY_OVERLAY,              false);
     registerDefault(Opt::XRAY_OVERLAY_STYLE,        (i64)DmaDisplayMode::FG_LAYER);
     registerDefault(Opt::XRAY_OVERLAY_OPACITY,      50);
@@ -111,7 +114,7 @@ Defaults::fallbacks()
     registerDefault(Opt::XRAY_COLOR9,               0xFF00FFFF);
     registerDefault(Opt::XRAY_COMPOSITOR,           (i64)XRayCompositor::CPU);
 
-    registerDefault(Opt::LA_CONNECT,                true);
+    registerDefault(Opt::LA_CONNECT,                false);
     registerDefault(Opt::LA_PROBE0,                 (i64)Probe::NONE);
     registerDefault(Opt::LA_PROBE1,                 (i64)Probe::NONE);
     registerDefault(Opt::LA_PROBE2,                 (i64)Probe::NONE);
@@ -123,34 +126,37 @@ Defaults::fallbacks()
 
     registerDefault(Opt::VID_WHITE_NOISE,           true);
 
-    registerDefault(Opt::CPU_REVISION,              (i64)CPURev::CPU_68000);
-    registerDefault(Opt::CPU_DASM_REVISION,         (i64)CPURev::CPU_68000);
+    registerDefault(Opt::CPU_REVISION,              (i64)CPURev::M68000);
+    registerDefault(Opt::CPU_COPROCESSOR,           (i64)Copro::NONE);
+    registerDefault(Opt::CPU_DASM_REVISION,         (i64)CPURev::M68000);
     registerDefault(Opt::CPU_DASM_SYNTAX,           (i64)DasmSyntax::MOIRA);
     registerDefault(Opt::CPU_DASM_NUMBERS,          (i64)DasmNumbers::HEX);
     registerDefault(Opt::CPU_OVERCLOCKING,          0);
     registerDefault(Opt::CPU_RESET_VAL,             0);
     registerDefault(Opt::CPU_START_DELAY,           30);
-
+    
     registerDefault(Opt::RTC_MODEL,                 (i64)RTCRevision::OKI);
 
-    registerDefault(Opt::MEM_BUS_WIDTH,             16);
+    registerDefault(Opt::MOBO_MODEL,                (i64)MotherboardModel::A2000B);
+
     registerDefault(Opt::MEM_CHIP_RAM,              512);
     registerDefault(Opt::MEM_SLOW_RAM,              512);
     registerDefault(Opt::MEM_FAST_RAM,              0);
+    registerDefault(Opt::MEM_MOBO_RAM,              0);
+    registerDefault(Opt::MEM_Z3_RAM,                0);
     registerDefault(Opt::MEM_EXT_START,             0xE0);
     registerDefault(Opt::MEM_SLOW_RAM_DELAY,        true);
     registerDefault(Opt::MEM_SLOW_RAM_MIRROR,       true);
-    registerDefault(Opt::MEM_BANKMAP,               (i64)BankMap::A500);
-    registerDefault(Opt::MEM_UNMAPPING_TYPE,        (i64)RamInitPattern::ALL_ZEROES);
-    registerDefault(Opt::MEM_RAM_INIT_PATTERN,      (i64)UnmappedMemory::FLOATING);
+    registerDefault(Opt::MEM_UNMAPPING_TYPE,        (i64)UnmappedMemory::FLOATING);
+    registerDefault(Opt::MEM_RAM_INIT_PATTERN,      (i64)RamInitPattern::ALL_ZEROES);
     registerDefault(Opt::MEM_SAVE_ROMS,             true);
 
     registerDefault(Opt::DC_SPEED,                  1);
     registerDefault(Opt::DC_LOCK_DSKSYNC,           false);
     registerDefault(Opt::DC_AUTO_DSKSYNC,           false);
 
-    registerDefaults(Opt::DRIVE_CONNECT,             true,                   { 0 });
-    registerDefaults(Opt::DRIVE_CONNECT,             false,                  { 1, 2, 3 });
+    registerDefaults(Opt::DRIVE_CONNECT,             true,                   { 0, 1 });
+    registerDefaults(Opt::DRIVE_CONNECT,             false,                  { 2, 3 });
     registerDefaults(Opt::DRIVE_TYPE,                (i64)FloppyDriveType::DD_35, { 0, 1, 2, 3 });
     registerDefaults(Opt::DRIVE_MECHANICS,           (i64)DriveMechanics::A1010, { 0, 1, 2, 3 });
     registerDefaults(Opt::DRIVE_RPM,                 300,                    { 0, 1, 2, 3 });
@@ -161,8 +167,7 @@ Defaults::fallbacks()
     registerDefaults(Opt::DRIVE_POLL_VOLUME,         0,                      { 0, 1, 2, 3 });
     registerDefaults(Opt::DRIVE_INSERT_VOLUME,       50,                     { 0, 1, 2, 3 });
     registerDefaults(Opt::DRIVE_EJECT_VOLUME,        50,                     { 0, 1, 2, 3 });
-    registerDefaults(Opt::HDC_CONNECT,               true,                   { 0 });
-    registerDefaults(Opt::HDC_CONNECT,               false,                  { 1, 2, 3 });
+    registerDefaults(Opt::HDC_CONNECT,               false,                  { 0, 1, 2, 3 });
     registerDefaults(Opt::HDC_MB_LIMIT,              16384,                  { 0, 1, 2, 3 });
     registerDefaults(Opt::HDR_TYPE,                  (i64)HardDriveType::GENERIC, { 0, 1, 2, 3 });
     registerDefaults(Opt::HDR_WRITE_THROUGH,         (i64)WriteThroughMode::NEVER, { 0, 1, 2, 3 });
@@ -244,6 +249,11 @@ Defaults::fallbacks()
     registerDefaults(Opt::SRV_PORT,                  8085,                   { (i64)ServerType::SER });
     registerDefaults(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::TCP, { (i64)ServerType::SER });
     registerDefaults(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::SER });
+
+    registerDefaults(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::MCP });
+    registerDefaults(Opt::SRV_PORT,                  8086,                   { (i64)ServerType::MCP });
+    registerDefaults(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::HTTP, { (i64)ServerType::MCP });
+    registerDefaults(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::MCP });
 
     defaults.values["ROM_PATH"] = "";
     defaults.values["EXT_PATH"] = "";

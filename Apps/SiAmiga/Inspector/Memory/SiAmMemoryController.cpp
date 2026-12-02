@@ -32,7 +32,8 @@ SiAmMemoryController::colorForType(MemSrc type)
         case MemSrc::CHIP_MIRROR:    return QColor(0x80, 0xFF, 0x00);
         case MemSrc::SLOW:
         case MemSrc::SLOW_MIRROR:    return QColor(0x66, 0xCC, 0x00);
-        case MemSrc::FAST:           return QColor(0x4C, 0x99, 0x00);
+        case MemSrc::FAST:
+        case MemSrc::MOBO:           return QColor(0x4C, 0x99, 0x00);
         case MemSrc::ROM:
         case MemSrc::ROM_MIRROR:     return QColor(0xFF, 0x00, 0x00);
         case MemSrc::WOM:            return QColor(0xCC, 0x00, 0x00);
@@ -41,9 +42,15 @@ SiAmMemoryController::colorForType(MemSrc type)
         case MemSrc::CIA_MIRROR:     return QColor(0x66, 0xB2, 0xFF);
         case MemSrc::RTC:            return QColor(0xB2, 0x66, 0xFF);
         case MemSrc::CUSTOM:
-        case MemSrc::CUSTOM_MIRROR:  return QColor(0xFF, 0xFF, 0x66);
-        case MemSrc::AUTOCONF:
-        case MemSrc::ZOR:            return QColor(0xFF, 0x66, 0xB2);
+        case MemSrc::CUSTOM_MIRROR:
+        case MemSrc::MOBO_REGS:
+        case MemSrc::SDMAC:
+        case MemSrc::IDE:
+        case MemSrc::GAYLE:          return QColor(0xFF, 0xFF, 0x66);
+        case MemSrc::ZOR2_AUTOCONF:
+        case MemSrc::ZOR2:
+        case MemSrc::ZOR3_AUTOCONF:
+        case MemSrc::ZOR3:           return QColor(0xFF, 0x66, 0xB2);
         default:                     return QColor(0x80, 0x80, 0x80); // Unmapped
     }
 }

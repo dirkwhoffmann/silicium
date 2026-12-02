@@ -94,19 +94,19 @@ SettingsPage {
 
     // The Amiga models: the chipset, the memory and the RTC they came with.
     // The values are the raw values of the core's enums (CPURevision,
-    // AgnusRevision, DeniseRevision, BankMap, RTCRevision).
+    // AgnusRevision, DeniseRevision, MotherboardModel, RTCRevision).
     readonly property var models: [
 
         { name: "Amiga 500",  cpu: 0, overclocking: 0, agnus: 2, denise: 0,
-          busWidth: 16, chipRam:  512, bankMap: 0, rtc: 0 },
+          mobo: 0, chipRam:  512, rtc: 0 },
         { name: "Amiga 1000", cpu: 0, overclocking: 0, agnus: 0, denise: 0,
-          busWidth: 16, chipRam:  512, bankMap: 1, rtc: 0 },
+          mobo: 3, chipRam:  512, rtc: 0 },
         { name: "Amiga 2000", cpu: 0, overclocking: 0, agnus: 3, denise: 0,
-          busWidth: 16, chipRam:  512, bankMap: 3, rtc: 1 },
+          mobo: 5, chipRam:  512, rtc: 1 },
         { name: "Amiga 500+", cpu: 0, overclocking: 0, agnus: 3, denise: 1,
-          busWidth: 16, chipRam: 1024, bankMap: 0, rtc: 1 },
+          mobo: 1, chipRam: 1024, rtc: 1 },
         { name: "Amiga 1200", cpu: 2, overclocking: 2, agnus: 4, denise: 2,
-          busWidth: 32, chipRam: 2048, bankMap: 4, rtc: 1 }
+          mobo: 6, chipRam: 2048, rtc: 1 }
     ]
 
     // Sets the machine up as the given model. Like vAmiga's own preset, this
@@ -120,9 +120,8 @@ SettingsPage {
         config.CPU_OVERCLOCKING = model.overclocking
         config.AGNUS_REVISION = model.agnus
         config.DENISE_REVISION = model.denise
-        config.MEM_BUS_WIDTH = model.busWidth
+        config.MOBO_MODEL = model.mobo
         config.MEM_CHIP_RAM = model.chipRam
-        config.MEM_BANKMAP = model.bankMap
         config.RTC_MODEL = model.rtc
     }
 
@@ -428,20 +427,15 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Bus width:"
+                // The motherboard determines the bus width and the memory map
+                // (raw values of the core's MotherboardModel enum)
+                l: "Motherboard:"
                 lwidth: root.labelWidth
-                model: ["16 Bit", "32 Bit"]
-                currentIndex: config.MEM_BUS_WIDTH === 32 ? 1 : 0
-                onCurrentIndexChanged: config.MEM_BUS_WIDTH = currentIndex === 1 ? 32 : 16
-            }
-
-            SuLabeledComboBox {
-
-                l: "Bank map:"
-                lwidth: root.labelWidth
-                model: ["Amiga 500", "Amiga 1000", "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200"]
-                currentIndex: config.MEM_BANKMAP
-                onCurrentIndexChanged: config.MEM_BANKMAP = currentIndex
+                model: ["Amiga 500", "Amiga 500+", "Amiga 600", "Amiga 1000",
+                        "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200",
+                        "Amiga 3000", "Amiga 4000"]
+                currentIndex: config.MOBO_MODEL
+                onCurrentIndexChanged: config.MOBO_MODEL = currentIndex
             }
 
             SuLabeledComboBox {

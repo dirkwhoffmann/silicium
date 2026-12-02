@@ -28,14 +28,14 @@ namespace vamiga { using namespace utl; using namespace retro::vault; }
 
 // Version number
 static constexpr int VER_MAJOR      = 5;
-static constexpr int VER_MINOR      = 0;
+static constexpr int VER_MINOR      = 1;
 static constexpr int VER_SUBMINOR   = 0;
 static constexpr int VER_BETA       = 0;
 
 // Snapshot version number
 static constexpr int SNP_MAJOR      = 5;
 static constexpr int SNP_MINOR      = 0;
-static constexpr int SNP_SUBMINOR   = 0;
+static constexpr int SNP_SUBMINOR   = 7;
 static constexpr int SNP_BETA       = 0;
 
 

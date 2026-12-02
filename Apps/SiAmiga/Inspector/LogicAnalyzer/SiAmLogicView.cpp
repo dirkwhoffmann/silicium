@@ -256,11 +256,18 @@ SiAmLogicView::symbolize(unsigned addr) const
         case MemSrc::SLOW:
         case MemSrc::SLOW_MIRROR:       return "SLOW";
         case MemSrc::FAST:              return "FAST";
+        case MemSrc::MOBO:              return "MOBO";
         case MemSrc::CIA:
         case MemSrc::CIA_MIRROR:        return "CIA";
         case MemSrc::RTC:               return "RTC";
-        case MemSrc::AUTOCONF:          return "ACONF";
-        case MemSrc::ZOR:               return "ZORRO";
+        case MemSrc::ZOR2_AUTOCONF:
+        case MemSrc::ZOR3_AUTOCONF:     return "ACONF";
+        case MemSrc::ZOR2:
+        case MemSrc::ZOR3:              return "ZORRO";
+        case MemSrc::MOBO_REGS:         return "MOBO";
+        case MemSrc::SDMAC:             return "SDMAC";
+        case MemSrc::IDE:               return "IDE";
+        case MemSrc::GAYLE:             return "GAYLE";
         case MemSrc::ROM:
         case MemSrc::ROM_MIRROR:        return "ROM";
         case MemSrc::WOM:               return "WOM";

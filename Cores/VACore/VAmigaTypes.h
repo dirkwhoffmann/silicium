@@ -27,6 +27,9 @@
 #include "Components/CPU/CPUTypes.h"
 #include "Components/Denise/DeniseTypes.h"
 #include "Components/Memory/MemoryTypes.h"
+#include "Components/Motherboard/MotherboardTypes.h"
+#include "Components/Motherboard/Ramsey/RamseyTypes.h"
+#include "Components/Motherboard/SuperDMAC/SuperDMACTypes.h"
 #include "Components/Paula/PaulaTypes.h"
 #include "Components/RTC/RTCTypes.h"
 #include "Components/Zorro/HdControllerTypes.h"
@@ -53,6 +56,6 @@
 
 // Miscellaneous
 #include "Misc/LogicAnalyzer/LogicAnalyzerTypes.h"
-#include "Misc/RemoteServers/RemoteManagerTypes.h"
-#include "Misc/RemoteServers/RemoteServerTypes.h"
-#include "Misc/RetroShell/RetroShellTypes.h"
+#include "RemoteServers/RemoteManagerTypes.h"
+#include "RemoteServers/RemoteServerTypes.h"
+#include "RetroShell/RetroShellTypes.h"

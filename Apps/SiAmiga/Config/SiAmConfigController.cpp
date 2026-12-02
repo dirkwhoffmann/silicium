@@ -308,12 +308,11 @@ SiAmConfigController::restoreHardwareDefaults()
     restoreDefaults(Opt::CPU_OVERCLOCKING);
     restoreDefaults(Opt::CPU_RESET_VAL);
     restoreDefaults(Opt::RTC_MODEL);
-    restoreDefaults(Opt::MEM_BUS_WIDTH);
+    restoreDefaults(Opt::MOBO_MODEL);
     restoreDefaults(Opt::MEM_CHIP_RAM);
     restoreDefaults(Opt::MEM_SLOW_RAM);
     restoreDefaults(Opt::MEM_FAST_RAM);
     restoreDefaults(Opt::MEM_EXT_START);
-    restoreDefaults(Opt::MEM_BANKMAP);
     restoreDefaults(Opt::MEM_UNMAPPING_TYPE);
     restoreDefaults(Opt::MEM_RAM_INIT_PATTERN);
     restoreDefaults(Opt::MEM_SAVE_ROMS);

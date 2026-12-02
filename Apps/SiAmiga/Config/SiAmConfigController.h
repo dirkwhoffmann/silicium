@@ -223,14 +223,13 @@ class SiAmConfigController : public Controller {
     Q_PROPERTY(int CPU_OVERCLOCKING READ overclocking WRITE setOverclocking NOTIFY configChanged)
     Q_PROPERTY(int CPU_RESET_VAL READ cpuResetVal WRITE setCpuResetVal NOTIFY configChanged)
     Q_PROPERTY(int RTC_MODEL READ rtcModel WRITE setRtcModel NOTIFY configChanged)
-    Q_PROPERTY(int MEM_BUS_WIDTH READ memBusWidth WRITE setMemBusWidth NOTIFY configChanged)
+    Q_PROPERTY(int MOBO_MODEL READ motherboard WRITE setMotherboard NOTIFY configChanged)
     Q_PROPERTY(int MEM_CHIP_RAM READ chipRam WRITE setChipRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_SLOW_RAM READ slowRam WRITE setSlowRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_FAST_RAM READ fastRam WRITE setFastRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_EXT_START READ extStart WRITE setExtStart NOTIFY configChanged)
     Q_PROPERTY(bool MEM_SLOW_RAM_DELAY READ slowRamDelay WRITE setSlowRamDelay NOTIFY configChanged)
     Q_PROPERTY(bool MEM_SLOW_RAM_MIRROR READ slowRamMirror WRITE setSlowRamMirror NOTIFY configChanged)
-    Q_PROPERTY(int MEM_BANKMAP READ bankMap WRITE setBankMap NOTIFY configChanged)
     Q_PROPERTY(int MEM_UNMAPPING_TYPE READ unmappingType WRITE setUnmappingType NOTIFY configChanged)
     Q_PROPERTY(int MEM_RAM_INIT_PATTERN READ ramInitPattern WRITE setRamInitPattern NOTIFY configChanged)
     Q_PROPERTY(bool MEM_SAVE_ROMS READ saveRoms WRITE setSaveRoms NOTIFY configChanged)
@@ -284,8 +283,8 @@ class SiAmConfigController : public Controller {
     void setCpuResetVal(int value) { set(vamiga::Opt::CPU_RESET_VAL, (i64)value); }
     int rtcModel() const { return (int)get(vamiga::Opt::RTC_MODEL); }
     void setRtcModel(int value) { set(vamiga::Opt::RTC_MODEL, (i64)value); }
-    int memBusWidth() const { return (int)get(vamiga::Opt::MEM_BUS_WIDTH); }
-    void setMemBusWidth(int value) { set(vamiga::Opt::MEM_BUS_WIDTH, (i64)value); }
+    int motherboard() const { return (int)get(vamiga::Opt::MOBO_MODEL); }
+    void setMotherboard(int value) { set(vamiga::Opt::MOBO_MODEL, (i64)value); }
     int chipRam() const { return (int)get(vamiga::Opt::MEM_CHIP_RAM); }
     void setChipRam(int value) { set(vamiga::Opt::MEM_CHIP_RAM, (i64)value); }
     int slowRam() const { return (int)get(vamiga::Opt::MEM_SLOW_RAM); }
@@ -298,8 +297,6 @@ class SiAmConfigController : public Controller {
     void setSlowRamDelay(bool value) { set(vamiga::Opt::MEM_SLOW_RAM_DELAY, (i64)value); }
     bool slowRamMirror() const { return (bool)get(vamiga::Opt::MEM_SLOW_RAM_MIRROR); }
     void setSlowRamMirror(bool value) { set(vamiga::Opt::MEM_SLOW_RAM_MIRROR, (i64)value); }
-    int bankMap() const { return (int)get(vamiga::Opt::MEM_BANKMAP); }
-    void setBankMap(int value) { set(vamiga::Opt::MEM_BANKMAP, (i64)value); }
     int unmappingType() const { return (int)get(vamiga::Opt::MEM_UNMAPPING_TYPE); }
     void setUnmappingType(int value) { set(vamiga::Opt::MEM_UNMAPPING_TYPE, (i64)value); }
     int ramInitPattern() const { return (int)get(vamiga::Opt::MEM_RAM_INIT_PATTERN); }
