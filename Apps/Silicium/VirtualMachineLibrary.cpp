@@ -162,9 +162,9 @@ VirtualMachine *
 VirtualMachineLibrary::cloneVirtualMachine(const std::filesystem::path &path, const std::filesystem::path &clonePath)
 {
     // Create a clone on disk
-    SVMFile svm(SVMFile::Clone, path, clonePath);
+    CapsuleFile svm(CapsuleFile::Clone, path, clonePath);
 
-    /* Add the clone under the name it was actually written to. SVMFile makes
+    /* Add the clone under the name it was actually written to. CapsuleFile makes
      * the suffix match the storage format, so the path it ended up with is not
      * necessarily the one we asked for.
      */

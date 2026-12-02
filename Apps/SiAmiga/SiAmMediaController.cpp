@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "SiAmMediaController.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "HDFFile.h"
 #include <QFileInfo>
 #include "SiAmController.h"

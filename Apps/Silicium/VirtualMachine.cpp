@@ -14,7 +14,7 @@
 std::unique_ptr<VirtualMachine>
 VirtualMachine::make(const std::filesystem::path &path)
 {
-    return std::make_unique<VirtualMachine>(std::make_unique<SVMFile>(path));
+    return std::make_unique<VirtualMachine>(std::make_unique<CapsuleFile>(path));
 }
 
 void
@@ -119,8 +119,8 @@ VirtualMachine::deleteSnapshot(const SnapshotInfo *info)
 
     if (info) {
 
-        auto binary = root() / SVMFile::snapshotDir / info->binary;
-        auto screenshot = root() / SVMFile::snapshotDir / info->screenshot;
+        auto binary = root() / CapsuleFile::snapshotDir / info->binary;
+        auto screenshot = root() / CapsuleFile::snapshotDir / info->screenshot;
 
         if (manifest.removeSnapshot(info->uuid)) {
 

@@ -10,11 +10,11 @@
 #pragma once
 
 #include "Controller.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include <QObject>
 #include <QStringList>
 
-using retro::vault::SVMFile;
+using retro::vault::CapsuleFile;
 
 class OnboardingController : public Controller {
 
@@ -66,18 +66,18 @@ public:
 
   private:
 
-    void createC64Workspace(SVMFile &svm);
-    void createAmigaWorkspace(SVMFile &svm);
+    void createC64Workspace(CapsuleFile &svm);
+    void createAmigaWorkspace(CapsuleFile &svm);
 
     // Creates the workspace folder of a freshly made SVM and returns its path
-    static utl::fs::path prepareWorkspaceFolder(SVMFile &svm);
+    static utl::fs::path prepareWorkspaceFolder(CapsuleFile &svm);
 
     /* Writes the bundled Rom with this checksum to 'dest'. Throws if no
      * embedded Rom carries it.
      */
     static void installBundledRom(u32 crc, const utl::fs::path &dest);
-    void createC64ConfigScript(SVMFile &svm, const utl::fs::path &scriptFile);
-    void createAmigaConfigScript(SVMFile &svm, const utl::fs::path &scriptFile);
+    void createC64ConfigScript(CapsuleFile &svm, const utl::fs::path &scriptFile);
+    void createAmigaConfigScript(CapsuleFile &svm, const utl::fs::path &scriptFile);
 
   public:
 

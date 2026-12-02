@@ -12,7 +12,7 @@
 #include "VAmiga.h"
 #include "Controller.h"
 #include "AudioController.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "SiAmRenderer.h"
 #include "SiAmActivityController.h"
 #include "SiAmMediaController.h"
@@ -35,7 +35,7 @@
 
 class QCoreApplication;
 using vamiga::VAmiga;
-using retro::vault::SVMFile;
+using retro::vault::CapsuleFile;
 
 class SiAmController : public Controller {
 
@@ -45,7 +45,7 @@ class SiAmController : public Controller {
     std::vector<std::string> execCommands;
 
     // Associated SVM file
-    std::unique_ptr<SVMFile> svm;
+    std::unique_ptr<CapsuleFile> svm;
 
     // Describes why the SVM file could not be opened, set by parseArguments()
     QString errorMessage;
@@ -149,7 +149,7 @@ public:
     std::filesystem::path workspaceFolder() const;
 
     // The SVM file this machine belongs to
-    SVMFile &svmFile() { return *svm; }
+    CapsuleFile &svmFile() { return *svm; }
 
     // Parses the command line, opens the SVM file it names into 'svm', and
     // collects any --exec (-e) commands into execCommands. Returns false if

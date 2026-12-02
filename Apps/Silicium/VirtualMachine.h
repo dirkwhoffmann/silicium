@@ -10,16 +10,16 @@
 #pragma once
 
 #include "SiObject.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 
-using retro::vault::SVMFile;
+using retro::vault::CapsuleFile;
 using retro::vault::Manifest;
 using retro::vault::SnapshotInfo;
 
 class VirtualMachine : public SiObject {
 
     // The associated SVM file
-    std::unique_ptr<SVMFile> svm;
+    std::unique_ptr<CapsuleFile> svm;
 
 
     //
@@ -28,7 +28,7 @@ class VirtualMachine : public SiObject {
 
   public:
 
-    explicit VirtualMachine(std::unique_ptr<SVMFile> svmFile) : svm(std::move(svmFile)) { }
+    explicit VirtualMachine(std::unique_ptr<CapsuleFile> svmFile) : svm(std::move(svmFile)) { }
 
     // Virtual machine factory
     static std::unique_ptr<VirtualMachine> make(const std::filesystem::path &path);

@@ -12,7 +12,7 @@
 #include "VirtualC64.h"
 #include "Controller.h"
 #include "AudioController.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
 #include "SiC64ActivityController.h"
@@ -29,7 +29,7 @@
 
 class QCoreApplication;
 using vc64::VirtualC64;
-using retro::vault::SVMFile;
+using retro::vault::CapsuleFile;
 
 class C64Controller : public Controller {
 
@@ -39,7 +39,7 @@ class C64Controller : public Controller {
     std::vector<std::string> execCommands;
 
     // Associated SVM file
-    std::unique_ptr<SVMFile> svm;
+    std::unique_ptr<CapsuleFile> svm;
 
     // Describes why the SVM file could not be opened, set by parseArguments()
     QString errorMessage;

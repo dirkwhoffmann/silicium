@@ -118,7 +118,7 @@ HubController::setupShowcases()
     // Register all showcases
     for (const auto &entry : std::filesystem::directory_iterator(m_showcases)) {
 
-        if (entry.is_directory() && entry.path().extension() == SVMFile::suffix) {
+        if (entry.is_directory() && entry.path().extension() == CapsuleFile::suffix) {
 
             /* The showcases are unpacked from Qt resources, which carry no
              * extended attributes, so the package flag has to be reapplied
@@ -367,7 +367,7 @@ HubController::select(UUID uuid)
 
         m_vInfo["meta"] = metaList;
 
-        if (const auto screenshot = vm->root() / SVMFile::workspaceDir / m.screenshot;
+        if (const auto screenshot = vm->root() / CapsuleFile::workspaceDir / m.screenshot;
             !m.screenshot.empty() && std::filesystem::exists(screenshot)) {
 
             m_vInfo["screenshot"] = QString::fromStdString(m.screenshot.string());
@@ -397,7 +397,7 @@ HubController::select(UUID uuid)
             m_sInfo["created"]       = QDateTime::fromSecsSinceEpoch(snap->created).toString(dateString);
             m_sInfo["modified"]      = QDateTime::fromSecsSinceEpoch(snap->modified).toString(dateString);
 
-            if (const auto screenshot = vm->root() / SVMFile::snapshotDir / snap->screenshot;
+            if (const auto screenshot = vm->root() / CapsuleFile::snapshotDir / snap->screenshot;
                 !snap->screenshot.empty() && std::filesystem::exists(screenshot)) {
 
                 m_sInfo["screenshot"]    = QString::fromStdString(snap->screenshot.string());
@@ -1046,7 +1046,7 @@ HubController::sendRpc(QProcess *process, const QString &method, const QJsonValu
 void
 HubController::notifySvmChanged(UUID vUUID)
 {
-    /* The Hub and a running emulator instance each hold their own SVMFile for the
+    /* The Hub and a running emulator instance each hold their own CapsuleFile for the
      * same file on disk. Whenever the Hub writes -- a rename, a deleted
      * snapshot -- the instance's copy silently goes stale, and it keeps making
      * decisions from the manifest it read at startup: counting a snapshot the

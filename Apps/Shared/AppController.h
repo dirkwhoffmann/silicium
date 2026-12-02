@@ -11,7 +11,7 @@
 
 #include "Controller.h"
 #include "AppServices.h"
-#include "Images/SVM/SVMTypes.h"
+#include "Images/Capsule/CapsuleTypes.h"
 #include <QtQml>
 
 using retro::vault::Platform;

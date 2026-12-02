@@ -180,7 +180,7 @@ fs::path
 SiAmController::workspaceFolder() const
 {
     if (!svm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "workspace");
-    return svm->root() / SVMFile::workspaceDir;
+    return svm->root() / CapsuleFile::workspaceDir;
 }
 
 bool
@@ -249,7 +249,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
     }
 
     try {
-        svm = make_unique<SVMFile>(svmPath.toStdString());
+        svm = make_unique<CapsuleFile>(svmPath.toStdString());
         return true;
     } catch (std::exception &e) {
         errorMessage = QString::fromUtf8(e.what());
@@ -821,7 +821,7 @@ SiAmController::browseSnapshots()
 {
     try {
 
-        const auto folder = svm->root() / SVMFile::snapshotDir;
+        const auto folder = svm->root() / CapsuleFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -901,7 +901,7 @@ SiAmController::loadSnapshot(const utl::UUID &uuid)
         return;
     }
     try {
-        auto path = svm->root() / SVMFile::snapshotDir / info->binary;
+        auto path = svm->root() / CapsuleFile::snapshotDir / info->binary;
         core().amiga.loadSnapshot(path);
     } catch (const std::exception &e) {
         showError("Failed to load snapshot.", e.what());

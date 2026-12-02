@@ -12,7 +12,7 @@
 #include "Assets.h"
 #include "AppController.h"
 #include "Logger.h"
-#include "SVMFile.h"
+#include "CapsuleFile.h"
 #include "RomManager.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/io.h"
@@ -214,12 +214,12 @@ OnboardingController::create(const fs::path &path)
     LogTask task("Creating new virtual machine...");
 
     // Create the full file name of the SVM
-    fs::path svmPath = utl::makeUniquePath(utl::ensureExtension(path, SVMFile::suffix));
+    fs::path svmPath = utl::makeUniquePath(utl::ensureExtension(path, CapsuleFile::suffix));
 
     try {
 
         // Create SVM on disk
-        SVMFile svm(SVMFile::Create, svmPath);
+        CapsuleFile svm(CapsuleFile::Create, svmPath);
 
         // Update the manifest
         auto &manifest    = svm.getManifest();
@@ -246,13 +246,13 @@ OnboardingController::create(const fs::path &path)
 }
 
 void
-OnboardingController::createC64Workspace(SVMFile &svm)
+OnboardingController::createC64Workspace(CapsuleFile &svm)
 {
     createC64ConfigScript(svm, prepareWorkspaceFolder(svm) / "config.retrosh");
 }
 
 void
-OnboardingController::createAmigaWorkspace(SVMFile &svm)
+OnboardingController::createAmigaWorkspace(CapsuleFile &svm)
 {
     const auto folder = prepareWorkspaceFolder(svm);
 
@@ -316,13 +316,13 @@ OnboardingController::installBundledRom(u32 crc, const fs::path &dest)
 }
 
 fs::path
-OnboardingController::prepareWorkspaceFolder(SVMFile &svm)
+OnboardingController::prepareWorkspaceFolder(CapsuleFile &svm)
 {
     /* The SVM was created moments ago and has nothing in it but a manifest,
      * so the workspace folder has to be brought into being before the config
      * script can be written into it.
      */
-    const auto folder = svm.root() / SVMFile::workspaceDir;
+    const auto folder = svm.root() / CapsuleFile::workspaceDir;
 
     std::error_code ec;
     fs::create_directories(folder, ec);
@@ -332,7 +332,7 @@ OnboardingController::prepareWorkspaceFolder(SVMFile &svm)
 }
 
 void
-OnboardingController::createC64ConfigScript(SVMFile &svm, const fs::path &scriptFile)
+OnboardingController::createC64ConfigScript(CapsuleFile &svm, const fs::path &scriptFile)
 {
     std::ofstream os(scriptFile);
     if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);
@@ -365,7 +365,7 @@ OnboardingController::createC64ConfigScript(SVMFile &svm, const fs::path &script
 }
 
 void
-OnboardingController::createAmigaConfigScript(SVMFile &svm, const fs::path &scriptFile)
+OnboardingController::createAmigaConfigScript(CapsuleFile &svm, const fs::path &scriptFile)
 {
     std::ofstream os(scriptFile);
     if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);

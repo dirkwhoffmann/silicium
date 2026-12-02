@@ -266,7 +266,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
 
     try {
 
-        svm = make_unique<SVMFile>(svmPath.toStdString());
+        svm = make_unique<CapsuleFile>(svmPath.toStdString());
         return true;
 
     } catch (std::exception &e) {
@@ -945,7 +945,7 @@ C64Controller::browseSnapshots()
 {
     try {
 
-        const auto folder = svm->root() / SVMFile::snapshotDir;
+        const auto folder = svm->root() / CapsuleFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -1526,7 +1526,7 @@ C64Controller::loadSnapshot(const utl::UUID &uuid)
 
     try {
 
-        auto path = svm->root() / SVMFile::snapshotDir / info->binary;
+        auto path = svm->root() / CapsuleFile::snapshotDir / info->binary;
         core().c64.loadSnapshot(path);
 
     } catch (const std::exception &e) {
