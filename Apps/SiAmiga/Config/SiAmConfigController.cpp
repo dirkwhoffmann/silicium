@@ -313,6 +313,8 @@ SiAmConfigController::restoreHardwareDefaults()
     restoreDefaults(Opt::MEM_CHIP_RAM);
     restoreDefaults(Opt::MEM_SLOW_RAM);
     restoreDefaults(Opt::MEM_FAST_RAM);
+    restoreDefaults(Opt::MEM_MOBO_RAM);
+    restoreDefaults(Opt::MEM_Z3_RAM);
     restoreDefaults(Opt::MEM_EXT_START);
     restoreDefaults(Opt::MEM_UNMAPPING_TYPE);
     restoreDefaults(Opt::MEM_RAM_INIT_PATTERN);

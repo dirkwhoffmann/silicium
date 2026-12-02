@@ -228,6 +228,8 @@ class SiAmConfigController : public Controller {
     Q_PROPERTY(int MEM_CHIP_RAM READ chipRam WRITE setChipRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_SLOW_RAM READ slowRam WRITE setSlowRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_FAST_RAM READ fastRam WRITE setFastRam NOTIFY configChanged)
+    Q_PROPERTY(int MEM_MOBO_RAM READ moboRam WRITE setMoboRam NOTIFY configChanged)
+    Q_PROPERTY(int MEM_Z3_RAM READ z3Ram WRITE setZ3Ram NOTIFY configChanged)
     Q_PROPERTY(int MEM_EXT_START READ extStart WRITE setExtStart NOTIFY configChanged)
     Q_PROPERTY(bool MEM_SLOW_RAM_DELAY READ slowRamDelay WRITE setSlowRamDelay NOTIFY configChanged)
     Q_PROPERTY(bool MEM_SLOW_RAM_MIRROR READ slowRamMirror WRITE setSlowRamMirror NOTIFY configChanged)
@@ -294,6 +296,10 @@ class SiAmConfigController : public Controller {
     void setSlowRam(int value) { set(vamiga::Opt::MEM_SLOW_RAM, (i64)value); }
     int fastRam() const { return (int)get(vamiga::Opt::MEM_FAST_RAM); }
     void setFastRam(int value) { set(vamiga::Opt::MEM_FAST_RAM, (i64)value); }
+    int moboRam() const { return (int)get(vamiga::Opt::MEM_MOBO_RAM); }
+    void setMoboRam(int value) { set(vamiga::Opt::MEM_MOBO_RAM, (i64)value); }
+    int z3Ram() const { return (int)get(vamiga::Opt::MEM_Z3_RAM); }
+    void setZ3Ram(int value) { set(vamiga::Opt::MEM_Z3_RAM, (i64)value); }
     int extStart() const { return (int)get(vamiga::Opt::MEM_EXT_START); }
     void setExtStart(int value) { set(vamiga::Opt::MEM_EXT_START, (i64)value); }
     bool slowRamDelay() const { return (bool)get(vamiga::Opt::MEM_SLOW_RAM_DELAY); }

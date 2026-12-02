@@ -442,6 +442,42 @@ SettingsPage {
                     onCurrentIndexChanged: config.MEM_FAST_RAM = [0, 64, 128, 256, 512, 1024, 2048, 4096, 8192][currentIndex]
                 }
             }
+
+            ConfigBox {
+
+                // Ramsey maps the motherboard Ram downwards from $08000000
+                enabled: !root.locked
+                title: root.ram32Info(0x08000000 - config.MEM_MOBO_RAM * 1024, config.MEM_MOBO_RAM)[0]
+                subtitle: root.ram32Info(0x08000000 - config.MEM_MOBO_RAM * 1024, config.MEM_MOBO_RAM)[1]
+                showInfo: config.MEM_MOBO_RAM > 0
+
+                SuLabeledComboBox {
+
+                    l: "Mobo RAM:"
+                    lwidth: root.labelWidth
+                    model: ["None", "1 MB", "2 MB", "4 MB", "8 MB", "16 MB"]
+                    currentIndex: [0, 1024, 2048, 4096, 8192, 16384].indexOf(config.MEM_MOBO_RAM)
+                    onCurrentIndexChanged: config.MEM_MOBO_RAM = [0, 1024, 2048, 4096, 8192, 16384][currentIndex]
+                }
+            }
+
+            ConfigBox {
+
+                // Kickstart usually maps the Zorro III board at $40000000
+                enabled: !root.locked
+                title: root.ram32Info(0x40000000, config.MEM_Z3_RAM)[0]
+                subtitle: root.ram32Info(0x40000000, config.MEM_Z3_RAM)[1]
+                showInfo: config.MEM_Z3_RAM > 0
+
+                SuLabeledComboBox {
+
+                    l: "Z3 RAM:"
+                    lwidth: root.labelWidth
+                    model: ["None", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB"]
+                    currentIndex: [0, 16384, 32768, 65536, 131072, 262144].indexOf(config.MEM_Z3_RAM)
+                    onCurrentIndexChanged: config.MEM_Z3_RAM = [0, 16384, 32768, 65536, 131072, 262144][currentIndex]
+                }
+            }
         }
 
         ConfigSection {
@@ -487,5 +523,20 @@ SettingsPage {
 
     function formatAddr(addr) {
         return "0x" + addr.toString(16).toUpperCase().padStart(6, "0")
+    }
+
+    function formatAddr32(addr) {
+        return "0x" + addr.toString(16).toUpperCase().padStart(8, "0")
+    }
+
+    // Motherboard Ram and Zorro III Ram are only accessible on an A3000 or
+    // A4000 motherboard with a 32-bit CPU (as in vAmiga's Memory panel)
+    readonly property bool ramsey: config.MOBO_MODEL === 7 || config.MOBO_MODEL === 8
+    readonly property bool cpu24: config.CPU_REVISION <= 2
+
+    function ram32Info(start, size) {
+        if (!ramsey) return ["Not accessible", "Requires an A3000 or A4000"]
+        if (cpu24) return ["Not accessible", "Requires a 32-bit CPU"]
+        return ["DRAM", "%1 - %2".arg(formatAddr32(start)).arg(formatAddr32(start + size * 1024 - 1))]
     }
 }
