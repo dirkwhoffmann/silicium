@@ -28,7 +28,7 @@ Item {
         id: openCapsuleDialog
         title: "Select a Virtual Machine"
 
-        nameFilters: ["Capsules (*.capsule)"]
+        nameFilters: ["Capsules (*.rcap)"]
 
         onAccepted: {
             try {
@@ -48,8 +48,8 @@ Item {
         title: "Save As"
         fileMode: FileDialog.SaveFile
 
-        nameFilters: ["Capsules (*.capsule)"]
-        defaultSuffix: "capsule"
+        nameFilters: ["Capsules (*.rcap)"]
+        defaultSuffix: "rcap"
 
         function openWithUUID(uuid) {
 

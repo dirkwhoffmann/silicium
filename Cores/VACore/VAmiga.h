@@ -13,6 +13,7 @@
 #include "VAmigaTypes.h"
 #include "CoreError.h"
 #include "Snapshot.h"
+#include "utl/types/UUID.h"
 #include <array>
 #include <functional>
 #include <span>
@@ -222,21 +223,51 @@ public:
     /** @brief  Takes a snapshot
      *
      *  @param  compressor   The snapshot compression method
-     *  @param  delay              Optional delay in seconds
-     *  @param  repeat            if true, snapshots are taken continuously
      *
      *  @return A pointer to the created Snapshot object.
      *
      *  @note   The function transfers the ownership to the caller. It is
      *          his responsibility of the caller to free the object.
      */
-    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor, isize delay = 0, bool repeat = false);
+    std::unique_ptr<Snapshot> takeSnapshot(utl::Compressor compressor);
+
+    /** @brief  Saves snapshots into the linked capsule at a later time
+     *
+     *  @param  compressor   The snapshot compression method
+     *  @param  delay        Delay in seconds (1 to 65535)
+     *  @param  repeat       If true, snapshots are taken continuously
+     *
+     *  @note   Each snapshot is reported with a SNAPSHOT_TAKEN message, which
+     *          carries the exception if saving failed. A failure ends the
+     *          series. A snapshot that is due while no capsule is linked is
+     *          skipped (see linkCapsule).
+     */
+    void scheduleSnapshot(utl::Compressor compressor, isize delay, bool repeat = false);
+
+    /** @brief  Cancels scheduled snapshots
+     */
+    void cancelScheduledSnapshots();
 
     /** @brief  Loads a snapshot.
      *
      *  @param  snapshot    Reference to a snapshot
      */
     void loadSnapshot(const Snapshot &snapshot);
+
+    /** @brief  Links the machine to the capsule it belongs to
+     *
+     *  @param  capsule     The capsule
+     *
+     *  @note   The capsule must stay alive until it is unlinked or replaced
+     *          by another one. Scheduled snapshots are saved into it. The
+     *          RPC client (Silicium's Hub) is notified whenever it is
+     *          written, and may ask to restore one of its snapshots.
+     */
+    void linkCapsule(retro::vault::CapsuleFile &capsule);
+
+    /** @brief  Unlinks the capsule (see linkCapsule)
+     */
+    void unlinkCapsule();
 
     /** @brief  Loads a snapshot
      *
@@ -251,6 +282,16 @@ public:
      *  (SNAPSHOT_RESTORED). If the request failed, the message carries the exception.
      */
     void loadSnapshotAsync(const std::filesystem::path &path);
+
+    /** @brief  Loads a snapshot of the linked capsule asynchronously
+     *
+     *  @param  uuid    The snapshot's UUID in the capsule's manifest
+     *
+     *  Success and failure are both reported by the SNAPSHOT_RESTORED
+     *  message. The request fails if no capsule is linked or if the capsule
+     *  has no snapshot with this UUID.
+     */
+    void loadSnapshotAsync(const utl::UUID &uuid);
 
     /** @brief  Saves a snapshot to disk.
      *

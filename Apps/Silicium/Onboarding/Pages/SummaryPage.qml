@@ -27,7 +27,7 @@ Item {
         currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
         fileMode: FileDialog.SaveFile
 
-        defaultSuffix: "capsule"
+        defaultSuffix: "rcap"
 
         onAccepted: {
 
@@ -54,7 +54,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "Almost Done!"
-            description: "Name your virtual machine and click Save to create the machine as a .capsule file on disk."
+            description: "Name your virtual machine and click Save to create the machine as a .rcap file on disk."
         }
 
         VSpacer {}

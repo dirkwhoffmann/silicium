@@ -478,6 +478,11 @@ C64Controller::windowDidOpen()
     // one, so the failure must be caught here rather than left to propagate.
     try {
 
+        /* Link the capsule first. The core saves scheduled snapshots into it,
+         * tells the Hub whenever it is written, and serves the Hub's requests
+         * to restore one of its snapshots.
+         */
+        core().c64.linkCapsule(*capsule);
         core().c64.loadWorkspace(*capsule);
 
     } catch (const std::exception &e) {
@@ -516,7 +521,10 @@ C64Controller::windowDidClose()
 
     // Halt the emulator thread. The core itself is a static singleton (see
     // core()), so unlike OldC64Controller::windowDidClose() -- which deletes
-    // its per-VM core -- we stop it rather than destroy it.
+    // its per-VM core -- we stop it rather than destroy it. It must not hold
+    // on to the capsule this controller owns (unlinking fails only if the
+    // emulator thread is not running anyway).
+    try { core().c64.unlinkCapsule(); } catch (const std::exception &) { }
     core().halt();
 }
 
@@ -882,9 +890,8 @@ C64Controller::workspaceDidSave(std::exception_ptr exception)
         return;
     }
 
+    // The core has told the Hub already
     emit workspaceSaved();
-    notifyPersist();
-    notifyCapsuleChanged("workspace");
 }
 
 bool
@@ -930,13 +937,10 @@ C64Controller::snapshotDidSave(std::exception_ptr exception)
         return;
     }
 
+    // The core has told the Hub already
     if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
 
-        const auto uuid = QString::fromStdString(info->uuid.toString());
-
-        notifyPersist();
-        emit snapshotSaved(uuid);
-        notifyCapsuleChanged("snapshot", uuid);
+        emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
     }
 }
 
@@ -976,9 +980,9 @@ C64Controller::revertSnapshot()
         return;
     }
 
-    /* Hand off to the path the Hub drives when it asks for one snapshot by
-     * name: it resolves the UUID to a file, reports a missing one, and wraps
-     * the load itself. Nothing to add here but the choice of snapshot.
+    /* Hand off to the core, which also serves the Hub when it asks for one
+     * snapshot by name: it resolves the UUID to a file and reports a missing
+     * one. Nothing to add here but the choice of snapshot.
      */
     loadSnapshot(info->uuid);
 }
@@ -988,82 +992,6 @@ C64Controller::shrinkSnapshotStorage(int count)
 {
     // Drops the oldest entries first (see SnapshotPool::shrink)
     capsule->getManifest().snapshots.shrink(count);
-}
-
-void
-C64Controller::reportState(VMState state)
-{
-    setState(state);
-
-    // Report the new state to the Hub as a JSON-RPC notification (a request
-    // without an "id", so the Hub must not reply). The packet travels
-    // through the RPC server's stdio transport, i.e., it is written to
-    // stdout where the Hub picks it up. If the RPC server is not up (yet),
-    // the packet is dropped silently; the state is re-announced once the
-    // server connects (see Msg::SRV_STATE).
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" },
-        { "method", "vmState" },
-        { "params", VMStateEnum::key(state) }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-    // Never let a reporting hiccup escape: reportState() is called from the
-    // middle of the power-on sequence, and an exception thrown here would
-    // skip the rest of it (see didPowerOn).
-    try {
-
-        core().remoteManager.send(ServerType::RPC, packet.toStdString());
-
-    } catch (std::exception &exc) {
-
-        qCWarning(siLog).noquote() << "Failed to report state:" << exc.what();
-    }
-}
-
-void
-C64Controller::notifyCapsuleChanged(const QString &kind, const QString &uuid)
-{
-    // An object payload (like notifyFatalError's) rather than a bare string:
-    // for a snapshot save the Hub wants to know *which* snapshot appeared, so
-    // it can bring it on screen instead of only reloading the manifest.
-    QJsonObject params { { "kind", kind } };
-    if (!uuid.isEmpty()) params["uuid"] = uuid;
-
-    // Same fire-and-forget JSON-RPC notification pattern as reportState's
-    // "vmState" packet (no "id", so the Hub must not reply).
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" },
-        { "method", "capsuleChanged" },
-        { "params", params }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-    core().remoteManager.send(ServerType::RPC, packet.toStdString());
-}
-
-void
-C64Controller::notifyPersist()
-{
-    /* Tell the Hub the machine changed under it.
-     *
-     * Our own persist() has already written the manifest and the assets, so
-     * the tree on disk is complete. But when the Hub launched us it opened
-     * the same machine, and the manifest it holds is now older than the one
-     * we just wrote (see Manifest::generation) -- it has to reload before it
-     * describes the machine to anyone.
-     *
-     * Sent unconditionally: started standalone there is no Hub listening and
-     * the packet goes nowhere, which is exactly right -- nobody else is
-     * holding a stale view of this machine.
-     */
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" },
-        { "method", "persist" }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-    core().remoteManager.send(ServerType::RPC, packet.toStdString());
 }
 
 void
@@ -1094,15 +1022,14 @@ C64Controller::notifyFatalError(const QString &title, const QString &text)
 void
 C64Controller::didPowerOn()
 {
-    // Announcing the state to the Hub and refreshing the ROM info is
-    // bookkeeping. It used to share a try block with the run() call below, so
+    // Updating the state and refreshing the ROM info is bookkeeping. It used to share a try block with the run() call below, so
     // a throw from either of them skipped "release brakes" and left the
     // machine powered on but never started -- which looks exactly like "the
     // emulator doesn't power up", and silently so, because showFatalError has
     // no receiver anywhere in the app.
     try {
 
-        reportState(VMState::PAUSED);
+        setState(VMState::PAUSED);
         m_configController->queryRoms();
 
     } catch (const std::exception &e) {
@@ -1126,28 +1053,28 @@ void
 C64Controller::didPowerOff()
 {
     SleepGuard::allowSleep();
-    reportState(VMState::OFF);
+    setState(VMState::OFF);
 }
 
 void
 C64Controller::didRun()
 {
     if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep();
-    reportState(VMState::RUNNING);
+    setState(VMState::RUNNING);
 }
 
 void
 C64Controller::didPause()
 {
     SleepGuard::allowSleep();
-    reportState(VMState::PAUSED);
+    setState(VMState::PAUSED);
 }
 
 void
 C64Controller::didShutdown()
 {
     SleepGuard::allowSleep();
-    reportState(VMState::HALTED);
+    setState(VMState::HALTED);
 }
 
 void
@@ -1371,9 +1298,15 @@ C64Controller::process(const Message &msg, const string &attachment, std::except
             break;
         }
 
-        case Msg::SNAPSHOT_TAKEN:
+        case Msg::SNAPSHOT_TAKEN: {
+
+            break;
+        }
+
         case Msg::SNAPSHOT_RESTORED: {
 
+            // Snapshots are restored asynchronously (see loadSnapshot)
+            if (exception) showError("Failed to load snapshot.", errorText(exception));
             break;
         }
 
@@ -1398,13 +1331,8 @@ C64Controller::process(const Message &msg, const string &attachment, std::except
         case Msg::SRV_STATE: {
 
             // Refresh the statusbar's server indicator on any state change.
+            // (The core re-announces the VM state to a connecting client.)
             m_infoIsDirty = true;
-
-            // Re-announce the current state once a client connects. State
-            // changes that occurred before the RPC server came up (e.g.,
-            // the initial power-on sequence) were dropped, so the Hub
-            // would be out of sync otherwise.
-            if (SrvState(msg.value) == SrvState::CONNECTED) reportState(getState());
             break;
         }
 
@@ -1471,37 +1399,9 @@ C64Controller::rpcReceive(const string &payload)
             m_window->raise();
             m_window->requestActivate();
         }
-
-    } else if (method == "loadSnapshot") {
-
-        try {
-
-            loadSnapshot(utl::UUID::fromString(rpc["params"].toString().toStdString()));
-
-        } catch (const std::exception &e) {
-
-            // A malformed UUID in a packet must not take the app down
-            qCWarning(siLog).noquote() << "Invalid loadSnapshot request:" << e.what();
-        }
-
-    } else if (method == "capsuleChanged") {
-
-        /* The Hub rewrote our capsule (see HubController::notifyCapsuleChanged).
-         * Only the manifest is re-read: what the Hub changes is bookkeeping,
-         * and a full reload() would clear and refill the working folder this
-         * machine is running from. Files the manifest no longer mentions are
-         * swept by the next persist().
-         */
-        try {
-
-            capsule->readManifest();
-            qCDebug(siLog) << "Reloaded manifest:" << capsule->getManifest().numSnapshots() << "snapshot(s)";
-
-        } catch (const std::exception &e) {
-
-            qCWarning(siLog).noquote() << "Failed to re-read the capsule manifest:" << e.what();
-        }
     }
+
+    // loadSnapshot and capsuleChanged are handled by the core (see RpcServer)
 }
 
 void
@@ -1516,18 +1416,11 @@ C64Controller::rpcSend(const string &payload)
 void
 C64Controller::loadSnapshot(const utl::UUID &uuid)
 {
-    auto *info = capsule->getManifest().lookupSnapshot(uuid);
-
-    if (!info) {
-
-        showError("Failed to load snapshot.", "The requested snapshot could not be found.");
-        return;
-    }
-
+    // The core looks the snapshot up in the linked capsule. The outcome is
+    // reported with a SNAPSHOT_RESTORED message.
     try {
 
-        auto path = capsule->root() / CapsuleFile::snapshotDir / info->binary;
-        core().c64.loadSnapshot(path);
+        core().c64.loadSnapshotAsync(uuid);
 
     } catch (const std::exception &e) {
 

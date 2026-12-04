@@ -2836,13 +2836,41 @@ VAmiga::putAsync(const Command &cmd, const std::string &str)
 //
 
 std::unique_ptr<Snapshot>
-AmigaAPI::takeSnapshot(Compressor compressor, isize delay, bool repeat)
+AmigaAPI::takeSnapshot(Compressor compressor)
 {
     VAMIGA_PUBLIC
 
     std::unique_ptr<Snapshot> result;
-    emu->call([&]{ result = amiga->takeSnapshot(compressor, delay, repeat); });
+    emu->call([&]{ result = amiga->takeSnapshot(compressor); });
     return result;
+}
+
+void
+AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
+}
+
+void
+AmigaAPI::linkCapsule(retro::vault::CapsuleFile &capsule)
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->linkCapsule(capsule); });
+}
+
+void
+AmigaAPI::unlinkCapsule()
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->unlinkCapsule(); });
+}
+
+void
+AmigaAPI::cancelScheduledSnapshots()
+{
+    VAMIGA_PUBLIC
+    emu->call([&]{ amiga->cancelScheduledSnapshots(); });
 }
 
 void
@@ -2903,6 +2931,13 @@ AmigaAPI::loadSnapshotAsync(const fs::path &path)
 {
     VAMIGA_PUBLIC
     emu->callAsync([this, path]{ amiga->loadSnapshot(path); });
+}
+
+void
+AmigaAPI::loadSnapshotAsync(const utl::UUID &uuid)
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, uuid]{ amiga->loadSnapshot(uuid); });
 }
 
 void

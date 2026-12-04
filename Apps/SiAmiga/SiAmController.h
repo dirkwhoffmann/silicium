@@ -498,7 +498,7 @@ private:
     void reportConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
 
-    // Loads a specific snapshot from this VM's own capsule
+    // Loads a snapshot of this VM's own capsule (see SNAPSHOT_RESTORED)
     void loadSnapshot(const utl::UUID &uuid);
 
     // Called within the message receiver
@@ -510,20 +510,6 @@ private:
     QString m_infoMessage;
     void didShutdown();
     void didHdrAttach(i64 nr);
-
-private:
-
-    // Updates the VM state and reports it through the RPC server
-    void reportState(VMState state);
-
-    // Reports that the capsule was just written to disk through the RPC server
-    void notifyCapsuleChanged(const QString &kind, const QString &uuid = {});
-
-    /* Tells the Hub that we wrote to the machine it gave us, so it can
-     * refresh the manifest it holds. A no-op when nothing is listening,
-     * which is the standalone case -- see the definition.
-     */
-    void notifyPersist();
 
 public:
 

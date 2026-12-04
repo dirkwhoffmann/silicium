@@ -404,6 +404,11 @@ void
 SiAmController::windowDidOpen()
 {
     try {
+        /* Link the capsule first. The core saves scheduled snapshots into it,
+         * tells the Hub whenever it is written, and serves the Hub's requests
+         * to restore one of its snapshots.
+         */
+        core().amiga.linkCapsule(*capsule);
         core().amiga.loadWorkspace(*capsule);
     } catch (const std::exception &e) {
         showError("Failed to load workspace.", e.what());
@@ -437,7 +442,9 @@ SiAmController::windowDidClose()
     m_audio.stop();
 
     // The core is a static singleton (see core()), so halt it rather than
-    // destroy it.
+    // destroy it. It must not hold on to the capsule this controller owns
+    // (unlinking fails only if the emulator thread is not running anyway).
+    try { core().amiga.unlinkCapsule(); } catch (const std::exception &) { }
     core().halt();
 }
 
@@ -747,9 +754,8 @@ SiAmController::workspaceDidSave(std::exception_ptr exception)
         return;
     }
 
+    // The core has told the Hub already
     emit workspaceSaved();
-    notifyPersist();
-    notifyCapsuleChanged("workspace");
 }
 
 bool
@@ -795,13 +801,10 @@ SiAmController::snapshotDidSave(std::exception_ptr exception)
         return;
     }
 
+    // The core has told the Hub already
     if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
 
-        const auto uuid = QString::fromStdString(info->uuid.toString());
-
-        notifyPersist();
-        emit snapshotSaved(uuid);
-        notifyCapsuleChanged("snapshot", uuid);
+        emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
     }
 }
 
@@ -865,24 +868,9 @@ SiAmController::rpcReceive(const string &payload)
         preferences().reloadGroup(rpc["params"].toString());
     } else if (method == "raise") {
         if (m_window) { m_window->raise(); m_window->requestActivate(); }
-    } else if (method == "loadSnapshot") {
-        try {
-
-            loadSnapshot(utl::UUID::fromString(rpc["params"].toString().toStdString()));
-
-        } catch (const std::exception &e) {
-
-            // A malformed UUID in a packet must not take the app down
-            qCWarning(siLog).noquote() << "Invalid loadSnapshot request:" << e.what();
-        }
-    } else if (method == "capsuleChanged") {
-        try {
-            capsule->readManifest();
-            qCDebug(siLog) << "Reloaded manifest:" << capsule->getManifest().numSnapshots() << "snapshot(s)";
-        } catch (const std::exception &e) {
-            qCWarning(siLog).noquote() << "Failed to re-read the capsule manifest:" << e.what();
-        }
     }
+
+    // loadSnapshot and capsuleChanged are handled by the core (see RpcServer)
 }
 
 void
@@ -895,50 +883,13 @@ SiAmController::rpcSend(const string &payload)
 void
 SiAmController::loadSnapshot(const utl::UUID &uuid)
 {
-    auto *info = capsule->getManifest().lookupSnapshot(uuid);
-    if (!info) {
-        showError("Failed to load snapshot.", "The requested snapshot could not be found.");
-        return;
-    }
+    // The core looks the snapshot up in the linked capsule. The outcome is
+    // reported with a SNAPSHOT_RESTORED message.
     try {
-        auto path = capsule->root() / CapsuleFile::snapshotDir / info->binary;
-        core().amiga.loadSnapshot(path);
+        core().amiga.loadSnapshotAsync(uuid);
     } catch (const std::exception &e) {
         showError("Failed to load snapshot.", e.what());
     }
-}
-
-void
-SiAmController::reportState(VMState state)
-{
-    setState(state);
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" }, { "method", "vmState" }, { "params", VMStateEnum::key(state) }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-    try {
-        core().remoteManager.send(ServerType::RPC, packet.toStdString());
-    } catch (std::exception &exc) {
-        qCWarning(siLog).noquote() << "Failed to report state:" << exc.what();
-    }
-}
-
-void
-SiAmController::notifyCapsuleChanged(const QString &kind, const QString &uuid)
-{
-    QJsonObject params { { "kind", kind } };
-    if (!uuid.isEmpty()) params["uuid"] = uuid;
-    const QJsonObject rpc { { "jsonrpc", "2.0" }, { "method", "capsuleChanged" }, { "params", params } };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-    core().remoteManager.send(ServerType::RPC, packet.toStdString());
-}
-
-void
-SiAmController::notifyPersist()
-{
-    const QJsonObject rpc { { "jsonrpc", "2.0" }, { "method", "persist" } };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-    core().remoteManager.send(ServerType::RPC, packet.toStdString());
 }
 
 void
@@ -1204,7 +1155,7 @@ void
 SiAmController::didPowerOn()
 {
     try {
-        reportState(VMState::PAUSED);
+        setState(VMState::PAUSED);
         m_configController->queryRoms();
     } catch (const std::exception &e) {
         qCWarning(siLog).noquote() << "Power-on bookkeeping failed:" << e.what();
@@ -1222,7 +1173,7 @@ SiAmController::didPowerOff()
 {
     setInfoMessage("");
     SleepGuard::allowSleep();
-    reportState(VMState::OFF);
+    setState(VMState::OFF);
 }
 
 void
@@ -1239,21 +1190,21 @@ SiAmController::didRun()
 {
     setInfoMessage("");
     if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep();
-    reportState(VMState::RUNNING);
+    setState(VMState::RUNNING);
 }
 
 void
 SiAmController::didPause()
 {
     SleepGuard::allowSleep();
-    reportState(VMState::PAUSED);
+    setState(VMState::PAUSED);
 }
 
 void
 SiAmController::didShutdown()
 {
     SleepGuard::allowSleep();
-    reportState(VMState::HALTED);
+    setState(VMState::HALTED);
 }
 
 void
@@ -1284,6 +1235,12 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
         case Msg::SNAPSHOT_SAVED:
 
             snapshotDidSave(exception);
+            break;
+
+        case Msg::SNAPSHOT_RESTORED:
+
+            // Snapshots are restored asynchronously (see loadSnapshot)
+            if (exception) showError("Failed to load snapshot.", errorText(exception));
             break;
 
         case Msg::HIBERNATED:
@@ -1454,8 +1411,8 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
 
         case Msg::SRV_STATE:
 
+            // (The core re-announces the VM state to a connecting client.)
             m_infoIsDirty = true;
-            if (SrvState(msg.value) == SrvState::CONNECTED) reportState(getState());
             break;
 
         case Msg::SRV_RECEIVE:
