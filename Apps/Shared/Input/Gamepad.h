@@ -14,9 +14,7 @@
 #include "utl/common.h"
 #include <optional>
 
-// Ensure your enum is also visible to the Meta-Object system
 enum class GamepadType { None, Mouse, Joystick, Paddle };
-Q_ENUMS(GamepadType)
 
 struct Gamepad {
 
