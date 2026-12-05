@@ -133,8 +133,9 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 QString
 QuickStart::defaultFolder()
 {
-    auto documents = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
-    return QDir(documents).filePath("Silicium");
+    // The app's data folder (e.g., ~/Library/Application Support/dirkwhoffmann/Silicium)
+    auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return QDir(appData).filePath("Machines");
 }
 
 QString
