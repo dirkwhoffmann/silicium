@@ -10,15 +10,8 @@
 #include "OnboardingController.h"
 
 #include "Assets.h"
-#include "AppController.h"
 #include "Logger.h"
-#include "RVMFile.h"
-#include "RomManager.h"
-#include "utl/abilities/Hashable.h"
-#include "utl/io.h"
-#include <QDir>
-#include <QFile>
-#include <fstream>
+#include "MachineFactory.h"
 
 using utl::IOError;
 using retro::vault::Platform;
@@ -213,254 +206,23 @@ OnboardingController::create(const fs::path &path)
 {
     LogTask task("Creating new virtual machine...");
 
-    // Create the full file name of the RVM
-    fs::path rvmPath = utl::makeUniquePath(utl::ensureExtension(path, RVMFile::suffix));
-
     try {
 
-        // Create the RVM on disk
-        RVMFile rvm(RVMFile::Create, rvmPath);
+        bool amiga = m_platform != "c64";
 
-        // Update the manifest
-        auto &manifest    = rvm.getManifest();
-        manifest.name     = m_name.toStdString();
-        manifest.platform = m_platform == "c64" ? Platform::C64 : Platform::AMIGA;
+        auto rvmPath = MachineFactory::create(path, {
 
-        // Create the workspace
-        if (manifest.isAmiga()) {
-            createAmigaWorkspace(rvm);
-        } else {
-            createC64Workspace(rvm);
-        }
+            .platform = amiga ? Platform::AMIGA : Platform::C64,
+            .name     = m_name.toStdString(),
+            .model    = (amiga ? m_modelAmiga : m_modelC64).toStdString(),
+            .rom      = m_romAmiga.toStdString()
+        });
 
-        // Save changes
-        rvm.persist();
+        return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));
 
     } catch (const std::exception &e) {
 
         emit showError("Failed to create virtual machine.", e.what());
         return QUrl();
     }
-
-    return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));
-}
-
-void
-OnboardingController::createC64Workspace(RVMFile &rvm)
-{
-    createC64ConfigScript(rvm, prepareWorkspaceFolder(rvm) / "config.retrosh");
-}
-
-void
-OnboardingController::createAmigaWorkspace(RVMFile &rvm)
-{
-    const auto folder = prepareWorkspaceFolder(rvm);
-
-    /* The Roms are copied into the workspace rather than referenced where they
-     * happen to sit today: an RVM is meant to be self-contained, so that
-     * moving it to another machine (or emptying the Rom library) leaves a
-     * machine that still boots. 'rom.bin' and 'ext.bin' are the names
-     * Amiga::saveWorkspace() uses, so a later save overwrites these rather
-     * than leaving a second copy behind under a different name.
-     *
-     * Which Roms are bundled is decided in SiAmiga (see
-     * SiAmController::initialize(), which installs the same AROS pair) --
-     * keep the two in step.
-     */
-    if (m_romAmiga == "aros") {
-
-        // AROS replaces Kickstart in two parts, and is useless without both.
-        installBundledRom(CRC32_AROS_20260820, folder / "rom.bin");
-        installBundledRom(CRC32_AROS_20260820_EXT, folder / "ext.bin");
-
-    } else {
-
-        // DiagROM occupies the Kickstart socket on its own.
-        installBundledRom(CRC32_DIAG13, folder / "rom.bin");
-    }
-
-    createAmigaConfigScript(rvm, folder / "config.retrosh");
-}
-
-void
-OnboardingController::installBundledRom(u32 crc, const fs::path &dest)
-{
-    /* The Roms are embedded as Qt resources (see qt_add_resources(silicium,
-     * "assets_files") in Apps/CMakeLists.txt), which std::filesystem cannot
-     * read and RomManager therefore cannot scan -- the Hub has no Rom library
-     * of its own the way SiAmiga does. So the resource folder is walked here
-     * and the wanted Rom picked out by checksum rather than by file name: a
-     * renamed or re-dated asset then fails loudly instead of quietly
-     * installing the wrong Rom.
-     */
-    for (const auto &info : QDir(":/Roms").entryInfoList(QDir::Files)) {
-
-        QFile file(info.filePath());
-        if (!file.open(QIODevice::ReadOnly)) continue;
-
-        const QByteArray data = file.readAll();
-        const auto *addr = reinterpret_cast<const u8 *>(data.constData());
-
-        if (utl::Hashable::crc32(addr, isize(data.size())) != crc) continue;
-
-        std::ofstream os(dest, std::ios::binary);
-        if (!os) throw IOError(IOError::FILE_CANT_CREATE, dest);
-
-        os.write(data.constData(), std::streamsize(data.size()));
-        if (!os) throw IOError(IOError::FILE_CANT_CREATE, dest);
-
-        return;
-    }
-
-    throw IOError(IOError::FILE_NOT_FOUND, dest.filename());
-}
-
-fs::path
-OnboardingController::prepareWorkspaceFolder(RVMFile &rvm)
-{
-    /* The RVM was created moments ago and has nothing in it but a manifest,
-     * so the workspace folder has to be brought into being before the config
-     * script can be written into it.
-     */
-    const auto folder = rvm.root() / RVMFile::workspaceDir;
-
-    std::error_code ec;
-    fs::create_directories(folder, ec);
-    if (ec) throw IOError(IOError::DIR_CANT_CREATE, folder);
-
-    return folder;
-}
-
-void
-OnboardingController::createC64ConfigScript(RVMFile &rvm, const fs::path &scriptFile)
-{
-    std::ofstream os(scriptFile);
-    if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);
-
-    //
-    // Header
-    //
-
-    os << "# Created with Silicium " << AppController::version() << std::endl;
-    os << std::endl;
-
-    //
-    // Model
-    //
-
-    const std::unordered_map<string, string> table = {
-        { "early", "c64 init PAL_OLD" },
-        { "c64",   "c64 init PAL"     }
-    };
-
-    if (auto it = table.find(m_modelC64.toStdString()); it != table.end()) {
-        os << it->second << std::endl;
-    }
-
-    //
-    // ROMs
-    //
-
-    os << "mem load openroms" << std::endl;
-}
-
-void
-OnboardingController::createAmigaConfigScript(RVMFile &rvm, const fs::path &scriptFile)
-{
-    std::ofstream os(scriptFile);
-    if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);
-
-    //
-    // Header
-    //
-
-    os << "# Created with Silicium " << AppController::version() << std::endl;
-    os << std::endl;
-
-    //
-    // ROMs
-    //
-
-    os << "mem load rom rom.bin" << std::endl;
-    if (m_romAmiga == "aros") os << "mem load ext ext.bin" << std::endl;
-    os << std::endl;
-
-    //
-    // Chip revisions and memory
-    //
-
-    if (m_modelAmiga == "a500") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION OCS" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-        os << "mem set BUS_WIDTH 16" << std::endl;
-    }
-
-    if (m_modelAmiga == "a1000") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION OCS_OLD" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-        os << "mem set BUS_WIDTH 16" << std::endl;
-    }
-
-    if (m_modelAmiga == "a2000") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION ECS_1MB" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 8192" << std::endl;
-        os << "mem set BUS_WIDTH 16" << std::endl;
-    }
-
-    if (m_modelAmiga == "a500+") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION ECS_2MB" << std::endl;
-        os << "denise set REVISION ECS" << std::endl;
-        os << "mem set CHIP_RAM 1024" << std::endl;
-        os << "mem set SLOW_RAM 0" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-        os << "mem set BUS_WIDTH 16" << std::endl;
-    }
-
-    if (m_modelAmiga == "a1200") {
-
-        // 68EC020 is the fastest CPU the core models; there is no plain 68020.
-        os << "cpu set REVISION 68EC020" << std::endl;
-        os << "cpu set OVERCLOCKING 2" << std::endl;
-        os << "agnus set REVISION AGA" << std::endl;
-        os << "denise set REVISION AGA" << std::endl;
-        os << "mem set CHIP_RAM 2048" << std::endl;
-        os << "mem set SLOW_RAM 0" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-        os << "mem set BUS_WIDTH 32" << std::endl;
-    }
-
-    //
-    // CIAs
-    //
-
-    const char *todBug = m_modelAmiga == "a1200" ? "true" : "false";
-    os << "ciaa set TODBUG " << todBug << std::endl;
-    os << "ciab set TODBUG " << todBug << std::endl;
-
-    //
-    // Video format
-    //
-
-    os << "amiga set VIDEO_FORMAT PAL" << std::endl;
 }

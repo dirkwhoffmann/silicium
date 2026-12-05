@@ -19,6 +19,7 @@
 #include "Logger.h"
 #include "OnboardingController.h"
 #include "PrefController.h"
+#include "QuickStart.h"
 #include "Silicium.h"
 
 #include <QGuiApplication>
@@ -200,6 +201,7 @@ main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "Silicium", &Silicium::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "AppController", &AppController::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "HubController", &HubController::instance());
+    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "QuickStart", &QuickStart::instance());
     qmlRegisterSingletonInstance("Silicium.Preferences", 1, 0, "Preferences", &Preferences::instance());
 
     // Load the QML file

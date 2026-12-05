@@ -64,21 +64,6 @@ public:
     Q_INVOKABLE QUrl create(const QUrl &path);
     QUrl create(const utl::fs::path &path);
 
-  private:
-
-    void createC64Workspace(RVMFile &rvm);
-    void createAmigaWorkspace(RVMFile &rvm);
-
-    // Creates the workspace folder of a freshly made RVM and returns its path
-    static utl::fs::path prepareWorkspaceFolder(RVMFile &rvm);
-
-    /* Writes the bundled Rom with this checksum to 'dest'. Throws if no
-     * embedded Rom carries it.
-     */
-    static void installBundledRom(u32 crc, const utl::fs::path &dest);
-    void createC64ConfigScript(RVMFile &rvm, const utl::fs::path &scriptFile);
-    void createAmigaConfigScript(RVMFile &rvm, const utl::fs::path &scriptFile);
-
   public:
 
     explicit OnboardingController(QObject *parent = nullptr);

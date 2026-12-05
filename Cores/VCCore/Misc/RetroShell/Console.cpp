@@ -1874,6 +1874,26 @@ Console::initCommanderCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { cmd, "play" },
+        .chelp  = { "Presses the play key" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            datasette.pressPlay();
+        }
+    });
+
+    root.add({
+
+        .tokens = { cmd, "stop" },
+        .chelp  = { "Presses the stop key" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            datasette.pressStop();
+        }
+    });
+
+    root.add({
+
         .tokens = { cmd, "eject" },
         .chelp  = { "Eject the tape" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {

@@ -85,6 +85,11 @@ Rectangle {
         }
     }
 
+    // Turns dropped disks and programs into running machines
+    HubQuickStart {
+        anchors.fill: parent
+    }
+
     Component {
         id: splashComponent
         HubSplashScreen {
