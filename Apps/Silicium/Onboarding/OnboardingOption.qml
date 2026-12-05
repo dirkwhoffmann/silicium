@@ -12,6 +12,9 @@ RoundButton {
     radius: 8 // Style.borderRadius
     checkable: true
 
+    // The size of the label
+    property real labelSize: Style.large
+
     // Smooth transition between checked/unchecked states
     Behavior on opacity { NumberAnimation { duration: 200 } }
 
@@ -33,7 +36,7 @@ RoundButton {
         SuText {
             Layout.alignment: Qt.AlignHCenter
             text: root.text
-            font.pixelSize: Style.large
+            font.pixelSize: root.labelSize
             font.bold: root.checked
             // Use a distinct color for the active state
             color: root.checked ? Palette.primary : Palette.secondary
