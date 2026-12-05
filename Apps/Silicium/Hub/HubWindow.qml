@@ -101,6 +101,7 @@ SiWindow {
         preferencesWindow: preferences
         openRVMDialog: dialogs.openRVM
         cloneDialog: dialogs.clone
+        moveDialog: dialogs.move
     }
 
     //

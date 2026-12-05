@@ -17,7 +17,9 @@
 // #include <QGuiApplication>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QClipboard>
 #include <QDir>
+#include <QGuiApplication>
 #include <QFileInfo>
 #include <QProcess>
 
@@ -496,6 +498,79 @@ HubController::cloneVM(const QString &quuid, const QUrl &cloneUrl)
     }
 
     return QString::fromStdString(UUID().toString());
+}
+
+void
+HubController::moveVM(const QString &quuid, const QUrl &url)
+{
+    namespace fs = std::filesystem;
+
+    try {
+
+        auto uuid = UUID::fromString(quuid.toStdString());
+        auto *vm = library.lookupVirtualMachine(uuid);
+        if (!vm) return;
+
+        // Only proceed if the machine is idle
+        if (isOpen(uuid)) throw ImageError(ImageError::VM_RUNNING);
+
+        const auto source = vm->getSourcePath();
+        auto target = fs::path(url.toLocalFile().toStdString());
+        target.replace_extension(".rvm");
+
+        std::error_code ec;
+        if (fs::equivalent(source, target, ec)) return;
+        if (fs::exists(target)) {
+            throw std::runtime_error(target.filename().string() + " already exists in this folder.");
+        }
+
+        // Move the machine on disk. A plain rename fails across volumes, in
+        // which case the machine is copied and the original removed.
+        fs::rename(source, target, ec);
+        if (ec) {
+
+            fs::copy(source, target, fs::copy_options::recursive);
+            fs::remove_all(source);
+        }
+
+        // Re-add the machine from its new location (it keeps its UUID)
+        library.removeVirtualMachine(uuid);
+        library.addVirtualMachine(target);
+
+        // Update the sidebar
+        m_sidebarController.rebuild();
+        validateSelection();
+
+        // Persist the change
+        commitLibrary();
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to move virtual machine.", e.what());
+    }
+}
+
+QUrl
+HubController::folderOf(const QString &quuid) const
+{
+    auto uuid = UUID::fromString(quuid.toStdString());
+
+    if (auto *vm = library.lookupVirtualMachine(uuid)) {
+        return QUrl::fromLocalFile(QString::fromStdString(vm->getSourcePath().parent_path().string()));
+    }
+    return QUrl();
+}
+
+void
+HubController::copyPath(const QString &quuid)
+{
+    auto uuid = UUID::fromString(quuid.toStdString());
+
+    if (auto *vm = library.lookupVirtualMachine(uuid)) {
+
+        auto path = QString::fromStdString(vm->getSourcePath().string());
+        QGuiApplication::clipboard()->setText(QDir::toNativeSeparators(path));
+    }
 }
 
 void

@@ -13,6 +13,7 @@ Item {
     required property var preferencesWindow
     required property var openRVMDialog
     required property var cloneDialog
+    required property var moveDialog
 
     property alias preferences: preferencesAction
     property alias open: openAction
@@ -23,6 +24,7 @@ Item {
     property alias info: infoAction
     property alias logger: loggerAction
     property alias clone: cloneAction
+    property alias move: moveAction
     property alias rename: renameAction
 
     Action {
@@ -128,6 +130,23 @@ Item {
             console.log("HubWindow: cloneAction")
             cloneDialog.uuid = uuid
             cloneDialog.open()
+        }
+    }
+
+    Action {
+
+        id: moveAction
+        text: "Move Virtual Machine"
+
+        property string uuid: ""
+        property string name: ""
+        property url folder
+
+        onTriggered: {
+            moveDialog.uuid = uuid
+            moveDialog.currentFolder = folder
+            moveDialog.selectedFile = folder + "/" + name + ".rvm"
+            moveDialog.open()
         }
     }
 

@@ -122,6 +122,32 @@ ItemDelegate {
 
     Action {
 
+        id: moveAction
+        icon.name: "drive_file_move"
+        text: "Move..."
+        enabled: !readOnly
+
+        onTriggered: {
+
+            root.actions.move.uuid = uuid
+            root.actions.move.name = title
+            root.actions.move.folder = HubController.folderOf(uuid)
+            root.actions.move.trigger()
+        }
+    }
+
+    Action {
+
+        id: copyPathAction
+        icon.name: "content_paste"
+        text: "Copy Path"
+        enabled: !readOnly
+
+        onTriggered: HubController.copyPath(uuid)
+    }
+
+    Action {
+
         id: onboardingAction
         text: "Create Virtual Machine"
         icon.name: "add_circle"
@@ -152,6 +178,16 @@ ItemDelegate {
         SuMenuItem {
             visible: isVM
             action: cloneAction
+        }
+
+        SuMenuItem {
+            visible: isVM && !readOnly
+            action: moveAction
+        }
+
+        SuMenuItem {
+            visible: isVM && !readOnly
+            action: copyPathAction
         }
 
         SuMenuItem {

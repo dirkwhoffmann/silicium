@@ -14,6 +14,7 @@ Item {
     // property alias error: errorDialog
     property alias openRVM: openRVMDialog
     property alias clone: cloneDialog
+    property alias move: moveDialog
     property alias close: closeDialog
 
     SuUserDialog {
@@ -61,6 +62,21 @@ Item {
             console.log("User selected file: " + selectedFile, " UUID: ", uuid)
             hc.cloneVM(uuid, selectedFile)
         }
+    }
+
+    FileDialog {
+
+        id: moveDialog
+
+        property string uuid: ""
+
+        title: "Move To"
+        fileMode: FileDialog.SaveFile
+
+        nameFilters: ["Virtual Machines (*.rvm)"]
+        defaultSuffix: "rvm"
+
+        onAccepted: hc.moveVM(uuid, selectedFile)
     }
 
     SuUserDialog {

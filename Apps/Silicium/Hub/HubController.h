@@ -196,6 +196,15 @@ class HubController : public Controller {
     // Duplicates the virtual machine before adding
     Q_INVOKABLE QString cloneVM(const QString &quuid, const QUrl &cloneUrl);
 
+    // Moves a virtual machine to another location on disk
+    Q_INVOKABLE void moveVM(const QString &quuid, const QUrl &url);
+
+    // Returns the folder a virtual machine is stored in
+    Q_INVOKABLE QUrl folderOf(const QString &quuid) const;
+
+    // Copies the location of a virtual machine to the clipboard
+    Q_INVOKABLE void copyPath(const QString &quuid);
+
     // Renames a virtual machine or a snapshot
     Q_INVOKABLE void renameVM(const QString &quuid, const QString &name);
 
