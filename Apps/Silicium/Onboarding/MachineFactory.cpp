@@ -22,6 +22,7 @@
 #include <QDir>
 #include <QFile>
 #include <fstream>
+#include <map>
 #include <sstream>
 #include <unordered_map>
 
@@ -236,77 +237,27 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
 void
 MachineFactory::writeAmigaModel(std::ostream &os, const Spec &spec)
 {
-    const auto &model = spec.model;
+    /* The models are the core's model presets, which are the ones vAmiga
+     * offers in its settings. A preset configures the whole hardware (CPU,
+     * chipset, CIAs, RTC, motherboard, memory, drives) and selects PAL.
+     */
+    static const std::map<std::string, const char *> presets = {
 
-    if (model == "a500") {
+        { "a500",  "A500"  },
+        { "a1000", "A1000" },
+        { "a2000", "A2000" },
+        { "a500+", "A500P" },
+        { "a600",  "A600"  },
+        { "a1200", "A1200" },
+        { "a3000", "A3000" },
+        { "a4000", "A4000" }
+    };
 
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION OCS" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-    }
+    auto it = presets.find(spec.model);
+    if (it == presets.end()) throw std::runtime_error("Unknown Amiga model: " + spec.model);
 
-    if (model == "a1000") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION OCS_OLD" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-    }
-
-    if (model == "a2000") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION ECS_1MB" << std::endl;
-        os << "denise set REVISION OCS" << std::endl;
-        os << "mem set CHIP_RAM 512" << std::endl;
-        os << "mem set SLOW_RAM 512" << std::endl;
-        os << "mem set FAST_RAM 8192" << std::endl;
-    }
-
-    if (model == "a500+") {
-
-        os << "cpu set REVISION 68000" << std::endl;
-        os << "cpu set OVERCLOCKING 0" << std::endl;
-        os << "agnus set REVISION ECS_2MB" << std::endl;
-        os << "denise set REVISION ECS" << std::endl;
-        os << "mem set CHIP_RAM 1024" << std::endl;
-        os << "mem set SLOW_RAM 0" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-    }
-
-    if (model == "a1200") {
-
-        // 68EC020 is the fastest CPU the core models; there is no plain 68020.
-        os << "cpu set REVISION 68EC020" << std::endl;
-        os << "cpu set OVERCLOCKING 2" << std::endl;
-        os << "agnus set REVISION AGA" << std::endl;
-        os << "denise set REVISION AGA" << std::endl;
-        os << "mem set CHIP_RAM 2048" << std::endl;
-        os << "mem set SLOW_RAM 0" << std::endl;
-        os << "mem set FAST_RAM 0" << std::endl;
-    }
-
-    //
-    // CIAs
-    //
-
-    const char *todBug = model == "a1200" ? "true" : "false";
-    os << "ciaa set TODBUG " << todBug << std::endl;
-    os << "ciab set TODBUG " << todBug << std::endl;
-
-    //
-    // Video format
-    //
-
-    os << "amiga set VIDEO_FORMAT PAL" << std::endl;
+    os << "amiga init " << it->second << std::endl;
+    os << std::endl;
 }
 
 void

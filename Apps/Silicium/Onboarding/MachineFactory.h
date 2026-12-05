@@ -45,7 +45,7 @@ public:
         Platform platform = Platform::C64;
         std::string name = "Untitled";
 
-        // Amiga: a500, a1000, a2000, a500+, a1200. C64: early, c64, c64ii.
+        // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000. C64: early, c64, c64ii.
         std::string model;
 
         // Amiga only: aros, diagrom. The C64 always gets the Open ROMs.

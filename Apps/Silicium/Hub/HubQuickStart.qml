@@ -171,13 +171,16 @@ Item {
     property int scrollDir: 0
     property var scrollTiles: null
 
-    // The models offered by the onboarding pages
+    // The models offered by the onboarding pages (vAmiga's model presets)
     readonly property var amigaModels: [
         { platform: "amiga", model: "a500",  text: "Amiga 500"  },
         { platform: "amiga", model: "a1000", text: "Amiga 1000" },
         { platform: "amiga", model: "a2000", text: "Amiga 2000" },
         { platform: "amiga", model: "a500+", text: "Amiga 500+" },
-        { platform: "amiga", model: "a1200", text: "Amiga 1200" }
+        { platform: "amiga", model: "a600",  text: "Amiga 600"  },
+        { platform: "amiga", model: "a1200", text: "Amiga 1200" },
+        { platform: "amiga", model: "a3000", text: "Amiga 3000" },
+        { platform: "amiga", model: "a4000", text: "Amiga 4000" }
     ]
 
     readonly property var c64Models: [

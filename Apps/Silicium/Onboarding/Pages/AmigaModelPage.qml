@@ -32,50 +32,43 @@ Item {
 
         VSpacer {}
 
-        RowLayout {
+        // The model presets vAmiga offers in its settings
+        GridLayout {
+
+            id: grid
+
+            // Tiles shrink if the page is too narrow for four of them
+            readonly property real tileSize: Math.min(136, (root.width - 40 - 3 * columnSpacing) / 4)
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: 20
+            columns: 4
+            columnSpacing: 20
+            rowSpacing: 20
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AmigaMonitor)
-                text: "Amiga 500"
-                checked: controller.modelAmiga == "a500"
-                onClicked: controller.modelAmiga = "a500"
-            }
+            Repeater {
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AmigaMonitor)
-                text: "Amiga 1000"
-                checked: controller.modelAmiga == "a1000"
-                onClicked: controller.modelAmiga = "a1000"
-            }
+                model: [
+                    { model: "a500",  text: "Amiga 500"  },
+                    { model: "a1000", text: "Amiga 1000" },
+                    { model: "a2000", text: "Amiga 2000" },
+                    { model: "a500+", text: "Amiga 500+" },
+                    { model: "a600",  text: "Amiga 600"  },
+                    { model: "a1200", text: "Amiga 1200" },
+                    { model: "a3000", text: "Amiga 3000" },
+                    { model: "a4000", text: "Amiga 4000" }
+                ]
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AmigaMonitor)
-                text: "Amiga 2000"
-                checked: controller.modelAmiga == "a2000"
-                onClicked: controller.modelAmiga = "a2000"
-            }
-        }
+                delegate: OnboardingOption {
 
-        RowLayout {
+                    required property var modelData
 
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 20
-
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AmigaMonitor)
-                text: "Amiga 500+"
-                checked: controller.modelAmiga == "a500+"
-                onClicked: controller.modelAmiga = "a500+"
-            }
-
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AmigaMonitor)
-                text: "Amiga 1200"
-                checked: controller.modelAmiga == "a1200"
-                onClicked: controller.modelAmiga = "a1200"
+                    Layout.preferredWidth: grid.tileSize
+                    Layout.preferredHeight: grid.tileSize
+                    icon.source: Assets.iconUrl(Assets.AmigaMonitor)
+                    text: modelData.text
+                    checked: controller.modelAmiga == modelData.model
+                    onClicked: controller.modelAmiga = modelData.model
+                }
             }
         }
 
