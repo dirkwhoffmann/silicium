@@ -99,7 +99,7 @@ SiWindow {
         sc: HubController.sidebarController
         oc: oc
         preferencesWindow: preferences
-        openCapsuleDialog: dialogs.openCapsule
+        openRVMDialog: dialogs.openRVM
         cloneDialog: dialogs.clone
     }
 

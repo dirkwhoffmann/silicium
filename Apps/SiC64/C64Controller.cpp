@@ -170,28 +170,28 @@ C64Controller::installOpenRomFiles(const QString &dir)
 bool
 C64Controller::getReadOnly() const
 {
-    return capsule ? capsule->isReadOnly() : false;
+    return rvm ? rvm->isReadOnly() : false;
 }
 
 QString
 C64Controller::getUUID() const
 {
-    return capsule ? QString::fromStdString(capsule->getManifest().uuid.toString()) : "";
+    return rvm ? QString::fromStdString(rvm->getManifest().uuid.toString()) : "";
 }
 
 QString
 C64Controller::getName() const
 {
-    return capsule ? QString::fromStdString(capsule->getManifest().name) : "";
+    return rvm ? QString::fromStdString(rvm->getManifest().name) : "";
 }
 
 bool
 C64Controller::parseArguments(const QCoreApplication &app)
 {
-    /* SiC64 [options] [capsule]
+    /* SiC64 [options] [RVM]
      *
      * Positional arguments:
-     *   capsule            Capsule to load.
+     *   RVM            RVM to load.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -212,7 +212,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiC64 - Commodore 64 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("capsule", "The capsule to load.");
+    parser.addPositionalArgument("machine", "The virtual machine (.rvm) to load.");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -248,7 +248,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
     const QStringList positionalArgs = parser.positionalArguments();
-    const QString capsulePath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
+    const QString rvmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
 
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
@@ -256,23 +256,23 @@ C64Controller::parseArguments(const QCoreApplication &app)
         execCommands.push_back(command.toStdString());
     }
 
-    printf("Capsule: %s\n", capsulePath.toStdString().c_str());
+    printf("RVM: %s\n", rvmPath.toStdString().c_str());
 
-    if (capsulePath.isEmpty()) {
-        errorMessage = "No capsule specified";
+    if (rvmPath.isEmpty()) {
+        errorMessage = "No virtual machine specified";
         qCWarning(siLog).noquote() << errorMessage;
         return false;
     }
 
     try {
 
-        capsule = make_unique<CapsuleFile>(capsulePath.toStdString());
+        rvm = make_unique<RVMFile>(rvmPath.toStdString());
         return true;
 
     } catch (std::exception &e) {
 
         errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open capsule:" << errorMessage;
+        qCWarning(siLog).noquote() << "Failed to open RVM:" << errorMessage;
         return false;
     }
 }
@@ -473,17 +473,17 @@ C64Controller::windowDidOpen()
     // Power on the emulator
     core().c64.installOpenRoms();
 
-    // A corrupted capsule can throw here. This runs inside a Qt signal handler
+    // A corrupted RVM can throw here. This runs inside a Qt signal handler
     // (see attachWindow()), and Qt does not tolerate an exception escaping
     // one, so the failure must be caught here rather than left to propagate.
     try {
 
-        /* Link the capsule first. The core saves scheduled snapshots into it,
+        /* Link the RVM first. The core saves scheduled snapshots into it,
          * tells the Hub whenever it is written, and serves the Hub's requests
          * to restore one of its snapshots.
          */
-        core().c64.linkCapsule(*capsule);
-        core().c64.loadWorkspace(*capsule);
+        core().c64.linkRVM(*rvm);
+        core().c64.loadWorkspace(*rvm);
 
     } catch (const std::exception &e) {
 
@@ -522,9 +522,9 @@ C64Controller::windowDidClose()
     // Halt the emulator thread. The core itself is a static singleton (see
     // core()), so unlike OldC64Controller::windowDidClose() -- which deletes
     // its per-VM core -- we stop it rather than destroy it. It must not hold
-    // on to the capsule this controller owns (unlinking fails only if the
+    // on to the RVM this controller owns (unlinking fails only if the
     // emulator thread is not running anyway).
-    try { core().c64.unlinkCapsule(); } catch (const std::exception &) { }
+    try { core().c64.unlinkRVM(); } catch (const std::exception &) { }
     core().halt();
 }
 
@@ -789,7 +789,7 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         m_savingSnapshot = hibernateSnapshot;
         emit busyChanged();
 
-        core().c64.hibernateAsync(*capsule, hibernateSnapshot, hibernateWorkspace);
+        core().c64.hibernateAsync(*rvm, hibernateSnapshot, hibernateWorkspace);
 
     } catch (const std::exception &e) {
 
@@ -820,7 +820,7 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
 bool
 C64Controller::isSnapshotStorageFull() const
 {
-    return capsule && capsule->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
+    return rvm && rvm->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 bool
@@ -838,7 +838,7 @@ C64Controller::makeRoomForSnapshot(bool autoDelete)
      */
     const int limit = preferences().getMaxSnapshots();
 
-    if (capsule->getManifest().numSnapshots() < limit) return true;
+    if (rvm->getManifest().numSnapshots() < limit) return true;
 
     if (!autoDelete) {
 
@@ -861,7 +861,7 @@ C64Controller::saveWorkspaceAsync()
         emit busyChanged();
 
         // The core replaces the workspace and updates the manifest itself
-        core().c64.saveWorkspaceAsync(*capsule);
+        core().c64.saveWorkspaceAsync(*rvm);
         return true;
 
     } catch (const std::exception &e) {
@@ -908,7 +908,7 @@ C64Controller::saveSnapshotAsync()
         emit busyChanged();
 
         // The core adds the snapshot to the manifest itself
-        core().c64.saveSnapshotAsync(*capsule, Compressor::LZ4);
+        core().c64.saveSnapshotAsync(*rvm, Compressor::LZ4);
         return true;
 
     } catch (const std::exception &e) {
@@ -938,7 +938,7 @@ C64Controller::snapshotDidSave(std::exception_ptr exception)
     }
 
     // The core has told the Hub already
-    if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
+    if (auto *info = rvm->getManifest().lookupLatestSnapshot()) {
 
         emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
     }
@@ -949,7 +949,7 @@ C64Controller::browseSnapshots()
 {
     try {
 
-        const auto folder = capsule->root() / CapsuleFile::snapshotDir;
+        const auto folder = rvm->root() / RVMFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -972,7 +972,7 @@ C64Controller::revertSnapshot()
      * whichever is more recent. Reverting means going back to the last state
      * that was captured, not the last one the user captured by hand.
      */
-    auto *info = capsule->getManifest().lookupLatestSnapshot();
+    auto *info = rvm->getManifest().lookupLatestSnapshot();
 
     if (!info) {
 
@@ -991,7 +991,7 @@ void
 C64Controller::shrinkSnapshotStorage(int count)
 {
     // Drops the oldest entries first (see SnapshotPool::shrink)
-    capsule->getManifest().snapshots.shrink(count);
+    rvm->getManifest().snapshots.shrink(count);
 }
 
 void
@@ -1401,7 +1401,7 @@ C64Controller::rpcReceive(const string &payload)
         }
     }
 
-    // loadSnapshot and capsuleChanged are handled by the core (see RpcServer)
+    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
 }
 
 void
@@ -1416,7 +1416,7 @@ C64Controller::rpcSend(const string &payload)
 void
 C64Controller::loadSnapshot(const utl::UUID &uuid)
 {
-    // The core looks the snapshot up in the linked capsule. The outcome is
+    // The core looks the snapshot up in the linked RVM. The outcome is
     // reported with a SNAPSHOT_RESTORED message.
     try {
 

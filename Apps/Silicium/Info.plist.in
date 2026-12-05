@@ -60,7 +60,7 @@
 	  type as a package, and Launch Services only learns the type from a
 	  registered app. So this takes effect once Silicium has been registered
 	  (installed in /Applications, or passed to lsregister by hand), and on a
-	  Mac without Silicium a capsule stays an ordinary folder.
+	  Mac without Silicium an RVM stays an ordinary folder.
 
 	  Only Silicium declares these. SiC64 and SiAmiga never open a machine
 	  through Finder -- the Hub spawns them with a path on the command line,
@@ -71,9 +71,9 @@
 	<array>
 		<dict>
 			<key>UTTypeIdentifier</key>
-			<string>${SI_BUNDLE_PREFIX}.capsule</string>
+			<string>${SI_BUNDLE_PREFIX}.rvm</string>
 			<key>UTTypeDescription</key>
-			<string>Retro Capsule</string>
+			<string>Retro Virtual Machine</string>
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>com.apple.package</string>
@@ -82,7 +82,7 @@
 			<dict>
 				<key>public.filename-extension</key>
 				<array>
-					<string>rcap</string>
+					<string>rvm</string>
 				</array>
 			</dict>
 		</dict>
@@ -92,14 +92,14 @@
 	<array>
 		<dict>
 			<key>CFBundleTypeName</key>
-			<string>Retro Capsule</string>
+			<string>Retro Virtual Machine</string>
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>LSHandlerRank</key>
 			<string>Owner</string>
 			<key>LSItemContentTypes</key>
 			<array>
-				<string>${SI_BUNDLE_PREFIX}.capsule</string>
+				<string>${SI_BUNDLE_PREFIX}.rvm</string>
 			</array>
 		</dict>
 	</array>

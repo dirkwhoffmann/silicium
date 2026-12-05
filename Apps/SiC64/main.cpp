@@ -83,7 +83,7 @@ main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "C64Controller", &C64Controller::instance());
     qmlRegisterSingletonInstance("Silicium.Preferences", 1, 0, "Preferences", &Preferences::instance());
 
-    // Parse the command line and open the capsule it names
+    // Parse the command line and open the RVM it names
     bool ok = C64Controller::instance().parseArguments(app);
 
     // Choose between the native and the custom menu bar (see parseArguments)
@@ -111,7 +111,7 @@ main(int argc, char *argv[])
      *
      * Without this the app segfaults on quit whenever nothing else halted
      * the core first, which is the case when it opens the About dialog
-     * instead of a machine window (no capsule, or one that failed to load) --
+     * instead of a machine window (no RVM, or one that failed to load) --
      * that path never calls attachWindow(), so windowDidClose() never runs.
      */
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] {
@@ -120,7 +120,7 @@ main(int argc, char *argv[])
         C64Controller::core().halt();
     });
 
-    // Load the main window, or an alert window if the capsule couldn't be opened
+    // Load the main window, or an alert window if the RVM couldn't be opened
     const QUrl url(ok
         ? QStringLiteral("qrc:/qt/qml/sic64UI/SiC64/SiC64Window.qml")
         : QStringLiteral("qrc:/qt/qml/sic64UI/Shared/QML/Dialogs/SiAbout.qml"));

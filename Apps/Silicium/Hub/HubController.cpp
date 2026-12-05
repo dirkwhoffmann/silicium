@@ -118,7 +118,7 @@ HubController::setupShowcases()
     // Register all showcases
     for (const auto &entry : std::filesystem::directory_iterator(m_showcases)) {
 
-        if (entry.is_directory() && entry.path().extension() == CapsuleFile::suffix) {
+        if (entry.is_directory() && entry.path().extension() == RVMFile::suffix) {
 
             /* The showcases are unpacked from Qt resources, which carry no
              * extended attributes, so the package flag has to be reapplied
@@ -220,7 +220,7 @@ HubController::stop()
      *
      * Unconditional, unlike when a machine could be ZIP-backed: releasing one
      * then deleted the temp tree it had been unpacked into, which a running
-     * emulator might still be working on. A capsule is now the folder itself, so
+     * emulator might still be working on. An RVM is now the folder itself, so
      * this drops in-memory state and touches nothing on disk.
      */
     library.clear();
@@ -332,8 +332,8 @@ HubController::select(UUID uuid)
 
         m_vUUID = m.uuid;
 
-        m_vInfo["capsule"]       = toUrl(vm->getSourcePath());
-        m_vInfo["capsulepath"]   = toPath(vm->getSourcePath());
+        m_vInfo["rvm"]       = toUrl(vm->getSourcePath());
+        m_vInfo["rvmpath"]   = toPath(vm->getSourcePath());
         m_vInfo["version"]       = QString::fromStdString(m.version);
         m_vInfo["uuid"]          = QString::fromStdString(m.uuid.toString());
         m_vInfo["platform"]      = QString::fromUtf8(PlatformEnum::key(m.platform));
@@ -367,7 +367,7 @@ HubController::select(UUID uuid)
 
         m_vInfo["meta"] = metaList;
 
-        if (const auto screenshot = vm->root() / CapsuleFile::workspaceDir / m.screenshot;
+        if (const auto screenshot = vm->root() / RVMFile::workspaceDir / m.screenshot;
             !m.screenshot.empty() && std::filesystem::exists(screenshot)) {
 
             m_vInfo["screenshot"] = QString::fromStdString(m.screenshot.string());
@@ -397,7 +397,7 @@ HubController::select(UUID uuid)
             m_sInfo["created"]       = QDateTime::fromSecsSinceEpoch(snap->created).toString(dateString);
             m_sInfo["modified"]      = QDateTime::fromSecsSinceEpoch(snap->modified).toString(dateString);
 
-            if (const auto screenshot = vm->root() / CapsuleFile::snapshotDir / snap->screenshot;
+            if (const auto screenshot = vm->root() / RVMFile::snapshotDir / snap->screenshot;
                 !snap->screenshot.empty() && std::filesystem::exists(screenshot)) {
 
                 m_sInfo["screenshot"]    = QString::fromStdString(snap->screenshot.string());
@@ -550,7 +550,7 @@ HubController::renameVM(const QString &quuid, const QString &qname)
             commitLibrary();
 
             // Inform the running emulator
-            notifyCapsuleChanged(vm->getManifest().uuid);
+            notifyRVMChanged(vm->getManifest().uuid);
         }
 
     } catch (std::exception &e) {
@@ -574,7 +574,7 @@ HubController::removeVM(const QString &quuid)
                 // Remove snapshot
                 auto vUUID = vm->getManifest().uuid;
                 success = vm->deleteSnapshot(uuid);
-                if (success) notifyCapsuleChanged(vUUID);
+                if (success) notifyRVMChanged(vUUID);
 
             } else {
 
@@ -713,13 +713,13 @@ HubController::launch(UUID vUUID, UUID sUUID)
         auto &manifest = vm->getManifest();
         const QString exePath = emulatorExecutable(manifest.platform);
 
-        const QString capsulePath = QString::fromStdString(vm->root().string());
+        const QString rvmPath = QString::fromStdString(vm->root().string());
 
         // Create a new process
         auto *process = createProcess(vUUID, sUUID);
 
         // Assemble arguments and launch the process
-        const QStringList argv = buildArguments(capsulePath, manifest, sUUID);
+        const QStringList argv = buildArguments(rvmPath, manifest, sUUID);
         qCDebug(siLog) << "Executing" << exePath << argv;
         process->start(exePath, argv);
 
@@ -822,11 +822,11 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
 }
 
 QStringList
-HubController::buildArguments(const QString &capsulePath, const Manifest &manifest, UUID sUUID)
+HubController::buildArguments(const QString &rvmPath, const Manifest &manifest, UUID sUUID)
 {
     QStringList argv;
 
-    argv << capsulePath;
+    argv << rvmPath;
 
     // Parameters from the preferences (Advanced settings)
     argv << QProcess::splitCommand(emulatorParameters(manifest.platform));
@@ -848,7 +848,7 @@ HubController::buildArguments(const QString &capsulePath, const Manifest &manife
     } else if (!manifest.startup.empty()) {
 
         auto startup = manifest.startup;
-        // auto startup = vm->getCapsule().root() / manifest.startup;
+        // auto startup = vm->getRVM().root() / manifest.startup;
 
         argv << "--exec"
              << QString("source \"%1\"").arg(QString::fromStdString(startup.string()));
@@ -912,10 +912,10 @@ HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject
         return;
     }
 
-    if (method == "capsuleChanged") {
+    if (method == "rvmChanged") {
 
         // Set only for a snapshot save, and names the snapshot that appeared
-        // (see C64Controller::notifyCapsuleChanged).
+        // (see C64Controller::notifyRVMChanged).
         const QJsonObject params = rpc["params"].toObject();
         const QString kind = params["kind"].toString();
 
@@ -932,14 +932,14 @@ HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject
 
         } catch (const std::exception &e) {
 
-            qCWarning(siLog).noquote() << "Malformed snapshot uuid in capsuleChanged packet:" << e.what();
+            qCWarning(siLog).noquote() << "Malformed snapshot uuid in rvmChanged packet:" << e.what();
         }
 
         for (auto &proc : m_processes) {
 
             if (proc.process != process) continue;
 
-            // The capsule was rewritten on disk by the emulator instance that
+            // The RVM was rewritten on disk by the emulator instance that
             // owns it (workspace or snapshot save). Our in-memory manifest
             // for that machine is now stale -- re-read it and, if it's the
             // one currently on screen, refresh the detail view too.
@@ -1044,9 +1044,9 @@ HubController::sendRpc(QProcess *process, const QString &method, const QJsonValu
 }
 
 void
-HubController::notifyCapsuleChanged(UUID vUUID)
+HubController::notifyRVMChanged(UUID vUUID)
 {
-    /* The Hub and a running emulator instance each hold their own CapsuleFile for the
+    /* The Hub and a running emulator instance each hold their own RVMFile for the
      * same file on disk. Whenever the Hub writes -- a rename, a deleted
      * snapshot -- the instance's copy silently goes stale, and it keeps making
      * decisions from the manifest it read at startup: counting a snapshot the
@@ -1054,13 +1054,13 @@ HubController::notifyCapsuleChanged(UUID vUUID)
      * that is no longer full.
      *
      * This is the mirror image of the notification the emulator sends the other
-     * way after it writes (see C64Controller::notifyCapsuleChanged), and it
+     * way after it writes (see C64Controller::notifyRVMChanged), and it
      * carries no params for the same reason that one carries a kind: there is
      * nothing to reveal or select here, the receiver simply re-reads.
      */
     for (auto &proc : m_processes) {
 
-        if (proc.vUUID == vUUID) sendRpc(proc.process, "capsuleChanged");
+        if (proc.vUUID == vUUID) sendRpc(proc.process, "rvmChanged");
     }
 }
 

@@ -153,7 +153,7 @@ main(int argc, char *argv[])
 
     /* Machines named on the command line are opened as soon as the hub is up,
      * exactly as if Finder had handed them over. The hub then launches SiC64
-     * or SiAmiga, depending on the platform recorded in the capsule.
+     * or SiAmiga, depending on the platform recorded in the RVM.
      */
     for (const auto &arg : QCoreApplication::arguments().mid(1)) {
 

@@ -162,13 +162,13 @@ VirtualMachine *
 VirtualMachineLibrary::cloneVirtualMachine(const std::filesystem::path &path, const std::filesystem::path &clonePath)
 {
     // Create a clone on disk
-    CapsuleFile capsule(CapsuleFile::Clone, path, clonePath);
+    RVMFile rvm(RVMFile::Clone, path, clonePath);
 
-    /* Add the clone under the name it was actually written to. CapsuleFile makes
+    /* Add the clone under the name it was actually written to. RVMFile makes
      * the suffix match the storage format, so the path it ended up with is not
      * necessarily the one we asked for.
      */
-    return addVirtualMachine(capsule.getSourcePath());
+    return addVirtualMachine(rvm.getSourcePath());
 }
 
 VirtualMachine *

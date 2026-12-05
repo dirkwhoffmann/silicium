@@ -10,16 +10,16 @@
 #pragma once
 
 #include "SiObject.h"
-#include "CapsuleFile.h"
+#include "RVMFile.h"
 
-using retro::vault::CapsuleFile;
+using retro::vault::RVMFile;
 using retro::vault::Manifest;
 using retro::vault::SnapshotInfo;
 
 class VirtualMachine : public SiObject {
 
-    // The associated capsule
-    std::unique_ptr<CapsuleFile> capsule;
+    // The associated RVM
+    std::unique_ptr<RVMFile> rvm;
 
 
     //
@@ -28,33 +28,33 @@ class VirtualMachine : public SiObject {
 
   public:
 
-    explicit VirtualMachine(std::unique_ptr<CapsuleFile> capsuleFile) : capsule(std::move(capsuleFile)) { }
+    explicit VirtualMachine(std::unique_ptr<RVMFile> rvmFile) : rvm(std::move(rvmFile)) { }
 
     // Virtual machine factory
     static std::unique_ptr<VirtualMachine> make(const std::filesystem::path &path);
 
 
     //
-    // Accessing the capsule
+    // Accessing the RVM
     //
 
   public:
 
-    Manifest &getManifest() const { return capsule->getManifest(); }
+    Manifest &getManifest() const { return rvm->getManifest(); }
 
     // Re-reads the manifest (and already-extracted assets) from disk,
     // discarding whatever is currently held in memory. Used when another
-    // process (e.g. a running SiC64 instance) has modified the capsule.
+    // process (e.g. a running SiC64 instance) has modified the RVM.
     // The machine's UUID is deliberately preserved across this -- see the
     // implementation.
     void reload();
 
-    const std::filesystem::path &getSourcePath() const { return capsule->getSourcePath(); }
-    const std::filesystem::path &root() const { return capsule->root(); }
+    const std::filesystem::path &getSourcePath() const { return rvm->getSourcePath(); }
+    const std::filesystem::path &root() const { return rvm->root(); }
 
     bool isPreinstalled() const { return getManifest().isPreinstalled(); }
-    bool isReadOnly() const { return capsule->isReadOnly(); }
-    bool isOutdated() const { return capsule->isOutdated(); }
+    bool isReadOnly() const { return rvm->isReadOnly(); }
+    bool isOutdated() const { return rvm->isOutdated(); }
 
     void persist() const;
     void rename(const std::string &name);

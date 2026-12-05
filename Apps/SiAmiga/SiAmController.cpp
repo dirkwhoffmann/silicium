@@ -179,8 +179,8 @@ SiAmController::installBundledRomFiles(const QString &dir)
 fs::path
 SiAmController::workspaceFolder() const
 {
-    if (!capsule) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "workspace");
-    return capsule->root() / CapsuleFile::workspaceDir;
+    if (!rvm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "workspace");
+    return rvm->root() / RVMFile::workspaceDir;
 }
 
 bool
@@ -199,7 +199,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiAmiga - Amiga emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("capsule", "The capsule to load.");
+    parser.addPositionalArgument("machine", "The virtual machine (.rvm) to load.");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -235,25 +235,25 @@ SiAmController::parseArguments(const QCoreApplication &app)
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
     const QStringList positionalArgs = parser.positionalArguments();
-    const QString capsulePath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
+    const QString rvmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
 
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
         execCommands.push_back(command.toStdString());
     }
 
-    if (capsulePath.isEmpty()) {
-        errorMessage = "No capsule specified";
+    if (rvmPath.isEmpty()) {
+        errorMessage = "No virtual machine specified";
         qCWarning(siLog).noquote() << errorMessage;
         return false;
     }
 
     try {
-        capsule = make_unique<CapsuleFile>(capsulePath.toStdString());
+        rvm = make_unique<RVMFile>(rvmPath.toStdString());
         return true;
     } catch (std::exception &e) {
         errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open capsule:" << errorMessage;
+        qCWarning(siLog).noquote() << "Failed to open RVM:" << errorMessage;
         return false;
     }
 }
@@ -404,12 +404,12 @@ void
 SiAmController::windowDidOpen()
 {
     try {
-        /* Link the capsule first. The core saves scheduled snapshots into it,
+        /* Link the RVM first. The core saves scheduled snapshots into it,
          * tells the Hub whenever it is written, and serves the Hub's requests
          * to restore one of its snapshots.
          */
-        core().amiga.linkCapsule(*capsule);
-        core().amiga.loadWorkspace(*capsule);
+        core().amiga.linkRVM(*rvm);
+        core().amiga.loadWorkspace(*rvm);
     } catch (const std::exception &e) {
         showError("Failed to load workspace.", e.what());
     }
@@ -442,9 +442,9 @@ SiAmController::windowDidClose()
     m_audio.stop();
 
     // The core is a static singleton (see core()), so halt it rather than
-    // destroy it. It must not hold on to the capsule this controller owns
+    // destroy it. It must not hold on to the RVM this controller owns
     // (unlinking fails only if the emulator thread is not running anyway).
-    try { core().amiga.unlinkCapsule(); } catch (const std::exception &) { }
+    try { core().amiga.unlinkRVM(); } catch (const std::exception &) { }
     core().halt();
 }
 
@@ -486,19 +486,19 @@ SiAmController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 bool
 SiAmController::getReadOnly() const
 {
-    return capsule ? capsule->isReadOnly() : false;
+    return rvm ? rvm->isReadOnly() : false;
 }
 
 QString
 SiAmController::getUUID() const
 {
-    return capsule ? QString::fromStdString(capsule->getManifest().uuid.toString()) : "";
+    return rvm ? QString::fromStdString(rvm->getManifest().uuid.toString()) : "";
 }
 
 QString
 SiAmController::getName() const
 {
-    return capsule ? QString::fromStdString(capsule->getManifest().name) : "";
+    return rvm ? QString::fromStdString(rvm->getManifest().name) : "";
 }
 
 void
@@ -525,7 +525,7 @@ SiAmController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         m_savingSnapshot = hibernateSnapshot;
         emit busyChanged();
 
-        core().amiga.hibernateAsync(*capsule, hibernateSnapshot, hibernateWorkspace);
+        core().amiga.hibernateAsync(*rvm, hibernateSnapshot, hibernateWorkspace);
 
     } catch (const std::exception &e) {
 
@@ -556,7 +556,7 @@ SiAmController::hibernateDidFinish(std::exception_ptr exception)
 bool
 SiAmController::isSnapshotStorageFull() const
 {
-    return capsule && capsule->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
+    return rvm && rvm->getManifest().numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 bool
@@ -574,7 +574,7 @@ SiAmController::makeRoomForSnapshot(bool autoDelete)
      */
     const int limit = preferences().getMaxSnapshots();
 
-    if (capsule->getManifest().numSnapshots() < limit) return true;
+    if (rvm->getManifest().numSnapshots() < limit) return true;
 
     if (!autoDelete) {
 
@@ -596,7 +596,7 @@ SiAmController::attachHdAsync(int nr, const fs::path &path)
         setStatus(tr("Attaching the hard drive..."));
         emit busyChanged();
 
-        core().hd[nr]->attachAsync(path, *capsule);
+        core().hd[nr]->attachAsync(path, *rvm);
         return true;
 
     } catch (const std::exception &e) {
@@ -620,7 +620,7 @@ SiAmController::createHd(int nr, int megabytes, int fsFormat, const std::string 
     try {
 
         // Quick, even for a large drive
-        core().hd[nr]->create(*capsule, megabytes, fsType, name);
+        core().hd[nr]->create(*rvm, megabytes, fsType, name);
 
         if (fsType == retro::vault::amiga::FSFormat::NODOS || importPath.empty()) {
 
@@ -681,7 +681,7 @@ SiAmController::hdDidArrive(int nr)
     core().hardResetAsync();
 
     /* Write the machine out, so config.retrosh carries the attach line and the
-     * drive is still there the next time the capsule is opened. These are all
+     * drive is still there the next time the RVM is opened. These are all
      * commands for the emulator thread, which carries them out in this order,
      * so the saved configuration describes a machine with the drive. The
      * image itself is left alone -- see Amiga::saveWorkspace(), which keeps
@@ -725,7 +725,7 @@ SiAmController::saveWorkspaceAsync()
         emit busyChanged();
 
         // The core replaces the workspace and updates the manifest itself
-        core().amiga.saveWorkspaceAsync(*capsule);
+        core().amiga.saveWorkspaceAsync(*rvm);
         return true;
 
     } catch (const std::exception &e) {
@@ -772,7 +772,7 @@ SiAmController::saveSnapshotAsync()
         emit busyChanged();
 
         // The core adds the snapshot to the manifest itself
-        core().amiga.saveSnapshotAsync(*capsule, Compressor::LZ4);
+        core().amiga.saveSnapshotAsync(*rvm, Compressor::LZ4);
         return true;
 
     } catch (const std::exception &e) {
@@ -802,7 +802,7 @@ SiAmController::snapshotDidSave(std::exception_ptr exception)
     }
 
     // The core has told the Hub already
-    if (auto *info = capsule->getManifest().lookupLatestSnapshot()) {
+    if (auto *info = rvm->getManifest().lookupLatestSnapshot()) {
 
         emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
     }
@@ -811,7 +811,7 @@ SiAmController::snapshotDidSave(std::exception_ptr exception)
 void
 SiAmController::revertSnapshot()
 {
-    auto *info = capsule->getManifest().lookupLatestSnapshot();
+    auto *info = rvm->getManifest().lookupLatestSnapshot();
     if (!info) {
         showError("Failed to load snapshot.", "This virtual machine has no snapshots yet.");
         return;
@@ -824,7 +824,7 @@ SiAmController::browseSnapshots()
 {
     try {
 
-        const auto folder = capsule->root() / CapsuleFile::snapshotDir;
+        const auto folder = rvm->root() / RVMFile::snapshotDir;
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
@@ -840,7 +840,7 @@ SiAmController::browseSnapshots()
 void
 SiAmController::shrinkSnapshotStorage(int count)
 {
-    capsule->getManifest().snapshots.shrink(count);
+    rvm->getManifest().snapshots.shrink(count);
 }
 
 void
@@ -870,7 +870,7 @@ SiAmController::rpcReceive(const string &payload)
         if (m_window) { m_window->raise(); m_window->requestActivate(); }
     }
 
-    // loadSnapshot and capsuleChanged are handled by the core (see RpcServer)
+    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
 }
 
 void
@@ -883,7 +883,7 @@ SiAmController::rpcSend(const string &payload)
 void
 SiAmController::loadSnapshot(const utl::UUID &uuid)
 {
-    // The core looks the snapshot up in the linked capsule. The outcome is
+    // The core looks the snapshot up in the linked RVM. The outcome is
     // reported with a SNAPSHOT_RESTORED message.
     try {
         core().amiga.loadSnapshotAsync(uuid);

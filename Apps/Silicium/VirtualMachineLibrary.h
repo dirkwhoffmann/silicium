@@ -70,7 +70,7 @@ class VirtualMachineLibrary : public SiObject {
     const VirtualMachine *lookupVirtualMachine(utl::UUID uuid) const;
     const VirtualMachine *lookupVirtualMachine(const std::string &uuid) const;
 
-    // Looks up a virtual machine with a given capsule path
+    // Looks up a virtual machine with a given RVM path
     VirtualMachine *lookupVirtualMachine(const std::filesystem::path &path);
     const VirtualMachine *lookupVirtualMachine(const std::filesystem::path &path) const;
 

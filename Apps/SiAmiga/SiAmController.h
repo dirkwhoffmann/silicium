@@ -12,7 +12,7 @@
 #include "VAmiga.h"
 #include "Controller.h"
 #include "AudioController.h"
-#include "CapsuleFile.h"
+#include "RVMFile.h"
 #include "SiAmRenderer.h"
 #include "SiAmActivityController.h"
 #include "SiAmMediaController.h"
@@ -35,7 +35,7 @@
 
 class QCoreApplication;
 using vamiga::VAmiga;
-using retro::vault::CapsuleFile;
+using retro::vault::RVMFile;
 
 class SiAmController : public Controller {
 
@@ -44,10 +44,10 @@ class SiAmController : public Controller {
     // Command line arguments
     std::vector<std::string> execCommands;
 
-    // Associated capsule
-    std::unique_ptr<CapsuleFile> capsule;
+    // Associated RVM
+    std::unique_ptr<RVMFile> rvm;
 
-    // Describes why the capsule could not be opened, set by parseArguments()
+    // Describes why the RVM could not be opened, set by parseArguments()
     QString errorMessage;
 
     //
@@ -142,18 +142,18 @@ public:
 
     void initialize();
 
-    /* Folder inside the capsule that holds this machine's media. Everything the
+    /* Folder inside the RVM that holds this machine's media. Everything the
      * machine owns lives here (see Amiga::saveWorkspace), so a file copied in
-     * travels with the capsule.
+     * travels with the RVM.
      */
     std::filesystem::path workspaceFolder() const;
 
-    // The capsule this machine belongs to
-    CapsuleFile &capsuleFile() { return *capsule; }
+    // The RVM this machine belongs to
+    RVMFile &rvmFile() { return *rvm; }
 
-    // Parses the command line, opens the capsule it names into 'capsule', and
+    // Parses the command line, opens the RVM it names into 'RVM', and
     // collects any --exec (-e) commands into execCommands. Returns false if
-    // no capsule was given or it could not be opened, in which case
+    // no RVM was given or it could not be opened, in which case
     // errorMessage describes the failure.
     bool parseArguments(const QCoreApplication &app);
 
@@ -498,7 +498,7 @@ private:
     void reportConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
 
-    // Loads a snapshot of this VM's own capsule (see SNAPSHOT_RESTORED)
+    // Loads a snapshot of this VM's own RVM (see SNAPSHOT_RESTORED)
     void loadSnapshot(const utl::UUID &uuid);
 
     // Called within the message receiver

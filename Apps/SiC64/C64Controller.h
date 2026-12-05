@@ -12,7 +12,7 @@
 #include "VirtualC64.h"
 #include "Controller.h"
 #include "AudioController.h"
-#include "CapsuleFile.h"
+#include "RVMFile.h"
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
 #include "SiC64ActivityController.h"
@@ -29,7 +29,7 @@
 
 class QCoreApplication;
 using vc64::VirtualC64;
-using retro::vault::CapsuleFile;
+using retro::vault::RVMFile;
 
 class C64Controller : public Controller {
 
@@ -38,10 +38,10 @@ class C64Controller : public Controller {
     // Command line arguments
     std::vector<std::string> execCommands;
 
-    // Associated capsule
-    std::unique_ptr<CapsuleFile> capsule;
+    // Associated RVM
+    std::unique_ptr<RVMFile> rvm;
 
-    // Describes why the capsule could not be opened, set by parseArguments()
+    // Describes why the RVM could not be opened, set by parseArguments()
     QString errorMessage;
 
     //
@@ -125,9 +125,9 @@ public:
 
     void initialize();
 
-    // Parses the command line, opens the capsule it names into 'capsule', and
+    // Parses the command line, opens the RVM it names into 'RVM', and
     // collects any --exec (-e) commands into execCommands. Returns false if
-    // no capsule was given or it could not be opened, in which case
+    // no RVM was given or it could not be opened, in which case
     // errorMessage describes the failure.
     bool parseArguments(const QCoreApplication &app);
 
@@ -429,7 +429,7 @@ private:
     void reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
 
-    // Loads a snapshot of this VM's own capsule (see SNAPSHOT_RESTORED)
+    // Loads a snapshot of this VM's own RVM (see SNAPSHOT_RESTORED)
     void loadSnapshot(const utl::UUID &uuid);
 
     // Called within the message receiver

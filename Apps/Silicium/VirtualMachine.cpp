@@ -14,7 +14,7 @@
 std::unique_ptr<VirtualMachine>
 VirtualMachine::make(const std::filesystem::path &path)
 {
-    return std::make_unique<VirtualMachine>(std::make_unique<CapsuleFile>(path));
+    return std::make_unique<VirtualMachine>(std::make_unique<RVMFile>(path));
 }
 
 void
@@ -34,7 +34,7 @@ VirtualMachine::reload()
      */
     auto uuid = getManifest().uuid;
 
-    capsule->readManifest();
+    rvm->readManifest();
 
     if (getManifest().uuid != uuid) {
 
@@ -62,7 +62,7 @@ VirtualMachine::persist() const
 {
     LogTask task("Persisting virtual machine...");
 
-    capsule->persist();
+    rvm->persist();
 }
 
 void
@@ -119,8 +119,8 @@ VirtualMachine::deleteSnapshot(const SnapshotInfo *info)
 
     if (info) {
 
-        auto binary = root() / CapsuleFile::snapshotDir / info->binary;
-        auto screenshot = root() / CapsuleFile::snapshotDir / info->screenshot;
+        auto binary = root() / RVMFile::snapshotDir / info->binary;
+        auto screenshot = root() / RVMFile::snapshotDir / info->screenshot;
 
         if (manifest.removeSnapshot(info->uuid)) {
 
@@ -129,7 +129,7 @@ VirtualMachine::deleteSnapshot(const SnapshotInfo *info)
             std::filesystem::remove(binary, ec);
             std::filesystem::remove(screenshot, ec);
 
-            // Update the capsule
+            // Update the RVM
             persist();
 
             return true;

@@ -95,8 +95,8 @@ done
 set_launch_args()
 {
     case "$1" in
-        SiC64)   launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/norah.rcap") ;;
-        SiAmiga) launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/rink-a-dink.rcap") ;;
+        SiC64)   launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/norah.rvm") ;;
+        SiAmiga) launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/rink-a-dink.rvm") ;;
         *)       launch_args=() ;;
     esac
 }

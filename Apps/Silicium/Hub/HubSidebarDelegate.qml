@@ -21,7 +21,7 @@ ItemDelegate {
 
     required property int index
     required property string uuid
-    required property string capsule
+    required property string rvm
     required property bool isHidden
     required property string iconSrc
     required property string stateSrc
