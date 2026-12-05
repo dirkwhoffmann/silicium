@@ -11,6 +11,7 @@
 #include "AppController.h"
 #include "Assets.h"
 #include "AudioController.h"
+#include "Backends.h"
 #include "Shared/Preferences/SulfurBridge.h"
 #include "Shared/Preferences/Preferences.h"
 #include "HubController.h"
@@ -194,6 +195,7 @@ main(int argc, char *argv[])
 
     // Register singletons
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
+    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "Backends", &Backends::instance());
     qmlRegisterSingletonInstance("Silicium.Components", 1, 0, "Logger", Logger::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "Silicium", &Silicium::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "AppController", &AppController::instance());

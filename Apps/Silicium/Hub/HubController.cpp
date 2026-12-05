@@ -10,6 +10,7 @@
 #include "Assets.h"
 #include "HubController.h"
 #include "AppController.h"
+#include "Backends.h"
 #include "Logger.h"
 #include "Images/ImageError.h"
 
@@ -22,39 +23,6 @@
 
 using retro::vault::ImageError;
 using retro::vault::PlatformEnum;
-
-/* The emulator backends can be configured in the Advanced settings. An
- * executable given by a plain name is looked up next to this app (see
- * AppController::locateExecutable). An absolute path is used as it is.
- */
-
-static QString
-emulatorExecutable(Platform platform)
-{
-    auto &prefs = Preferences::instance();
-    auto name = (platform == Platform::AMIGA ? prefs.getAmigaExecutable() : prefs.getC64Executable()).trimmed();
-
-    // Fall back to the built-in backend if nothing is configured
-    if (name.isEmpty()) return AppController::locateExecutable(platform);
-
-    QFileInfo info(name);
-
-    if (info.isAbsolute()) {
-
-        // An app bundle stands for the executable inside of it
-        if (info.isDir() && info.suffix() == "app") {
-            info = QFileInfo(QDir(info.filePath()).filePath("Contents/MacOS/" + info.completeBaseName()));
-        }
-        if (!info.isFile() || !info.isExecutable()) {
-            throw ImageError(ImageError::EXECUTABLE_NOT_FOUND, name.toStdString());
-        }
-        return info.filePath();
-    }
-
-    if (QString path = AppController::locateExecutable(name); !path.isEmpty()) return path;
-
-    throw ImageError(ImageError::EXECUTABLE_NOT_FOUND, name.toStdString());
-}
 
 static QString
 emulatorParameters(Platform platform)
@@ -711,7 +679,9 @@ HubController::launch(UUID vUUID, UUID sUUID)
 
         // Locate the emulator app
         auto &manifest = vm->getManifest();
-        const QString exePath = emulatorExecutable(manifest.platform);
+        auto &prefs = Preferences::instance();
+        const QString exePath = Backends::resolve(manifest.platform, manifest.platform == Platform::AMIGA ?
+                                                  prefs.getAmigaExecutable() : prefs.getC64Executable());
 
         const QString rvmPath = QString::fromStdString(vm->root().string());
 

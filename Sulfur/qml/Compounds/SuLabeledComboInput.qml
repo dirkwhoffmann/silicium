@@ -133,6 +133,10 @@ SuLabeled {
             onAccepted: { root.accepted(); root.scheduleResync() }
             onEditingFinished: { root.editingFinished(); root.scheduleResync() }
 
+            // A new model makes the combo box show its first entry. Return
+            // to 'text' once it has done so.
+            onModelChanged: root.scheduleResync()
+
             // Bindings are evaluated before completion runs, so 'text' holds
             // whatever the caller bound it to by the time this fires.
             Component.onCompleted: root.resync()

@@ -9,7 +9,9 @@
 
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import QtQuick.Layouts
+import Silicium.Controllers
 import Silicium.Preferences
 import Sulfur
 
@@ -48,70 +50,162 @@ PrefPage {
     // Main
     //
 
+    /* A backend picker. Lists the built-in app, the current custom backend if
+     * any, and "Other...", which opens a file dialog. A status line below shows where the backend
+     * resides or why it can't be used.
+     */
+    component BackendRow : ColumnLayout {
+
+        id: row
+
+        required property string platform
+        required property string label
+        property string executable
+        property string parameters
+        property alias helpButton: helpButton
+        property bool hasHelp: false
+
+        signal executableEdited(string value)
+        signal parametersEdited(string value)
+
+        readonly property var status: Backends.describe(platform, executable)
+        readonly property bool builtIn: Backends.isBuiltIn(platform, executable)
+
+        /* The picker's entries. Only reassigned when they differ: assigning a
+         * model resets the combo box's selection.
+         */
+        property var entries: []
+
+        function refresh() {
+
+            // The built-in app may be given by its plain name. Not read from
+            // 'builtIn', which may not have caught up with 'executable' yet.
+            const custom = Backends.isBuiltIn(platform, executable) ? "" : executable.trim()
+
+            const e = [{ text: Backends.builtInName(platform) + " (built-in)", value: "" }]
+            if (custom !== "") e.push({ text: Backends.displayName(custom), value: custom })
+            e.push({ text: "Other...", value: "", other: true })
+
+            if (JSON.stringify(e) !== JSON.stringify(entries)) entries = e
+            picker.currentIndex = custom === "" ? 0 : 1
+        }
+
+        function select(value) {
+
+            if (value === executable) { refresh(); return }
+            executableEdited(value)
+
+            // Parameters are specific to the app they were written for
+            parametersEdited("")
+        }
+
+        onExecutableChanged: refresh()
+        Component.onCompleted: refresh()
+
+        spacing: Style.smallSpacing
+        Layout.fillWidth: true
+
+        SuLabeledComboBox {
+
+            id: picker
+            l: row.label
+            lwidth: root.labelWidth
+            controlWidth: root.comboWidth
+            model: row.entries
+            textRole: "text"
+
+            onActivated: (index) => {
+
+                const entry = row.entries[index]
+                if (entry.other) {
+
+                    // Keep showing the current backend until a file is picked
+                    row.refresh()
+                    backendDialog.row = row
+                    backendDialog.open()
+
+                } else {
+
+                    row.select(entry.value)
+                }
+            }
+
+            SuLabeledComboInput {
+
+                placeholderText: row.builtIn ? "--native true" : "Parameters"
+                controlWidth: root.comboWidth
+                model: row.builtIn ? ["--native true", "--native false"] : []
+                text: row.parameters
+                onActivated: row.parametersEdited(currentText)
+                onEditingFinished: row.parametersEdited(editText)
+            }
+
+            SuHelpButton {
+
+                id: helpButton
+                visible: row.hasHelp
+                checkable: true
+                alignment: Qt.AlignLeft
+            }
+        }
+
+        SuText {
+
+            Layout.leftMargin: root.labelWidth + Style.smallSpacing
+            Layout.preferredWidth: 2 * root.comboWidth
+            elide: Text.ElideMiddle
+            text: row.status.text
+            font.pixelSize: Style.small
+            color: row.status.error ? Palette.statusError : Palette.tertiary
+        }
+    }
+
+    FileDialog {
+
+        id: backendDialog
+
+        property var row: null
+
+        title: "Select an Emulator"
+        nameFilters: Qt.platform.os === "osx" ? ["Applications (*.app)"] : ["All files (*)"]
+        currentFolder: Qt.platform.os === "osx" ? "file:///Applications" : ""
+
+        onAccepted: if (row) row.select(Backends.valueForFile(selectedFile))
+    }
+
     PrefSection {
 
         header: "EMULATOR BACKENDS"
 
         HelpWrapper {
 
-            SuLabeledComboInput {
+            BackendRow {
 
-                id: c64Executable
-                l: "C64:"
-                lwidth: root.labelWidth
-                controlWidth: 220
-                placeholderText: "SiC64"
-                model: ["SiC64"]
-
-                text: Preferences.c64Executable
-                onActivated: Preferences.c64Executable = currentText
-                onEditingFinished: Preferences.c64Executable = editText
-
-                SuLabeledComboInput {
-
-                    placeholderText: "--native true"
-                    controlWidth: 220
-                    model: ["--native true", "--native false"]
-                    text: Preferences.c64Parameters
-                    onActivated: Preferences.c64Parameters = currentText
-                    onEditingFinished: Preferences.c64Parameters = editText
-                }
-
-                SuHelpButton {
-
-                    id: backendHelp
-                    checkable: true
-                    alignment: Qt.AlignLeft
-                }
+                id: c64Backend
+                platform: "C64"
+                label: "C64:"
+                hasHelp: true
+                executable: Preferences.c64Executable
+                parameters: Preferences.c64Parameters
+                onExecutableEdited: (value) => Preferences.c64Executable = value
+                onParametersEdited: (value) => Preferences.c64Parameters = value
             }
 
             HelpBox {
 
-                visibleTarget: backendHelp.checked
-                text: "The app that is launched to run a virtual machine of the given platform, and the parameters it receives in addition to the virtual machine itself. A plain name such as \"SiC64\" refers to the app that is installed next to Silicium. A full path launches that file. The parameters are separated by spaces. Use \"--native false\" to make an app draw its own menu bar instead of using the native one on macOS. Changes take effect the next time a machine is started."
+                visibleTarget: c64Backend.helpButton.checked
+                text: "The app that is launched to run a virtual machine of the given platform, and the parameters it receives in addition to the virtual machine itself. Besides the built-in apps, Silicium can launch any app that understands the Retro Virtual Machine format, such as VirtualC64 and vAmiga. Use \"Other...\" to select it. The parameters are separated by spaces and are cleared when the backend changes. Use \"--native false\" to make a built-in app draw its own menu bar instead of using the native one on macOS. Changes take effect the next time a machine is started."
             }
         }
 
-        SuLabeledComboInput {
+        BackendRow {
 
-            l: "Amiga:"
-            lwidth: root.labelWidth
-            controlWidth: 220
-            placeholderText: "SiAmiga"
-            model: ["SiAmiga"]
-            text: Preferences.amigaExecutable
-            onActivated: Preferences.amigaExecutable = currentText
-            onEditingFinished: Preferences.amigaExecutable = editText
-
-            SuLabeledComboInput {
-
-                placeholderText: "--native true"
-                controlWidth: 220
-                model: ["--native true", "--native false"]
-                text: Preferences.amigaParameters
-                onActivated: Preferences.amigaParameters = currentText
-                onEditingFinished: Preferences.amigaParameters = editText
-            }
+            platform: "AMIGA"
+            label: "Amiga:"
+            executable: Preferences.amigaExecutable
+            parameters: Preferences.amigaParameters
+            onExecutableEdited: (value) => Preferences.amigaExecutable = value
+            onParametersEdited: (value) => Preferences.amigaParameters = value
         }
     }
 
