@@ -189,6 +189,7 @@ PrefPage {
                 parameters: Preferences.c64Parameters
                 onExecutableEdited: (value) => Preferences.c64Executable = value
                 onParametersEdited: (value) => Preferences.c64Parameters = value
+                Layout.bottomMargin: Style.mediumSpacing
             }
 
             HelpBox {
