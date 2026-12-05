@@ -21,10 +21,13 @@
 
 #include <QDir>
 #include <QFile>
+#include <format>
 #include <fstream>
 #include <map>
 #include <sstream>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
 using utl::IOError;
 using namespace retro::vault;
@@ -182,24 +185,31 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
     /* The Roms are copied into the workspace rather than referenced where they
      * happen to sit today: an RVM is meant to be self-contained, so that
      * moving it to another machine (or emptying the Rom library) leaves a
-     * machine that still boots. 'rom.bin' and 'ext.bin' are the names
-     * Amiga::saveWorkspace() uses, so a later save overwrites these rather
-     * than leaving a second copy behind under a different name.
+     * machine that still boots. They are stored as roms/<crc32>.rom and
+     * installed by checksum, as Amiga::writeWorkspace() does (see
+     * Memory::romFileName()), so a later save reuses these files rather than
+     * leaving a second copy behind under a different name.
      *
      * Which Roms are bundled is decided in SiAmiga (see
      * SiAmController::initialize(), which installs the same AROS pair) --
      * keep the two in step.
      */
+    std::vector<std::pair<u32, const char *>> roms;
+
     if (spec.rom == "aros") {
 
         // AROS replaces Kickstart in two parts, and is useless without both.
-        installBundledRom(CRC32_AROS_20260820, folder / "rom.bin");
-        installBundledRom(CRC32_AROS_20260820_EXT, folder / "ext.bin");
+        roms = { { CRC32_AROS_20260820, "rom" }, { CRC32_AROS_20260820_EXT, "ext" } };
 
     } else {
 
         // DiagROM occupies the Kickstart socket on its own.
-        installBundledRom(CRC32_DIAG13, folder / "rom.bin");
+        roms = { { CRC32_DIAG13, "rom" } };
+    }
+
+    fs::create_directories(folder / "roms");
+    for (auto [crc, kind] : roms) {
+        installBundledRom(crc, folder / "roms" / std::format("{:08x}.rom", crc));
     }
 
     const auto scriptFile = folder / "config.retrosh";
@@ -217,8 +227,9 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
     // ROMs
     //
 
-    os << "mem load rom rom.bin" << std::endl;
-    if (spec.rom == "aros") os << "mem load ext ext.bin" << std::endl;
+    for (auto [crc, kind] : roms) {
+        os << "mem load " << kind << " crc=" << std::format("{:08X}", crc) << std::endl;
+    }
     os << std::endl;
 
     //
