@@ -29,19 +29,48 @@ Item {
     readonly property bool hasMedia: info.amiga + info.c64 > 0
     readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
 
+    /* A row of models. At most three are shown at a time. If there are more,
+     * chevrons on both sides scroll the row by one model per second while the
+     * files are dragged over them.
+     */
     component Tiles : ColumnLayout {
 
         id: tiles
 
         property alias model: repeater.model
-        property alias repeater: repeater
         property string header
 
         // The model the files would go to (see root.target)
         property var target
 
+        // The scroll direction (-1, 0, 1), set while hovering over a chevron
+        property int scrolling: 0
+
+        // The first visible model
+        property int first: 0
+
+        readonly property int tileWidth: 136
+        readonly property int tileSpacing: 20
+        readonly property int shown: Math.min(repeater.count, 3)
+        readonly property int maxFirst: Math.max(0, repeater.count - shown)
+        readonly property bool scrollable: maxFirst > 0
+
+        // Exposed for the hit test
+        readonly property alias repeater: repeater
+        readonly property alias viewport: viewport
+        readonly property alias leftChevron: leftChevron
+        readonly property alias rightChevron: rightChevron
+
         Layout.alignment: Qt.AlignHCenter
         spacing: 10
+
+        Timer {
+            interval: 1000
+            repeat: true
+            triggeredOnStart: true
+            running: tiles.scrolling !== 0 && tiles.visible
+            onTriggered: tiles.first = Math.max(0, Math.min(tiles.maxFirst, tiles.first + tiles.scrolling))
+        }
 
         SuText {
             Layout.alignment: Qt.AlignHCenter
@@ -54,73 +83,152 @@ Item {
         RowLayout {
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: 20
+            spacing: tiles.tileSpacing
 
-            Repeater {
+            Chevron {
+                id: leftChevron
+                visible: tiles.scrollable
+                symbol: "chevron_left"
+                enabled: tiles.first > 0
+                active: tiles.scrolling < 0
+            }
 
-                id: repeater
+            Item {
 
-                delegate: ColumnLayout {
+                id: viewport
 
-                    required property var modelData
-                    readonly property var entry: modelData
+                Layout.preferredWidth: tiles.shown * (tiles.tileWidth + tiles.tileSpacing) - tiles.tileSpacing
+                Layout.preferredHeight: row.height
+                clip: true
 
-                    spacing: 6
+                Row {
 
-                    OnboardingOption {
+                    id: row
+                    x: -tiles.first * (tiles.tileWidth + tiles.tileSpacing)
+                    spacing: tiles.tileSpacing
 
-                        Layout.alignment: Qt.AlignHCenter
-                        icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor : Assets.C64Monitor)
-                        text: entry.text
-                        hoverEnabled: false
-                        checked: tiles.target.platform === entry.platform && tiles.target.model === entry.model
-                    }
+                    Behavior on x { NumberAnimation { duration: 300; easing.type: Easing.OutCubic } }
 
-                    SuText {
-                        Layout.alignment: Qt.AlignHCenter
-                        text: entry.hint
-                        font.pixelSize: Style.small
-                        color: "#99ffffff"
+                    Repeater {
+
+                        id: repeater
+
+                        delegate: OnboardingOption {
+
+                            required property var modelData
+                            readonly property var entry: modelData
+
+                            implicitWidth: tiles.tileWidth
+                            icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor : Assets.C64Monitor)
+                            text: entry.text
+                            hoverEnabled: false
+                            checked: tiles.target.platform === entry.platform && tiles.target.model === entry.model
+                        }
                     }
                 }
             }
+
+            Chevron {
+                id: rightChevron
+                visible: tiles.scrollable
+                symbol: "chevron_right"
+                enabled: tiles.first < tiles.maxFirst
+                active: tiles.scrolling > 0
+            }
+        }
+    }
+
+    // A scroll button next to the models
+    component Chevron : Rectangle {
+
+        property string symbol
+        property bool active
+
+        implicitWidth: 48
+        implicitHeight: 136
+        radius: 8
+        color: active && enabled ? "#44ffffff" : "#11ffffff"
+        border.color: active && enabled ? "white" : "#44ffffff"
+        border.width: active && enabled ? 3 : 1
+        opacity: enabled ? 1.0 : 0.3
+
+        Behavior on opacity { NumberAnimation { duration: 200 } }
+
+        SuText {
+            anchors.centerIn: parent
+            text: parent.symbol
+            font.family: Fonts.symbols
+            font.pixelSize: 32
+            font.bold: true
+            color: "white"
         }
     }
 
     // The tile under the mouse pointer, or null
     property var hovered: null
 
+    // The scroll direction (-1, 0, 1) and the row it applies to
+    property int scrollDir: 0
+    property var scrollTiles: null
+
+    // The models offered by the onboarding pages
     readonly property var amigaModels: [
-        { platform: "amiga", model: "a500",  text: "Amiga 500",  hint: "Most games" },
-        { platform: "amiga", model: "a500+", text: "Amiga 500+", hint: "ECS games" },
-        { platform: "amiga", model: "a1200", text: "Amiga 1200", hint: "AGA games" }
+        { platform: "amiga", model: "a500",  text: "Amiga 500"  },
+        { platform: "amiga", model: "a1000", text: "Amiga 1000" },
+        { platform: "amiga", model: "a2000", text: "Amiga 2000" },
+        { platform: "amiga", model: "a500+", text: "Amiga 500+" },
+        { platform: "amiga", model: "a1200", text: "Amiga 1200" }
     ]
 
     readonly property var c64Models: [
-        { platform: "c64", model: "c64",   text: "C64",       hint: "Most programs" },
-        { platform: "c64", model: "c64ii", text: "C64 II",    hint: "Later board" },
-        { platform: "c64", model: "early", text: "Early C64", hint: "First board" }
+        { platform: "c64", model: "early", text: "Early C64" },
+        { platform: "c64", model: "c64",   text: "C64"       },
+        { platform: "c64", model: "c64ii", text: "C64 II"    }
     ]
 
     // The model used when the files are dropped outside of a tile
-    readonly property var recommended: info.amiga >= info.c64 ? amigaModels[0] : c64Models[0]
+    readonly property var recommended: info.amiga >= info.c64 ? amigaModels[0] : c64Models[1]
 
     // The model the files would go to if dropped now
     readonly property var target: hovered ?? recommended
 
-    function tileAt(x, y) {
+    function inside(item, x, y) {
 
-        for (const repeater of [amigaRepeater, c64Repeater]) {
-            for (let i = 0; i < repeater.count; i++) {
+        return item.visible && item.contains(item.mapFromItem(dropArea, x, y))
+    }
 
-                const tile = repeater.itemAt(i)
-                if (!tile || !tile.visible) continue
+    // Updates the hovered tile and the scroll direction for a drag position
+    function track(x, y) {
 
-                const p = tile.mapFromItem(dropArea, x, y)
-                if (tile.contains(p)) return tile.entry
+        hovered = null
+        scrollDir = 0
+        scrollTiles = null
+
+        if (!hasMedia) return
+
+        for (const tiles of [amigaTiles, c64Tiles]) {
+
+            if (!tiles.visible) continue
+
+            if (inside(tiles.leftChevron, x, y))  { scrollDir = -1; scrollTiles = tiles; return }
+            if (inside(tiles.rightChevron, x, y)) { scrollDir = 1;  scrollTiles = tiles; return }
+
+            // Models scrolled out of the viewport don't count
+            if (!inside(tiles.viewport, x, y)) continue
+
+            for (let i = 0; i < tiles.repeater.count; i++) {
+
+                const tile = tiles.repeater.itemAt(i)
+                if (tile && inside(tile, x, y)) { hovered = tile.entry; return }
             }
         }
-        return null
+    }
+
+    function stopTracking() {
+
+        hovered = null
+        scrollDir = 0
+        scrollTiles = null
     }
 
     function launch(urls, entry) {
@@ -150,7 +258,9 @@ Item {
         onEntered: (drag) => {
 
             root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, machines: 0, names: [] }
-            root.hovered = null
+            root.stopTracking()
+            amigaTiles.first = 0
+            c64Tiles.first = 0
 
             if (root.hasMedia || root.info.machines > 0) {
                 drag.accept(Qt.CopyAction)
@@ -159,18 +269,25 @@ Item {
             }
         }
 
-        onPositionChanged: (drag) => root.hovered = root.hasMedia ? root.tileAt(drag.x, drag.y) : null
+        onPositionChanged: (drag) => root.track(drag.x, drag.y)
 
-        onExited: root.hovered = null
+        onExited: root.stopTracking()
 
         onDropped: (drop) => {
+
+            // Drops on a chevron are ignored
+            if (root.scrollDir !== 0) {
+                root.stopTracking()
+                drop.accepted = false
+                return
+            }
 
             const entry = root.target
 
             // Copied, as the drop event's list is gone once the handler returns
             const urls = []
             for (let i = 0; i < drop.urls.length; i++) urls.push(drop.urls[i].toString())
-            root.hovered = null
+            root.stopTracking()
             drop.accept(Qt.CopyAction)
 
             if (root.hasMedia) {
@@ -230,6 +347,7 @@ Item {
                 header: "COMMODORE AMIGA"
                 model: root.amigaModels
                 target: root.target
+                scrolling: root.scrollTiles === amigaTiles ? root.scrollDir : 0
             }
 
             Tiles {
@@ -238,6 +356,7 @@ Item {
                 header: "COMMODORE 64"
                 model: root.c64Models
                 target: root.target
+                scrolling: root.scrollTiles === c64Tiles ? root.scrollDir : 0
             }
 
             SuText {
@@ -254,8 +373,4 @@ Item {
             }
         }
     }
-
-    // Exposed for the hit test
-    property alias amigaRepeater: amigaTiles.repeater
-    property alias c64Repeater: c64Tiles.repeater
 }
