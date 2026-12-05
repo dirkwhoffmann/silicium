@@ -18,6 +18,7 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QClipboard>
+#include <QDesktopServices>
 #include <QDir>
 #include <QGuiApplication>
 #include <QFileInfo>
@@ -559,6 +560,27 @@ HubController::folderOf(const QString &quuid) const
         return QUrl::fromLocalFile(QString::fromStdString(vm->getSourcePath().parent_path().string()));
     }
     return QUrl();
+}
+
+void
+HubController::showInFinder(const QString &quuid)
+{
+    auto uuid = UUID::fromString(quuid.toStdString());
+
+    if (auto *vm = library.lookupVirtualMachine(uuid)) {
+
+        auto path = QString::fromStdString(vm->getSourcePath().string());
+
+#if defined(Q_OS_MACOS)
+        // Opens a Finder window with the machine selected
+        QProcess::startDetached("open", { "-R", path });
+#elif defined(Q_OS_WIN)
+        QProcess::startDetached("explorer", { "/select,", QDir::toNativeSeparators(path) });
+#else
+        // Other file managers can't select a file; open the folder instead
+        QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(path).absolutePath()));
+#endif
+    }
 }
 
 void

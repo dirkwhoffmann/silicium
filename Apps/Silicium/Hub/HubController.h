@@ -202,6 +202,9 @@ class HubController : public Controller {
     // Returns the folder a virtual machine is stored in
     Q_INVOKABLE QUrl folderOf(const QString &quuid) const;
 
+    // Shows a virtual machine in the Finder (or the platform's file manager)
+    Q_INVOKABLE void showInFinder(const QString &quuid);
+
     // Copies the location of a virtual machine to the clipboard
     Q_INVOKABLE void copyPath(const QString &quuid);
 

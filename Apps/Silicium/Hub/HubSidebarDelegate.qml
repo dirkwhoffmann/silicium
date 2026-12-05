@@ -138,6 +138,17 @@ ItemDelegate {
 
     Action {
 
+        id: showInFinderAction
+        icon.name: "folder_open"
+        text: Qt.platform.os === "osx" ? "Show in Finder"
+            : Qt.platform.os === "windows" ? "Show in Explorer" : "Show in File Manager"
+        enabled: !readOnly
+
+        onTriggered: HubController.showInFinder(uuid)
+    }
+
+    Action {
+
         id: copyPathAction
         icon.name: "content_paste"
         text: "Copy Path"
@@ -183,6 +194,11 @@ ItemDelegate {
         SuMenuItem {
             visible: isVM && !readOnly
             action: moveAction
+        }
+
+        SuMenuItem {
+            visible: isVM && !readOnly
+            action: showInFinderAction
         }
 
         SuMenuItem {
