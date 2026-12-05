@@ -46,24 +46,29 @@ Rectangle {
         }
     }
 
+    // Kept outside of the stack, so the pages can fade out without it
+    Image {
+
+        anchors.fill: parent
+        source: Assets.iconUrl(Assets.Background)
+        fillMode: Image.PreserveAspectCrop
+        clip: true
+    }
+
     ColumnLayout {
 
         anchors.fill: parent
         spacing: 0
+
+        // Hidden while the quick start is shown
+        opacity: quickStart.active ? 0.0 : 1.0
+        Behavior on opacity { NumberAnimation { duration: 200; easing.type: Easing.OutCubic } }
 
         StackView {
 
             id: viewStack
             Layout.fillWidth: true
             Layout.fillHeight: true
-
-            background: Image {
-                source: Assets.iconUrl(Assets.Background)
-                // anchors.fill: parent
-                fillMode: Image.PreserveAspectCrop
-                clip: true
-                opacity: 1.0
-            }
 
             initialItem: splashComponent
 
@@ -87,6 +92,7 @@ Rectangle {
 
     // Turns dropped disks and programs into running machines
     HubQuickStart {
+        id: quickStart
         anchors.fill: parent
     }
 

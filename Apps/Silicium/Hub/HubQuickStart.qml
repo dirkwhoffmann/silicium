@@ -16,8 +16,8 @@ import Sulfur
 
 /* The quick start. Fades in when disks, tapes, cartridges or programs are
  * dragged onto the canvas, and offers a few models to run them on. Dropping
- * the files on a model (or anywhere else, which picks the recommended one)
- * creates a new machine with the files inside and starts it.
+ * the files on a model creates a new machine with the files inside and starts
+ * it. Drops elsewhere are ignored.
  */
 Item {
 
@@ -40,7 +40,7 @@ Item {
         property alias model: repeater.model
         property string header
 
-        // The model the files would go to (see root.target)
+        // The model under the mouse pointer, or null
         property var target
 
         // The scroll direction (-1, 0, 1), set while hovering over a chevron
@@ -122,7 +122,7 @@ Item {
                             icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor : Assets.C64Monitor)
                             text: entry.text
                             hoverEnabled: false
-                            checked: tiles.target.platform === entry.platform && tiles.target.model === entry.model
+                            checked: !!tiles.target && tiles.target.platform === entry.platform && tiles.target.model === entry.model
                         }
                     }
                 }
@@ -186,11 +186,8 @@ Item {
         { platform: "c64", model: "c64ii", text: "C64 II"    }
     ]
 
-    // The model used when the files are dropped outside of a tile
-    readonly property var recommended: info.amiga >= info.c64 ? amigaModels[0] : c64Models[1]
-
-    // The model the files would go to if dropped now
-    readonly property var target: hovered ?? recommended
+    // The platform the footer describes
+    readonly property string platform: hovered ? hovered.platform : (info.amiga >= info.c64 ? "amiga" : "c64")
 
     function inside(item, x, y) {
 
@@ -275,14 +272,14 @@ Item {
 
         onDropped: (drop) => {
 
-            // Drops on a chevron are ignored
-            if (root.scrollDir !== 0) {
+            // Media dropped outside of a model (e.g., on a chevron) are ignored
+            if (root.hasMedia && !root.hovered) {
                 root.stopTracking()
                 drop.accepted = false
                 return
             }
 
-            const entry = root.target
+            const entry = root.hovered
 
             // Copied, as the drop event's list is gone once the handler returns
             const urls = []
@@ -306,7 +303,7 @@ Item {
     Rectangle {
 
         anchors.fill: parent
-        color: "#d8101018"
+        color: "transparent"
         opacity: root.active ? 1.0 : 0.0
         visible: opacity > 0
 
@@ -346,7 +343,7 @@ Item {
                 visible: root.info.amiga > 0
                 header: "COMMODORE AMIGA"
                 model: root.amigaModels
-                target: root.target
+                target: root.hovered
                 scrolling: root.scrollTiles === amigaTiles ? root.scrollDir : 0
             }
 
@@ -355,7 +352,7 @@ Item {
                 visible: root.info.c64 > 0
                 header: "COMMODORE 64"
                 model: root.c64Models
-                target: root.target
+                target: root.hovered
                 scrolling: root.scrollTiles === c64Tiles ? root.scrollDir : 0
             }
 
@@ -366,7 +363,7 @@ Item {
                 wrapMode: Text.WordWrap
                 font.pixelSize: Style.small
                 color: "#88ffffff"
-                text: (root.target.platform === "amiga"
+                text: (root.platform === "amiga"
                        ? "The machine runs the free AROS Kickstart replacement. Some programs need an original Kickstart, which can be added in the machine's settings."
                        : "The machine runs the free Open ROMs. Some programs need the original ROMs, which can be added in the machine's settings.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
