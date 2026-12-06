@@ -808,7 +808,7 @@ SiAmController::saveSnapshotAsync()
 void
 SiAmController::snapshotDidSave(std::exception_ptr exception)
 {
-    // The core reports this for the synchronous save, too; only ours counts
+    // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
     if (!m_savingSnapshot) return;
 
     m_savingSnapshot = false;

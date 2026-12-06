@@ -80,12 +80,21 @@ private:
     // Command queue (stores all pending commands)
     std::vector<InputLine> commands;
 
+    // Command set to switch to once the running command has finished
+    optional<CommandSet> nextCommandSet;
+
+    // Indicates if a command is being executed
+    bool executing = false;
+
 public:
 
     CommandSet commandSet() const { return console.getCommandSet(); }
 
     bool inCommandShell() const { return commandSet() == CommandSet::Commander; }
     bool inDebugShell() const { return commandSet() == CommandSet::Debugger; }
+
+    // Returns true while a command is being executed (e.g., inside a script)
+    bool isExecuting() const { return executing; }
 
 
     //
@@ -177,9 +186,17 @@ public:
 
 public:
 
-    void enterConsole(CommandSet cs);
+    /* Requests a switch to another command set. The switch replaces the
+     * command tree, which also owns the handler of the running command.
+     * Hence, it is postponed until the handler has returned (see
+     * switchConsole()).
+     */
+    void enterConsole(CommandSet cs) { nextCommandSet = cs; }
     void enterCommander() { enterConsole(CommandSet::Commander); }
     void enterDebugger() { enterConsole(CommandSet::Debugger); }
+
+    // Performs a pending command set switch
+    void switchConsole();
 
 
     //
@@ -195,7 +212,7 @@ public:
     // Adds the commands of a shell script to the list of pending commands
     void asyncExecScript(const fs::path &path);
     void asyncExecScript(const std::ifstream &fs);
-    void asyncExecScript(std::stringstream &ss);
+    void asyncExecScript(std::stringstream &ss, bool append = true);
     void asyncExecScript(const string &contents);
 
     // Aborts the execution of a script
