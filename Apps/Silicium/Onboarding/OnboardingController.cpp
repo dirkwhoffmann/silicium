@@ -130,6 +130,8 @@ OnboardingController::setModelC64(const QString &value)
 
         m_modelC64 = value;
         emit modelC64Changed();
+        emit nativeRomsChanged();
+        dropUnavailableRoms();
     }
 }
 
@@ -150,6 +152,8 @@ OnboardingController::setModelAmiga(const QString &value)
 
         m_modelAmiga = value;
         emit modelAmigaChanged();
+        emit nativeRomsChanged();
+        dropUnavailableRoms();
     }
 }
 
@@ -161,6 +165,39 @@ OnboardingController::setRomAmiga(const QString &value)
         m_romAmiga = value;
         emit romAmigaChanged();
     }
+}
+
+bool
+OnboardingController::hasNativeRomAmiga() const
+{
+    return MachineFactory::nativeRoms(Platform::AMIGA, m_modelAmiga.toStdString()).has_value();
+}
+
+QString
+OnboardingController::nativeRomAmigaName() const
+{
+    return QString::fromStdString(MachineFactory::nativeRomName(m_modelAmiga.toStdString()));
+}
+
+bool
+OnboardingController::hasNativeRomsC64() const
+{
+    return MachineFactory::nativeRoms(Platform::C64, m_modelC64.toStdString()).has_value();
+}
+
+void
+OnboardingController::scanRoms()
+{
+    MachineFactory::scanRomLibraries();
+    emit nativeRomsChanged();
+    dropUnavailableRoms();
+}
+
+void
+OnboardingController::dropUnavailableRoms()
+{
+    if (m_romAmiga == "native" && !hasNativeRomAmiga()) setRomAmiga("aros");
+    if (m_romC64 == "native" && !hasNativeRomsC64()) setRomC64("mega");
 }
 
 void
@@ -215,7 +252,7 @@ OnboardingController::create(const fs::path &path)
             .platform = amiga ? Platform::AMIGA : Platform::C64,
             .name     = m_name.toStdString(),
             .model    = (amiga ? m_modelAmiga : m_modelC64).toStdString(),
-            .rom      = m_romAmiga.toStdString()
+            .rom      = (amiga ? m_romAmiga : m_romC64).toStdString()
         });
 
         return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));

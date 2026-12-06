@@ -48,7 +48,10 @@ public:
         // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000. C64: early, c64, c64ii.
         std::string model;
 
-        // Amiga only: aros, diagrom. The C64 always gets the Open ROMs.
+        /* Amiga: aros, diag, native. C64: mega, native. 'native' stands for
+         * the Roms the model shipped with, taken from the emulator's Rom
+         * library (see nativeRoms()).
+         */
         std::string rom = "aros";
 
         // Media to copy into the machine and insert
@@ -74,6 +77,21 @@ public:
     // Returns the platform a medium belongs to
     static std::optional<Platform> platformOf(MediaKind kind);
 
+    /* Rescans the Rom libraries of all emulators. The emulators add Roms to
+     * them, so call this before asking for native Roms.
+     */
+    static void scanRomLibraries();
+
+    /* Returns the files holding the Roms the model shipped with, one per Rom
+     * the machine needs: the Kickstart (or boot Rom) of an Amiga, and Basic,
+     * Kernal, Character and VC1541 Rom of a C64. Returns nothing if the Rom
+     * libraries lack one of them.
+     */
+    static std::optional<std::vector<utl::fs::path>> nativeRoms(Platform platform, const std::string &model);
+
+    // Returns a short name for the native Rom of an Amiga model (e.g., "Kickstart 1.3")
+    static std::string nativeRomName(const std::string &model);
+
 private:
 
     static void createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
@@ -90,6 +108,11 @@ private:
     // Writes the first program on a D64 disk to 'dest'. Returns false if
     // there is none, or the disk can't be read.
     static bool extractFirstProgram(const utl::fs::path &disk, const utl::fs::path &dest);
+
+    /* Copies the native Roms into the workspace as roms/<crc32>.rom and
+     * returns their checksums. Throws if a Rom is missing.
+     */
+    static std::vector<utl::u32> installNativeRoms(const Spec &spec, const utl::fs::path &folder);
 
     // Copies a medium into the workspace under a new name
     static void copyMedium(const utl::fs::path &src, const utl::fs::path &dest);

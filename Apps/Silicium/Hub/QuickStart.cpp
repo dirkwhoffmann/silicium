@@ -89,7 +89,7 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 
             .platform = platform,
             .model    = model.toStdString(),
-            .rom      = "aros"
+            .rom      = platform == Platform::AMIGA ? "aros" : "mega"
         };
 
         QString firstName;

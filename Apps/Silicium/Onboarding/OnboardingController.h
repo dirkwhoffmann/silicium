@@ -51,6 +51,11 @@ class OnboardingController : public Controller {
     Q_PROPERTY(QString modelAmiga READ modelAmiga WRITE setModelAmiga NOTIFY modelAmigaChanged)
     Q_PROPERTY(QString romAmiga READ romAmiga WRITE setRomAmiga NOTIFY romAmigaChanged)
 
+    // Availability of the original Roms (rom value "native") in the Rom libraries
+    Q_PROPERTY(bool hasNativeRomAmiga READ hasNativeRomAmiga NOTIFY nativeRomsChanged)
+    Q_PROPERTY(QString nativeRomAmigaName READ nativeRomAmigaName NOTIFY modelAmigaChanged)
+    Q_PROPERTY(bool hasNativeRomsC64 READ hasNativeRomsC64 NOTIFY nativeRomsChanged)
+
 public:
 
     // Functions
@@ -58,6 +63,9 @@ public:
     Q_INVOKABLE QString prevPage() const;
     Q_INVOKABLE void next();
     Q_INVOKABLE void prev();
+
+    // Rescans the Rom libraries the original Roms are taken from
+    Q_INVOKABLE void scanRoms();
 
     // Creates a new virtual machine
     Q_INVOKABLE QUrl create(const QString &path);
@@ -99,6 +107,10 @@ public:
     QString romAmiga() const { return m_romAmiga; }
     void setRomAmiga(const QString &value);
 
+    bool hasNativeRomAmiga() const;
+    QString nativeRomAmigaName() const;
+    bool hasNativeRomsC64() const;
+
   signals:
     void pageChanged();
     void pageCountChanged();
@@ -110,8 +122,12 @@ public:
     void romC64Changed();
     void modelAmigaChanged();
     void romAmigaChanged();
+    void nativeRomsChanged();
 
   private:
 
     void buildPageList();
+
+    // Falls back to the free Roms if the original ones have become unavailable
+    void dropUnavailableRoms();
 };

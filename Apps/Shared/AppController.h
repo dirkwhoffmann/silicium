@@ -75,6 +75,11 @@ class AppController : public Controller {
     // Locates the emulator built for the given platform
     static QString locateExecutable(Platform platform);
 
+    /* Returns the Rom library of the emulator built for the given platform.
+     * The hub calls this as well, to see the Roms the emulator has collected.
+     */
+    static QString romLibraryDir(Platform platform);
+
     bool getCustomMenu() const { return m_customMenu; }
     void setCustomMenu(bool value);
 

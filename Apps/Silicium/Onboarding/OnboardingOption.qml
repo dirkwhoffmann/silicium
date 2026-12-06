@@ -15,6 +15,9 @@ RoundButton {
     // The size of the label
     property real labelSize: Style.large
 
+    // Grayed out if the option is unavailable
+    opacity: enabled ? 1.0 : 0.3
+
     // Smooth transition between checked/unchecked states
     Behavior on opacity { NumberAnimation { duration: 200 } }
 

@@ -147,7 +147,7 @@ C64Controller::initialize()
 QString
 C64Controller::romLibraryDir()
 {
-    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/roms/c64";
+    return AppController::romLibraryDir(Platform::C64);
 }
 
 void
@@ -769,9 +769,8 @@ C64Controller::toggleWarp()
 void
 C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 {
-    /* The emulator thread reports each part as it is done (see
-     * workspaceDidSave, snapshotDidSave) and the whole at the end (see
-     * hibernateDidFinish). hibernated() is emitted when that has been dealt
+    /* The emulator thread reports the snapshot as soon as it is saved (see
+     * snapshotDidSave) and the whole at the end (see hibernateDidFinish). hibernated() is emitted when that has been dealt
      * with, however it went, and at once if there is nothing to do. A full
      * snapshot storage loses its oldest snapshot without asking, as this
      * runs on quit, where a dialog would have nowhere to go.
@@ -786,7 +785,6 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 
         m_hibernating = true;
         setStatus(tr("Hibernating..."));
-        m_savingWorkspace = hibernateWorkspace;
         m_savingSnapshot = hibernateSnapshot;
         emit busyChanged();
 
@@ -795,7 +793,7 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 
     } catch (const std::exception &e) {
 
-        m_hibernating = m_savingWorkspace = m_savingSnapshot = false;
+        m_hibernating = m_savingSnapshot = false;
         setStatus({});
         emit busyChanged();
 
@@ -809,7 +807,7 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
 {
     if (!m_hibernating) {
 
-        // A workspace save that failed (see saveWorkspaceAsync)
+        // A workspace save has ended (see saveWorkspaceAsync). The core has told the Hub already.
         if (m_savingWorkspace) {
 
             m_savingWorkspace = false;
@@ -820,8 +818,8 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
         return;
     }
 
-    // Parts that were not reached because of an error are still marked
-    m_hibernating = m_savingWorkspace = m_savingSnapshot = false;
+    // A snapshot that was not reached because of an error is still marked
+    m_hibernating = m_savingSnapshot = false;
     setStatus({});
     emit busyChanged();
 
@@ -876,8 +874,8 @@ C64Controller::saveWorkspaceAsync()
         emit busyChanged();
 
         /* The core replaces the workspace and updates the manifest itself.
-         * Success is reported by WORKSPACE_SAVED, a failure by HIBERNATED
-         * (see hibernateDidFinish).
+         * Success and failure are reported by HIBERNATED (see
+         * hibernateDidFinish).
          */
         core().c64.saveRVMAsync(true, false);
         return true;
@@ -890,26 +888,6 @@ C64Controller::saveWorkspaceAsync()
         showError(tr("Failed to save the workspace."), e.what());
         return false;
     }
-}
-
-void
-C64Controller::workspaceDidSave(std::exception_ptr exception)
-{
-    // The core reports this for the synchronous save, too; only ours counts
-    if (!m_savingWorkspace) return;
-
-    m_savingWorkspace = false;
-    if (!m_hibernating) setStatus({});
-    emit busyChanged();
-
-    if (exception) {
-
-        showError(tr("Failed to save the workspace."), errorText(exception));
-        return;
-    }
-
-    // The core has told the Hub already
-    emit workspaceSaved();
 }
 
 bool
@@ -1118,12 +1096,6 @@ C64Controller::process(const Message &msg, const string &attachment, std::except
     auto value = [&msg]() -> int { return static_cast<int>(msg.value); };
 
     switch (msg.type) {
-
-        case Msg::WORKSPACE_SAVED: {
-
-            workspaceDidSave(exception);
-            break;
-        }
 
         case Msg::SNAPSHOT_SAVED: {
 

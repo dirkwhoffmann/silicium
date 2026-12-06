@@ -35,6 +35,11 @@ using namespace retro::vault;
 fs::path
 MachineFactory::create(const fs::path &path, const Spec &spec)
 {
+    // Don't leave a half-made machine behind if the original Roms are missing
+    if (spec.rom == "native" && !nativeRoms(spec.platform, spec.model)) {
+        throw IOError(IOError::FILE_NOT_FOUND, "Original ROM");
+    }
+
     // Create the full file name of the RVM
     fs::path rvmPath = utl::makeUniquePath(utl::ensureExtension(path, RVMFile::suffix));
 
@@ -122,6 +127,136 @@ MachineFactory::platformOf(MediaKind kind)
     }
 }
 
+namespace {
+
+// The original Rom of an Amiga model
+struct AmigaRom {
+
+    // Short name shown in the onboarding dialog
+    const char *name;
+
+    // Checksums of the Roms the model shipped with, in order of preference
+    std::vector<u32> crcs;
+};
+
+/* The Roms the Amiga models shipped with. This is Amiga::shippedRoms() of
+ * VACore, which the hub doesn't link -- keep the two in step.
+ */
+const std::map<std::string, AmigaRom> amigaRoms = {
+
+    { "a500",  { "Kickstart 1.3",  { CRC32_KICK13_34_005_A500 } } },
+    { "a1000", { "Boot ROM",       { CRC32_BOOT_A1000_8K,
+                                     CRC32_BOOT_A1000_64K } } },
+    { "a2000", { "Kickstart 1.3",  { CRC32_KICK13_34_005_A500 } } },
+    { "a500+", { "Kickstart 2.04", { CRC32_KICK204_37_175_A500 } } },
+    { "a600",  { "Kickstart 2.05", { CRC32_KICK205_37_350_A600HD,
+                                     CRC32_KICK205_37_300_A600HD,
+                                     CRC32_KICK205_37_299_A600 } } },
+    { "a1200", { "Kickstart 3.0",  { CRC32_KICK30_39_106_A1200 } } },
+    { "a3000", { "Kickstart 2.04", { CRC32_KICK204_37_175_A3000,
+                                     CRC32_KICK202_36_207_A3000 } } },
+    { "a4000", { "Kickstart 3.1",  { CRC32_KICK31_40_068_A4000,
+                                     CRC32_KICK31_40_070_A4000,
+                                     CRC32_KICK30_39_106_A4000 } } }
+};
+
+/* The original Commodore Roms of a C64, identified by FNV-1a (see
+ * RomsC64.cpp), in order of preference. All C64 models get the same set.
+ */
+const std::vector<std::vector<u64>> c64Roms = {
+
+    // Basic V2
+    { 0x20765FEA67A8762D },
+
+    // Kernal V3, V2, V1
+    { 0x4AF60EE54BEC9701, 0x4232D81CCD24FAAE, 0xFB166E49AF709AB8, 0x49A7074F1E6A896F },
+
+    // Character Rom V1
+    { 0xACC576F7B332AC15 },
+
+    // VC1541 (MOS 251968-03, -02, -01, 355640-01)
+    { 0x44BBA0EAC5898597, 0xB938E2DA07F4FE40, 0x361A1EC48F04F5A4, 0xA1D36980A17C8756 }
+};
+
+}
+
+void
+MachineFactory::scanRomLibraries()
+{
+    auto &manager = RomManager::shared();
+
+    for (auto platform : { Platform::AMIGA, Platform::C64 }) {
+        manager.addFolder(AppController::romLibraryDir(platform).toStdString());
+    }
+    manager.scanFolders();
+}
+
+std::optional<std::vector<fs::path>>
+MachineFactory::nativeRoms(Platform platform, const std::string &model)
+{
+    const auto &manager = RomManager::shared();
+    std::vector<fs::path> result;
+
+    // Returns the first Rom the libraries hold
+    auto first = [](const auto &checksums, auto lookup) -> std::optional<fs::path> {
+
+        for (auto checksum : checksums) {
+            if (auto path = lookup(checksum)) return path;
+        }
+        return {};
+    };
+
+    if (platform == Platform::AMIGA) {
+
+        auto it = amigaRoms.find(model);
+        if (it == amigaRoms.end()) return {};
+
+        auto path = first(it->second.crcs, [&](u32 crc) { return manager.getRomCRC32(crc); });
+        if (!path) return {};
+        result.push_back(*path);
+
+    } else {
+
+        for (const auto &checksums : c64Roms) {
+
+            auto path = first(checksums, [&](u64 fnv) { return manager.getRomFNV64(fnv); });
+            if (!path) return {};
+            result.push_back(*path);
+        }
+    }
+
+    return result;
+}
+
+std::string
+MachineFactory::nativeRomName(const std::string &model)
+{
+    auto it = amigaRoms.find(model);
+    return it != amigaRoms.end() ? it->second.name : "Original ROM";
+}
+
+std::vector<u32>
+MachineFactory::installNativeRoms(const Spec &spec, const fs::path &folder)
+{
+    auto roms = nativeRoms(spec.platform, spec.model);
+    if (!roms) throw IOError(IOError::FILE_NOT_FOUND, "Original ROM");
+
+    /* Both cores load workspace Roms by CRC32 (see Memory::romFileName() and
+     * C64::romFileName()), whatever checksum identifies them in the database.
+     */
+    std::vector<u32> result;
+    fs::create_directories(folder / "roms");
+
+    for (const auto &rom : *roms) {
+
+        auto crc = utl::Buffer<u8>(rom).crc32();
+        copyMedium(rom, folder / "roms" / std::format("{:08x}.rom", crc));
+        result.push_back(crc);
+    }
+
+    return result;
+}
+
 fs::path
 MachineFactory::prepareWorkspaceFolder(RVMFile &rvm)
 {
@@ -196,20 +331,28 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
      */
     std::vector<std::pair<u32, const char *>> roms;
 
-    if (spec.rom == "aros") {
+    if (spec.rom == "native") {
 
-        // AROS replaces Kickstart in two parts, and is useless without both.
-        roms = { { CRC32_AROS_20260820, "rom" }, { CRC32_AROS_20260820_EXT, "ext" } };
+        // The model's own Kickstart (or boot Rom), taken from SiAmiga's Rom library
+        for (auto crc : installNativeRoms(spec, folder)) roms.push_back({ crc, "rom" });
 
     } else {
 
-        // DiagROM occupies the Kickstart socket on its own.
-        roms = { { CRC32_DIAG13, "rom" } };
-    }
+        if (spec.rom == "aros") {
 
-    fs::create_directories(folder / "roms");
-    for (auto [crc, kind] : roms) {
-        installBundledRom(crc, folder / "roms" / std::format("{:08x}.rom", crc));
+            // AROS replaces Kickstart in two parts, and is useless without both.
+            roms = { { CRC32_AROS_20260820, "rom" }, { CRC32_AROS_20260820_EXT, "ext" } };
+
+        } else {
+
+            // DiagROM occupies the Kickstart socket on its own.
+            roms = { { CRC32_DIAG13, "rom" } };
+        }
+
+        fs::create_directories(folder / "roms");
+        for (auto [crc, kind] : roms) {
+            installBundledRom(crc, folder / "roms" / std::format("{:08x}.rom", crc));
+        }
     }
 
     const auto scriptFile = folder / "config.retrosh";
@@ -224,6 +367,15 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
     os << std::endl;
 
     //
+    // Model
+    //
+
+    /* The model comes first: selecting a model installs the Rom it shipped
+     * with (see Amiga::set(ModelPreset)), which would replace the Roms below.
+     */
+    writeAmigaModel(os, spec);
+
+    //
     // ROMs
     //
 
@@ -231,12 +383,6 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
         os << "mem load " << kind << " crc=" << std::format("{:08X}", crc) << std::endl;
     }
     os << std::endl;
-
-    //
-    // Model
-    //
-
-    writeAmigaModel(os, spec);
 
     //
     // Media
@@ -346,7 +492,17 @@ MachineFactory::createC64Workspace(RVMFile &rvm, const Spec &spec, const fs::pat
     // ROMs
     //
 
-    os << "mem load openroms" << std::endl;
+    if (spec.rom == "native") {
+
+        // The original Commodore Roms, taken from SiC64's Rom library
+        for (auto crc : installNativeRoms(spec, folder)) {
+            os << "mem load rom crc=" << std::format("{:08X}", crc) << std::endl;
+        }
+
+    } else {
+
+        os << "mem load openroms" << std::endl;
+    }
 
     //
     // Media

@@ -14,6 +14,7 @@
 #include "utl/io.h"
 #include <QCoreApplication>
 #include <QDir>
+#include <QFileInfo>
 #include <QStandardPaths>
 
 std::string
@@ -107,6 +108,24 @@ AppController::locateExecutable(Platform platform)
     }
 
     throw ImageError(ImageError::EXECUTABLE_NOT_FOUND, name);
+}
+
+QString
+AppController::romLibraryDir(Platform platform)
+{
+    /* Every app keeps its data in a folder named after itself, and these
+     * folders sit side by side (e.g., .../dirkwhoffmann/SiAmiga next to
+     * .../dirkwhoffmann/Silicium). Going through the shared parent gives the
+     * emulator's folder no matter which app asks.
+     */
+    const auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    const QDir parent = QFileInfo(appData).dir();
+
+    switch (platform) {
+
+        case Platform::AMIGA:   return parent.filePath("SiAmiga/roms/amiga");
+        default:                return parent.filePath("SiC64/roms/c64");
+    }
 }
 
 void

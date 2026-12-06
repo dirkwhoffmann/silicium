@@ -536,7 +536,6 @@ Amiga::hibernateWorkspace(retro::vault::RVMFile &rvm)
     updateWorkspace(rvm);
     rvm.persist();
     reportRVMChange(rvm, "workspace");
-    msgQueue.put(Msg::WORKSPACE_SAVED);
 }
 
 utl::UUID
@@ -1675,8 +1674,6 @@ Amiga::update(CmdQueue &queue)
                 case Cmd::ALARM_ABS:
                 case Cmd::ALARM_REL:
                 case Cmd::INSPECTION_TARGET:
-                case Cmd::SAVE_SNAPSHOT:
-                case Cmd::HDR_ATTACH:
                 case Cmd::HDR_IMPORT:
 
                     processCommand(cmd);
@@ -2167,27 +2164,6 @@ Amiga::processCommand(const Command &cmd)
         case Cmd::INSPECTION_TARGET:
 
             setAutoInspectionMask(cmd.value);
-            break;
-
-    
-        case Cmd::SAVE_SNAPSHOT:
-            
-            // Reports success to the GUI itself, a failure with the same message
-            try {
-                saveSnapshot(Compressor(cmd.value));
-            } catch (...) {
-                msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
-            }
-            break;
-
-        case Cmd::HDR_ATTACH:
-
-            // Success is reported by the drive itself, a failure with the same message
-            try {
-                hd[cmd.value]->init(cmd.str, requireRVM());
-            } catch (...) {
-                msgQueue.put(Msg::HDR_ATTACH, cmd.value, 0, "", std::current_exception());
-            }
             break;
 
         case Cmd::HDR_IMPORT:

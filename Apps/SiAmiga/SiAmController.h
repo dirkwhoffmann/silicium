@@ -98,11 +98,12 @@ class SiAmController : public Controller {
     // Indicates whether the debug panel is visible
     bool m_debugPanel = false;
 
-    /* Saves that the emulator thread carries out (see saveWorkspaceAsync).
-     * A flag is set while one is under way and cleared by the message that
-     * reports its result (see workspaceDidSave, snapshotDidSave). A
-     * hibernation sets both, plus its own, which the final message clears
-     * (see hibernateDidFinish).
+    /* Saves that the emulator thread carries out. A flag is set while one is
+     * under way. A workspace save (see saveWorkspaceAsync) and a hibernation
+     * (see hibernate) end with the HIBERNATED message (see
+     * hibernateDidFinish), a snapshot save with SNAPSHOT_SAVED (see
+     * snapshotDidSave). A hibernation that adds a snapshot sets
+     * m_savingSnapshot, too.
      */
     bool m_savingWorkspace = false;
     bool m_savingSnapshot = false;
@@ -288,7 +289,7 @@ public:
 
     /* Ask the emulator thread to save the workspace or a snapshot. The
      * functions return at once; busy() is true until the core reports the
-     * result (see workspaceDidSave, snapshotDidSave). They return false if
+     * result (see hibernateDidFinish, snapshotDidSave). They return false if
      * nothing was started.
      *
      * saveSnapshotAsync() deletes the oldest snapshots if the storage is full
@@ -459,8 +460,7 @@ public:
     // marshals them onto the GUI thread.
     void process(const vamiga::Message &msg, const std::string &attachment = "", std::exception_ptr exception = nullptr);
 
-    // Called when the emulator thread reports the result of a save
-    void workspaceDidSave(std::exception_ptr exception);
+    // Called when the emulator thread reports the result of a snapshot save
     void snapshotDidSave(std::exception_ptr exception);
 
     // Called when the emulator thread reports that it has attached a hard drive
@@ -546,7 +546,6 @@ signals:
     void debugPanelChanged();
     void retroShellChanged();
     void retroShellTextChanged();
-    void workspaceSaved();
     void snapshotSaved(const QString &sUUID);
     void snapshotLimitReached();
 };
