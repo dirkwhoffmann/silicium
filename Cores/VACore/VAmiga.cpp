@@ -1552,29 +1552,28 @@ HardDriveAPI::attach(const fs::path &path)
 }
 
 void
-HardDriveAPI::attach(const fs::path &path, retro::vault::RVMFile &rvm)
+HardDriveAPI::attachToRVM(const fs::path &path)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->init(path, rvm);
+        drive->init(path, drive->amiga.requireRVM());
     });
 }
 
 void
-HardDriveAPI::create(retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fs,
-                     const string &name)
+HardDriveAPI::create(isize megabytes, amiga::FSFormat fs, const string &name)
 {
     VAMIGA_PUBLIC
     emu->call([&]{
-        drive->create(rvm, megabytes, fs, name);
+        drive->create(drive->amiga.requireRVM(), megabytes, fs, name);
     });
 }
 
 void
-HardDriveAPI::attachAsync(const fs::path &path, retro::vault::RVMFile &rvm)
+HardDriveAPI::attachToRVMAsync(const fs::path &path)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid), i64(&rvm)), path.string());
+    emu->put(Command(Cmd::HDR_ATTACH, i64(drive->objid)), path.string());
 }
 
 void
@@ -2744,6 +2743,12 @@ VAmiga::presetOptions(ProfilePreset profile)
     return Amiga::presetOptions(profile);
 }
 
+std::vector<u32>
+VAmiga::shippedRoms(ModelPreset model)
+{
+    return Amiga::shippedRoms(model);
+}
+
 void
 VAmiga::set(Opt opt, i64 value)
 {
@@ -2852,18 +2857,58 @@ AmigaAPI::scheduleSnapshot(Compressor compressor, isize delay, bool repeat)
     emu->call([&]{ amiga->scheduleSnapshot(compressor, delay, repeat); });
 }
 
-void
-AmigaAPI::linkRVM(retro::vault::RVMFile &rvm)
+std::optional<RVMInfo>
+AmigaAPI::getRVMInfo() const
 {
     VAMIGA_PUBLIC
-    emu->call([&]{ amiga->linkRVM(rvm); });
+    std::optional<RVMInfo> result;
+    emu->call([&]{
+        if (auto *rvm = amiga->getRVM()) result = RVMInfo { rvm->root(), rvm->getManifest() };
+    });
+    return result;
 }
 
 void
-AmigaAPI::unlinkRVM()
+AmigaAPI::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 {
     VAMIGA_PUBLIC
-    emu->call([&]{ amiga->unlinkRVM(); });
+    emu->call([&]{ amiga->loadRVM(path, snapshot); });
+}
+
+void
+AmigaAPI::saveRVM(bool workspace, bool snapshot) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    amiga->saveRVM(workspace, snapshot);
+}
+
+void
+AmigaAPI::saveRVMAsync(bool workspace, bool snapshot) const
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, workspace, snapshot]{
+        try { amiga->saveRVM(workspace, snapshot); } catch (...) {
+            amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+AmigaAPI::saveRVM(const fs::path &path, bool snapshot) const
+{
+    VAMIGA_PUBLIC_SUSPEND
+    amiga->saveRVM(path, snapshot);
+}
+
+void
+AmigaAPI::saveRVMAsync(const fs::path &path, bool snapshot) const
+{
+    VAMIGA_PUBLIC
+    emu->callAsync([this, path, snapshot]{
+        try { amiga->saveRVM(path, snapshot); } catch (...) {
+            amiga->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
 }
 
 void
@@ -2882,42 +2927,6 @@ AmigaAPI::loadWorkspace(const fs::path &path)
     });
 }
 
-void
-AmigaAPI::saveWorkspace(const fs::path &path) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->saveWorkspace(path);
-}
-
-void
-AmigaAPI::saveWorkspaceAsync(const fs::path &path) const
-{
-    VAMIGA_PUBLIC
-    emu->put(Cmd::SAVE_WORKSPACE, path.string());
-}
-
-void
-AmigaAPI::loadWorkspace(retro::vault::RVMFile &rvm)
-{
-    VAMIGA_PUBLIC
-    emu->call([&]{
-        amiga->loadWorkspace(rvm);
-    });
-}
-
-void
-AmigaAPI::saveWorkspace(retro::vault::RVMFile &rvm) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->saveWorkspace(rvm);
-}
-
-void
-AmigaAPI::saveWorkspaceAsync(retro::vault::RVMFile &rvm) const
-{
-    VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_WORKSPACE, i64(0), i64(&rvm)));
-}
 
 void
 AmigaAPI::loadSnapshot(const Snapshot &snapshot)
@@ -2964,62 +2973,55 @@ AmigaAPI::saveSnapshotAsync(const fs::path &path, Compressor compressor) const
 }
 
 void
-AmigaAPI::saveSnapshot(retro::vault::RVMFile &rvm, Compressor compressor) const
+AmigaAPI::saveSnapshotAsync(Compressor compressor) const
 {
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->saveSnapshot(rvm, compressor);
+    VAMIGA_PUBLIC
+    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor)));
 }
 
 void
-AmigaAPI::saveSnapshotAsync(retro::vault::RVMFile &rvm, Compressor compressor) const
+AmigaAPI::removeSnapshot(const utl::UUID &uuid)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::SAVE_SNAPSHOT, i64(compressor), i64(&rvm)));
+    emu->call([&]{ amiga->removeSnapshot(uuid); });
 }
 
-utl::UUID
-AmigaAPI::saveScreenshot(retro::vault::RVMFile &rvm,
-                         const u8 *data, isize size, const string &extension)
+isize
+AmigaAPI::defaultSnapshotLimit()
+{
+    return Amiga::defaultSnapshotLimit;
+}
+
+isize
+AmigaAPI::getSnapshotLimit() const
 {
     VAMIGA_PUBLIC
-    utl::UUID result;
-    emu->call([&]{ result = amiga->saveScreenshot(rvm, data, size, extension); });
+    isize result = 0;
+    emu->call([&]{ result = amiga->getSnapshotLimit(); });
     return result;
 }
 
 void
-AmigaAPI::removeScreenshot(retro::vault::RVMFile &rvm, const utl::UUID &uuid)
+AmigaAPI::setSnapshotLimit(isize limit)
 {
     VAMIGA_PUBLIC
-    emu->call([&]{ amiga->removeScreenshot(rvm, uuid); });
+    emu->call([&]{ amiga->setSnapshotLimit(limit); });
 }
 
-void
-AmigaAPI::hibernate(const fs::path &path, bool snapshot, bool workspace) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->hibernate(path, snapshot, workspace);
-}
-
-void
-AmigaAPI::hibernateAsync(const fs::path &path, bool snapshot, bool workspace) const
+utl::UUID
+AmigaAPI::saveScreenshot(const u8 *data, isize size, const string &extension)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1), path.string());
+    utl::UUID result;
+    emu->call([&]{ result = amiga->saveScreenshot(data, size, extension); });
+    return result;
 }
 
 void
-AmigaAPI::hibernate(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const
-{
-    VAMIGA_PUBLIC_SUSPEND
-    amiga->hibernate(rvm, snapshot, workspace);
-}
-
-void
-AmigaAPI::hibernateAsync(retro::vault::RVMFile &rvm, bool snapshot, bool workspace) const
+AmigaAPI::removeScreenshot(const utl::UUID &uuid)
 {
     VAMIGA_PUBLIC
-    emu->put(Command(Cmd::HIBERNATE, i64(snapshot) | i64(workspace) << 1, i64(&rvm)));
+    emu->call([&]{ amiga->removeScreenshot(uuid); });
 }
 
 u64

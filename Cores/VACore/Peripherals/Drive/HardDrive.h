@@ -121,7 +121,7 @@ private:
 public:
 
     /* The file this drive's image is loaded from, empty when it was built in
-     * memory. Amiga::saveWorkspace() uses it to recognize a drive that is
+     * memory. Amiga::writeWorkspace() uses it to recognize a drive that is
      * already sitting on one of the workspace's own files.
      */
     fs::path imagePath() const { return image ? image->path : fs::path(); }
@@ -185,7 +185,7 @@ public:
      * attached to the copy. A compressed file (.hdz) is uncompressed on the
      * way. A directory is imported as it is.
      */
-    void init(const fs::path &path, retro::vault::RVMFile &rvm);
+    void init(const fs::path &path, const retro::vault::RVMFile &rvm);
 
     /* Creates a new hard drive in the workspace of an RVM
      *
@@ -194,7 +194,7 @@ public:
      * afterwards (see importFolder()). If anything goes wrong, the image is
      * removed again.
      */
-    void create(retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fsType,
+    void create(const retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fsType,
                 const string &name);
 
     /* Takes the disk out of the drive, leaving it as it was before anything
@@ -520,6 +520,15 @@ public:
      * because the drive cannot live in a compressed file.
      */
     void saveAs(const fs::path &path);
+
+    /* Continues on top of a file that holds the disk already
+     *
+     * Unlike saveAs(), nothing is written. Amiga::saveRVM() uses it to move a
+     * file-backed disk onto the copy it has just written into the workspace
+     * of the machine's RVM. Throws if the file does not have the size of the
+     * disk. A memory-backed disk is left alone.
+     */
+    void switchTo(const fs::path &path);
 
     // Gets or sets the 'modification' flag
     bool isModified() const { return flags & long(DiskFlags::MODIFIED); }

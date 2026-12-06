@@ -266,12 +266,15 @@ HardDrive::init(const fs::path &path)
 }
 
 void
-HardDrive::init(const fs::path &path, retro::vault::RVMFile &rvm)
+HardDrive::init(const fs::path &path, const retro::vault::RVMFile &rvm)
 {
     using namespace retro::vault;
 
     // A folder cannot be copied, only imported
     if (fs::is_directory(path)) { init(path); return; }
+
+    // Refuse before the workspace is touched
+    rvm.requireWritable();
 
     auto folder = rvm.root() / RVMFile::workspaceDir;
     auto target = folder / std::format("hd{}.hdf", objid);
@@ -302,10 +305,13 @@ HardDrive::init(const fs::path &path, retro::vault::RVMFile &rvm)
 }
 
 void
-HardDrive::create(retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fsType,
+HardDrive::create(const retro::vault::RVMFile &rvm, isize megabytes, amiga::FSFormat fsType,
                   const string &name)
 {
     using namespace retro::vault;
+
+    // Refuse before the workspace is touched
+    rvm.requireWritable();
 
     auto folder = rvm.root() / RVMFile::workspaceDir;
     auto target = folder / std::format("hd{}.hdf", objid);
@@ -1136,6 +1142,14 @@ HardDrive::saveAs(const fs::path &path)
     }
 
     image->saveAs(path);
+}
+
+void
+HardDrive::switchTo(const fs::path &path)
+{
+    if (!fileBacked()) return;
+
+    image->switchTo(path);
 }
 
 void

@@ -44,8 +44,12 @@ class SiAmController : public Controller {
     // Command line arguments
     std::vector<std::string> execCommands;
 
-    // Associated RVM
-    std::unique_ptr<RVMFile> rvm;
+    /* The RVM this machine is stored in: its path and a copy of its manifest.
+     * The core owns the RVM (see windowDidOpen). The copy is taken when the
+     * RVM is opened (see parseArguments) and renewed whenever the core
+     * reports a change (see refreshRVM).
+     */
+    std::optional<vamiga::RVMInfo> rvm;
 
     // Describes why the RVM could not be opened, set by parseArguments()
     QString errorMessage;
@@ -143,13 +147,10 @@ public:
     void initialize();
 
     /* Folder inside the RVM that holds this machine's media. Everything the
-     * machine owns lives here (see Amiga::saveWorkspace), so a file copied in
+     * machine owns lives here (see Amiga::writeWorkspace), so a file copied in
      * travels with the RVM.
      */
     std::filesystem::path workspaceFolder() const;
-
-    // The RVM this machine belongs to
-    RVMFile &rvmFile() { return *rvm; }
 
     // Parses the command line, opens the RVM it names into 'RVM', and
     // collects any --exec (-e) commands into execCommands. Returns false if
@@ -468,12 +469,22 @@ public:
     // Called when the emulator thread reports that it has imported files into a hard drive
     void hdImportDidFinish(int nr, std::exception_ptr exception);
 
-    // Called when the emulator thread reports that it has hibernated
+    /* Called when the emulator thread reports that it has hibernated. This
+     * ends every save into the RVM (see hibernate, saveWorkspaceAsync). A
+     * failing save is reported by this message only.
+     */
     void hibernateDidFinish(std::exception_ptr exception);
 
-    /* Makes room for another snapshot by deleting the oldest ones if
+    // Renews the copy of the RVM's details (see rvm)
+    void refreshRVM();
+
+    // Hands the snapshot capacity from the preferences to the core
+    void applySnapshotLimit();
+
+    /* Checks if there is room for another snapshot. The core deletes the
+     * oldest snapshot of a full storage when it adds one. That is fine if
      * 'autoDelete' says so (the version without an argument asks the
-     * preferences), or asks the user to; false if there is no room.
+     * preferences); otherwise the user is asked and false is returned.
      */
     bool makeRoomForSnapshot();
 
