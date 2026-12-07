@@ -8,6 +8,8 @@
 // -----------------------------------------------------------------------------
 
 #include "Roms/RomManager.h"
+#include <algorithm>
+#include <cstring>
 
 namespace retro::vault {
 
@@ -717,6 +719,45 @@ RomManager::registerAmigaRoms()
         .vendor     = RomVendor::OTHER,
         .type       = RomType::AMIGA_DEMO
     }
+    });
+
+    /* KickSlopStart is rebuilt several times a week. Each build carries an
+     * identifier ("KSS!") at offset $18, followed by a NUL-terminated label of
+     * at most 64 bytes, e.g., "KickSlopStart v0.2.72". The builds listed above
+     * keep their database entry, which also knows the release date.
+     */
+    recognizers.push_back({
+
+        .traits = {
+            .title      = "KickSlopStart Kickstart replacement",
+            .revision   = "",
+            .platform   = RomPlatform::Amiga,
+            .vendor     = RomVendor::THAOLIA,
+            .type       = RomType::AMIGA_KICKSTART
+        },
+        .probe = [](std::span<const u8> image) -> std::optional<string> {
+
+            constexpr usize identifierOffset = 0x18;
+            constexpr usize labelOffset = 0x1C;
+            constexpr usize labelSize = 64;
+
+            if (image.size() < labelOffset + labelSize) return std::nullopt;
+            if (std::memcmp(image.data() + identifierOffset, "KSS!", 4) != 0) return std::nullopt;
+
+            // The label must be terminated and printable
+            auto label = image.subspan(labelOffset, labelSize);
+            auto end = std::ranges::find(label, u8(0));
+            if (end == label.end() || end == label.begin()) return std::nullopt;
+            if (!std::all_of(label.begin(), end, [](u8 c) { return c >= 0x20 && c < 0x7F; })) return std::nullopt;
+
+            // Name the revision like the database entries do
+            auto text = string(label.begin(), end);
+            constexpr std::string_view prefix = "KickSlopStart v";
+            if (text.starts_with(prefix) && text.size() > prefix.size()) {
+                return "Version " + text.substr(prefix.size());
+            }
+            return text;
+        }
     });
 }
 

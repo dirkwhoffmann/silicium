@@ -316,7 +316,7 @@ Amiga::setOption(Opt option, i64 value)
 }
 
 void
-Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
+Amiga::loadVm(const fs::path &path, const utl::UUID &snapshot)
 {
     using namespace retro::vault;
 
@@ -348,7 +348,13 @@ Amiga::loadRVM(const fs::path &path, const utl::UUID &snapshot)
 }
 
 void
-Amiga::saveRVM(bool workspace, bool snapshot)
+Amiga::saveVm()
+{
+    hibernate(true, false);
+}
+
+void
+Amiga::hibernate(bool workspace, bool snapshot)
 {
     auto &rvm = requireRVM();
 
@@ -361,7 +367,7 @@ Amiga::saveRVM(bool workspace, bool snapshot)
 }
 
 void
-Amiga::saveRVM(const fs::path &path, bool snapshot)
+Amiga::saveVmAs(const fs::path &path)
 {
     using namespace retro::vault;
 
@@ -370,7 +376,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
     // Saving into the current RVM is a plain save
     std::error_code ec;
     if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
-        saveRVM(true, snapshot);
+        saveVm();
         return;
     }
 
@@ -385,7 +391,7 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         manifest.name = target.stem().string();
         manifest.platform = Platform::AMIGA;
 
-        // Take the snapshots and screenshots along. The new snapshot comes last.
+        // Take the snapshots and screenshots along
         if (rvm) {
             newRVM->copySnapshots(*rvm);
             newRVM->copyScreenshots(*rvm);
@@ -399,14 +405,9 @@ Amiga::saveRVM(const fs::path &path, bool snapshot)
         throw;
     }
 
-    /* The new RVM is complete. The drives move into it, and it becomes the
-     * machine's RVM, before the snapshot is taken, which records the files
-     * of the drives. From here on, the RVM is kept even if something fails.
-     */
+    // The new RVM is complete. The drives move into it, and it becomes the machine's RVM.
     moveDrivesInto(*newRVM);
     adoptRVM(std::move(newRVM));
-
-    if (snapshot) storeSnapshot(*rvm, Compressor::LZ4);
 
     // Inform the GUI
     msgQueue.put(Msg::HIBERNATED);
@@ -740,7 +741,7 @@ Amiga::writeWorkspace(const fs::path &path)
     ss << "\n";
 
     // Dump the current config
-    exportConfig(ss, false, { Class::Host } );
+    exportConfig(ss, false, workspaceExclusions);
 
     /* Export ROMs. They are stored under their checksum and installed by
      * checksum, which lets the config script name the Rom it needs. The Wom
@@ -793,8 +794,13 @@ void
 Amiga::initWorkspace()
 {
     /* This function is called at the beginning of a workspace script */
-    
-    emulator.powerOff();
+
+    /* Start from the factory configuration. A workspace script sets all
+     * options, except those that did not exist when it was written. These
+     * take the values that reproduce the machine of that time. The user's
+     * defaults, or what the previous machine used, would not (#1047).
+     */
+    emulator.revertToFactoryConfig(workspaceExclusions);
 }
 
 void
@@ -804,16 +810,6 @@ Amiga::activateWorkspace()
 
     emulator.run();
     msgQueue.put(Msg::WORKSPACE_LOADED);
-}
-
-void
-Amiga::revertToFactorySettings()
-{
-    // Switch the emulator off
-    powerOff();
-
-    // Revert to the initial state
-    initialize();
 }
 
 i64
@@ -2083,7 +2079,7 @@ Amiga::loadSnapshot(const Snapshot &snapshot)
     try {
 
         // Restore the saved state (may throw)
-        load(snap.getData() + sizeof(SnapshotHeader));
+        loadState(snap.getData() + sizeof(SnapshotHeader));
 
     } catch (...) {
 

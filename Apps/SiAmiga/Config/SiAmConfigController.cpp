@@ -219,7 +219,8 @@ SiAmConfigController::copyToLibrary(const fs::path &path) const
     auto traits = RomManager::shared().resolve(path);
     if (!traits) return;
 
-    auto checksum = traits->crc ? QString::number(traits->crc, 16) : QString::number(traits->fnv, 16);
+    // Amiga Roms are named by CRC32 (the Rom manager also knows their FNV-1a)
+    auto checksum = QString::number(traits->crc, 16);
     auto dest = fs::path(SiAmController::romLibraryDir().toStdString()) / (checksum.toStdString() + ".rom");
 
     // Already there -- e.g. installKickRom()/installExtRom() reinstalling a

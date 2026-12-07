@@ -412,7 +412,7 @@ SiAmController::windowDidOpen()
          * one of its snapshots.
          */
         applySnapshotLimit();
-        core().amiga.loadRVM(rvm->path);
+        core().amiga.loadVm(rvm->path);
         refreshRVM();
     } catch (const std::exception &e) {
         showError("Failed to load workspace.", e.what());
@@ -526,7 +526,7 @@ SiAmController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         emit busyChanged();
 
         applySnapshotLimit();
-        core().amiga.saveRVMAsync(hibernateWorkspace, hibernateSnapshot);
+        core().amiga.hibernateAsync(hibernateWorkspace, hibernateSnapshot);
 
     } catch (const std::exception &e) {
 
@@ -742,7 +742,7 @@ SiAmController::saveWorkspaceAsync()
          * Success and failure are reported by HIBERNATED (see
          * hibernateDidFinish).
          */
-        core().amiga.saveRVMAsync(true, false);
+        core().amiga.saveVmAsync();
         return true;
 
     } catch (const std::exception &e) {

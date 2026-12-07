@@ -191,7 +191,7 @@ private:
     typedef struct { Cycle trigger; i64 payload; } Alarm;
     std::vector<Alarm> alarms;
 
-    // The RVM the machine is stored in (see loadRVM and saveRVM)
+    // The RVM the machine is stored in (see loadVm and saveVmAs)
     std::unique_ptr<retro::vault::RVMFile> rvm;
 
 public:
@@ -368,9 +368,6 @@ public:
     i64 getOption(Opt option) const override;
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt option, i64 value) override;
-    
-    // Reverts to factory settings
-    void revertToFactorySettings();
 
 
     //
@@ -496,29 +493,34 @@ public:
      * instead of running the startup script. Nothing changes if the RVM
      * cannot be opened or has no such snapshot.
      */
-    void loadRVM(const fs::path &path, const utl::UUID &snapshot = {});
+    void loadVm(const fs::path &path, const utl::UUID &snapshot = {});
+
+    /* Saves the workspace into the machine's RVM ("Save"). This is the same
+     * as hibernate(true, false).
+     */
+    void saveVm();
+
+    /* Saves the machine into the RVM at the given path, and makes it the
+     * machine's RVM ("Save As"). Snapshots and screenshots of the current
+     * RVM are taken along. If the path names the current RVM, this is the
+     * same as saveVm(). Any other existing item is refused (VM_EXISTS):
+     * creating an RVM replaces what is stored under its name. The GUI is
+     * told with a HIBERNATED message at the end.
+     *
+     * The new RVM becomes the machine's RVM, and file-backed hard drives move
+     * into its workspace, as soon as its workspace is saved.
+     */
+    void saveVmAs(const fs::path &path);
 
     /* Saves the workspace and/or a snapshot (including a screenshot) into the
      * machine's RVM and updates its manifest. The GUI is told with a
      * SNAPSHOT_SAVED message as soon as the snapshot is saved, and with a
-     * HIBERNATED message at the end. Throws if the machine has no RVM yet.
-     * Once the workspace is saved, file-backed hard drives continue on top
-     * of their images in the workspace (see moveDrivesInto).
+     * HIBERNATED message at the end, even if nothing was requested. Throws
+     * if the machine has no RVM yet. Once the workspace is saved, file-backed
+     * hard drives continue on top of their images in the workspace (see
+     * moveDrivesInto), before the snapshot records their files.
      */
-    void saveRVM(bool workspace, bool snapshot);
-
-    /* Saves the machine into the RVM at the given path, and makes it the
-     * machine's RVM ("Save As"). The workspace is always saved. Snapshots
-     * and screenshots of the current RVM are taken along, and a new snapshot
-     * is added if requested. If the path names the current RVM, this is the
-     * same as saveRVM(true, snapshot). Any other existing item is refused
-     * (VM_EXISTS): creating an RVM replaces what is stored under its name.
-     *
-     * The new RVM becomes the machine's RVM, and file-backed hard drives move
-     * into its workspace, as soon as its workspace is saved. If the snapshot
-     * fails after that, the machine stays with the new RVM.
-     */
-    void saveRVM(const fs::path &path, bool snapshot);
+    void hibernate(bool workspace, bool snapshot);
 
     // Returns the machine's RVM, or throws if the machine has none
     retro::vault::RVMFile &requireRVM();
@@ -594,6 +596,12 @@ private:
 
 public:
     
+    /* Components whose options are not part of a workspace. Workspace scripts
+     * leave them out (see writeWorkspace), and loading a workspace leaves
+     * them alone (see initWorkspace).
+     */
+    inline static const std::vector<Class> workspaceExclusions = { Class::Host };
+
     // Called by (hidden) RetroShell 'workspace' commands
     void initWorkspace();
     void activateWorkspace();

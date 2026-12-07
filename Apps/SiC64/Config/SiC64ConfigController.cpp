@@ -263,7 +263,8 @@ SiC64ConfigController::copyToLibrary(const fs::path &path) const
     auto traits = retro::vault::RomManager::shared().resolve(path);
     if (!traits) return;
 
-    auto checksum = traits->crc ? QString::number(traits->crc, 16) : QString::number(traits->fnv, 16);
+    // C64 Roms are named by FNV-1a (the Rom manager also knows their CRC32)
+    auto checksum = QString::number(traits->fnv, 16);
     auto dest = fs::path(C64Controller::romLibraryDir().toStdString()) / (checksum.toStdString() + ".rom");
 
     // Already there -- e.g. installRom() reinstalling a library Rom, which

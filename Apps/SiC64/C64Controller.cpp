@@ -486,7 +486,7 @@ C64Controller::windowDidOpen()
          * one of its snapshots.
          */
         applySnapshotLimit();
-        core().c64.loadRVM(rvm->path);
+        core().c64.loadVm(rvm->path);
         refreshRVM();
 
     } catch (const std::exception &e) {
@@ -789,7 +789,7 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         emit busyChanged();
 
         applySnapshotLimit();
-        core().c64.saveRVMAsync(hibernateWorkspace, hibernateSnapshot);
+        core().c64.hibernateAsync(hibernateWorkspace, hibernateSnapshot);
 
     } catch (const std::exception &e) {
 
@@ -877,7 +877,7 @@ C64Controller::saveWorkspaceAsync()
          * Success and failure are reported by HIBERNATED (see
          * hibernateDidFinish).
          */
-        core().c64.saveRVMAsync(true, false);
+        core().c64.saveVmAsync();
         return true;
 
     } catch (const std::exception &e) {
