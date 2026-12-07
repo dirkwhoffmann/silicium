@@ -47,9 +47,38 @@ SettingsPage {
     readonly property bool locked: controller.isPoweredOn
 
     readonly property var driveTypeNames: ["3.5\" DD", "3.5\" HD", "5.25\" DD"]
-    // Controller types (HdcType). The built-in controller is the IDE port
-    // (A600, A1200, A4000; hd0 and hd1 only) or the SCSI port (A3000).
-    readonly property var hdTypeNames: ["Zorro board", "Built-in controller"]
+    /* Controller types (HdcType: ZORRO = 0, IDE = 1, SCSI = 2)
+     *
+     * Types the selected board does not provide are grayed out. They stay
+     * selected, though, and a warning tells that the drive ends up on the
+     * Zorro board. The IDE port of the A600, A1200, and A4000 connects hd0 and
+     * hd1, the SCSI port of the A3000 all four drives (MotherboardModel:
+     * A600 = 2, A1200 = 6, A3000 = 7, A4000 = 8).
+     */
+    readonly property var hdTypeNames: ["IDE", "SCSI", "Zorro board"]
+    readonly property var hdTypeTags: [1, 2, 0]
+
+    function isAvailable(type, n) {
+        switch (type) {
+        case 1: return [2, 6, 8].indexOf(config.MOBO_MODEL) >= 0 && n < 2
+        case 2: return config.MOBO_MODEL === 7
+        default: return true
+        }
+    }
+    function hdWarningText(type) {
+        return "The selected motherboard has no " + (type === 2 ? "SCSI" : "IDE") + " port" +
+               (type === 1 && isAvailable(1, 0) ? " for this drive" : "") +
+               ". The drive is connected to the Zorro board."
+    }
+
+    /* Stores the user's choice. Picking an entry replaces the combo box's
+     * currentIndex binding with a plain value (see SuLabeledComboBox), so the
+     * binding is restored, which keeps the box following the config.
+     */
+    function pickHdController(combo, n, type) {
+        config["HD" + n + "_CONTROLLER"] = type
+        combo.currentIndex = Qt.binding(() => config["HD" + n + "_CONTROLLER"])
+    }
     readonly property var serialDeviceNames: ["No device", "Null modem", "Loopback", "RetroShell", "Commander", "MIDI"]
 
     // Configuration.swift's autofire/autofireBursts/autofireBullets/
@@ -251,10 +280,21 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
+                    id: hd0Type
                     controlEnabled: !root.locked && config.HD0_CONNECTED
                     model: root.hdTypeNames
+                    tags: root.hdTypeTags
+                    isItemEnabled: (text, type) => root.isAvailable(type, 0)
                     currentIndex: config.HD0_CONTROLLER
-                    onCurrentIndexChanged: config.HD0_CONTROLLER = currentIndex
+                    onActivated: (type) => root.pickHdController(hd0Type, 0, type)
+                    SuSymbol {
+                        opacity: root.isAvailable(config.HD0_CONTROLLER, 0) ? 0 : 1
+                        symbol: "warning"
+                        color: Palette.statusWarning
+                        ToolTip.visible: hd0WarningHover.hovered && opacity > 0
+                        ToolTip.text: root.hdWarningText(config.HD0_CONTROLLER)
+                        HoverHandler { id: hd0WarningHover }
+                    }
                     SuHelpButton { onClicked: root.help("") }
                 }
             }
@@ -270,10 +310,21 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
+                    id: hd1Type
                     controlEnabled: !root.locked && config.HD1_CONNECTED
                     model: root.hdTypeNames
+                    tags: root.hdTypeTags
+                    isItemEnabled: (text, type) => root.isAvailable(type, 1)
                     currentIndex: config.HD1_CONTROLLER
-                    onCurrentIndexChanged: config.HD1_CONTROLLER = currentIndex
+                    onActivated: (type) => root.pickHdController(hd1Type, 1, type)
+                    SuSymbol {
+                        opacity: root.isAvailable(config.HD1_CONTROLLER, 1) ? 0 : 1
+                        symbol: "warning"
+                        color: Palette.statusWarning
+                        ToolTip.visible: hd1WarningHover.hovered && opacity > 0
+                        ToolTip.text: root.hdWarningText(config.HD1_CONTROLLER)
+                        HoverHandler { id: hd1WarningHover }
+                    }
                     SuHelpButton { opacity: 0 }
                 }
             }
@@ -289,10 +340,21 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    enabled: !root.locked && config.HD2_CONNECTED
+                    id: hd2Type
+                    controlEnabled: !root.locked && config.HD2_CONNECTED
                     model: root.hdTypeNames
+                    tags: root.hdTypeTags
+                    isItemEnabled: (text, type) => root.isAvailable(type, 2)
                     currentIndex: config.HD2_CONTROLLER
-                    onCurrentIndexChanged: config.HD2_CONTROLLER = currentIndex
+                    onActivated: (type) => root.pickHdController(hd2Type, 2, type)
+                    SuSymbol {
+                        opacity: root.isAvailable(config.HD2_CONTROLLER, 2) ? 0 : 1
+                        symbol: "warning"
+                        color: Palette.statusWarning
+                        ToolTip.visible: hd2WarningHover.hovered && opacity > 0
+                        ToolTip.text: root.hdWarningText(config.HD2_CONTROLLER)
+                        HoverHandler { id: hd2WarningHover }
+                    }
                     SuHelpButton { opacity: 0 }
                 }
             }
@@ -308,10 +370,21 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    enabled: !root.locked && config.HD3_CONNECTED
+                    id: hd3Type
+                    controlEnabled: !root.locked && config.HD3_CONNECTED
                     model: root.hdTypeNames
+                    tags: root.hdTypeTags
+                    isItemEnabled: (text, type) => root.isAvailable(type, 3)
                     currentIndex: config.HD3_CONTROLLER
-                    onCurrentIndexChanged: config.HD3_CONTROLLER = currentIndex
+                    onActivated: (type) => root.pickHdController(hd3Type, 3, type)
+                    SuSymbol {
+                        opacity: root.isAvailable(config.HD3_CONTROLLER, 3) ? 0 : 1
+                        symbol: "warning"
+                        color: Palette.statusWarning
+                        ToolTip.visible: hd3WarningHover.hovered && opacity > 0
+                        ToolTip.text: root.hdWarningText(config.HD3_CONTROLLER)
+                        HoverHandler { id: hd3WarningHover }
+                    }
                     SuHelpButton { opacity: 0 }
                 }
             }
