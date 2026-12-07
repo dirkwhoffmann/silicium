@@ -361,15 +361,19 @@ class SiAmConfigController : public Controller {
     Q_PROPERTY(int DF3_TYPE READ df3Type WRITE setDf3Type NOTIFY configChanged)
     Q_PROPERTY(bool HD0_CONNECTED READ hd0Connected WRITE setHd0Connected NOTIFY configChanged)
     Q_PROPERTY(int HD0_TYPE READ hd0Type WRITE setHd0Type NOTIFY configChanged)
+    Q_PROPERTY(int HD0_CONTROLLER READ hd0Controller WRITE setHd0Controller NOTIFY configChanged)
     Q_PROPERTY(int HD0_MB_LIMIT READ hd0MbLimit WRITE setHd0MbLimit NOTIFY configChanged)
     Q_PROPERTY(bool HD1_CONNECTED READ hd1Connected WRITE setHd1Connected NOTIFY configChanged)
     Q_PROPERTY(int HD1_TYPE READ hd1Type WRITE setHd1Type NOTIFY configChanged)
+    Q_PROPERTY(int HD1_CONTROLLER READ hd1Controller WRITE setHd1Controller NOTIFY configChanged)
     Q_PROPERTY(int HD1_MB_LIMIT READ hd1MbLimit WRITE setHd1MbLimit NOTIFY configChanged)
     Q_PROPERTY(bool HD2_CONNECTED READ hd2Connected WRITE setHd2Connected NOTIFY configChanged)
     Q_PROPERTY(int HD2_TYPE READ hd2Type WRITE setHd2Type NOTIFY configChanged)
+    Q_PROPERTY(int HD2_CONTROLLER READ hd2Controller WRITE setHd2Controller NOTIFY configChanged)
     Q_PROPERTY(int HD2_MB_LIMIT READ hd2MbLimit WRITE setHd2MbLimit NOTIFY configChanged)
     Q_PROPERTY(bool HD3_CONNECTED READ hd3Connected WRITE setHd3Connected NOTIFY configChanged)
     Q_PROPERTY(int HD3_TYPE READ hd3Type WRITE setHd3Type NOTIFY configChanged)
+    Q_PROPERTY(int HD3_CONTROLLER READ hd3Controller WRITE setHd3Controller NOTIFY configChanged)
     Q_PROPERTY(int HD3_MB_LIMIT READ hd3MbLimit WRITE setHd3MbLimit NOTIFY configChanged)
 
     // The Compatibility panel's "Emulate mechanical delays" checkbox
@@ -420,24 +424,32 @@ class SiAmConfigController : public Controller {
     void setHd0Connected(bool value) { set(vamiga::Opt::HDC_CONNECT, (i64)value, 0); }
     int hd0Type() const { return (int)get(vamiga::Opt::HDR_TYPE, 0); }
     void setHd0Type(int value) { set(vamiga::Opt::HDR_TYPE, (i64)value, 0); }
+    int hd0Controller() const { return (int)get(vamiga::Opt::HDC_TYPE, 0); }
+    void setHd0Controller(int value) { set(vamiga::Opt::HDC_TYPE, (i64)value, 0); }
     int hd0MbLimit() const { return (int)get(vamiga::Opt::HDC_MB_LIMIT, 0); }
     void setHd0MbLimit(int value) { set(vamiga::Opt::HDC_MB_LIMIT, (i64)value, 0); }
     bool hd1Connected() const { return (bool)get(vamiga::Opt::HDC_CONNECT, 1); }
     void setHd1Connected(bool value) { set(vamiga::Opt::HDC_CONNECT, (i64)value, 1); }
     int hd1Type() const { return (int)get(vamiga::Opt::HDR_TYPE, 1); }
     void setHd1Type(int value) { set(vamiga::Opt::HDR_TYPE, (i64)value, 1); }
+    int hd1Controller() const { return (int)get(vamiga::Opt::HDC_TYPE, 1); }
+    void setHd1Controller(int value) { set(vamiga::Opt::HDC_TYPE, (i64)value, 1); }
     int hd1MbLimit() const { return (int)get(vamiga::Opt::HDC_MB_LIMIT, 1); }
     void setHd1MbLimit(int value) { set(vamiga::Opt::HDC_MB_LIMIT, (i64)value, 1); }
     bool hd2Connected() const { return (bool)get(vamiga::Opt::HDC_CONNECT, 2); }
     void setHd2Connected(bool value) { set(vamiga::Opt::HDC_CONNECT, (i64)value, 2); }
     int hd2Type() const { return (int)get(vamiga::Opt::HDR_TYPE, 2); }
     void setHd2Type(int value) { set(vamiga::Opt::HDR_TYPE, (i64)value, 2); }
+    int hd2Controller() const { return (int)get(vamiga::Opt::HDC_TYPE, 2); }
+    void setHd2Controller(int value) { set(vamiga::Opt::HDC_TYPE, (i64)value, 2); }
     int hd2MbLimit() const { return (int)get(vamiga::Opt::HDC_MB_LIMIT, 2); }
     void setHd2MbLimit(int value) { set(vamiga::Opt::HDC_MB_LIMIT, (i64)value, 2); }
     bool hd3Connected() const { return (bool)get(vamiga::Opt::HDC_CONNECT, 3); }
     void setHd3Connected(bool value) { set(vamiga::Opt::HDC_CONNECT, (i64)value, 3); }
     int hd3Type() const { return (int)get(vamiga::Opt::HDR_TYPE, 3); }
     void setHd3Type(int value) { set(vamiga::Opt::HDR_TYPE, (i64)value, 3); }
+    int hd3Controller() const { return (int)get(vamiga::Opt::HDC_TYPE, 3); }
+    void setHd3Controller(int value) { set(vamiga::Opt::HDC_TYPE, (i64)value, 3); }
     int hd3MbLimit() const { return (int)get(vamiga::Opt::HDC_MB_LIMIT, 3); }
     void setHd3MbLimit(int value) { set(vamiga::Opt::HDC_MB_LIMIT, (i64)value, 3); }
 

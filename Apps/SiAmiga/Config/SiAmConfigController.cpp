@@ -353,6 +353,7 @@ SiAmConfigController::restoreDevicesDefaults()
     restoreDefaults(Opt::DRIVE_TYPE, drives);
     restoreDefaults(Opt::HDC_CONNECT, hds);
     restoreDefaults(Opt::HDR_TYPE, hds);
+    restoreDefaults(Opt::HDC_TYPE, hds);
     restoreDefaults(Opt::SER_DEVICE);
     restoreDefaults(Opt::SER_VERBOSE);
     restoreDefaults(Opt::MIDI_DEVICE_OUT);

@@ -47,7 +47,9 @@ SettingsPage {
     readonly property bool locked: controller.isPoweredOn
 
     readonly property var driveTypeNames: ["3.5\" DD", "3.5\" HD", "5.25\" DD"]
-    readonly property var hdTypeNames: ["Zorro board"]
+    // Controller types (HdcType). The built-in controller is the IDE port
+    // (A600, A1200, A4000; hd0 and hd1 only) or the SCSI port (A3000).
+    readonly property var hdTypeNames: ["Zorro board", "Built-in controller"]
     readonly property var serialDeviceNames: ["No device", "Null modem", "Loopback", "RetroShell", "Commander", "MIDI"]
 
     // Configuration.swift's autofire/autofireBursts/autofireBullets/
@@ -251,8 +253,8 @@ SettingsPage {
 
                     controlEnabled: !root.locked && config.HD0_CONNECTED
                     model: root.hdTypeNames
-                    currentIndex: config.HD0_TYPE
-                    onCurrentIndexChanged: config.HD0_TYPE = currentIndex
+                    currentIndex: config.HD0_CONTROLLER
+                    onCurrentIndexChanged: config.HD0_CONTROLLER = currentIndex
                     SuHelpButton { onClicked: root.help("") }
                 }
             }
@@ -270,8 +272,8 @@ SettingsPage {
 
                     controlEnabled: !root.locked && config.HD1_CONNECTED
                     model: root.hdTypeNames
-                    currentIndex: config.HD1_TYPE
-                    onCurrentIndexChanged: config.HD1_TYPE = currentIndex
+                    currentIndex: config.HD1_CONTROLLER
+                    onCurrentIndexChanged: config.HD1_CONTROLLER = currentIndex
                     SuHelpButton { opacity: 0 }
                 }
             }
@@ -289,8 +291,8 @@ SettingsPage {
 
                     enabled: !root.locked && config.HD2_CONNECTED
                     model: root.hdTypeNames
-                    currentIndex: config.HD2_TYPE
-                    onCurrentIndexChanged: config.HD2_TYPE = currentIndex
+                    currentIndex: config.HD2_CONTROLLER
+                    onCurrentIndexChanged: config.HD2_CONTROLLER = currentIndex
                     SuHelpButton { opacity: 0 }
                 }
             }
@@ -308,8 +310,8 @@ SettingsPage {
 
                     enabled: !root.locked && config.HD3_CONNECTED
                     model: root.hdTypeNames
-                    currentIndex: config.HD3_TYPE
-                    onCurrentIndexChanged: config.HD3_TYPE = currentIndex
+                    currentIndex: config.HD3_CONTROLLER
+                    onCurrentIndexChanged: config.HD3_CONTROLLER = currentIndex
                     SuHelpButton { opacity: 0 }
                 }
             }
