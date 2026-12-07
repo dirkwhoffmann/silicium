@@ -20,6 +20,7 @@
 #include "utl/io.h"
 
 #include <QDir>
+#include <algorithm>
 #include <QFile>
 #include <format>
 #include <fstream>
@@ -129,36 +130,28 @@ MachineFactory::platformOf(MediaKind kind)
 
 namespace {
 
-// The original Rom of an Amiga model
-struct AmigaRom {
-
-    // Short name shown in the onboarding dialog
-    const char *name;
-
-    // Checksums of the Roms the model shipped with, in order of preference
-    std::vector<u32> crcs;
-};
-
-/* The Roms the Amiga models shipped with. This is Amiga::shippedRoms() of
- * VACore, which the hub doesn't link -- keep the two in step.
+/* The Amiga models, mapped to the core's model presets. These are the ones
+ * vAmiga offers in its settings. A preset configures the whole hardware (CPU,
+ * chipset, CIAs, RTC, motherboard, memory, drives) and selects PAL.
  */
-const std::map<std::string, AmigaRom> amigaRoms = {
+const std::map<std::string, const char *> amigaPresets = {
 
-    { "a500",  { "Kickstart 1.3",  { CRC32_KICK13_34_005_A500 } } },
-    { "a1000", { "Boot ROM",       { CRC32_BOOT_A1000_8K,
-                                     CRC32_BOOT_A1000_64K } } },
-    { "a2000", { "Kickstart 1.3",  { CRC32_KICK13_34_005_A500 } } },
-    { "a500+", { "Kickstart 2.04", { CRC32_KICK204_37_175_A500 } } },
-    { "a600",  { "Kickstart 2.05", { CRC32_KICK205_37_350_A600HD,
-                                     CRC32_KICK205_37_300_A600HD,
-                                     CRC32_KICK205_37_299_A600 } } },
-    { "a1200", { "Kickstart 3.0",  { CRC32_KICK30_39_106_A1200 } } },
-    { "a3000", { "Kickstart 2.04", { CRC32_KICK204_37_175_A3000,
-                                     CRC32_KICK202_36_207_A3000 } } },
-    { "a4000", { "Kickstart 3.1",  { CRC32_KICK31_40_068_A4000,
-                                     CRC32_KICK31_40_070_A4000,
-                                     CRC32_KICK30_39_106_A4000 } } }
+    { "a500",  "A500"  },
+    { "a1000", "A1000" },
+    { "a2000", "A2000" },
+    { "a500+", "A500P" },
+    { "a600",  "A600"  },
+    { "a1200", "A1200" },
+    { "a3000", "A3000" },
+    { "a4000", "A4000" }
 };
+
+// Returns the checksums of the Roms an Amiga model shipped with, in order of preference
+std::vector<u32> shippedRoms(const std::string &model)
+{
+    auto it = amigaPresets.find(model);
+    return it != amigaPresets.end() ? RomManager::shippedAmigaRoms(it->second) : std::vector<u32>{};
+}
 
 /* The original Commodore Roms of a C64, identified by FNV-1a (see
  * RomsC64.cpp), in order of preference. All C64 models get the same set.
@@ -208,10 +201,7 @@ MachineFactory::nativeRoms(Platform platform, const std::string &model)
 
     if (platform == Platform::AMIGA) {
 
-        auto it = amigaRoms.find(model);
-        if (it == amigaRoms.end()) return {};
-
-        auto path = first(it->second.crcs, [&](u32 crc) { return manager.getRomCRC32(crc); });
+        auto path = first(shippedRoms(model), [&](u32 crc) { return manager.getRomCRC32(crc); });
         if (!path) return {};
         result.push_back(*path);
 
@@ -231,8 +221,16 @@ MachineFactory::nativeRoms(Platform platform, const std::string &model)
 std::string
 MachineFactory::nativeRomName(const std::string &model)
 {
-    auto it = amigaRoms.find(model);
-    return it != amigaRoms.end() ? it->second.name : "Original ROM";
+    const auto &manager = RomManager::shared();
+    const auto crcs = shippedRoms(model);
+
+    // Name the Rom that would be installed, or the preferred one if none is available
+    auto it = std::ranges::find_if(crcs, [&](u32 crc) { return manager.getRomCRC32(crc).has_value(); });
+    auto traits = manager.resolveCRC32(it != crcs.end() ? *it : crcs.empty() ? 0 : crcs.front());
+
+    if (!traits) return "Original ROM";
+    if (traits->type == RomType::AMIGA_BOOT) return "Boot ROM";  // The full title doesn't fit
+    return traits->title;
 }
 
 std::vector<u32>
@@ -394,24 +392,8 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
 void
 MachineFactory::writeAmigaModel(std::ostream &os, const Spec &spec)
 {
-    /* The models are the core's model presets, which are the ones vAmiga
-     * offers in its settings. A preset configures the whole hardware (CPU,
-     * chipset, CIAs, RTC, motherboard, memory, drives) and selects PAL.
-     */
-    static const std::map<std::string, const char *> presets = {
-
-        { "a500",  "A500"  },
-        { "a1000", "A1000" },
-        { "a2000", "A2000" },
-        { "a500+", "A500P" },
-        { "a600",  "A600"  },
-        { "a1200", "A1200" },
-        { "a3000", "A3000" },
-        { "a4000", "A4000" }
-    };
-
-    auto it = presets.find(spec.model);
-    if (it == presets.end()) throw std::runtime_error("Unknown Amiga model: " + spec.model);
+    auto it = amigaPresets.find(spec.model);
+    if (it == amigaPresets.end()) throw std::runtime_error("Unknown Amiga model: " + spec.model);
 
     os << "amiga init " << it->second << std::endl;
     os << std::endl;

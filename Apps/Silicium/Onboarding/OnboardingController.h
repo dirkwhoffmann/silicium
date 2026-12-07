@@ -27,9 +27,9 @@ class OnboardingController : public Controller {
     QString m_platform = "c64";
     QString m_name = "Untitled";
     QString m_modelC64 = "c64";
-    QString m_romC64 = "mega";
+    QString m_romC64 = "native";
     QString m_modelAmiga = "a500";
-    QString m_romAmiga = "aros";
+    QString m_romAmiga = "native";
 
     QStringList m_pageList;
 
@@ -53,7 +53,7 @@ class OnboardingController : public Controller {
 
     // Availability of the original Roms (rom value "native") in the Rom libraries
     Q_PROPERTY(bool hasNativeRomAmiga READ hasNativeRomAmiga NOTIFY nativeRomsChanged)
-    Q_PROPERTY(QString nativeRomAmigaName READ nativeRomAmigaName NOTIFY modelAmigaChanged)
+    Q_PROPERTY(QString nativeRomAmigaName READ nativeRomAmigaName NOTIFY nativeRomsChanged)
     Q_PROPERTY(bool hasNativeRomsC64 READ hasNativeRomsC64 NOTIFY nativeRomsChanged)
 
 public:
@@ -101,10 +101,11 @@ public:
     QString modelAmiga() const { return m_modelAmiga; }
     void setModelAmiga(const QString &value);
 
-    QString romC64() const { return m_romC64; }
+    // The Roms to use. "native" is chosen only while the original Roms are available.
+    QString romC64() const;
     void setRomC64(const QString &value);
 
-    QString romAmiga() const { return m_romAmiga; }
+    QString romAmiga() const;
     void setRomAmiga(const QString &value);
 
     bool hasNativeRomAmiga() const;
@@ -128,6 +129,6 @@ public:
 
     void buildPageList();
 
-    // Falls back to the free Roms if the original ones have become unavailable
-    void dropUnavailableRoms();
+    // Informs the UI that the availability of the original Roms may have changed
+    void romsMayHaveChanged();
 };

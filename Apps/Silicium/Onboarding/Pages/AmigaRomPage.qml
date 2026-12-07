@@ -28,7 +28,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "ROMs"
-            description: "For legal reasons, vAmiga does not include original Amiga ROMs. Choose to start with the AROS Kickstart replacement or DiagROM, and add your own ROMs later in Settings. Once added, the original ROM of the selected model can be chosen here, too."
+            description: "For legal reasons, vAmiga does not include original Amiga ROMs. Once you have added the original ROM of the selected model in Settings, it is used by default. Until then, start with the AROS Kickstart replacement or DiagROM."
         }
 
         VSpacer {}
@@ -39,18 +39,18 @@ Item {
             spacing: 20
 
             OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.RomAros)
-                text: "Aros ROM"
-                checked: controller.romAmiga == "aros"
-                onClicked: controller.romAmiga = "aros"
-            }
-
-            OnboardingOption {
                 icon.source: Assets.iconUrl(Assets.RomCommodore)
                 text: controller.nativeRomAmigaName
                 enabled: controller.hasNativeRomAmiga
                 checked: controller.romAmiga == "native"
                 onClicked: controller.romAmiga = "native"
+            }
+
+            OnboardingOption {
+                icon.source: Assets.iconUrl(Assets.RomAros)
+                text: "Aros ROM"
+                checked: controller.romAmiga == "aros"
+                onClicked: controller.romAmiga = "aros"
             }
 
             OnboardingOption {

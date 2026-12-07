@@ -1229,50 +1229,13 @@ Amiga::set(ModelPreset model)
 std::vector<u32>
 Amiga::shippedRoms(ModelPreset model)
 {
-    using namespace retro::vault;
-
     ModelPresetEnum::validate(model);
 
-    switch (model) {
+    // The table lives in RetroVault, so that apps without a core can use it, too
+    auto result = retro::vault::RomManager::shippedAmigaRoms(ModelPresetEnum::key(model));
+    assert(!result.empty());
 
-        case ModelPreset::A500:
-        case ModelPreset::A2000:
-
-            return { CRC32_KICK13_34_005_A500 };
-
-        case ModelPreset::A1000:
-
-            return { CRC32_BOOT_A1000_8K,
-                     CRC32_BOOT_A1000_64K };
-
-        case ModelPreset::A500P:
-
-            return { CRC32_KICK204_37_175_A500 };
-
-        case ModelPreset::A600:
-
-            return { CRC32_KICK205_37_350_A600HD,
-                     CRC32_KICK205_37_300_A600HD,
-                     CRC32_KICK205_37_299_A600 };
-
-        case ModelPreset::A1200:
-
-            return { CRC32_KICK30_39_106_A1200 };
-
-        case ModelPreset::A3000:
-
-            return { CRC32_KICK204_37_175_A3000,
-                     CRC32_KICK202_36_207_A3000 };
-
-        case ModelPreset::A4000:
-
-            return { CRC32_KICK31_40_068_A4000,
-                     CRC32_KICK31_40_070_A4000,
-                     CRC32_KICK30_39_106_A4000 };
-
-        default:
-            fatalError;
-    }
+    return result;
 }
 
 void

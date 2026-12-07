@@ -130,8 +130,7 @@ OnboardingController::setModelC64(const QString &value)
 
         m_modelC64 = value;
         emit modelC64Changed();
-        emit nativeRomsChanged();
-        dropUnavailableRoms();
+        romsMayHaveChanged();
     }
 }
 
@@ -152,8 +151,7 @@ OnboardingController::setModelAmiga(const QString &value)
 
         m_modelAmiga = value;
         emit modelAmigaChanged();
-        emit nativeRomsChanged();
-        dropUnavailableRoms();
+        romsMayHaveChanged();
     }
 }
 
@@ -165,6 +163,20 @@ OnboardingController::setRomAmiga(const QString &value)
         m_romAmiga = value;
         emit romAmigaChanged();
     }
+}
+
+QString
+OnboardingController::romC64() const
+{
+    // Fall back to the free Roms while the original ones are missing
+    return m_romC64 == "native" && !hasNativeRomsC64() ? "mega" : m_romC64;
+}
+
+QString
+OnboardingController::romAmiga() const
+{
+    // Fall back to the free Roms while the original one is missing
+    return m_romAmiga == "native" && !hasNativeRomAmiga() ? "aros" : m_romAmiga;
 }
 
 bool
@@ -189,15 +201,15 @@ void
 OnboardingController::scanRoms()
 {
     MachineFactory::scanRomLibraries();
-    emit nativeRomsChanged();
-    dropUnavailableRoms();
+    romsMayHaveChanged();
 }
 
 void
-OnboardingController::dropUnavailableRoms()
+OnboardingController::romsMayHaveChanged()
 {
-    if (m_romAmiga == "native" && !hasNativeRomAmiga()) setRomAmiga("aros");
-    if (m_romC64 == "native" && !hasNativeRomsC64()) setRomC64("mega");
+    emit nativeRomsChanged();
+    emit romAmigaChanged();
+    emit romC64Changed();
 }
 
 void
@@ -252,7 +264,7 @@ OnboardingController::create(const fs::path &path)
             .platform = amiga ? Platform::AMIGA : Platform::C64,
             .name     = m_name.toStdString(),
             .model    = (amiga ? m_modelAmiga : m_modelC64).toStdString(),
-            .rom      = (amiga ? m_romAmiga : m_romC64).toStdString()
+            .rom      = (amiga ? romAmiga() : romC64()).toStdString()
         });
 
         return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));

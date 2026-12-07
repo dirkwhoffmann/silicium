@@ -28,7 +28,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "ROMs"
-            description: "For legal reasons, VirtualC64 does not include original Commodore ROMs. Choose to start with the M.E.G.A. Open ROMs, and add your own ROMs later in Settings. Once Basic, Kernal, Character and VC1541 ROM have been added, the original ROMs can be chosen here, too."
+            description: "For legal reasons, VirtualC64 does not include original Commodore ROMs. Once you have added the original Basic, Kernal, Character and VC1541 ROMs in Settings, they are used by default. Until then, start with the M.E.G.A. Open ROMs."
         }
 
         VSpacer {}
@@ -39,18 +39,18 @@ Item {
             spacing: 20
 
             OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.RomMega)
-                text: "OpenROMs"
-                checked: controller.romC64 == "mega"
-                onClicked: controller.romC64 = "mega"
-            }
-
-            OnboardingOption {
                 icon.source: Assets.iconUrl(Assets.RomCommodore)
                 text: "Original ROMs"
                 enabled: controller.hasNativeRomsC64
                 checked: controller.romC64 == "native"
                 onClicked: controller.romC64 = "native"
+            }
+
+            OnboardingOption {
+                icon.source: Assets.iconUrl(Assets.RomMega)
+                text: "OpenROMs"
+                checked: controller.romC64 == "mega"
+                onClicked: controller.romC64 = "mega"
             }
         }
 
