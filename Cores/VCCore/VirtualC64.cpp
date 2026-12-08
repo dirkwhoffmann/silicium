@@ -713,6 +713,15 @@ C64API::getRomTraits(RomType type) const
     return c64->getRomTraits(type);
 }
 
+bool
+C64API::isWorkspaceOption(Opt opt) const
+{
+    VC64_PUBLIC
+
+    // Which component owns an option never changes. No need to sync.
+    return c64->isWorkspaceOption(opt);
+}
+
 std::optional<RVMInfo>
 C64API::getRVMInfo() const
 {
@@ -2155,32 +2164,32 @@ RetroShellAPI::press(const string &s)
     emu->put(Cmd::RSH_PRESS_TEXT, s);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const fs::path &path)
 {
     VC64_PUBLIC
-    retroShell->asyncExecScript(path);
+    return retroShell->asyncExecScript(path);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(std::stringstream &ss)
 {
     VC64_PUBLIC
-    retroShell->asyncExecScript(ss);
+    return retroShell->asyncExecScript(ss);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const std::ifstream &fs)
 {
     VC64_PUBLIC
-    retroShell->asyncExecScript(fs);
+    return retroShell->asyncExecScript(fs);
 }
 
-void
+isize
 RetroShellAPI::execScriptAsync(const string &contents)
 {
     VC64_PUBLIC
-    retroShell->asyncExecScript(contents);
+    return retroShell->asyncExecScript(contents);
 }
 
 void
