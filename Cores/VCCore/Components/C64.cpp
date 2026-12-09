@@ -1689,7 +1689,7 @@ C64::loadWorkspace(const fs::path &path, const string &epilogue)
 
         // Power off the C64 to make it configurable
         ss << "\n";
-        ss << "try workspace init";
+        ss << "try { workspace init }";
         ss << "\n";
 
         // Read the config script
@@ -1701,7 +1701,7 @@ C64::loadWorkspace(const fs::path &path, const string &epilogue)
 
         // Power on the C64 with the new configuration
         ss << "\n";
-        ss << "try workspace activate";
+        ss << "try { workspace activate }";
 
         // Run the epilogue on the loaded machine
         if (!epilogue.empty()) ss << "\n" << epilogue;
@@ -1811,14 +1811,14 @@ C64::writeWorkspace(const fs::path &path)
                 G64File(*drive.disk).writeToFile(path / file);
                 drive.markDiskAsUnmodified();
 
-                ss << "try " << name << " insert " << file << "\n";
-                ss << "try " << name << (drive.hasProtectedDisk() ? " protect\n" : " unprotect\n");
+                ss << "try { " << name << " insert " << file << " }\n";
+                ss << "try { " << name << (drive.hasProtectedDisk() ? " protect }\n" : " unprotect }\n");
 
             } catch (...) { }
 
         } else {
 
-            ss << "try " << name << " eject\n";
+            ss << "try { " << name << " eject }\n";
         }
     };
 
@@ -1831,13 +1831,13 @@ C64::writeWorkspace(const fs::path &path)
 
             try {
                 datasette.exportTAP(path / file);
-                ss << "try " << name << " insert " << file << "\n";
+                ss << "try { " << name << " insert " << file << " }\n";
 
             } catch (...) { }
 
         } else {
 
-            ss << "try " << name << " eject\n";
+            ss << "try { " << name << " eject }\n";
         }
     };
 
@@ -1851,13 +1851,13 @@ C64::writeWorkspace(const fs::path &path)
             try {
 
                 expansionport.exportCRT(path / file);
-                ss << "try " << name << " attach " << file << "\n";
+                ss << "try { " << name << " attach " << file << " }\n";
 
             } catch (...) { }
 
         } else {
 
-            ss << "try " << name << " detach\n";
+            ss << "try { " << name << " detach }\n";
         }
     };
 
@@ -1872,7 +1872,7 @@ C64::writeWorkspace(const fs::path &path)
             auto file = romFileName(crc);
             fs::create_directories(path / file.parent_path());
             saveRom(type, path / file);
-            ss << "try mem load rom crc=" << std::format("{:08X}", crc) << "\n";
+            ss << "try { mem load rom crc=" << std::format("{:08X}", crc) << " }\n";
         }
     };
 

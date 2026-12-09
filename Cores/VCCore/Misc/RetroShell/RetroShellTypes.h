@@ -148,6 +148,13 @@ struct InputLine {
      */
     isize job = 0;
 
+    /* Delay in emulated frames. The line is executed once the emulator has
+     * computed that many frames after the line has reached the front of the
+     * queue. Until then, the line blocks the queue. A line with a delay and
+     * an empty input is a pure delay, as created by 'wait'.
+     */
+    isize delay = 0;
+
     /// Returns true if the line was typed by the user
     bool isUserCommand() const { return type == Source::USER; }
     /// Returns true if the line stems from a script
