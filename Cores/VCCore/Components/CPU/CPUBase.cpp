@@ -147,7 +147,7 @@ CPU::cacheInfo() const
         result.nmi = nmiLine;
         result.rdy = rdyLine;
 
-        result.jammed = (next == JAM || next == JAM_2);
+        result.jammed = Peddle::isHalted();
 
         result.next = next;
         
@@ -161,9 +161,24 @@ CPU::cacheInfo() const
 void
 CPU::_didReset(bool hard)
 {
-    if (!hard) return;
+    if (!hard) {
 
-    Peddle::reset();
+        /* A soft reset emulates a pulse on the RES line. The CPU keeps its
+         * registers and runs the reset sequence (see Peddle::softReset()).
+         * The components driving the interrupt and RDY lines have been reset,
+         * too, so the lines are released. The reset sequence configures all
+         * port bits as inputs, which lets bits 3, 6, and 7 float.
+         */
+        if (irqLine) releaseIrqLine(irqLine);
+        if (nmiLine) releaseNmiLine(nmiLine);
+        if (rdyLine) releaseRdyLine(rdyLine);
+        if (hasProcessorPort()) updateDischargeCycles(0);
+
+        Peddle::softReset();
+        return;
+    }
+
+    Peddle::hardReset();
 
     // Enable or disable CPU debugging
     c64.emulator.isTracking() ? debugger.enableLogging() : debugger.disableLogging();
@@ -257,7 +272,10 @@ CPU::setOption(Opt opt, i64 value)
                 .plainZero = false
             };
             
-            disassembler.setNumberFormat(instrFormat, dataFormat);
+            auto style = getDasmStyle();
+            style.instr = instrFormat;
+            style.data = dataFormat;
+            setDasmStyle(style);
             return;
         }
         default:

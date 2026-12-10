@@ -537,10 +537,24 @@ VirtualC64::get(Opt opt, isize id) const
 }
 
 void
-VirtualC64::setAsync(ConfigScheme model)
+VirtualC64::setAsync(ModelPreset model)
 {
     VC64_PUBLIC
-    putAsync(Cmd::CONFIG_SCHEME, (i64)model);
+    putAsync(Cmd::CONFIG_MODEL, (i64)model);
+}
+
+void
+VirtualC64::setAsync(MonitorPreset monitor)
+{
+    VC64_PUBLIC
+    putAsync(Cmd::CONFIG_MONITOR, (i64)monitor);
+}
+
+void
+VirtualC64::setAsync(ProfilePreset profile)
+{
+    VC64_PUBLIC
+    putAsync(Cmd::CONFIG_PROFILE, (i64)profile);
 }
 
 void
@@ -551,10 +565,42 @@ VirtualC64::setAsync(Opt opt, i64 value)
 }
 
 void
-VirtualC64::set(ConfigScheme model)
+VirtualC64::set(ModelPreset model)
 {
     VC64_PUBLIC
-    emu->sendAndWait(Command(Cmd::CONFIG_SCHEME, (i64)model));
+    emu->sendAndWait(Command(Cmd::CONFIG_MODEL, (i64)model));
+}
+
+void
+VirtualC64::set(MonitorPreset monitor)
+{
+    VC64_PUBLIC
+    emu->sendAndWait(Command(Cmd::CONFIG_MONITOR, (i64)monitor));
+}
+
+void
+VirtualC64::set(ProfilePreset profile)
+{
+    VC64_PUBLIC
+    emu->sendAndWait(Command(Cmd::CONFIG_PROFILE, (i64)profile));
+}
+
+OptionList
+VirtualC64::presetOptions(ModelPreset model)
+{
+    return C64::presetOptions(model);
+}
+
+OptionList
+VirtualC64::presetOptions(MonitorPreset monitor)
+{
+    return C64::presetOptions(monitor);
+}
+
+OptionList
+VirtualC64::presetOptions(ProfilePreset profile)
+{
+    return C64::presetOptions(profile);
 }
 
 void
@@ -1069,7 +1115,10 @@ CPUDebuggerAPI::setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat d
 {
     VC64_PUBLIC
     emu->call([&]{
-        cpu->disassembler.setNumberFormat(instrFormat, dataFormat);
+        auto style = cpu->getDasmStyle();
+        style.instr = instrFormat;
+        style.data = dataFormat;
+        cpu->setDasmStyle(style);
     });
 }
 
@@ -1094,12 +1143,11 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, isize *len) const
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    // Each directive produces at most a few dozen characters
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->disassembler.disass(buffer.data(), fmt.c_str(), addr);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
@@ -1108,11 +1156,11 @@ CPUDebuggerAPI::disassemble(u16 addr, const string &fmt, const DasmStyle &style,
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->disassembler.disass(buffer.data(), fmt.c_str(), addr, style);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->disassemble(fmt, addr, style, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
@@ -1121,11 +1169,11 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, const DasmStyle
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->debugger.disassRecorded(buffer.data(), fmt.c_str(), nr, style);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, style, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 string
@@ -1134,11 +1182,11 @@ CPUDebuggerAPI::disassembleRecorded(isize nr, const string &fmt, isize *len) con
     VC64_PUBLIC
     checkDisassemblyFormat(fmt);
 
-    std::vector<char> buffer(32 * fmt.size() + 64);
-    auto result = cpu->debugger.disassRecorded(buffer.data(), fmt.c_str(), nr);
-    if (len) *len = result;
+    int length = 0;
+    auto result = cpu->debugger.disassembleRecorded(fmt, nr, &length);
+    if (len) *len = length;
 
-    return string(buffer.data());
+    return result;
 }
 
 //
@@ -1150,7 +1198,7 @@ static std::optional<GuardInfo>
 guardInfo(const Guard *g)
 {
     if (!g) return { };
-    return GuardInfo { .addr = g->addr, .enabled = g->enabled, .hits = g->hits, .ignore = g->ignore };
+    return GuardInfo { .addr = g->addr, .enabled = g->enabled, .ignore = g->ignore };
 }
 
 // Returns the guard list selected by the API

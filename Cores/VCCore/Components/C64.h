@@ -146,7 +146,7 @@ public:
 
     // Components
     Memory mem = Memory(*this);
-    CPU cpu = CPU(CPURevision::MOS_6510, *this);
+    CPU cpu = CPU(CPUModel::MOS_6510, *this);
     CIA1 cia1 = CIA1(*this);
     CIA2 cia2 = CIA2(*this);
     VICII vic = VICII(*this);
@@ -489,8 +489,22 @@ public:
     void set(Opt opt, const string &value, const std::vector<isize> objids = { });
     void set(const string &opt, const string &value, const std::vector<isize> objids = { });
 
+    // Applies a list of option values
+    void set(const OptionList &options);
+
     // Configures the emulator to match a specific C64 model
-    void set(ConfigScheme model);
+    void set(ModelPreset model);
+
+    // Configures the monitor to match a monitor type
+    void set(MonitorPreset monitor);
+
+    // Configures the emulator for a usage profile
+    void set(ProfilePreset profile);
+
+    // Returns the option values of a preset
+    static OptionList presetOptions(ModelPreset model);
+    static OptionList presetOptions(MonitorPreset monitor);
+    static OptionList presetOptions(ProfilePreset profile);
 
 public: // private
 

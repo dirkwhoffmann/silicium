@@ -17,12 +17,12 @@
 
 namespace vc64 {
 
-CPU::CPU(C64& ref) : Peddle(ref)
+CPU::CPU(C64& ref) : SubComponent(ref)
 {
 
 }
 
-CPU::CPU(CPURevision cpuModel, C64& ref) : CPU(ref)
+CPU::CPU(CPUModel cpuModel, C64& ref) : CPU(ref)
 {
     setModel(cpuModel);
 }
@@ -47,6 +47,21 @@ CPU::writePort(u8 val)
 void
 CPU::writePortDir(u8 val)
 {
+    updateDischargeCycles(val);
+
+    // Update the port register
+    Peddle::writePortDir(val);
+
+    // When writing to the direction register, the last VICII byte appears
+    mem.ram[0x0000] = vic.getDataBusPhi1();
+
+    // Switch memory banks
+    mem.updatePeekPokeLookupTables();
+}
+
+void
+CPU::updateDischargeCycles(u8 val)
+{
     auto port = reg.pport.data;
     auto direction = reg.pport.direction;
 
@@ -62,15 +77,6 @@ CPU::writePortDir(u8 val)
         dischargeCycleBit6 = cpu.clock + dischargeCyclesVICE;
     if (FALLING_EDGE_BIT(direction, val, 7) && GET_BIT(port, 7) != 0)
         dischargeCycleBit7 = cpu.clock + dischargeCyclesVICE;
-
-    // Update the port register
-    Peddle::writePortDir(val);
-
-    // When writing to the direction register, the last VICII byte appears
-    mem.ram[0x0000] = vic.getDataBusPhi1();
-
-    // Switch memory banks
-    mem.updatePeekPokeLookupTables();
 }
 
 u8
@@ -98,55 +104,64 @@ CPU::externalPortBits() const
 }
 
 void
-CPU::cpuDidJam()
+CPU::didResetCPU()
+{
+    // The C64 CPU uses a fallback vector if no Kernal ROM is installed
+    if (isC64CPU()) {
+
+        auto vector = mem.resetVector();
+        setPC(vector);
+        setPC0(vector);
+    }
+}
+
+void
+CPU::didHaltCPU()
 {
     c64.signalJammed();
 }
 
 void
-CPU::nmiWillTrigger()
+CPU::willInterrupt(IntSource source)
 {
-    if (isC64CPU()) {
+    if (source == IntSource::NMI && isC64CPU()) {
         expansionPort.nmiWillTrigger();
     }
 }
 
 void
-CPU::nmiDidTrigger()
+CPU::didJumpToVector(u16 vector, u16 addr)
 {
-    if (isC64CPU()) {
+    if (vector == 0xFFFA && isC64CPU()) {
         expansionPort.nmiDidTrigger();
     }
 }
 
 void
-CPU::breakpointReached(u16 addr) const
+CPU::didReachBreakpoint(u16 addr)
+{
+    breakpointPC = addr;
+    c64.signalBreakpoint();
+}
+
+void
+CPU::didReachWatchpoint(u16 addr)
+{
+    watchpointPC = reg.pc0;
+    c64.signalWatchpoint();
+}
+
+void
+CPU::didReachSoftstop(u16 addr)
 {
     c64.signalBreakpoint();
 }
 
 void
-CPU::watchpointReached(u16 addr) const
-{
-    c64.signalWatchpoint();
-}
-
-void
-CPU::instructionLogged() const
-{
-
-}
-
-void
-CPU::jumpedTo(u16 addr) const
-{
-    msgQueue.put(Msg::CPU_JUMPED, CpuMsg { .pc = addr } );
-}
-
-void
 CPU::jump(u16 addr)
 {
-    debugger.jump(addr);
+    Peddle::jump(addr);
+    msgQueue.put(Msg::CPU_JUMPED, CpuMsg { .pc = addr } );
 }
 
 void
@@ -230,7 +245,7 @@ CPU::moveBreakpoint(isize nr, u32 newAddr)
 {
     if (!debugger.breakpoints.guardNr(nr)) throw CoreError(CoreError::BP_NOT_FOUND, nr);
 
-    debugger.breakpoints.moveTo(nr, newAddr);
+    debugger.breakpoints.replace(nr, newAddr);
     msgQueue.put(Msg::GUARD_UPDATED, i64(GuardType::BREAKPOINT));
 }
 
@@ -304,7 +319,7 @@ CPU::moveWatchpoint(isize nr, u32 newAddr)
 {
     if (!debugger.watchpoints.guardNr(nr)) throw CoreError(CoreError::WP_NOT_FOUND, nr);
 
-    debugger.watchpoints.moveTo(nr, newAddr);
+    debugger.watchpoints.replace(nr, newAddr);
     msgQueue.put(Msg::GUARD_UPDATED, i64(GuardType::WATCHPOINT));
 }
 
@@ -411,21 +426,6 @@ CPU::readDasm(u16 addr) const
     }
 }
 
-u16
-CPU::readResetVector()
-{
-    // Each CPU reads the vector from its own memory
-    switch (id) {
-
-        case 0: return mem.resetVector();
-        case 1: return LO_HI(drive8.mem.spypeek(0xFFFC), drive8.mem.spypeek(0xFFFD));
-        case 2: return LO_HI(drive9.mem.spypeek(0xFFFC), drive9.mem.spypeek(0xFFFD));
-
-        default:
-            fatalError;
-    }
-}
-
 #if PEDDLE_SIMPLE_MEMORY_API == false
 
 namespace vc64::peddle {
@@ -433,10 +433,10 @@ namespace vc64::peddle {
 #define CHECK_WATCHPOINT \
 if constexpr (PEDDLE_ENABLE_WATCHPOINTS) { \
 if ((flags & CPU_CHECK_WP) && debugger.watchpointMatches(addr)) { \
-watchpointReached(addr); \
+didReachWatchpoint(addr); \
 }}
 
-template <CPURevision C> u8
+template <CPUModel C> u8
 Peddle::read(u16 addr)
 {
     CHECK_WATCHPOINT
@@ -452,7 +452,7 @@ template u8 Peddle::read<MOS_6507>(u16 addr);
 template u8 Peddle::read<MOS_6510>(u16 addr);
 template u8 Peddle::read<MOS_8502>(u16 addr);
 
-template <CPURevision C> u8
+template <CPUModel C> u8
 Peddle::readZeroPage(u8 addr)
 {
     CHECK_WATCHPOINT
@@ -471,7 +471,7 @@ template u8 Peddle::readZeroPage<MOS_6507>(u8 addr);
 template u8 Peddle::readZeroPage<MOS_6510>(u8 addr);
 template u8 Peddle::readZeroPage<MOS_8502>(u8 addr);
 
-template <CPURevision C> u8
+template <CPUModel C> u8
 Peddle::readStack(u8 addr)
 {
     CHECK_WATCHPOINT
@@ -490,7 +490,7 @@ template u8 Peddle::readStack<MOS_6507>(u8 addr);
 template u8 Peddle::readStack<MOS_6510>(u8 addr);
 template u8 Peddle::readStack<MOS_8502>(u8 addr);
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::readIdle(u16 addr)
 {
     if (PEDDLE_EMULATE_IDLE_ACCESSES) {
@@ -512,7 +512,7 @@ template void Peddle::readIdle<MOS_6507>(u16 addr);
 template void Peddle::readIdle<MOS_6510>(u16 addr);
 template void Peddle::readIdle<MOS_8502>(u16 addr);
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::readZeroPageIdle(u8 addr)
 {
     if (PEDDLE_EMULATE_IDLE_ACCESSES) {
@@ -534,7 +534,7 @@ template void Peddle::readZeroPageIdle<MOS_6507>(u8 addr);
 template void Peddle::readZeroPageIdle<MOS_6510>(u8 addr);
 template void Peddle::readZeroPageIdle<MOS_8502>(u8 addr);
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::readStackIdle(u8 addr)
 {
     if (PEDDLE_EMULATE_IDLE_ACCESSES) {
@@ -557,7 +557,7 @@ template void Peddle::readStackIdle<MOS_6510>(u8 addr);
 template void Peddle::readStackIdle<MOS_8502>(u8 addr);
 
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::write(u16 addr, u8 val)
 {
     CHECK_WATCHPOINT
@@ -576,7 +576,7 @@ template void Peddle::write<MOS_6507>(u16 addr, u8 val);
 template void Peddle::write<MOS_6510>(u16 addr, u8 val);
 template void Peddle::write<MOS_8502>(u16 addr, u8 val);
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::writeZeroPage(u8 addr, u8 val)
 {
     CHECK_WATCHPOINT
@@ -595,7 +595,7 @@ template void Peddle::writeZeroPage<MOS_6507>(u8 addr, u8 val);
 template void Peddle::writeZeroPage<MOS_6510>(u8 addr, u8 val);
 template void Peddle::writeZeroPage<MOS_8502>(u8 addr, u8 val);
 
-template <CPURevision C> void
+template <CPUModel C> void
 Peddle::writeStack(u8 addr, u8 val)
 {
     CHECK_WATCHPOINT
@@ -614,16 +614,6 @@ template void Peddle::writeStack<MOS_6507>(u8 addr, u8 val);
 template void Peddle::writeStack<MOS_6510>(u8 addr, u8 val);
 template void Peddle::writeStack<MOS_8502>(u8 addr, u8 val);
 
-template <CPURevision C> u16
-Peddle::readResetVector()
-{
-    u16 addr = 0xFFFC & addrMask<C>();
-    return u16(read<C>(addr) | read<C>(addr + 1) << 8);
-}
-template u16 Peddle::readResetVector<MOS_6502>();
-template u16 Peddle::readResetVector<MOS_6507>();
-template u16 Peddle::readResetVector<MOS_6510>();
-template u16 Peddle::readResetVector<MOS_8502>();
 
 }
 

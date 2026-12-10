@@ -10,9 +10,18 @@
 #include "PeddleTypes.h"
 #include "PeddleUtils.h"
 #include "StrWriter.h"
+#include <string>
 
-namespace vc64::peddle {
+namespace PEDDLE_NAMESPACE {
 
+/** @brief The disassembler of the CPU
+ *
+ * Each CPU owns a disassembler (see Peddle::disassembler). Applications don't
+ * need to call it directly: Peddle::disassemble() disassembles an instruction
+ * in memory, Debugger::disassembleRecorded() an instruction from the log
+ * buffer, and Debugger::disassembleRange() a whole code section. The output
+ * style is set with Peddle::setDasmStyle().
+ */
 class Disassembler {
 
     friend class Peddle;
@@ -21,9 +30,7 @@ class Disassembler {
     // Reference to the connected CPU
     class Peddle &cpu;
 
-public:
-
-    // The default style used by all functions without a style parameter
+    // The style used by all functions without a style parameter
     DasmStyle style;
 
 
@@ -33,6 +40,7 @@ public:
 
 public:
 
+    /// @brief Creates a disassembler for a CPU
     Disassembler(Peddle& ref);
 
 
@@ -40,24 +48,33 @@ public:
     // Configuring
     //
 
-    void setNumberFormat(DasmNumberFormat instrFormat, DasmNumberFormat dataFormat);
-    void setNumberFormat(DasmNumberFormat format) { setNumberFormat(format, format); }
-    void setIndentation(int value);
+    /// @brief Returns the output style
+    const DasmStyle &getStyle() const { return style; }
+
+    /** @brief Sets the output style
+     *  @throws std::runtime_error if a number format has no prefix (nullptr)
+     *          or a radix other than 10 or 16
+     */
+    void setStyle(const DasmStyle &style);
+
+    /** @brief Checks a style
+     *  @throws std::runtime_error if a number format has no prefix (nullptr)
+     *          or a radix other than 10 or 16
+     */
+    static void validate(const DasmStyle &style);
 
 
     //
     // Running the disassembler
     //
 
-public:
+protected:
 
-    // Experimental
-    isize disass(char *dst, const char *fmt, u16 addr) const;
-    isize disass(char *dst, const char *fmt, u16 addr, const DasmStyle &style) const;
-    isize disass(char *dst, const char *fmt, const RecordedInstruction &instr) const;
-    isize disass(char *dst, const char *fmt, const RecordedInstruction &instr, const DasmStyle &style) const;
-    isize disass(char *dst, u16 addr) const;
-    isize disass(char *dst, const RecordedInstruction &instr) const;
+    /* Formats an instruction according to a format string (see
+     * Peddle::disassemble()). Throws std::runtime_error if the format string
+     * is invalid.
+     */
+    std::string format(const std::string &fmt, const RecordedInstruction &instr, const DasmStyle &style) const;
 
 private:
 
@@ -67,39 +84,6 @@ private:
     isize disassI(u16 addr, u8 byte1, u8 byte2, u8 byte3, char *dst, isize tab, const DasmStyle &style) const;
     isize disassF(u8 flags, char *dst, isize tab) const;
     isize disassL(u16 addr, char *dst, isize tab, const DasmStyle &style) const;
-
-public:
-
-    // Disassembles an instruction (DEPRECATED)
-    isize disassemble(char *str, u16 addr) const;
-    isize disassemble(char *str, u16 pc, u8 byte1, u8 byte2, u8 byte3) const;
-    isize disassemble(char *str, u16 pc, u8 byte1, u8 byte2, u8 byte3, const DasmStyle &style) const;
-
-    // Creates a textual representation for the status register (DEPRECATED)
-    void disassembleFlags(char *str, u8 sr) const;
-    void disassembleFlags(char *str) const;
-
-    // Creates a textual representation for a single byte or word
-    void dumpByte(char *str, u8 value) const;
-    void dumpByte(char *str, u8 value, const DasmStyle &style) const;
-    void dumpWord(char *str, u16 value) const;
-    void dumpWord(char *str, u16 value, const DasmStyle &style) const;
-
-    // Creates a textual representation for a sequence of bytes or words
-    void dumpBytes(char *str, u32 addr, isize cnt) const;
-    void dumpBytes(char *str, u32 addr, isize cnt, const DasmStyle &style) const;
-    void dumpBytes(char *str, u8 values[], isize cnt) const;
-    void dumpBytes(char *str, u8 values[], isize cnt, const DasmStyle &style) const;
-    void dumpWords(char *str, u32 addr, isize cnt) const;
-    void dumpWords(char *str, u32 addr, isize cnt, const DasmStyle &style) const;
-    void dumpWords(char *str, u16 values[], isize cnt) const;
-    void dumpWords(char *str, u16 values[], isize cnt, const DasmStyle &style) const;
-
-    // Disassembles larger code sections
-    void disassembleRange(std::ostream &os, u16 addr, isize count) const;
-    void disassembleRange(std::ostream &os, u16 addr, isize count, const DasmStyle &style) const;
-    void disassembleRange(std::ostream &os, std::pair<u16, u16> range, isize max = 255) const;
-    void disassembleRange(std::ostream &os, std::pair<u16, u16> range, isize max, const DasmStyle &style) const;
 };
 
 }
