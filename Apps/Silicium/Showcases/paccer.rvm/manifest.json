@@ -1,0 +1,16 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "uuid": "47abcc97-9c9c-4c59-8efc-198d623106ca",
+    "name": "Paccer",
+    "meta": {
+        "author": "Dirk Hoffmann",
+        "description": "Released in 1989, Paccer is a maze game for the Amiga in the tradition of Pac-Man. The player steers a yellow Paccer through a maze, eats dots and avoids four colored ghosts while advancing through increasingly difficult stages. This disk is a release by the cracking group The Magic Artists, which shows an intro and a text screen before the game loads. Press the left mouse button to continue and the joystick fire button to start the game."
+    },
+    "platform": "AMIGA",
+    "screenshot": "screenshot.png",
+    "startup": "startup.retrosh",
+    "version": "0.1b1",
+    "created": 1796947200,
+    "modified": 1796947200
+}
