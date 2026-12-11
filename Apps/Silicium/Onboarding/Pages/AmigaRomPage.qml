@@ -28,7 +28,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "ROMs"
-            description: "For legal reasons, vAmiga does not include original Amiga ROMs. Once you have added the original ROM of the selected model in Settings, it is used by default. Until then, start with one of the Kickstart replacements (AROS or Kickslopstart) or DiagROM."
+            description: "For legal reasons, the emulator does not include original Amiga ROMs. Once you have added the original ROM of the selected model in Settings, it is used by default. Until then, start with one of the Kickstart replacements or DiagROM."
         }
 
         VSpacer {}

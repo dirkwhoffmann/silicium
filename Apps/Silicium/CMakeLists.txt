@@ -7,4 +7,4 @@ target_sources(silicium PRIVATE
 
 add_subdirectory(Hub)
 add_subdirectory(Onboarding)
-add_subdirectory(Preferences)
+add_subdirectory(Pref)

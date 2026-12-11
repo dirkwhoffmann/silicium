@@ -28,7 +28,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "ROMs"
-            description: "For legal reasons, VirtualC64 does not include original Commodore ROMs. Once you have added the original Basic, Kernal, Character and VC1541 ROMs in Settings, they are used by default. Until then, start with the M.E.G.A. Open ROMs."
+            description: "For legal reasons, the emulator does not include original ROMs. Once you have added the original Basic, Kernal, Character and VC1541 ROMs in Settings, they are used by default. Until then, start with the M.E.G.A. Open ROMs."
         }
 
         VSpacer {}
