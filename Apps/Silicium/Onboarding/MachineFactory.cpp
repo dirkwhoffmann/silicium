@@ -341,6 +341,11 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
             // AROS replaces Kickstart in two parts, and is useless without both.
             roms = { { CRC32_AROS_20260820, "rom" }, { CRC32_AROS_20260820_EXT, "ext" } };
 
+        } else if (spec.rom == "kickslopstart") {
+
+            // Kickslopstart occupies the Kickstart socket on its own (the build SiAmiga bundles)
+            roms = { { CRC32_KICKSLOP_0_2_72, "rom" } };
+
         } else {
 
             // DiagROM occupies the Kickstart socket on its own.

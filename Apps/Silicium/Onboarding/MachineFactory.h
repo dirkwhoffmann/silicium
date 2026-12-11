@@ -48,7 +48,7 @@ public:
         // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000. C64: early, c64, c64ii.
         std::string model;
 
-        /* Amiga: aros, diag, native. C64: mega, native. 'native' stands for
+        /* Amiga: aros, diag, kickslopstart, native. C64: mega, native. 'native' stands for
          * the Roms the model shipped with, taken from the emulator's Rom
          * library (see nativeRoms()).
          */
