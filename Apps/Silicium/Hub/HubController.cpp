@@ -862,7 +862,7 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
             /* Nothing above us can handle this: we are inside a slot,
              * so letting it escape would take down the event loop.
              * The packets that get here report real trouble in a
-             * running machine (a reload finding a foreign UUID, say),
+             * running machine (a reload finding a corrupted manifest, say),
              * which the user has to know about -- logging alone would
              * leave the Hub looking healthy while it is not.
              */
@@ -880,8 +880,14 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
         qCWarning(siLog).noquote() << "Emulator (stderr):" << QString::fromUtf8(process->readAllStandardError());
     });
 
-    connect(process, &QProcess::errorOccurred, this, [this](QProcess::ProcessError error) {
-        emit showError("Failed to launch the emulator", QString::number(error));
+    connect(process, &QProcess::errorOccurred, this, [this, process](QProcess::ProcessError error) {
+
+        qCWarning(siLog) << "Emulator process error:" << error << process->errorString();
+
+        // Killing a running emulator is reported as an error, too (see shutdown)
+        if (error == QProcess::FailedToStart) {
+            emit showError("Failed to launch the emulator", process->errorString());
+        }
     });
 
     if (sUUID) {
