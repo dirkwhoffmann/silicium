@@ -259,7 +259,7 @@ class HubController : public Controller {
      * machine loaded in RetroShell). The RVM is added to the library if it is
      * new, and the process is linked to it from now on.
      */
-    void followRVM(VMProcess &proc, const std::filesystem::path &path, UUID uuid, bool savedAs);
+    void followRVM(VMProcess &proc, const std::filesystem::path &path, bool savedAs);
 
     // Sends a "prefsChanged" RPC notification to all running emulator processes
     void broadcastPrefsChange(const QString &group);

@@ -113,28 +113,6 @@ Item {
             alert.open()
         }
 
-        // Ambiguous UUID dialog (shown when an existing UUIDs is detect)
-        /*
-        function onAmbiguousUUID(url) {
-
-            alert.title = "Duplicate UUID detected"
-            alert.text = "A virtual machine with the same UUID already exists in the database. If you proceed, a new UUID will be assigned to make the virtual machine unique."
-            alert.buttons = Dialog.Cancel | Dialog.Ok
-            alert.onButtonClickedCallback = function (label) {
-                console.log("Label = ", label)
-                if (label === "OK") {
-
-                    // Add the virtual machine with a new UUID
-                    hc.addVM(url, true)
-                } else {
-                    console.log("User cancelled")
-                }
-            }
-            dialogs.error.open()
-        }
-
-         */
-
         /*
         function onShowNotification(message) {
 

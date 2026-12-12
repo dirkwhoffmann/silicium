@@ -110,7 +110,6 @@ Preferences::loadGeneralSettings()
 
     vmSortMode             = s.value("vmSortMode", 3).toInt();
     hideShowcases          = s.value("hideShowcases", false).toBool();
-    resolveUUIDConflicts   = s.value("resolveUUIDConflicts", false).toBool();
 
     maxSnapshots           = s.value("maxSnapshots", 8).toInt();
     autoDeleteSnapshots    = s.value("autoDeleteSnapshots", false).toBool();
@@ -399,7 +398,6 @@ Preferences::saveGeneralSettings()
 
     s.setValue("vmSortMode", vmSortMode);
     s.setValue("hideShowcases", hideShowcases);
-    s.setValue("resolveUUIDConflicts", resolveUUIDConflicts);
 
     s.setValue("maxSnapshots", maxSnapshots);
     s.setValue("autoDeleteSnapshots", autoDeleteSnapshots);

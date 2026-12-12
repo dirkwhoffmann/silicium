@@ -38,7 +38,6 @@ class Preferences : public QObject {
     // Workflow & Activity
     bool ejectWithoutAsking;
     bool pauseWhileInBackground;
-    bool resolveUUIDConflicts;
     bool preventSleepWhileRunning;
 
 
@@ -229,8 +228,6 @@ class Preferences : public QObject {
     Q_PROPERTY(bool ejectWithoutAsking READ getEjectWithoutAsking WRITE setEjectWithoutAsking NOTIFY generalPrefsChanged)
     Q_PROPERTY(bool pauseWhileInBackground READ getPauseWhileInBackground WRITE setPauseWhileInBackground NOTIFY
                    generalPrefsChanged)
-    Q_PROPERTY(bool resolveUUIDConflicts READ getResolveUUIDConflicts WRITE setResolveUUIDConflicts NOTIFY
-                   generalPrefsChanged)
     Q_PROPERTY(bool preventSleepWhileRunning READ getPreventSleepWhileRunning WRITE setPreventSleepWhileRunning NOTIFY
                    generalPrefsChanged)
 
@@ -255,8 +252,6 @@ class Preferences : public QObject {
     void setEjectWithoutAsking(bool value) { setGeneralProperty(ejectWithoutAsking, value); }
     bool getPauseWhileInBackground() const { return pauseWhileInBackground; }
     void setPauseWhileInBackground(bool value) { setGeneralProperty(pauseWhileInBackground, value); }
-    bool getResolveUUIDConflicts() const { return resolveUUIDConflicts; }
-    void setResolveUUIDConflicts(bool value) { setGeneralProperty(resolveUUIDConflicts, value); }
     bool getPreventSleepWhileRunning() const { return preventSleepWhileRunning; }
     void setPreventSleepWhileRunning(bool value) { setGeneralProperty(preventSleepWhileRunning, value); }
 

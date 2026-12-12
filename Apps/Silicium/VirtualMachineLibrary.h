@@ -89,7 +89,6 @@ class VirtualMachineLibrary : public SiObject {
     /* Adds an existing virtual machine.
      *
      * - Throws an exception if a machine with the same path exists.
-     * - Throws an exception if a machine with the same UUID exists.
      * - Returns a pointer to the added machine.
      */
     VirtualMachine *addVirtualMachine(const std::filesystem::path &path);

@@ -117,35 +117,6 @@ PrefPage {
                 text: "The emulator comes with a number of preinstalled machines. Check this option to hide them from your sidebar."
             }
         }
-
-        HelpWrapper {
-
-            SuLabeledCheckBox {
-
-                id: resolveUUIDConflicts
-                l: "Identity:"
-                lwidth: root.labelWidth
-                r: "Automatically resolve UUID conflicts"
-
-                SuHelpButton {
-
-                    id: resolveUUIDConflictsHelp
-                    checkable: true
-                    alignment: Qt.AlignLeft
-                }
-
-                HSpacer { }
-
-                checked: Preferences.resolveUUIDConflicts
-                onCheckedChanged: Preferences.resolveUUIDConflicts = checked
-            }
-
-            HelpBox {
-
-                visibleTarget: resolveUUIDConflictsHelp.checked
-                text: "Every virtual machine carries a unique identifier. If a machine you add has the same identifier as one already in your library, e.g., a copy of an existing machine, adding it normally fails. Check this option to assign the newcomer a new identifier automatically instead, so both copies can coexist."
-            }
-        }
     }
 
     PrefSection {

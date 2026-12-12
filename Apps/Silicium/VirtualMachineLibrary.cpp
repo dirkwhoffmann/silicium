@@ -9,7 +9,6 @@
 
 #include "VirtualMachineLibrary.h"
 #include "Images/ImageError.h"
-#include "Preferences.h"
 
 using retro::vault::ImageError;
 
@@ -139,18 +138,6 @@ VirtualMachineLibrary::addVirtualMachine(const std::filesystem::path &path)
     // Create the virtual machine
     auto newVm = VirtualMachine::make(path);
     auto uuid = newVm->getManifest().uuid;
-
-    // Check if a machine with the same UUID already exists
-    if (lookupVirtualMachine(uuid)) {
-
-        if (!Preferences::instance().getResolveUUIDConflicts())
-            throw ImageError(ImageError::VM_SAME_UUID, uuid.toString());
-
-        // Assign a new UUID and persist
-        uuid = utl::UUID::v4();
-        newVm->getManifest().uuid = uuid;
-        newVm->persist();
-    }
 
     // Move the machine into the libary
     vms[uuid] = std::move(newVm);

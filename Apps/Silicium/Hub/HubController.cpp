@@ -1099,10 +1099,9 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
         // The emulator works on another RVM now
         const QJsonObject params = rpc["params"].toObject();
         const auto path = std::filesystem::path(params["path"].toString().toStdU16String());
-        const auto uuid = UUID::fromString(params["uuid"].toString().toStdString());
 
         if (auto *proc = findProcess(process); proc && !path.empty()) {
-            followRVM(*proc, path, uuid, params["reason"].toString() == "saveAs");
+            followRVM(*proc, path, params["reason"].toString() == "saveAs");
         }
         return;
     }
@@ -1126,11 +1125,10 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 }
 
 void
-HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUID uuid, bool savedAs)
+HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, bool savedAs)
 {
     const UUID oldUUID = proc.vUUID;
     UUID newUUID;
-    UUID replaced;
     bool added = false;
     QString name;
 
@@ -1138,18 +1136,15 @@ HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUI
 
         auto *vm = library.lookupVirtualMachine(path);
 
-        // Drop the entry of a machine that has been overwritten by "Save As"
-        if (vm && savedAs) {
-
-            replaced = vm->getManifest().uuid;
-            library.removeVirtualMachine(replaced);
-            vm = nullptr;
-        }
-
         if (!vm) {
 
             vm = library.addVirtualMachine(path);
             added = true;
+
+        } else if (savedAs) {
+
+            // The machine has been overwritten on disk
+            vm->reload();
         }
 
         newUUID = vm->getManifest().uuid;
@@ -1157,25 +1152,22 @@ HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUI
 
     } catch (const std::exception &e) {
 
-        /* The machine can't be managed, e.g., because of a UUID conflict. The
-         * process stays without a machine. Leaving it linked to the old one
-         * would report that one as running.
+        /* The machine can't be managed. The process stays without a machine.
+         * Leaving it linked to the old one would report that one as running.
          */
         emit showError("Failed to add virtual machine.", e.what());
     }
 
     // The emulator reports the RVM it was launched with, too
-    if (newUUID == oldUUID && !added && !replaced) return;
+    if (newUUID == oldUUID && !added && !savedAs) return;
 
     proc.vUUID = newUUID;
 
-    // The library has resolved a UUID conflict by changing the manifest
-    if (newUUID && newUUID != uuid) notifyRVMChanged(newUUID);
-
     m_sidebarController.rebuild();
 
-    // The selection follows the machine if it was on screen
-    if (newUUID && m_vUUID && (m_vUUID == oldUUID || m_vUUID == replaced)) {
+    // The selection follows the machine if it was on screen. If an overwritten
+    // machine was on screen, the detail view is updated.
+    if (newUUID && m_vUUID && (m_vUUID == oldUUID || (savedAs && m_vUUID == newUUID))) {
 
         m_sidebarController.reveal(newUUID);
         select(newUUID);
@@ -1188,9 +1180,9 @@ HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUI
 
     emit openChanged();
     emit stateChanged();
-    if (added || replaced) commitLibrary();
+    if (added) commitLibrary();
 
-    if (added) {
+    if (newUUID && (added || savedAs)) {
         emit showNotification(savedAs ? "Machine saved" : "Machine loaded",
                               (savedAs ? QString("Saved as \"%1\" and added to your library") :
                                          QString("\"%1\" has been added to your library")).arg(name));
