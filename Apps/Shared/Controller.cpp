@@ -8,6 +8,10 @@
 // -----------------------------------------------------------------------------
 
 #include "Controller.h"
+#include <QFile>
+#include <QRegularExpression>
+#include <QStandardPaths>
+#include <stdexcept>
 
 Controller::Controller(QObject *parent) : QObject(parent)
 {
@@ -26,4 +30,40 @@ Controller::errorText(std::exception_ptr exception)
     } catch (...) {
         return tr("Unknown error");
     }
+}
+
+QUrl
+Controller::proposeSaveAsUrl(const std::filesystem::path &rvm, const QString &name, bool readOnly)
+{
+    const auto folder = readOnly || rvm.empty() ?
+        QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation) :
+        QString::fromStdU16String(rvm.parent_path().u16string());
+
+    // Machine names may contain characters that file names must not
+    auto file = name.isEmpty() ? QString("Virtual Machine") : name;
+    file.replace(QRegularExpression(R"([/\\:*?"<>|])"), "-");
+
+    return QUrl::fromLocalFile(folder + "/" + file + ".rvm");
+}
+
+std::filesystem::path
+Controller::prepareSaveAs(const QUrl &url, const std::filesystem::path &rvm)
+{
+    namespace fs = std::filesystem;
+
+    if (!url.isLocalFile()) throw std::runtime_error("Not a local file: " + url.toString().toStdString());
+
+    const auto path = fs::path(url.toLocalFile().toStdU16String());
+    std::error_code ec;
+
+    // Only replace what the user was asked about. The core adds a missing suffix.
+    if (path.extension() == ".rvm" && fs::exists(path, ec) && !fs::equivalent(path, rvm, ec)) {
+
+        QFile item(url.toLocalFile());
+        if (!item.moveToTrash()) {
+            throw std::runtime_error("The existing virtual machine could not be moved to the trash. " +
+                                     item.errorString().toStdString());
+        }
+    }
+    return path;
 }

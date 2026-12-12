@@ -172,6 +172,7 @@ VMWindow {
     SiAmActions {
 
         id: siActions
+        windowRef: root
         aboutWindowRef: aboutWindow
         configWindowRef: configWindow
         keyboardSheetRef: keyboardSheet

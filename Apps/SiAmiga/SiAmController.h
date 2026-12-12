@@ -99,13 +99,14 @@ class SiAmController : public Controller {
     bool m_debugPanel = false;
 
     /* Saves that the emulator thread carries out. A flag is set while one is
-     * under way. A workspace save (see saveWorkspaceAsync) and a hibernation
-     * (see hibernate) end with the HIBERNATED message (see
-     * hibernateDidFinish), a snapshot save with SNAPSHOT_SAVED (see
-     * snapshotDidSave). A hibernation that adds a snapshot sets
+     * under way. A workspace save (see saveWorkspaceAsync), a "Save As" (see
+     * saveAsAsync), and a hibernation (see hibernate) end with the HIBERNATED
+     * message (see hibernateDidFinish), a snapshot save with SNAPSHOT_SAVED
+     * (see snapshotDidSave). A hibernation that adds a snapshot sets
      * m_savingSnapshot, too.
      */
     bool m_savingWorkspace = false;
+    bool m_savingAs = false;
     bool m_savingSnapshot = false;
     bool m_hibernating = false;
 
@@ -221,10 +222,10 @@ public:
     Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
     Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
     Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
-    Q_PROPERTY(bool readOnly READ getReadOnly CONSTANT)
+    Q_PROPERTY(bool readOnly READ getReadOnly NOTIFY rvmChanged)
 
-    Q_PROPERTY(QString uuid READ getUUID CONSTANT)
-    Q_PROPERTY(QString name READ getName CONSTANT)
+    Q_PROPERTY(QString uuid READ getUUID NOTIFY rvmChanged)
+    Q_PROPERTY(QString name READ getName NOTIFY rvmChanged)
 
     bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
     bool isRunning() { return m_state == VMState::RUNNING; }
@@ -292,12 +293,19 @@ public:
      * result (see hibernateDidFinish, snapshotDidSave). They return false if
      * nothing was started.
      *
+     * saveAsAsync() stores the machine in a new RVM and continues with it.
+     * The snapshots and screenshots are taken along.
+     *
      * saveSnapshotAsync() deletes the oldest snapshots if the storage is full
      * and the preferences say so. Otherwise it emits snapshotLimitReached(),
      * so the user can decide, and starts nothing.
      */
     Q_INVOKABLE bool saveWorkspaceAsync();
+    Q_INVOKABLE bool saveAsAsync(const QUrl &url);
     Q_INVOKABLE bool saveSnapshotAsync();
+
+    // Proposes a location for saveAsAsync()
+    Q_INVOKABLE QUrl saveAsUrl() const;
 
     /* Asks the emulator thread to attach a hard drive and make it part of the
      * workspace. busy() is true until the core reports the result (see
@@ -315,7 +323,7 @@ public:
                   const std::filesystem::path &importPath = {});
 
     // A job is running, or the emulator thread is saving
-    bool busy() const override { return m_savingWorkspace || m_savingSnapshot || m_hibernating || m_attachingHd >= 0 || m_importingHd >= 0; }
+    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating || m_attachingHd >= 0 || m_importingHd >= 0; }
 
     Q_INVOKABLE void revertSnapshot();
 
@@ -470,8 +478,8 @@ public:
     void hdImportDidFinish(int nr, std::exception_ptr exception);
 
     /* Called when the emulator thread reports that it has hibernated. This
-     * ends every save into the RVM (see hibernate, saveWorkspaceAsync). A
-     * failing save is reported by this message only.
+     * ends every save into the RVM (see hibernate, saveWorkspaceAsync,
+     * saveAsAsync). A failing save is reported by this message only.
      */
     void hibernateDidFinish(std::exception_ptr exception);
 
@@ -540,6 +548,7 @@ signals:
     void rendererChanged();
     void shutdown();
     void hibernated();
+    void rvmChanged();
     void captureChanged();
     void warpingChanged();
     void powerLedChanged();

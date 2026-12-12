@@ -42,6 +42,10 @@ SuMenuBar {
             action: window.actions.config
         }
 
+        SuMenuItem {
+            action: window.actions.saveAs
+        }
+
         SuMenuSeparator {
         }
 

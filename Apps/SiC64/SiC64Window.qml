@@ -143,6 +143,7 @@ VMWindow {
     SiC64Actions {
 
         id: siActions
+        windowRef: root
         configWindowRef: configWindow
         keyboardSheetRef: keyboardSheet
         keyboardWindowRef: keyboardWindow

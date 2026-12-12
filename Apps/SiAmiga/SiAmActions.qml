@@ -46,6 +46,7 @@ Item {
     required property var canvasOverlayRef
     required property var chromeRef
     required property var aboutWindowRef
+    required property var windowRef
 
     //
     // Keyboard shortcuts
@@ -64,6 +65,7 @@ Item {
     readonly property string toolbarShortcut: "Ctrl+Alt+T"
     readonly property string statusBarShortcut: "Ctrl+Alt+B"
     readonly property var quitShortcut: StandardKey.Quit
+    readonly property string saveAsShortcut: "Ctrl+Shift+S"
 
     property alias config: configAction
     property alias openCPUInspector: openCPUInspectorAction
@@ -83,6 +85,7 @@ Item {
     property alias keyboard: keyboardAction
     property alias keyboardWindowAction: kbdWindowAction
     property alias saveWorkspace: saveWorkspaceAction
+    property alias saveAs: saveAsAction
     property alias saveSnapshot: saveSnapshotAction
     property alias loadSnapshot: loadSnapshotAction
     property alias browseSnapshots: browseSnapshotsAction
@@ -468,6 +471,14 @@ Item {
         id: saveWorkspaceAction
         text: qsTr("Save Workspace")
         onTriggered: amiga.saveWorkspaceAsync()
+    }
+
+    Action {
+
+        id: saveAsAction
+        text: qsTr("Save As...")
+        shortcut: root.saveAsShortcut
+        onTriggered: windowRef.saveAs()
     }
 
     Action {

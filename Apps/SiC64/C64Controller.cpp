@@ -815,6 +815,20 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
             emit busyChanged();
             if (exception) showError(tr("Failed to save the workspace."), errorText(exception));
         }
+
+        // The same for "Save As" (see saveAsAsync)
+        if (m_savingAs) {
+
+            m_savingAs = false;
+            setStatus({});
+            emit busyChanged();
+
+            if (exception) {
+                showError(tr("Failed to save the virtual machine."), errorText(exception));
+            } else {
+                showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
+            }
+        }
         return;
     }
 
@@ -838,6 +852,7 @@ void
 C64Controller::refreshRVM()
 {
     if (auto info = core().c64.getRVMInfo()) rvm = std::move(info);
+    emit rvmChanged();
 }
 
 void
@@ -886,6 +901,42 @@ C64Controller::saveWorkspaceAsync()
         setStatus({});
         emit busyChanged();
         showError(tr("Failed to save the workspace."), e.what());
+        return false;
+    }
+}
+
+QUrl
+C64Controller::saveAsUrl() const
+{
+    return proposeSaveAsUrl(rvm ? rvm->path : fs::path(), getName(), getReadOnly());
+}
+
+bool
+C64Controller::saveAsAsync(const QUrl &url)
+{
+    if (busy()) return false;
+
+    try {
+
+        const auto path = prepareSaveAs(url, rvm ? rvm->path : fs::path());
+
+        m_savingAs = true;
+        setStatus(tr("Saving virtual machine..."));
+        emit busyChanged();
+
+        /* The core creates the new RVM and switches to it, which it reports by
+         * RVM_CHANGED. Success and failure are reported by HIBERNATED (see
+         * hibernateDidFinish).
+         */
+        core().c64.saveVmAsAsync(path);
+        return true;
+
+    } catch (const std::exception &e) {
+
+        m_savingAs = false;
+        setStatus({});
+        emit busyChanged();
+        showError(tr("Failed to save the virtual machine."), e.what());
         return false;
     }
 }

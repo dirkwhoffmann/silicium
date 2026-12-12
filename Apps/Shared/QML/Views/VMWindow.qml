@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Dialogs
 import Silicium.Preferences
 import Sulfur
 
@@ -224,6 +225,30 @@ ApplicationWindow {
     }
 
     //
+    // Saving under a new name
+    //
+
+    /* The machine (controllerRef) needs the methods saveAsUrl() and
+     * saveAsAsync(url).
+     */
+    function saveAs() {
+
+        saveAsDialog.selectedFile = controllerRef.saveAsUrl()
+        saveAsDialog.open()
+    }
+
+    FileDialog {
+
+        id: saveAsDialog
+        title: qsTr("Save As")
+        fileMode: FileDialog.SaveFile
+        nameFilters: [qsTr("Virtual Machines (*.rvm)")]
+        defaultSuffix: "rvm"
+
+        onAccepted: root.controllerRef.saveAsAsync(selectedFile)
+    }
+
+    //
     // Notifications
     //
 
@@ -303,8 +328,7 @@ ApplicationWindow {
                 "Read-only Virtual Machine",
                 "This preconfigured virtual machine is a showcase that demonstrates the " +
                 "emulator's capabilities. Any changes will be lost when the emulator shuts down.\n" +
-                "You can clone this instance in the Central Hub to convert it into a " +
-                "regular virtual machine.")
+                "Use \"Save As...\" to keep your changes in a regular virtual machine.")
         }
     }
 

@@ -13,7 +13,9 @@
 #include "AppServices.h"
 #include "AudioController.h"
 #include <QObject>
+#include <QUrl>
 #include <exception>
+#include <filesystem>
 #include <QQuickWindow>
 
 
@@ -81,6 +83,17 @@ protected:
         m_status = status;
         emit statusChanged();
     }
+
+    // Proposes a location for "Save As". A read-only machine may reside in a
+    // temporary folder, so the user's documents folder is proposed instead.
+    static QUrl proposeSaveAsUrl(const std::filesystem::path &rvm, const QString &name, bool readOnly);
+
+    /* Converts the location the user has chosen for "Save As" to a path. The
+     * core refuses to replace an existing item. The file dialog has asked the
+     * user already, so the item is moved to the trash, unless it is the
+     * machine itself ('rvm'). Throws an exception if that fails.
+     */
+    static std::filesystem::path prepareSaveAs(const QUrl &url, const std::filesystem::path &rvm);
 
     // Re-emits what a subcontroller reports
     void adopt(Controller *child) {

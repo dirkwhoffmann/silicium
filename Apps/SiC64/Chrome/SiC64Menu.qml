@@ -42,6 +42,10 @@ SuMenuBar {
             text: qsTr("Settings...")
         }
 
+        SuMenuItem {
+            action: window.actions.saveAs
+        }
+
         SuMenu {
             title: qsTr("Inspector")
 
