@@ -114,6 +114,12 @@ private:
      */
     static std::vector<utl::u32> installNativeRoms(const Spec &spec, const utl::fs::path &folder);
 
+    /* Converts a PRG file into a cartridge that starts it. Returns false if
+     * that isn't possible, e.g., as the program doesn't start with a BASIC
+     * line.
+     */
+    static bool convertToCartridge(const utl::fs::path &prg, const utl::fs::path &dest, const std::string &name);
+
     // Copies a medium into the workspace under a new name
     static void copyMedium(const utl::fs::path &src, const utl::fs::path &dest);
 

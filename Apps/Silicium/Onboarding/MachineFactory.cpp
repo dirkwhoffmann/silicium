@@ -18,13 +18,16 @@
 #include "RomManager.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/io.h"
+#include "VCCore/Media/ProgramCartridge.h"
 
 #include <QDir>
 #include <algorithm>
 #include <QFile>
 #include <format>
 #include <fstream>
+#include <iterator>
 #include <map>
+#include <span>
 #include <sstream>
 #include <unordered_map>
 #include <utility>
@@ -551,6 +554,27 @@ MachineFactory::extractFirstProgram(const fs::path &disk, const fs::path &dest)
     return false;
 }
 
+bool
+MachineFactory::convertToCartridge(const fs::path &prg, const fs::path &dest, const string &name)
+{
+    if (utl::lowercased(prg.extension().string()) != ".prg") return false;
+
+    std::ifstream is(prg, std::ios::binary);
+    const std::vector<u8> data { std::istreambuf_iterator<char>(is), {} };
+    if (data.size() <= 2) return false;
+
+    // The first two bytes are the load address
+    const auto addr = u16(data[0] | data[1] << 8);
+    const auto crt = vc64::makeProgramCartridge(std::span(data).subspan(2), addr, name);
+    if (crt.empty()) return false;
+
+    std::ofstream os(dest, std::ios::binary);
+    if (!os) throw IOError(IOError::FILE_CANT_CREATE, dest);
+    os.write(reinterpret_cast<const char *>(crt.data()), std::streamsize(crt.size()));
+    if (!os) throw IOError(IOError::FILE_CANT_WRITE, dest);
+    return true;
+}
+
 std::string
 MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path &folder)
 {
@@ -558,10 +582,11 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
      * under the names C64::saveWorkspace() uses (drive8.g64, ...). Further
      * media are copied under their own names, so the user can swap them in.
      *
-     * What starts the software goes into a startup script, which the Hub
-     * runs whenever the machine is started from scratch. A cartridge starts
-     * on its own. Otherwise a program is preferred over a disk, and a disk
-     * over a tape.
+     * A cartridge starts on its own. Otherwise a program is preferred over a
+     * disk, and a disk over a tape. A program is converted into a cartridge,
+     * as saving the workspace would lose it otherwise. In all other cases,
+     * what starts the software goes into a startup script, which the emulator
+     * runs whenever the machine is started from scratch.
      *
      * The free Roms have no replacement for the drive's Rom, so the drive
      * can't be used. A disk is started by flashing its first program
@@ -569,6 +594,7 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
      */
     bool disk = false, tape = false, cartridge = false;
     fs::path program, diskProgram;
+    string programName;
 
     for (const auto &medium : spec.media) {
 
@@ -614,6 +640,7 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
 
                 if (program.empty()) {
                     program = "program" + suffix;
+                    programName = medium.stem().string();
                     copyMedium(medium, folder / program);
                     continue;
                 }
@@ -637,6 +664,17 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
     } else if (!diskProgram.empty()) {
         std::error_code ec;
         fs::remove(folder / diskProgram, ec);
+    }
+
+    // Only programs the user has chosen. A cartridge made from a disk would
+    // get in the way when another disk is inserted.
+    if (!programName.empty() && convertToCartridge(folder / program, folder / "expansion.crt", programName)) {
+
+        os << "expansion attach expansion.crt" << std::endl;
+
+        std::error_code ec;
+        fs::remove(folder / program, ec);
+        return "";
     }
 
     // Give the C64 time to boot

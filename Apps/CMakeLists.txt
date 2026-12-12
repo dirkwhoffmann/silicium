@@ -193,6 +193,10 @@ target_include_directories(silicium PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_BINARY_DIR})
 
+# The Hub doesn't link the emulator cores, but uses a header that doesn't
+# depend on the rest of VCCore (VCCore/Media/ProgramCartridge.h).
+target_include_directories(silicium PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../Cores")
+
 target_link_libraries(silicium PRIVATE
         Sulfur
         Sulfurplugin
