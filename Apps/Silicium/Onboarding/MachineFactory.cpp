@@ -11,9 +11,6 @@
 
 #include "AppController.h"
 #include "Images/AnyImage.h"
-#include "Images/D64/D64File.h"
-#include "Devices/Volume.h"
-#include "FileSystems/CBM/FileSystem.h"
 #include "Logger.h"
 #include "RomManager.h"
 #include "utl/abilities/Hashable.h"
@@ -28,7 +25,7 @@
 #include <iterator>
 #include <map>
 #include <span>
-#include <sstream>
+#include <string_view>
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -100,11 +97,11 @@ MachineFactory::classify(const fs::path &path)
     static const std::unordered_map<string, MediaKind> table = {
 
         { ".g64", MediaKind::C64_DISK },
+        { ".t64", MediaKind::C64_DISK },
         { ".tap", MediaKind::C64_TAPE },
         { ".crt", MediaKind::C64_CARTRIDGE },
         { ".prg", MediaKind::C64_PROGRAM },
-        { ".p00", MediaKind::C64_PROGRAM },
-        { ".t64", MediaKind::C64_PROGRAM }
+        { ".p00", MediaKind::C64_PROGRAM }
     };
 
     auto suffix = utl::lowercased(path.extension().string());
@@ -410,12 +407,12 @@ MachineFactory::writeAmigaModel(std::ostream &os, const Spec &spec)
 void
 MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::path &folder)
 {
-    /* The media go into the config script rather than a startup script, and
-     * under the names Amiga::saveWorkspace() uses (df0.adf, hd0.hdf, ...).
-     * Saving the workspace removes every file it doesn't write itself, so
-     * a startup script, or a disk sitting in the workspace under any other
-     * name, would be gone after the first save. For the same reason, only
-     * as many media are taken as there are drives.
+    /* The media are inserted by the config script, under the names
+     * Amiga::saveWorkspace() uses (df0.adf, hd0.hdf, ...). Saving the
+     * workspace removes every file it doesn't write itself, so a disk sitting
+     * in the workspace under any other name would be gone after the first
+     * save. For the same reason, only as many media are taken as there are
+     * drives.
      */
     isize floppies = 0, hardDrives = 0;
 
@@ -498,17 +495,7 @@ MachineFactory::createC64Workspace(RVMFile &rvm, const Spec &spec, const fs::pat
     // Media
     //
 
-    auto startup = writeC64Media(os, spec, folder);
-
-    if (!startup.empty()) {
-
-        const auto startupFile = folder / "startup.retrosh";
-        std::ofstream ss(startupFile);
-        if (!ss) throw IOError(IOError::FILE_CANT_CREATE, startupFile);
-        ss << startup;
-
-        rvm.getManifest().startup = "startup.retrosh";
-    }
+    writeC64Media(os, spec, folder);
 }
 
 void
@@ -527,45 +514,24 @@ MachineFactory::writeC64Model(std::ostream &os, const Spec &spec)
 }
 
 bool
-MachineFactory::extractFirstProgram(const fs::path &disk, const fs::path &dest)
+MachineFactory::convertToCartridge(const fs::path &program, const fs::path &dest)
 {
-    try {
+    std::ifstream is(program, std::ios::binary);
+    const std::vector<u8> bytes { std::istreambuf_iterator<char>(is), {} };
+    std::span<const u8> data(bytes);
 
-        D64File d64(disk);
-        Volume volume(d64);
-        cbm::FileSystem fs(volume);
+    // A P00 file is a PRG file with a header of 26 bytes
+    static constexpr std::string_view signature = "C64File";
+    static constexpr usize headerSize = 26;
 
-        for (const auto &entry : fs.readDir()) {
-
-            if (entry.getFileType() != cbm::FSFileType::PRG) continue;
-
-            utl::Buffer<u8> buffer;
-            fs.extractData(entry, buffer);
-            if (buffer.size <= 2) continue;
-
-            std::ofstream os(dest, std::ios::binary);
-            if (!os) return false;
-            os.write(reinterpret_cast<const char *>(buffer.ptr), std::streamsize(buffer.size));
-            return bool(os);
-        }
-
-    } catch (...) { }
-
-    return false;
-}
-
-bool
-MachineFactory::convertToCartridge(const fs::path &prg, const fs::path &dest, const string &name)
-{
-    if (utl::lowercased(prg.extension().string()) != ".prg") return false;
-
-    std::ifstream is(prg, std::ios::binary);
-    const std::vector<u8> data { std::istreambuf_iterator<char>(is), {} };
+    if (data.size() >= headerSize && std::equal(signature.begin(), signature.end(), data.begin())) {
+        data = data.subspan(headerSize);
+    }
     if (data.size() <= 2) return false;
 
     // The first two bytes are the load address
     const auto addr = u16(data[0] | data[1] << 8);
-    const auto crt = vc64::makeProgramCartridge(std::span(data).subspan(2), addr, name);
+    const auto crt = vc64::makeProgramCartridge(data.subspan(2), addr, program.stem().string());
     if (crt.empty()) return false;
 
     std::ofstream os(dest, std::ios::binary);
@@ -575,138 +541,85 @@ MachineFactory::convertToCartridge(const fs::path &prg, const fs::path &dest, co
     return true;
 }
 
-std::string
+void
 MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path &folder)
 {
     /* The first disk, tape and cartridge are inserted by the config script,
      * under the names C64::saveWorkspace() uses (drive8.g64, ...). Further
      * media are copied under their own names, so the user can swap them in.
      *
-     * A cartridge starts on its own. Otherwise a program is preferred over a
-     * disk, and a disk over a tape. A program is converted into a cartridge,
-     * as saving the workspace would lose it otherwise. In all other cases,
-     * what starts the software goes into a startup script, which the emulator
-     * runs whenever the machine is started from scratch.
-     *
-     * The free Roms have no replacement for the drive's Rom, so the drive
-     * can't be used. A disk is started by flashing its first program
-     * instead, which covers software that doesn't load anything else.
+     * Nothing is loaded or started, apart from cartridges, which start on
+     * their own. A program is converted into a cartridge, unless there is one
+     * already. If that isn't possible, it is put on a disk.
      */
     bool disk = false, tape = false, cartridge = false;
-    fs::path program, diskProgram;
-    string programName;
+    std::vector<fs::path> programs;
+
+    auto insertDisk = [&](const fs::path &medium) {
+
+        if (std::exchange(disk, true)) return false;
+
+        const auto file = "drive8" + utl::lowercased(medium.extension().string());
+        copyMedium(medium, folder / file);
+        os << "drive8 insert " << file << std::endl;
+        return true;
+    };
+
+    auto insertTape = [&](const fs::path &medium) {
+
+        if (std::exchange(tape, true)) return false;
+
+        const auto file = "datasette" + utl::lowercased(medium.extension().string());
+        copyMedium(medium, folder / file);
+        os << "datasette insert " << file << std::endl;
+        return true;
+    };
+
+    auto attachCartridge = [&](const fs::path &medium) {
+
+        if (std::exchange(cartridge, true)) return false;
+
+        copyMedium(medium, folder / "expansion.crt");
+        os << "expansion attach expansion.crt" << std::endl;
+        return true;
+    };
+
+    auto attachProgram = [&](const fs::path &medium) {
+
+        if (cartridge || !convertToCartridge(medium, folder / "expansion.crt")) return false;
+
+        os << "expansion attach expansion.crt" << std::endl;
+        return cartridge = true;
+    };
 
     for (const auto &medium : spec.media) {
 
-        const auto suffix = utl::lowercased(medium.extension().string());
+        bool inserted = false;
 
         switch (classify(medium)) {
 
-            case MediaKind::C64_DISK:
-
-                if (!disk) {
-                    copyMedium(medium, folder / ("drive8" + suffix));
-                    os << "drive8 insert drive8" << suffix << std::endl;
-                    disk = true;
-
-                    if (extractFirstProgram(medium, folder / "disk.prg")) {
-                        diskProgram = "disk.prg";
-                    }
-                    continue;
-                }
-                break;
-
-            case MediaKind::C64_TAPE:
-
-                if (!tape) {
-                    copyMedium(medium, folder / ("datasette" + suffix));
-                    os << "datasette insert datasette" << suffix << std::endl;
-                    tape = true;
-                    continue;
-                }
-                break;
-
-            case MediaKind::C64_CARTRIDGE:
-
-                if (!cartridge) {
-                    copyMedium(medium, folder / ("expansion" + suffix));
-                    os << "expansion attach expansion" << suffix << std::endl;
-                    cartridge = true;
-                    continue;
-                }
-                break;
+            case MediaKind::C64_DISK:       inserted = insertDisk(medium); break;
+            case MediaKind::C64_TAPE:       inserted = insertTape(medium); break;
+            case MediaKind::C64_CARTRIDGE:  inserted = attachCartridge(medium); break;
 
             case MediaKind::C64_PROGRAM:
 
-                if (program.empty()) {
-                    program = "program" + suffix;
-                    programName = medium.stem().string();
-                    copyMedium(medium, folder / program);
-                    continue;
-                }
-                break;
+                // Real disks and cartridges take precedence
+                programs.push_back(medium);
+                continue;
 
             default:
                 continue;
         }
 
         // Keep further media for swapping
-        copyMedium(medium, folder / medium.filename());
+        if (!inserted) copyMedium(medium, folder / medium.filename());
     }
 
-    std::stringstream ss;
+    for (const auto &program : programs) {
 
-    if (cartridge) return "";
-
-    // A program on its own takes precedence over the one on the disk
-    if (program.empty()) {
-        program = diskProgram;
-    } else if (!diskProgram.empty()) {
-        std::error_code ec;
-        fs::remove(folder / diskProgram, ec);
+        if (!attachProgram(program) && !insertDisk(program)) {
+            copyMedium(program, folder / program.filename());
+        }
     }
-
-    // Only programs the user has chosen. A cartridge made from a disk would
-    // get in the way when another disk is inserted.
-    if (!programName.empty() && convertToCartridge(folder / program, folder / "expansion.crt", programName)) {
-
-        os << "expansion attach expansion.crt" << std::endl;
-
-        std::error_code ec;
-        fs::remove(folder / program, ec);
-        return "";
-    }
-
-    // Give the C64 time to boot
-    ss << "wait 2" << std::endl;
-
-    if (!program.empty()) {
-
-        ss << "mem flash " << program.string() << std::endl;
-        ss << "keyboard type run" << std::endl;
-
-    } else if (disk) {
-
-        // Requires the drive's Rom, which the user may add later.
-        // One command, as two would type over each other.
-        ss << "keyboard type text \"load\\\"*\\\",8,1\\nrun\\n\"" << std::endl;
-
-    } else if (tape) {
-
-        /* Only the loading is started. Typing RUN as well would not do: the
-         * keyboard isn't scanned while the tape is read, and the free Kernal
-         * empties the keyboard buffer when it is done, so there is no way to
-         * queue RUN either. Many tapes start on their own; for the others,
-         * the user types RUN. The device is given, as the free Kernal
-         * defaults to the drive.
-         */
-        ss << "datasette play" << std::endl;
-        ss << "keyboard type text \"load\\\"\\\",1\\n\"" << std::endl;
-
-    } else {
-
-        return "";
-    }
-
-    return ss.str();
 }

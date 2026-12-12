@@ -327,7 +327,6 @@ HubController::select(UUID uuid)
         m_vInfo["modified"]      = QDateTime::fromSecsSinceEpoch(m.modified).toString(dateString);
         m_vInfo["preinstalled"]  = m.isPreinstalled();
         m_vInfo["readonly"]      = vm->isReadOnly();
-        m_vInfo["startup"]       = QString::fromStdString(m.startup.string());
         m_vInfo["author"]        = QString::fromStdString(m.meta ? m.meta->author : "");
         m_vInfo["description"]   = QString::fromStdString(m.meta ? m.meta->description : "");
 
@@ -957,12 +956,9 @@ HubController::buildArguments(const QString &rvmPath, const Manifest &manifest, 
     // Instruct the emulator to power up -- unless a specific snapshot was
     // requested, in which case the state it captures (including whether the
     // machine was running) replaces it, so booting fresh would just be
-    // immediately overwritten. A startup script needs no instruction, either:
-    // the emulator runs it when it loads the RVM.
+    // immediately overwritten.
 
-    if (!sUUID && manifest.startup.empty()) {
-        argv << "--exec" << "power on";
-    }
+    if (!sUUID) argv << "--exec" << "power on";
 
     return argv;
 }
@@ -1010,7 +1006,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 
             if (auto *vm = library.resolve(proc.vUUID).first) {
 
-                if (vm->isOutdated()) reloadVM(*vm);
+                if (vm->isOutdated()) vm->reload();
 
                 m_sidebarController.rebuild();
                 if (proc.vUUID == m_vUUID) select(m_vUUID);
@@ -1054,7 +1050,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
             auto *vm = library.resolve(proc.vUUID).first;
             if (vm) {
 
-                reloadVM(*vm);
+                vm->reload();
 
                 /* Rebuilt, not refreshed: a saved snapshot adds a row to the
                  * sidebar, and refresh() only re-emits dataChanged for rows
@@ -1126,20 +1122,6 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 
     qCDebug(siLog).noquote() << "Unhandled RPC packet:"
                              << QJsonDocument(rpc).toJson(QJsonDocument::Compact);
-}
-
-void
-HubController::reloadVM(VirtualMachine &vm)
-{
-    const bool hadStartup = !vm.getManifest().startup.empty();
-    vm.reload();
-
-    if (hadStartup && vm.getManifest().startup.empty()) {
-
-        emit showNotification("Startup script removed",
-                              QString("Saving \"%1\" has removed its startup script")
-                              .arg(QString::fromStdString(vm.getManifest().name)));
-    }
 }
 
 void

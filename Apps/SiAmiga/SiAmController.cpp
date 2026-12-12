@@ -406,10 +406,9 @@ void
 SiAmController::windowDidOpen()
 {
     try {
-        /* The core takes the RVM over. It loads the workspace (and runs the
-         * startup script), saves snapshots into the RVM, tells the Hub
-         * whenever it is written, and serves the Hub's requests to restore
-         * one of its snapshots.
+        /* The core takes the RVM over. It loads the workspace, saves
+         * snapshots into the RVM, tells the Hub whenever it is written, and
+         * serves the Hub's requests to restore one of its snapshots.
          */
         applySnapshotLimit();
         core().amiga.loadVm(rvm->path);
@@ -588,19 +587,8 @@ SiAmController::isSnapshotStorageFull() const
 void
 SiAmController::refreshRVM()
 {
-    auto info = core().amiga.getRVMInfo();
-
-    /* Saving the workspace removes the startup script, and "Save As" doesn't
-     * take it along. Loading another RVM is a different matter.
-     */
-    const bool startupLost = rvm && info
-    && !rvm->manifest.startup.empty() && info->manifest.startup.empty()
-    && (m_savingAs || info->path == rvm->path);
-
-    if (info) rvm = std::move(info);
+    if (auto info = core().amiga.getRVMInfo()) rvm = std::move(info);
     emit rvmChanged();
-
-    if (startupLost) reportMissingStartupScript();
 }
 
 void

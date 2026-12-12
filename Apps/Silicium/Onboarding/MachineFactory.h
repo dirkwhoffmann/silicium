@@ -33,10 +33,10 @@ public:
         UNKNOWN,
         AMIGA_FLOPPY,       // ADF, ADZ, EADF, DMS, EXE
         AMIGA_HARDDRIVE,    // HDF, HDZ
-        C64_DISK,           // D64, G64
+        C64_DISK,           // D64, G64, T64
         C64_TAPE,           // TAP
         C64_CARTRIDGE,      // CRT
-        C64_PROGRAM         // PRG, P00, T64
+        C64_PROGRAM         // PRG, P00
     };
 
     // Describes the machine to create
@@ -105,20 +105,16 @@ private:
      */
     static void installBundledRom(utl::u32 crc, const utl::fs::path &dest);
 
-    // Writes the first program on a D64 disk to 'dest'. Returns false if
-    // there is none, or the disk can't be read.
-    static bool extractFirstProgram(const utl::fs::path &disk, const utl::fs::path &dest);
-
     /* Copies the native Roms into the workspace as roms/<crc32>.rom and
      * returns their checksums. Throws if a Rom is missing.
      */
     static std::vector<utl::u32> installNativeRoms(const Spec &spec, const utl::fs::path &folder);
 
-    /* Converts a PRG file into a cartridge that starts it. Returns false if
-     * that isn't possible, e.g., as the program doesn't start with a BASIC
-     * line.
+    /* Converts a PRG or P00 file into a cartridge that starts it. Returns
+     * false if that isn't possible, e.g., as the program isn't located at the
+     * start of the BASIC memory.
      */
-    static bool convertToCartridge(const utl::fs::path &prg, const utl::fs::path &dest, const std::string &name);
+    static bool convertToCartridge(const utl::fs::path &program, const utl::fs::path &dest);
 
     // Copies a medium into the workspace under a new name
     static void copyMedium(const utl::fs::path &src, const utl::fs::path &dest);
@@ -127,8 +123,7 @@ private:
     static void writeAmigaModel(std::ostream &os, const Spec &spec);
     static void writeC64Model(std::ostream &os, const Spec &spec);
 
-    // Writes the config script lines inserting the media. The C64 variant
-    // returns a startup script, or an empty string if none is needed.
+    // Writes the config script lines inserting the media
     static void writeAmigaMedia(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
-    static std::string writeC64Media(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
+    static void writeC64Media(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
 };

@@ -148,7 +148,6 @@ Pane {
                 KeyValueRow { keyLabel: "Created:"; valueLabel: vInfo.created ?? "" }
                 KeyValueRow { keyLabel: "Modified:"; valueLabel: vInfo.modified ?? "" }
                 KeyValueRow { keyLabel: "Preinstalled:"; valueLabel: vInfo.preinstalled ?? "" }
-                KeyValueRow { keyLabel: "Startup Script:"; valueLabel: vInfo.startup ?? "" }
 
                 Repeater {
 

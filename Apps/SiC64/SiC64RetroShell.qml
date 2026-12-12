@@ -112,7 +112,7 @@ Rectangle {
 
             /* The cursor rectangle depends on the text layout, which is not
              * final when the text changes while the console is hidden (e.g.,
-             * the output of the startup script) or before the text area has
+             * the output of the config script) or before the text area has
              * its width. Reading the layout properties makes the binding
              * re-evaluate once the layout has settled.
              */
