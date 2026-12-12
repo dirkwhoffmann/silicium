@@ -23,6 +23,10 @@ class QProcess;
 struct VMProcess {
 
     QProcess *process = nullptr;
+
+    // The machine the emulator is running. It changes when the emulator
+    // switches to another RVM (see HubController::followRVM).
     utl::UUID vUUID;
+
     VMState state = VMState::HIBERNATED;
 };

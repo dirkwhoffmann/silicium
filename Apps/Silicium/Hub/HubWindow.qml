@@ -156,6 +156,26 @@ SiWindow {
     }
 
     //
+    // Notifications
+    //
+
+    SuBanner {
+
+        id: banner
+        anchors.fill: parent
+        anchors.leftMargin: mySidebar.width
+        duration: 5000
+        z: 2
+    }
+
+    Connections {
+
+        target: HubController
+
+        function onShowNotification(title, message) { banner.show(message) }
+    }
+
+    //
     // Experimental
     //
 

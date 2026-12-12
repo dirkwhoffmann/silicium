@@ -82,6 +82,7 @@ class HubController : public Controller {
 
     // Returns the tracked emulator process for a running machine
     const VMProcess *findProcess(UUID uuid) const;
+    VMProcess *findProcess(const QProcess *process);
 
 
     //
@@ -252,7 +253,13 @@ class HubController : public Controller {
     static QStringList buildArguments(const QString &rvmPath, const Manifest &manifest, UUID sUUID);
 
     // Processes a JSON-RPC packet received from an emulator process
-    void processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject &rpc);
+    void processRpcPacket(QProcess *process, const QJsonObject &rpc);
+
+    /* Follows an emulator that has switched to another RVM ("Save As", or a
+     * machine loaded in RetroShell). The RVM is added to the library if it is
+     * new, and the process is linked to it from now on.
+     */
+    void followRVM(VMProcess &proc, const std::filesystem::path &path, UUID uuid, bool savedAs);
 
     // Sends a "prefsChanged" RPC notification to all running emulator processes
     void broadcastPrefsChange(const QString &group);
@@ -300,4 +307,7 @@ class HubController : public Controller {
     void openChanged();
     void ambiguousUUID(const QUrl &url);
     void snapshotSaved(const QString &vUUID, const QString &sUUID);
+
+    // The selection has moved to the machine an emulator has switched to
+    void rvmFollowed(const QString &vUUID);
 };

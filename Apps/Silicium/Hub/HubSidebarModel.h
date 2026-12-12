@@ -138,6 +138,9 @@ public:
     Q_INVOKABLE void expand(const QString &quuid);
     Q_INVOKABLE void collapse(const QString &quuid);
 
+    // Returns the row of an item, or -1 if there is none
+    Q_INVOKABLE int rowOf(const QString &quuid) const;
+
     void expandOrCollapse(UUID uuid);
     void expand(UUID uuid);
     void collapse(UUID uuid);

@@ -149,8 +149,21 @@ HubController::lookupState(UUID uuid) const
 const VMProcess *
 HubController::findProcess(UUID uuid) const
 {
+    // A process has no UUID if its machine couldn't be added (see followRVM)
+    if (!uuid) return nullptr;
+
     for (const auto &proc : m_processes) {
         if (proc.vUUID == uuid) return &proc;
+    }
+
+    return nullptr;
+}
+
+VMProcess *
+HubController::findProcess(const QProcess *process)
+{
+    for (auto &proc : m_processes) {
+        if (proc.process == process) return &proc;
     }
 
     return nullptr;
@@ -807,7 +820,7 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
     // to keep our tracked state (and the sidebar icon) in sync.
     // Everything that doesn't parse as JSON (debug prints etc.) is
     // passed on to the log.
-    connect(process, &QProcess::readyReadStandardOutput, this, [this, process, vUUID]() {
+    connect(process, &QProcess::readyReadStandardOutput, this, [this, process]() {
 
         while (process->canReadLine()) {
 
@@ -834,7 +847,7 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
              * leave the Hub looking healthy while it is not.
              */
             try {
-                processRpcPacket(process, vUUID, doc.object());
+                processRpcPacket(process, doc.object());
             } catch (const std::exception &e) {
                 qCWarning(siLog).noquote() << "RPC error:" << e.what();
                 emit showError("The emulator reported a problem.", e.what());
@@ -863,10 +876,14 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
         });
     }
 
-    connect(process, &QProcess::finished, this, [this, process, vUUID](int exitCode, QProcess::ExitStatus exitStatus) {
+    connect(process, &QProcess::finished, this, [this, process](int exitCode, QProcess::ExitStatus exitStatus) {
 
         qCDebug(siLog) << "Emulator finished with exit code" << exitCode
                        << "status" << (exitStatus == QProcess::NormalExit ? "NormalExit" : "CrashExit");
+
+        // Not necessarily the machine the process was launched with
+        auto *proc = findProcess(process);
+        const UUID vUUID = proc ? proc->vUUID : UUID();
 
         std::erase_if(m_processes, [process](const auto &p) { return p.process == process; });
         emit openChanged();
@@ -927,7 +944,7 @@ HubController::buildArguments(const QString &rvmPath, const Manifest &manifest, 
 }
 
 void
-HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject &rpc)
+HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 {
     const QString method = rpc["method"].toString();
 
@@ -944,7 +961,7 @@ HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject
 
             if (proc.vUUID == m_vUUID) emit stateChanged();
 
-            m_sidebarController.refresh(vUUID);
+            m_sidebarController.refresh(proc.vUUID);
             break;
         }
         return;
@@ -1057,6 +1074,19 @@ HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject
         return;
     }
 
+    if (method == "rvmSwitched") {
+
+        // The emulator works on another RVM now
+        const QJsonObject params = rpc["params"].toObject();
+        const auto path = std::filesystem::path(params["path"].toString().toStdU16String());
+        const auto uuid = UUID::fromString(params["uuid"].toString().toStdString());
+
+        if (auto *proc = findProcess(process); proc && !path.empty()) {
+            followRVM(*proc, path, uuid, params["reason"].toString() == "saveAs");
+        }
+        return;
+    }
+
     if (method == "fatalError") {
 
         // An emulator instance hit something it cannot carry on from and handed
@@ -1073,6 +1103,78 @@ HubController::processRpcPacket(QProcess *process, UUID vUUID, const QJsonObject
 
     qCDebug(siLog).noquote() << "Unhandled RPC packet:"
                              << QJsonDocument(rpc).toJson(QJsonDocument::Compact);
+}
+
+void
+HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUID uuid, bool savedAs)
+{
+    const UUID oldUUID = proc.vUUID;
+    UUID newUUID;
+    UUID replaced;
+    bool added = false;
+    QString name;
+
+    try {
+
+        auto *vm = library.lookupVirtualMachine(path);
+
+        // Drop the entry of a machine that has been overwritten on disk
+        if (vm && vm->getManifest().uuid != uuid) {
+
+            replaced = vm->getManifest().uuid;
+            library.removeVirtualMachine(replaced);
+            vm = nullptr;
+        }
+
+        if (!vm) {
+
+            vm = library.addVirtualMachine(path);
+            added = true;
+        }
+
+        newUUID = vm->getManifest().uuid;
+        name = QString::fromStdString(vm->getManifest().name);
+
+    } catch (const std::exception &e) {
+
+        /* The machine can't be managed, e.g., because of a UUID conflict. The
+         * process stays without a machine. Leaving it linked to the old one
+         * would report that one as running.
+         */
+        emit showError("Failed to add virtual machine.", e.what());
+    }
+
+    // The emulator reports the RVM it was launched with, too
+    if (newUUID == oldUUID && !added && !replaced) return;
+
+    proc.vUUID = newUUID;
+
+    // The library has resolved a UUID conflict by changing the manifest
+    if (newUUID && newUUID != uuid) notifyRVMChanged(newUUID);
+
+    m_sidebarController.rebuild();
+
+    // The selection follows the machine if it was on screen
+    if (newUUID && m_vUUID && (m_vUUID == oldUUID || m_vUUID == replaced)) {
+
+        m_sidebarController.reveal(newUUID);
+        select(newUUID);
+        emit rvmFollowed(QString::fromStdString(newUUID.toString()));
+
+    } else {
+
+        validateSelection();
+    }
+
+    emit openChanged();
+    emit stateChanged();
+    if (added || replaced) commitLibrary();
+
+    if (added) {
+        emit showNotification(savedAs ? "Machine saved" : "Machine loaded",
+                              (savedAs ? QString("Saved as \"%1\" and added to your library") :
+                                         QString("\"%1\" has been added to your library")).arg(name));
+    }
 }
 
 void

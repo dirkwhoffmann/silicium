@@ -171,6 +171,12 @@ HubSidebarModel::collapse(const QString &quuid)
     collapse(UUID::fromString(quuid.toStdString()));
 }
 
+int
+HubSidebarModel::rowOf(const QString &quuid) const
+{
+    return find(UUID::fromString(quuid.toStdString())).value_or(-1);
+}
+
 void
 HubSidebarModel::expandOrCollapse(UUID uuid)
 {

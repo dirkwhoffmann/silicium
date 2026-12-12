@@ -36,6 +36,16 @@ Item {
             sidebarController.sidebarModel.expand(vUUID)
             HubController.select(sUUID)
         }
+
+        function onRvmFollowed(vUUID) {
+
+            // Scroll to the machine once the rebuilt list has been laid out
+            Qt.callLater(function() {
+
+                const row = sidebarController.sidebarModel.rowOf(vUUID)
+                if (row >= 0) treeView.positionViewAtIndex(row, ListView.Contain)
+            })
+        }
     }
 
     Connections {
