@@ -10,6 +10,5 @@
     },
     "platform": "C64",
     "screenshot": "screenshot.png",
-    "startup": "startup.retrosh",
     "version": "0.1b1"
 }

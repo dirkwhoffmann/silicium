@@ -954,24 +954,13 @@ HubController::buildArguments(const QString &rvmPath, const Manifest &manifest, 
     argv << "--exec" << "server rpc set VERBOSE true";
     argv << "--exec" << "server rpc set ENABLE true";
 
-    // Instruct the emulator to run the startup script or power up -- unless a
-    // specific snapshot was requested, in which case the state it captures
-    // (including whether the machine was running) replaces both, so booting
-    // fresh would just be immediately overwritten.
+    // Instruct the emulator to power up -- unless a specific snapshot was
+    // requested, in which case the state it captures (including whether the
+    // machine was running) replaces it, so booting fresh would just be
+    // immediately overwritten. A startup script needs no instruction, either:
+    // the emulator runs it when it loads the RVM.
 
-    if (sUUID) {
-
-        // Nothing to add: loadSnapshot is requested via RPC above, once the
-        // process (and its RPC server) is up.
-
-    } else if (!manifest.startup.empty()) {
-
-        auto startup = manifest.startup;
-        // auto startup = vm->getRVM().root() / manifest.startup;
-
-        argv << "--exec"
-             << QString("source \"%1\"").arg(QString::fromStdString(startup.string()));
-    } else {
+    if (!sUUID && manifest.startup.empty()) {
         argv << "--exec" << "power on";
     }
 
@@ -1021,7 +1010,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 
             if (auto *vm = library.resolve(proc.vUUID).first) {
 
-                if (vm->isOutdated()) vm->reload();
+                if (vm->isOutdated()) reloadVM(*vm);
 
                 m_sidebarController.rebuild();
                 if (proc.vUUID == m_vUUID) select(m_vUUID);
@@ -1065,7 +1054,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
             auto *vm = library.resolve(proc.vUUID).first;
             if (vm) {
 
-                vm->reload();
+                reloadVM(*vm);
 
                 /* Rebuilt, not refreshed: a saved snapshot adds a row to the
                  * sidebar, and refresh() only re-emits dataChanged for rows
@@ -1137,6 +1126,20 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 
     qCDebug(siLog).noquote() << "Unhandled RPC packet:"
                              << QJsonDocument(rpc).toJson(QJsonDocument::Compact);
+}
+
+void
+HubController::reloadVM(VirtualMachine &vm)
+{
+    const bool hadStartup = !vm.getManifest().startup.empty();
+    vm.reload();
+
+    if (hadStartup && vm.getManifest().startup.empty()) {
+
+        emit showNotification("Startup script removed",
+                              QString("Saving \"%1\" has removed its startup script")
+                              .arg(QString::fromStdString(vm.getManifest().name)));
+    }
 }
 
 void

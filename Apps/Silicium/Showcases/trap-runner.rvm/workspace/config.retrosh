@@ -1,3 +1,5 @@
 mem set CHIP_RAM 512
 mem set SLOW_RAM 512
 mem set FAST_RAM 8192
+
+df0 insert df0.adf

@@ -1,1 +1,3 @@
 mem set CHIP_RAM 512
+
+df0 insert df0.adf

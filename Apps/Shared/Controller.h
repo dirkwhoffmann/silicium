@@ -84,6 +84,9 @@ protected:
         emit statusChanged();
     }
 
+    // Tells the user that the startup script has not survived a save
+    void reportMissingStartupScript();
+
     // Proposes a location for "Save As". A read-only machine may reside in a
     // temporary folder, so the user's documents folder is proposed instead.
     static QUrl proposeSaveAsUrl(const std::filesystem::path &rvm, const QString &name, bool readOnly);

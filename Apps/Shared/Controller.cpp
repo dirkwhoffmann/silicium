@@ -32,6 +32,15 @@ Controller::errorText(std::exception_ptr exception)
     }
 }
 
+void
+Controller::reportMissingStartupScript()
+{
+    emit showNotification(tr("Startup script not saved"),
+                          tr("The saved virtual machine has no startup script. What the script has "
+                             "started won't start automatically anymore. Save a snapshot to "
+                             "return to the current state later."));
+}
+
 QUrl
 Controller::proposeSaveAsUrl(const std::filesystem::path &rvm, const QString &name, bool readOnly)
 {

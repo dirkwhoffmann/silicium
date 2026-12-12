@@ -588,8 +588,19 @@ SiAmController::isSnapshotStorageFull() const
 void
 SiAmController::refreshRVM()
 {
-    if (auto info = core().amiga.getRVMInfo()) rvm = std::move(info);
+    auto info = core().amiga.getRVMInfo();
+
+    /* Saving the workspace removes the startup script, and "Save As" doesn't
+     * take it along. Loading another RVM is a different matter.
+     */
+    const bool startupLost = rvm && info
+    && !rvm->manifest.startup.empty() && info->manifest.startup.empty()
+    && (m_savingAs || info->path == rvm->path);
+
+    if (info) rvm = std::move(info);
     emit rvmChanged();
+
+    if (startupLost) reportMissingStartupScript();
 }
 
 void

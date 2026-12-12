@@ -258,6 +258,12 @@ class HubController : public Controller {
     // Processes a JSON-RPC packet received from an emulator process
     void processRpcPacket(QProcess *process, const QJsonObject &rpc);
 
+    /* Reloads a machine an emulator has written. Saving the workspace removes
+     * the startup script, which is reported here, too, as the emulator's own
+     * window may be closing already (hibernation).
+     */
+    void reloadVM(VirtualMachine &vm);
+
     /* Follows an emulator that has switched to another RVM ("Save As", or a
      * machine loaded in RetroShell). The RVM is added to the library if it is
      * new, and the process is linked to it from now on.
