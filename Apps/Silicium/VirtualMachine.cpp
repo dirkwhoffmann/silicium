@@ -20,29 +20,10 @@ VirtualMachine::make(const std::filesystem::path &path)
 void
 VirtualMachine::reload()
 {
-    /* A machine's UUID is the key it is filed under in the library (see
-     * VirtualMachineLibrary::addVirtualMachine), so it has to survive a
-     * re-read. If the manifest on disk names a different one, this object no
-     * longer matches its own key: lookups by that key would hand back a
-     * machine reporting a different identity, and the sidebar -- which reads
-     * the manifest, not the key -- would render two machines sharing one UUID.
-     *
-     * Overwriting the new UUID with the old one would paper over that, but it
-     * only hides the damage: whatever rewrote the file is still out there, and
-     * the next persist() would push the patched-up manifest back to disk. The
-     * file is not what this machine was opened as any more, so refuse it.
+    /* The UUIDs stay the same, as they are derived from the machine's location
+     * and the names of its files (see RVMFile::assignUUIDs).
      */
-    auto uuid = getManifest().uuid;
-
     rvm->readManifest();
-
-    if (getManifest().uuid != uuid) {
-
-        throw ImageError(ImageError::VM_CORRUPTED,
-                         "the UUID of '" + getSourcePath().string() + "' no longer matches. "
-                         "Expected " + uuid.toString() +
-                         ", found " + getManifest().uuid.toString() + ".");
-    }
 }
 
 SnapshotInfo *

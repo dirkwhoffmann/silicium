@@ -45,8 +45,7 @@ class VirtualMachine : public SiObject {
     // Re-reads the manifest (and already-extracted assets) from disk,
     // discarding whatever is currently held in memory. Used when another
     // process (e.g. a running SiC64 instance) has modified the RVM.
-    // The machine's UUID is deliberately preserved across this -- see the
-    // implementation.
+    // All UUIDs are preserved across this -- see the implementation.
     void reload();
 
     const std::filesystem::path &getSourcePath() const { return rvm->getSourcePath(); }

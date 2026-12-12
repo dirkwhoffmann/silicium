@@ -547,13 +547,33 @@ HubController::moveVM(const QString &quuid, const QUrl &url)
             fs::remove_all(source);
         }
 
-        // Re-add the machine from its new location (it keeps its UUID)
+        // Remember what is on screen
+        const bool selected = m_vUUID == uuid;
+        const bool expanded = m_sidebarController.m_sidebarModel.isExpanded(uuid);
+        const auto *snap = selected ? vm->lookupSnapshot(m_sUUID) : nullptr;
+        const auto binary = snap ? snap->binary : fs::path();
+
+        // Re-add the machine from its new location, which changes its UUIDs
         library.removeVirtualMachine(uuid);
-        library.addVirtualMachine(target);
+        const auto &manifest = library.addVirtualMachine(target)->getManifest();
 
         // Update the sidebar
         m_sidebarController.rebuild();
-        validateSelection();
+        if (expanded) m_sidebarController.m_sidebarModel.expand(manifest.uuid);
+
+        // Let the selection follow the machine
+        if (selected) {
+
+            auto newUUID = manifest.uuid;
+            for (const auto &info : manifest.snapshots.get()) {
+                if (!binary.empty() && info.binary == binary) newUUID = info.uuid;
+            }
+            select(newUUID);
+
+        } else {
+
+            validateSelection();
+        }
 
         // Persist the change
         commitLibrary();
@@ -1118,8 +1138,8 @@ HubController::followRVM(VMProcess &proc, const std::filesystem::path &path, UUI
 
         auto *vm = library.lookupVirtualMachine(path);
 
-        // Drop the entry of a machine that has been overwritten on disk
-        if (vm && vm->getManifest().uuid != uuid) {
+        // Drop the entry of a machine that has been overwritten by "Save As"
+        if (vm && savedAs) {
 
             replaced = vm->getManifest().uuid;
             library.removeVirtualMachine(replaced);

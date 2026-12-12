@@ -1,7 +1,6 @@
 {
     "format": "retro-virtual-machine",
     "readOnly": true,
-    "uuid": "440e8400-e29b-41d4-a716-446652440011",
     "name": "DiagRom",
     "meta": {
         "author": "John Hertell",

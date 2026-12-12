@@ -11,6 +11,5 @@
     "platform": "C64",
     "screenshot": "screenshot.png",
     "startup": "startup.retrosh",
-    "uuid": "120e8400-e29b-41d4-a716-446655440032",
     "version": "0.1b1"
 }

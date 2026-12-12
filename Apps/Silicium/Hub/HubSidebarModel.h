@@ -154,11 +154,12 @@ public:
      */
     void reveal(UUID uuid);
 
+    bool isExpanded(UUID uuid) const;
+
 private:
 
     int numChildren(int row) const;
 
-    bool isExpanded(UUID uuid) const;
     bool isCollapsed(UUID uuid) const;
     bool isHidden(UUID uuid) const;
 

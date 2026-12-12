@@ -1,7 +1,6 @@
 {
     "format": "retro-virtual-machine",
     "readOnly": true,
-    "uuid": "276ba254-4059-4dd8-bb73-cb3dc4089f44",
     "name": "VVVVVV Demo",
     "meta": {
         "author": "Paul Koller",

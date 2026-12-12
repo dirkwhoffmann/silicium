@@ -1,7 +1,6 @@
 {
     "format": "retro-virtual-machine",
     "readOnly": true,
-    "uuid": "47abcc97-9c9c-4c59-8efc-198d623106ca",
     "name": "Paccer",
     "meta": {
         "author": "Dirk Hoffmann",

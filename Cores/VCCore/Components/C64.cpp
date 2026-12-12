@@ -2085,12 +2085,15 @@ C64::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
 
     SnapshotInfo info {};
     info.version    = snapshotVersion();
-    info.uuid       = utl::UUID::v4();
     info.platform   = Platform::C64;
     info.created    = time(nullptr);
     info.modified   = info.created;
-    info.screenshot = fs::path(info.uuid.toString() + ".png");
-    info.binary     = fs::path(info.uuid.toString() + ".vcsnap");
+
+    // Give the files a unique name
+    const auto name = utl::UUID::v4().toString();
+    info.screenshot = fs::path(name + ".png");
+    info.binary     = fs::path(name + ".vcsnap");
+    info.uuid       = rvm.snapshotUUID(info.binary);
 
     // Take the screenshot and the snapshot, both of the same moment
     videoPort.saveTexture(folder / info.screenshot, 104, 487, 16, vic.pal() ? 299 : 249);
