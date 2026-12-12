@@ -1,0 +1,77 @@
+// -----------------------------------------------------------------------------
+// This file is part of Tiara
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// This FILE is dual-licensed. You are free to choose between:
+//
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// -----------------------------------------------------------------------------
+
+#pragma once
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <vector>
+
+/* Provides access to Tiara
+ *
+ * The console is used without an emulator thread and advances in CPU cycles.
+ */
+class TiaraMachine {
+
+    std::unique_ptr<struct TiaraImpl> impl;
+
+public:
+
+    // Bus access of the most recent cycle
+    uint16_t addr = 0;
+    uint8_t data = 0;
+    bool write = false;
+
+    // Indicates that the CPU did not access the bus, because RDY was low
+    bool stalled = false;
+
+    // Colors drawn in the most recent cycle (0 ... 127)
+    uint8_t pixels[3] = { };
+
+    // Position of the first of these pixels
+    int x = 0;
+    int y = 0;
+
+    // Address of the current instruction
+    uint16_t pc = 0;
+
+    TiaraMachine();
+    ~TiaraMachine();
+
+    // Inserts a cartridge and performs a reset (fails for unsupported types)
+    bool insert(const std::vector<uint8_t> &rom, const std::string &path);
+
+    // Emulates a single CPU cycle
+    void execute();
+
+    // Lets the video chip run for one CPU cycle while all others stand still
+    void executeTIA();
+
+    // Returns the horizontal beam position
+    int getX() const;
+
+    // Returns the number of completed frames
+    long getFrame() const;
+
+    // Sets the registers (A, X, Y, SP, P)
+    void setRegisters(const uint8_t (&regs)[5]);
+
+    // Sets the state of the interval timer
+    void setTimer(uint8_t value, int counter, int interval, bool expired);
+
+    // Operates the reset switch and the left joystick (up, down, left, right, fire)
+    void setInput(bool reset, const bool (&joystick)[5]);
+
+    // Disassembles the instruction at an address
+    std::string disassemble(uint16_t addr) const;
+};

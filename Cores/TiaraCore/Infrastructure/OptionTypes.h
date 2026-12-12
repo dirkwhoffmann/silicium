@@ -1,0 +1,223 @@
+// -----------------------------------------------------------------------------
+// This file is part of Tiara
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// This FILE is dual-licensed. You are free to choose between:
+//
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// -----------------------------------------------------------------------------
+/// @file
+
+#pragma once
+
+#include "BasicTypes.h"
+
+namespace tiara {
+
+//
+// Enumerations
+//
+
+/// Configuration option
+enum class Opt : long
+{
+    // Host
+    HOST_REFRESH_RATE,      ///< Video refresh rate of the host display
+    HOST_SAMPLE_RATE,       ///< Host audio sample rate
+    HOST_TEX_FORMAT,        ///< Texture format
+    HOST_FRAMEBUF_WIDTH,    ///< Current width of the emulator window
+    HOST_FRAMEBUF_HEIGHT,   ///< Current height of the emulator window
+
+    // Atari
+    ATARI_WARP_MODE,          ///< Warp activation mode
+    ATARI_VSYNC,              ///< Derive the frame rate to the VSYNC signal
+    ATARI_SPEED_BOOST,        ///< Speed adjustment in percent
+    ATARI_RUN_AHEAD,          ///< Number of run-ahead frames
+
+    // CPU
+    DASM_NUMBERS,           ///< Disassembler number format
+
+    // TIA
+    TIA_REVISION,           ///< Chip revision (defines the video standard)
+    TIA_AUTO_DETECT,        ///< Choose the video standard based on the picture height
+    TIA_COLLISIONS,         ///< Enabled collision checks
+
+    // Video port
+    VID_WHITE_NOISE,        ///< Generate white-noise when switched off
+
+    // Monitor
+    MON_PALETTE,            ///< Color palette
+    MON_BRIGHTNESS,         ///< Brightness
+    MON_CONTRAST,           ///< Contrast
+    MON_SATURATION,         ///< Color saturation
+    MON_HCENTER,            ///< Horizontal centering
+    MON_VCENTER,            ///< Vertical centering
+    MON_HZOOM,              ///< Horizontal zoom
+    MON_VZOOM,              ///< Vertical zoom
+    MON_UPSCALER,           ///< Pixel upscaler
+    MON_BLUR,               ///< Blur enable
+    MON_BLUR_RADIUS,        ///< Blur radius
+    MON_BLOOM,              ///< Bloom enable
+    MON_BLOOM_RADIUS,       ///< Bloom radius
+    MON_BLOOM_BRIGHTNESS,   ///< Bloom brightness
+    MON_BLOOM_WEIGHT,       ///< Bloom weight
+    MON_DOTMASK,            ///< Dotmask pattern
+    MON_DOTMASK_BRIGHTNESS, ///< Dotmask brightness
+    MON_SCANLINES,          ///< Scanline mode
+    MON_SCANLINE_BRIGHTNESS,///< Scanline brightness
+    MON_SCANLINE_WEIGHT,    ///< Scanline weight
+    MON_DISALIGNMENT,       ///< Cathode ray disalignment enable
+    MON_DISALIGNMENT_H,     ///< Horizontal cathode ray disalignment
+    MON_DISALIGNMENT_V,     ///< Vertical cathode ray disalignment
+
+    // PIA
+    MEM_INIT_PATTERN,       ///< Ram initialization pattern
+
+    // Joystick
+    AUTOFIRE,               ///< Autofire status [on/off]
+    AUTOFIRE_BURSTS,        ///< Burst mode (on/off)
+    AUTOFIRE_BULLETS,       ///< Number of bullets per burst
+    AUTOFIRE_DELAY,         ///< Delay between two shots [frames]
+
+    COUNT                   ///< Sentinel: the number of options (not an option)
+};
+
+struct OptEnum : utl::Reflectable<OptEnum, Opt> {
+
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(Opt::AUTOFIRE_DELAY);
+
+    static const char *_key(Opt value)
+    {
+        switch (value) {
+
+            case Opt::HOST_REFRESH_RATE:        return "HOST.REFRESH_RATE";
+            case Opt::HOST_SAMPLE_RATE:         return "HOST.SAMPLE_RATE";
+            case Opt::HOST_TEX_FORMAT:          return "HOST.TEX_FORMAT";
+            case Opt::HOST_FRAMEBUF_WIDTH:      return "HOST.FRAMEBUF_WIDTH";
+            case Opt::HOST_FRAMEBUF_HEIGHT:     return "HOST.FRAMEBUF_HEIGHT";
+    
+            case Opt::ATARI_WARP_MODE:            return "ATARI.WARP_MODE";
+            case Opt::ATARI_VSYNC:                return "ATARI.VSYNC";
+            case Opt::ATARI_SPEED_BOOST:          return "ATARI.SPEED_BOOST";
+            case Opt::ATARI_RUN_AHEAD:            return "ATARI.RUN_AHEAD";
+    
+            case Opt::DASM_NUMBERS:             return "CPU.DASM_NUMBERS";
+
+            case Opt::TIA_REVISION:             return "TIA.REVISION";
+            case Opt::TIA_AUTO_DETECT:          return "TIA.AUTO_DETECT";
+            case Opt::TIA_COLLISIONS:           return "TIA.COLLISIONS";
+
+            case Opt::VID_WHITE_NOISE:          return "VID.WHITE_NOISE";
+
+            case Opt::MON_PALETTE:              return "MON.PALETTE";
+            case Opt::MON_BRIGHTNESS:           return "MON.BRIGHTNESS";
+            case Opt::MON_CONTRAST:             return "MON.CONTRAST";
+            case Opt::MON_SATURATION:           return "MON.SATURATION";
+            case Opt::MON_HCENTER:              return "MON.HCENTER";
+            case Opt::MON_VCENTER:              return "MON.VCENTER";
+            case Opt::MON_HZOOM:                return "MON.HZOOM";
+            case Opt::MON_VZOOM:                return "MON.VZOOM";
+            case Opt::MON_UPSCALER:             return "MON.UPSCALER";
+            case Opt::MON_BLUR:                 return "MON.BLUR";
+            case Opt::MON_BLUR_RADIUS:          return "MON.BLUR_RADIUS";
+            case Opt::MON_BLOOM:                return "MON.BLOOM";
+            case Opt::MON_BLOOM_RADIUS:         return "MON.BLOOM_RADIUS";
+            case Opt::MON_BLOOM_BRIGHTNESS:     return "MON.BLOOM_BRIGHTNESS";
+            case Opt::MON_BLOOM_WEIGHT:         return "MON.BLOOM_WEIGHT";
+            case Opt::MON_DOTMASK:              return "MON.DOTMASK";
+            case Opt::MON_DOTMASK_BRIGHTNESS:   return "MON.DOTMASK_BRIGHTNESS";
+            case Opt::MON_SCANLINES:            return "MON.SCANLINES";
+            case Opt::MON_SCANLINE_BRIGHTNESS:  return "MON.SCANLINE_BRIGHTNESS";
+            case Opt::MON_SCANLINE_WEIGHT:      return "MON.SCANLINE_WEIGHT";
+            case Opt::MON_DISALIGNMENT:         return "MON.DISALIGNMENT";
+            case Opt::MON_DISALIGNMENT_H:       return "MON.DISALIGNMENT_H";
+            case Opt::MON_DISALIGNMENT_V:       return "MON.DISALIGNMENT_V";
+
+            case Opt::MEM_INIT_PATTERN:         return "MEM.INIT_PATTERN";
+
+            case Opt::AUTOFIRE:                 return "AUTOFIRE.ENABLE";
+            case Opt::AUTOFIRE_BURSTS:          return "AUTOFIRE.BURSTS";
+            case Opt::AUTOFIRE_BULLETS:         return "AUTOFIRE.BULLETS";
+            case Opt::AUTOFIRE_DELAY:           return "AUTOFIRE.DELAY";
+
+            case Opt::COUNT:                    return "???";
+        }
+        return "???";
+    }
+
+    static const char *help(Opt value)
+    {
+        switch (value) {
+
+            case Opt::HOST_REFRESH_RATE:        return "Host video refresh rate";
+            case Opt::HOST_SAMPLE_RATE:         return "Host audio sample rate";
+            case Opt::HOST_TEX_FORMAT:          return "Texture format";
+            case Opt::HOST_FRAMEBUF_WIDTH:      return "Window width";
+            case Opt::HOST_FRAMEBUF_HEIGHT:     return "Window height";
+    
+            case Opt::ATARI_WARP_MODE:            return "Warp activation";
+            case Opt::ATARI_VSYNC:                return "VSYNC mode";
+            case Opt::ATARI_SPEED_BOOST:          return "Speed adjustment";
+            case Opt::ATARI_RUN_AHEAD:            return "Run-ahead frames";
+    
+            case Opt::DASM_NUMBERS:             return "Disassembler number format";
+
+            case Opt::TIA_REVISION:             return "Chip revision";
+            case Opt::TIA_AUTO_DETECT:          return "Video standard auto detection";
+            case Opt::TIA_COLLISIONS:           return "Collision checking";
+
+            case Opt::VID_WHITE_NOISE:          return "White noise";
+    
+            case Opt::MON_PALETTE:              return "Color palette";
+            case Opt::MON_BRIGHTNESS:           return "Monitor brightness";
+            case Opt::MON_CONTRAST:             return "Monitor contrast";
+            case Opt::MON_SATURATION:           return "Monitor saturation";
+            case Opt::MON_HCENTER:              return "Horizontal center";
+            case Opt::MON_VCENTER:              return "Vertical center";
+            case Opt::MON_HZOOM:                return "Horizontal zoom";
+            case Opt::MON_VZOOM:                return "Vertical zoom";
+            case Opt::MON_UPSCALER:             return "Upscaler";
+            case Opt::MON_BLUR:                 return "Blur";
+            case Opt::MON_BLUR_RADIUS:          return "Blur radius";
+            case Opt::MON_BLOOM:                return "Bloom";
+            case Opt::MON_BLOOM_RADIUS:         return "Bloom radius";
+            case Opt::MON_BLOOM_BRIGHTNESS:     return "Bloom brightness";
+            case Opt::MON_BLOOM_WEIGHT:         return "Bloom weight";
+            case Opt::MON_DOTMASK:              return "Dotmask";
+            case Opt::MON_DOTMASK_BRIGHTNESS:   return "Dotmask brightness";
+            case Opt::MON_SCANLINES:            return "Scanlines";
+            case Opt::MON_SCANLINE_BRIGHTNESS:  return "Scanline brightness";
+            case Opt::MON_SCANLINE_WEIGHT:      return "Scanline weight";
+            case Opt::MON_DISALIGNMENT:         return "Cathode rays disalignment";
+            case Opt::MON_DISALIGNMENT_H:       return "Horizontal cathode ray shift";
+            case Opt::MON_DISALIGNMENT_V:       return "Vertical cathode ray shift";
+
+            case Opt::MEM_INIT_PATTERN:         return "Memory start-up pattern";
+
+            case Opt::AUTOFIRE:                 return "Autofire";
+            case Opt::AUTOFIRE_BURSTS:          return "Burst mode";
+            case Opt::AUTOFIRE_BULLETS:         return "Number of bullets per burst";
+            case Opt::AUTOFIRE_DELAY:           return "Autofire delay in frames";
+
+            case Opt::COUNT:                    return "???";
+        }
+        return "???";
+    }
+};
+
+/// An option value as defined by a preset.
+struct OptionValue
+{
+    Opt option;     ///< The option to set
+    i64 value;      ///< The option's value
+    isize id = -1;  ///< The component to configure (-1 = all components)
+};
+
+/// A list of option values.
+using OptionList = std::vector<OptionValue>;
+
+}
