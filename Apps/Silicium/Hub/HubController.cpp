@@ -833,6 +833,11 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
 {
     auto *process = new QProcess(this);
 
+    // Let the emulator know who launched it (see Controller::launchedByHub)
+    auto environment = QProcessEnvironment::systemEnvironment();
+    environment.insert(hubVariable, "1");
+    process->setProcessEnvironment(environment);
+
     // The emulators run their RPC server on the stdio transport, so JSON-RPC
     // packets arrive on the process's stdout. State changes come in
     // as newline-terminated "vmState" notifications -- pick them out

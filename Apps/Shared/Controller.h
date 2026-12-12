@@ -55,6 +55,15 @@ protected:
     Q_PROPERTY(QString status READ status NOTIFY statusChanged)
     QString status() const { return m_status; }
 
+    /* Name of the environment variable the Hub sets for the emulators it
+     * launches. Other emulators than ours ignore it.
+     */
+    static constexpr const char *hubVariable = "SILICIUM_HUB";
+
+    // Indicates whether this process has been launched by the Hub
+    Q_PROPERTY(bool launchedByHub READ launchedByHub CONSTANT)
+    static bool launchedByHub() { return qEnvironmentVariableIsSet(hubVariable); }
+
     Q_INVOKABLE virtual void start() { }
     Q_INVOKABLE virtual void stop() { }
 

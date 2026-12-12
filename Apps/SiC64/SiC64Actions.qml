@@ -48,6 +48,7 @@ Item {
     readonly property string toolbarShortcut: "Ctrl+Alt+T"
     readonly property string statusBarShortcut: "Ctrl+Alt+B"
     readonly property var quitShortcut: StandardKey.Quit
+    readonly property var saveShortcut: StandardKey.Save
     readonly property string saveAsShortcut: "Ctrl+Shift+S"
 
     property alias config: configAction
@@ -256,6 +257,7 @@ Item {
 
         id: saveWorkspaceAction
         text: qsTr("Save Workspace")
+        shortcut: root.saveShortcut
         onTriggered: c64.saveWorkspaceAsync()
     }
 

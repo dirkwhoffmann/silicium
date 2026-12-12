@@ -312,9 +312,9 @@ ApplicationWindow {
      * the chrome (title bar, toolbar, status bar) its final height, which the
      * size computation needs.
      *
-     * A read-only machine is a temporary showcase: say so, once, when the
-     * window is up. (The machine is set by the concrete window, whose bindings
-     * are in place by now.)
+     * Without the Hub, nobody tells us about changed preferences: say so,
+     * once, when the window is up. (The machine is set by the concrete window,
+     * whose bindings are in place by now.)
      */
     Component.onCompleted: {
 
@@ -322,13 +322,12 @@ ApplicationWindow {
         opacity = 0
         visible = true
 
-        if (controllerRef && controllerRef.readOnly) {
+        if (controllerRef && !controllerRef.launchedByHub) {
 
             showNotification(
-                "Read-only Virtual Machine",
-                "This preconfigured virtual machine is a showcase that demonstrates the " +
-                "emulator's capabilities. Any changes will be lost when the emulator shuts down.\n" +
-                "Use \"Save As...\" to keep your changes in a regular virtual machine.")
+                qsTr("Started without Silicium"),
+                qsTr("Changes to the preferences won't take effect until the next start. " +
+                     "Open the virtual machine from within Silicium to apply them right away."))
         }
     }
 

@@ -43,6 +43,11 @@ SuMenuBar {
         }
 
         SuMenuItem {
+            action: window.actions.saveWorkspace
+            text: qsTr("Save")
+        }
+
+        SuMenuItem {
             action: window.actions.saveAs
         }
 
