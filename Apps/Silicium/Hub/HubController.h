@@ -249,6 +249,9 @@ class HubController : public Controller {
     // Creates and wires up a QProcess for a new emulator instance
     QProcess *createProcess(UUID vUUID, UUID sUUID);
 
+    // Cleans up after an emulator that has exited or could not be started
+    void removeProcess(QProcess *process);
+
     // Assembles the emulator command line parameters
     static QStringList buildArguments(const QString &rvmPath, const Manifest &manifest, UUID sUUID);
 

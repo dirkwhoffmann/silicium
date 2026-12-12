@@ -886,6 +886,9 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
 
         // Killing a running emulator is reported as an error, too (see shutdown)
         if (error == QProcess::FailedToStart) {
+
+            // QProcess::finished is not emitted in this case
+            removeProcess(process);
             emit showError("Failed to launch the emulator", process->errorString());
         }
     });
@@ -907,16 +910,7 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
         qCDebug(siLog) << "Emulator finished with exit code" << exitCode
                        << "status" << (exitStatus == QProcess::NormalExit ? "NormalExit" : "CrashExit");
 
-        // Not necessarily the machine the process was launched with
-        auto *proc = findProcess(process);
-        const UUID vUUID = proc ? proc->vUUID : UUID();
-
-        std::erase_if(m_processes, [process](const auto &p) { return p.process == process; });
-        emit openChanged();
-        process->deleteLater();
-
-        m_sidebarController.refresh(vUUID);
-        if (vUUID == m_vUUID) emit stateChanged();
+        removeProcess(process);
     });
 
     /* numOpen and isOpen are both derived from this vector and both notify
@@ -929,6 +923,21 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
     emit openChanged();
 
     return process;
+}
+
+void
+HubController::removeProcess(QProcess *process)
+{
+    // Not necessarily the machine the process was launched with
+    auto *proc = findProcess(process);
+    const UUID vUUID = proc ? proc->vUUID : UUID();
+
+    std::erase_if(m_processes, [process](const auto &p) { return p.process == process; });
+    emit openChanged();
+    process->deleteLater();
+
+    m_sidebarController.refresh(vUUID);
+    if (vUUID == m_vUUID) emit stateChanged();
 }
 
 QStringList
