@@ -325,9 +325,11 @@ ApplicationWindow {
         if (controllerRef && !controllerRef.launchedByHub) {
 
             showNotification(
-                qsTr("Started without Silicium"),
-                qsTr("Changes to the preferences won't take effect until the next start. " +
-                     "Open the virtual machine from within Silicium to apply them right away."))
+                qsTr("Started as a stand-alone app"),
+                qsTr("This application is designed to be launched from within Silicium. " +
+                    "Running it as a stand-alone app limits some functionality. For example, " +
+                    "preference changes made in Silicium won't take effect until the application " +
+                    "is restarted."))
         }
     }
 

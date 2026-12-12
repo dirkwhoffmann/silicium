@@ -59,6 +59,7 @@ Item {
 
         hc.panel = "assistant"
         oc.platform = platform
+        oc.name = "" // Start over with the suggested name
         oc.page = page
     }
 

@@ -25,7 +25,7 @@ class OnboardingController : public Controller {
 
     // Configuration
     QString m_platform = "c64";
-    QString m_name = "Untitled";
+    QString m_name; // As entered by the user. Empty if the suggestion is used.
     QString m_modelC64 = "c64";
     QString m_romC64 = "native";
     QString m_modelAmiga = "a500";
@@ -64,13 +64,18 @@ public:
     Q_INVOKABLE void next();
     Q_INVOKABLE void prev();
 
+    /* Suggests a name for the new machine: the name of the chosen model, with
+     * a number appended if the name is already taken ("C64", "C64-2", ...)
+     */
+    Q_INVOKABLE QString suggestedName() const;
+
     // Rescans the Rom libraries the original Roms are taken from
     Q_INVOKABLE void scanRoms();
 
-    // Creates a new virtual machine
-    Q_INVOKABLE QUrl create(const QString &path);
-    Q_INVOKABLE QUrl create(const QUrl &path);
-    QUrl create(const utl::fs::path &path);
+    /* Creates a new virtual machine in the default folder (see QuickStart).
+     * Returns the location of the new machine, or an empty URL on error.
+     */
+    Q_INVOKABLE QUrl create();
 
   public:
 
@@ -89,7 +94,8 @@ public:
     bool hasPrevPage() const;
     QUrl platformIcon() const;
 
-    QString name() const { return m_name; }
+    // The name entered by the user, or the suggested name if there is none
+    QString name() const { return m_name.trimmed().isEmpty() ? suggestedName() : m_name.trimmed(); }
     void setName(const QString &value);
 
     QString platform() const { return m_platform; }
@@ -128,6 +134,9 @@ public:
   private:
 
     void buildPageList();
+
+    // Returns the display name of the chosen model
+    QString modelName() const;
 
     // Informs the UI that the availability of the original Roms may have changed
     void romsMayHaveChanged();

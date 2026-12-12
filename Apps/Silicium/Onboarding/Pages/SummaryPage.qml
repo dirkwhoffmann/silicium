@@ -1,8 +1,6 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Dialogs
 import QtQuick.Layouts
-import QtCore
 import Silicium.Controllers
 import Silicium.Preferences
 import Sulfur
@@ -11,34 +9,23 @@ Item {
 
     id: root
     required property OnboardingController controller
-    readonly property string name: controller.name
-    readonly property string rvmName: name !== "" ? name + ".rvm" : "Untitled.rvm"
 
     Component.onCompleted: {
 
         Palette.appearance = Palette.Appearance.Dark
     }
 
-    FileDialog {
+    // Creates the machine, adds it to the library and starts it
+    function create() {
 
-        id: saveDialog
+        const url = controller.create()
+        if (url.toString() === "") return
 
-        title: "Select Destination"
-        currentFolder: StandardPaths.writableLocation(StandardPaths.DocumentsLocation)
-        fileMode: FileDialog.SaveFile
+        const uuid = HubController.addVM(url)
+        if (uuid === "") return
 
-        defaultSuffix: "rvm"
-
-        onAccepted: {
-
-            const url = controller.create(selectedFile)
-
-            if (url.toString() !== "") {
-                const uuid = HubController.addVM(url)
-                HubController.select(uuid)
-                HubController.open()
-            }
-        }
+        HubController.select(uuid)
+        HubController.open()
     }
 
     ColumnLayout {
@@ -54,7 +41,7 @@ Item {
             Layout.fillWidth: true
             image: controller.platformIcon
             title: "Almost Done!"
-            description: "Name your virtual machine and click Save to create the machine as a .rvm file on disk."
+            description: "Name your virtual machine and click Create."
         }
 
         VSpacer {}
@@ -82,8 +69,7 @@ Item {
                     // 1. Text field takes up all remaining horizontal space
                     Layout.fillWidth: true
 
-                    placeholderText: "Untitled"
-                    text: root.name
+                    placeholderText: controller.suggestedName()
                     font.pixelSize: Style.large
 
                     // 2. Setting the text color
@@ -100,7 +86,9 @@ Item {
                         border.width: nameField.activeFocus ? 2 : 1
                     }
 
-                    onTextChanged: controller.name = text
+                    // No binding: it would refill the field while the user clears it
+                    Component.onCompleted: text = controller.name
+                    onTextEdited: controller.name = text
                 }
 
                 OnboardingButton {
@@ -108,9 +96,9 @@ Item {
                     implicitWidth: 96
                     implicitHeight: nameField.implicitHeight
 
-                    text: "Save..."
+                    text: "Create"
                     font.pixelSize: Style.large
-                    onClicked: { saveDialog.open() }
+                    onClicked: root.create()
                 }
             }
         }

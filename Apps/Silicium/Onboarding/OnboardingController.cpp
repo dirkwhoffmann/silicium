@@ -10,8 +10,13 @@
 #include "OnboardingController.h"
 
 #include "Assets.h"
+#include "HubController.h"
 #include "Logger.h"
 #include "MachineFactory.h"
+#include "QuickStart.h"
+#include "Silicium.h"
+
+#include <QDir>
 
 using utl::IOError;
 using retro::vault::Platform;
@@ -100,6 +105,36 @@ OnboardingController::setIndex(int value)
     if (value >= 0 && value <= m_pageList.size()) {
         setPage(m_pageList[value]);
     }
+}
+
+QString
+OnboardingController::modelName() const
+{
+    // The Amiga models are named after their number ("a500+", "a1200", ...)
+    if (m_platform == "amiga") return "Amiga " + m_modelAmiga.mid(1);
+
+    return m_modelC64 == "early" ? "Early C64" : m_modelC64 == "c64ii" ? "C64 II" : "C64";
+}
+
+QString
+OnboardingController::suggestedName() const
+{
+    // A name is taken if a machine in the library or a file bears it
+    auto taken = [](const QString &name) {
+
+        for (const auto *vm : Silicium::instance().getLibrary().getVirtualMachines()) {
+
+            const auto other = QString::fromStdString(vm->getManifest().name);
+            if (name.compare(other, Qt::CaseInsensitive) == 0) return true;
+        }
+        return QDir(QuickStart::defaultFolder()).exists(name + ".rvm");
+    };
+
+    const auto base = modelName();
+    auto result = base;
+
+    for (int nr = 2; taken(result); nr++) result = base + "-" + QString::number(nr);
+    return result;
 }
 
 void
@@ -239,19 +274,7 @@ OnboardingController::buildPageList()
 }
 
 QUrl
-OnboardingController::create(const QUrl &path)
-{
-    return create(path.toLocalFile());
-}
-
-QUrl
-OnboardingController::create(const QString &path)
-{
-    return create(fs::path(path.toStdString()));
-}
-
-QUrl
-OnboardingController::create(const fs::path &path)
+OnboardingController::create()
 {
     LogTask task("Creating new virtual machine...");
 
@@ -259,10 +282,12 @@ OnboardingController::create(const fs::path &path)
 
         bool amiga = m_platform != "c64";
 
-        auto rvmPath = MachineFactory::create(path, {
+        const auto newName = name();
+
+        auto rvmPath = MachineFactory::create(QuickStart::defaultPath(newName).toStdString(), {
 
             .platform = amiga ? Platform::AMIGA : Platform::C64,
-            .name     = m_name.toStdString(),
+            .name     = newName.toStdString(),
             .model    = (amiga ? m_modelAmiga : m_modelC64).toStdString(),
             .rom      = (amiga ? romAmiga() : romC64()).toStdString()
         });
@@ -271,7 +296,8 @@ OnboardingController::create(const fs::path &path)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to create virtual machine.", e.what());
+        // The Hub shows the error. Nobody listens to our own signal.
+        emit HubController::instance().showError("Failed to create virtual machine.", e.what());
         return QUrl();
     }
 }

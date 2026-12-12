@@ -258,6 +258,7 @@ Item {
         id: saveWorkspaceAction
         text: qsTr("Save Workspace")
         shortcut: root.saveShortcut
+        enabled: !c64.readOnly
         onTriggered: c64.saveWorkspaceAsync()
     }
 

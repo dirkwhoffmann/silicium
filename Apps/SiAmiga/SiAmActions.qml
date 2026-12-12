@@ -472,6 +472,7 @@ Item {
         id: saveWorkspaceAction
         text: qsTr("Save Workspace")
         shortcut: root.saveShortcut
+        enabled: !amiga.readOnly
         onTriggered: amiga.saveWorkspaceAsync()
     }
 
