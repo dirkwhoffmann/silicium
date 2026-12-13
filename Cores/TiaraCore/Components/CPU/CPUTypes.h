@@ -152,4 +152,14 @@ typedef struct
 }
 GuardInfo;
 
+/// Disassembled instruction
+struct DasmLine
+{
+    u16 addr = 0;                           ///< Address of the instruction
+    string addrText;                        ///< Address as text
+    string bytes;                           ///< Instruction bytes
+    string flags;                           ///< Status flags (recorded instructions only)
+    string instr;                           ///< Mnemonic and operand
+};
+
 }

@@ -249,6 +249,9 @@ public:
     isize copyStereo(float *left, float *right, isize n);
     isize copyInterleaved(float *buffer, isize n);
 
+    // Plots the waveform of the left (0) or the right (1) output (see AudioStream)
+    float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
+
 private:
 
     // Updates the statistics and handles a buffer underflow

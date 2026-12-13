@@ -1,0 +1,200 @@
+// -----------------------------------------------------------------------------
+// This file is part of Silicium UI
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the GNU General Public License v3
+//
+// See https://www.gnu.org for license information
+// -----------------------------------------------------------------------------
+
+#pragma once
+
+#include "Controller.h"
+#include "Tiara.h"
+
+class AtariController;
+
+/* Connects the configuration options of the core with the user interface. The
+ * core holds the settings. A request that fails is reported by AtariController.
+ */
+class Si2600ConfigController : public Controller {
+
+    Q_OBJECT
+
+    AtariController *parent = nullptr;
+
+  public:
+
+    explicit Si2600ConfigController(AtariController *parent = nullptr);
+
+
+    //
+    // Hardware
+    //
+
+  public:
+
+    Q_PROPERTY(int TIA_REVISION READ tiaRevision WRITE setTiaRevision NOTIFY configChanged)
+    Q_PROPERTY(bool TIA_AUTO_DETECT READ tiaAutoDetect WRITE setTiaAutoDetect NOTIFY configChanged)
+    Q_PROPERTY(int MEM_INIT_PATTERN READ ramPattern WRITE setRamPattern NOTIFY configChanged)
+
+    int tiaRevision() const { return (int)get(tiara::Opt::TIA_REVISION); }
+    void setTiaRevision(int value) { set(tiara::Opt::TIA_REVISION, (i64)value); }
+    bool tiaAutoDetect() const { return (bool)get(tiara::Opt::TIA_AUTO_DETECT); }
+    void setTiaAutoDetect(bool value) { set(tiara::Opt::TIA_AUTO_DETECT, (i64)value); }
+    int ramPattern() const { return (int)get(tiara::Opt::MEM_INIT_PATTERN); }
+    void setRamPattern(int value) { set(tiara::Opt::MEM_INIT_PATTERN, (i64)value); }
+
+    Q_INVOKABLE void restoreHardwareDefaults();
+
+
+    //
+    // Controllers
+    //
+
+  public:
+
+    Q_PROPERTY(int PORT_DEVICE0 READ device0 WRITE setDevice0 NOTIFY configChanged)
+    Q_PROPERTY(int PORT_DEVICE1 READ device1 WRITE setDevice1 NOTIFY configChanged)
+    Q_PROPERTY(bool PORT_AUTO_DETECT0 READ deviceAutoDetect0 WRITE setDeviceAutoDetect0 NOTIFY configChanged)
+    Q_PROPERTY(bool PORT_AUTO_DETECT1 READ deviceAutoDetect1 WRITE setDeviceAutoDetect1 NOTIFY configChanged)
+    Q_PROPERTY(bool AUTOFIRE READ autofire WRITE setAutofire NOTIFY configChanged)
+    Q_PROPERTY(bool AUTOFIRE_BURSTS READ autofireBursts WRITE setAutofireBursts NOTIFY configChanged)
+    Q_PROPERTY(int AUTOFIRE_BULLETS READ autofireBullets WRITE setAutofireBullets NOTIFY configChanged)
+    Q_PROPERTY(int AUTOFIRE_DELAY READ autofireDelay WRITE setAutofireDelay NOTIFY configChanged)
+
+    int device0() const { return (int)get(tiara::Opt::PORT_DEVICE, 0); }
+    void setDevice0(int value) { set(tiara::Opt::PORT_DEVICE, (i64)value, 0); }
+    int device1() const { return (int)get(tiara::Opt::PORT_DEVICE, 1); }
+    void setDevice1(int value) { set(tiara::Opt::PORT_DEVICE, (i64)value, 1); }
+    bool deviceAutoDetect0() const { return (bool)get(tiara::Opt::PORT_AUTO_DETECT, 0); }
+    void setDeviceAutoDetect0(bool value) { set(tiara::Opt::PORT_AUTO_DETECT, (i64)value, 0); }
+    bool deviceAutoDetect1() const { return (bool)get(tiara::Opt::PORT_AUTO_DETECT, 1); }
+    void setDeviceAutoDetect1(bool value) { set(tiara::Opt::PORT_AUTO_DETECT, (i64)value, 1); }
+    bool autofire() const { return (bool)get(tiara::Opt::AUTOFIRE); }
+    void setAutofire(bool value) { set(tiara::Opt::AUTOFIRE, (i64)value); }
+    bool autofireBursts() const { return (bool)get(tiara::Opt::AUTOFIRE_BURSTS); }
+    void setAutofireBursts(bool value) { set(tiara::Opt::AUTOFIRE_BURSTS, (i64)value); }
+    int autofireBullets() const { return (int)get(tiara::Opt::AUTOFIRE_BULLETS); }
+    void setAutofireBullets(int value) { set(tiara::Opt::AUTOFIRE_BULLETS, (i64)value); }
+    int autofireDelay() const { return (int)get(tiara::Opt::AUTOFIRE_DELAY); }
+    void setAutofireDelay(int value) { set(tiara::Opt::AUTOFIRE_DELAY, (i64)value); }
+
+    Q_INVOKABLE void restoreControllersDefaults();
+
+
+    //
+    // Performance
+    //
+
+  public:
+
+    Q_PROPERTY(int ATARI_WARP_MODE READ warpMode WRITE setWarpMode NOTIFY configChanged)
+    Q_PROPERTY(bool ATARI_VSYNC READ vsync WRITE setVsync NOTIFY configChanged)
+    Q_PROPERTY(int ATARI_SPEED_BOOST READ speedBoost WRITE setSpeedBoost NOTIFY configChanged)
+    Q_PROPERTY(int ATARI_RUN_AHEAD READ runAhead WRITE setRunAhead NOTIFY configChanged)
+    Q_PROPERTY(int maxRunAhead READ maxRunAhead CONSTANT)
+    Q_PROPERTY(int maxRunBehind READ maxRunBehind CONSTANT)
+
+    int warpMode() const { return (int)get(tiara::Opt::ATARI_WARP_MODE); }
+    void setWarpMode(int value) { set(tiara::Opt::ATARI_WARP_MODE, (i64)value); }
+    bool vsync() const { return (bool)get(tiara::Opt::ATARI_VSYNC); }
+    void setVsync(bool value) { set(tiara::Opt::ATARI_VSYNC, (i64)value); }
+    int speedBoost() const { return (int)get(tiara::Opt::ATARI_SPEED_BOOST); }
+    void setSpeedBoost(int value) { set(tiara::Opt::ATARI_SPEED_BOOST, (i64)value); }
+    int runAhead() const { return (int)get(tiara::Opt::ATARI_RUN_AHEAD); }
+    void setRunAhead(int value) { set(tiara::Opt::ATARI_RUN_AHEAD, (i64)value); }
+    int maxRunAhead() const;
+    int maxRunBehind() const;
+
+    Q_INVOKABLE void restorePerformanceDefaults();
+
+
+    //
+    // Audio
+    //
+
+  public:
+
+    Q_PROPERTY(int AUD_VOL0 READ vol0 WRITE setVol0 NOTIFY configChanged)
+    Q_PROPERTY(int AUD_VOL1 READ vol1 WRITE setVol1 NOTIFY configChanged)
+    Q_PROPERTY(int AUD_PAN0 READ pan0 WRITE setPan0 NOTIFY configChanged)
+    Q_PROPERTY(int AUD_PAN1 READ pan1 WRITE setPan1 NOTIFY configChanged)
+    Q_PROPERTY(int AUD_VOL_L READ volL WRITE setVolL NOTIFY configChanged)
+    Q_PROPERTY(int AUD_VOL_R READ volR WRITE setVolR NOTIFY configChanged)
+    Q_PROPERTY(bool AUD_ASR READ asr WRITE setAsr NOTIFY configChanged)
+
+    int vol0() const { return (int)get(tiara::Opt::AUD_VOL0); }
+    void setVol0(int value) { set(tiara::Opt::AUD_VOL0, (i64)value); }
+    int vol1() const { return (int)get(tiara::Opt::AUD_VOL1); }
+    void setVol1(int value) { set(tiara::Opt::AUD_VOL1, (i64)value); }
+    int pan0() const { return (int)get(tiara::Opt::AUD_PAN0); }
+    void setPan0(int value) { set(tiara::Opt::AUD_PAN0, (i64)value); }
+    int pan1() const { return (int)get(tiara::Opt::AUD_PAN1); }
+    void setPan1(int value) { set(tiara::Opt::AUD_PAN1, (i64)value); }
+    int volL() const { return (int)get(tiara::Opt::AUD_VOL_L); }
+    void setVolL(int value) { set(tiara::Opt::AUD_VOL_L, (i64)value); }
+    int volR() const { return (int)get(tiara::Opt::AUD_VOL_R); }
+    void setVolR(int value) { set(tiara::Opt::AUD_VOL_R, (i64)value); }
+    bool asr() const { return (bool)get(tiara::Opt::AUD_ASR); }
+    void setAsr(bool value) { set(tiara::Opt::AUD_ASR, (i64)value); }
+
+    Q_INVOKABLE void restoreAudioDefaults();
+
+
+    //
+    // Video
+    //
+
+  public:
+
+    Q_PROPERTY(int MON_PALETTE READ palette WRITE setPalette NOTIFY configChanged)
+    Q_PROPERTY(int MON_BRIGHTNESS READ brightness WRITE setBrightness NOTIFY configChanged)
+    Q_PROPERTY(int MON_CONTRAST READ contrast WRITE setContrast NOTIFY configChanged)
+    Q_PROPERTY(int MON_SATURATION READ saturation WRITE setSaturation NOTIFY configChanged)
+    Q_PROPERTY(int MON_HCENTER READ hCenter WRITE setHCenter NOTIFY configChanged)
+    Q_PROPERTY(int MON_VCENTER READ vCenter WRITE setVCenter NOTIFY configChanged)
+    Q_PROPERTY(int MON_HZOOM READ hZoom WRITE setHZoom NOTIFY configChanged)
+    Q_PROPERTY(int MON_VZOOM READ vZoom WRITE setVZoom NOTIFY configChanged)
+    Q_PROPERTY(bool VID_WHITE_NOISE READ whiteNoise WRITE setWhiteNoise NOTIFY configChanged)
+
+    int palette() const { return (int)get(tiara::Opt::MON_PALETTE); }
+    void setPalette(int value) { set(tiara::Opt::MON_PALETTE, (i64)value); }
+    int brightness() const { return (int)get(tiara::Opt::MON_BRIGHTNESS); }
+    void setBrightness(int value) { set(tiara::Opt::MON_BRIGHTNESS, (i64)value); }
+    int contrast() const { return (int)get(tiara::Opt::MON_CONTRAST); }
+    void setContrast(int value) { set(tiara::Opt::MON_CONTRAST, (i64)value); }
+    int saturation() const { return (int)get(tiara::Opt::MON_SATURATION); }
+    void setSaturation(int value) { set(tiara::Opt::MON_SATURATION, (i64)value); }
+    int hCenter() const { return (int)get(tiara::Opt::MON_HCENTER); }
+    void setHCenter(int value) { set(tiara::Opt::MON_HCENTER, (i64)value); }
+    int vCenter() const { return (int)get(tiara::Opt::MON_VCENTER); }
+    void setVCenter(int value) { set(tiara::Opt::MON_VCENTER, (i64)value); }
+    int hZoom() const { return (int)get(tiara::Opt::MON_HZOOM); }
+    void setHZoom(int value) { set(tiara::Opt::MON_HZOOM, (i64)value); }
+    int vZoom() const { return (int)get(tiara::Opt::MON_VZOOM); }
+    void setVZoom(int value) { set(tiara::Opt::MON_VZOOM, (i64)value); }
+    bool whiteNoise() const { return (bool)get(tiara::Opt::VID_WHITE_NOISE); }
+    void setWhiteNoise(bool value) { set(tiara::Opt::VID_WHITE_NOISE, (i64)value); }
+
+    Q_INVOKABLE void restoreVideoDefaults();
+
+
+    //
+    // Helpers
+    //
+
+  private:
+
+    i64 get(tiara::Opt opt, isize id = 0) const;
+
+    // Changes an option of all components or of a single one
+    void set(tiara::Opt opt, i64 value);
+    void set(tiara::Opt opt, i64 value, isize id);
+
+    void restoreDefaults(std::initializer_list<tiara::Opt> options);
+
+  signals:
+
+    void configChanged();
+};

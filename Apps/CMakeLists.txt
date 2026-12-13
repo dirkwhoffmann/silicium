@@ -1,4 +1,4 @@
-# Silicium consists of three applications:
+# Silicium consists of four applications:
 #
 # Silicium – Main application
 #
@@ -22,6 +22,11 @@
 #   The Amiga backend has not yet been integrated into Silicium. It is planned
 #   for a future major release after alpha testing of the C64 backend has been
 #   completed successfully.
+#
+# Si2600 – Atari 2600 backend
+#
+#   This application is the Atari 2600 emulator. It is based on the Tiara core.
+#   It has not yet been integrated into Silicium, so it is launched on its own.
 
 #
 # Version
@@ -450,12 +455,75 @@ qt_add_qml_module(SiAmiga
         QML_FILES ${SIAMIGA_QML_SOURCES})
 
 #
+# Si2600
+#
+
+qt_add_executable(Si2600
+        MACOSX_BUNDLE
+        "Si2600/main.cpp")
+
+# The target name matches this source subdirectory's name, which would
+# otherwise collide with the build-tree mirror CMake creates for it. Give
+# the binary its own output directory to avoid that clash.
+set_target_properties(Si2600 PROPERTIES
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
+        MACOSX_BUNDLE_BUNDLE_NAME "Si2600"
+        MACOSX_BUNDLE_GUI_IDENTIFIER "${SI_BUNDLE_PREFIX}.Si2600"
+        MACOSX_BUNDLE_SHORT_VERSION_STRING "${SI_VERSION}"
+        MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
+        MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
+
+# There is no Atari icon yet
+si_app_icon(Si2600 SiIcon)
+
+# The binary dir carries the generated version.h, which config.h includes.
+target_include_directories(Si2600 PUBLIC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_BINARY_DIR})
+
+target_link_libraries(Si2600 PRIVATE
+        Sulfur
+        Sulfurplugin
+        utlib
+        rvlib
+        TiaraCore
+        Qt6::Core
+        Qt6::Concurrent
+        Qt6::Gui
+        Qt6::Multimedia
+        Qt6::Quick
+        Qt6::QuickControls2
+        Qt6::QuickDialogs2
+        Qt6::QuickEffects
+        SDL3::SDL3)
+
+# Si2600 embeds the same Shared/Assets tree as the other apps.
+qt_add_resources(Si2600 "assets_files"
+        PREFIX "/"
+        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets"
+        FILES ${ASSET_RESOURCES})
+
+file(GLOB_RECURSE SI2600_QML_SOURCES CONFIGURE_DEPENDS
+        "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/*.qml"
+        "${CMAKE_CURRENT_SOURCE_DIR}/Shared/*.qml")
+list(TRANSFORM SI2600_QML_SOURCES REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "")
+
+# The module needs its own URI, for the same reason SiC64's does (see the comment
+# above qt_add_qml_module(SiC64, ...)).
+qt_add_qml_module(Si2600
+        URI si2600UI
+        VERSION 1.0
+        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Si2600/si2600UI"
+        QML_FILES ${SI2600_QML_SOURCES})
+
+#
 # Subdirectories
 #
 
 add_subdirectory(Silicium)
 add_subdirectory(SiC64)
 add_subdirectory(SiAmiga)
+add_subdirectory(Si2600)
 add_subdirectory(Shared)
 
 target_sources(silicium PRIVATE debug.cpp)

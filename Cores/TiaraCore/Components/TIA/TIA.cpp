@@ -510,8 +510,9 @@ TIA::endFrame()
     getWorkingBuffer().nr = atari.frame;
     activeBuffer = (activeBuffer + 1) % NUM_TEXTURES;
 
-    // Start a new frame. The rest of the buffer may still show an old one.
-    getWorkingBuffer().clear();
+    // Start a new frame. The buffer may still show an old one. The lines that are
+    // not drawn by the game stay black.
+    getWorkingBuffer().clear(Texture::black, Texture::black);
     y = 0;
     vsedge = false;
 }

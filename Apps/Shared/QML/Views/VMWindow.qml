@@ -20,6 +20,9 @@ ApplicationWindow {
     // The window's actions (set by the concrete window). Needs toolbarShortcut.
     property var actionsRef: null
 
+    // Indicates whether the app can be launched by the Hub
+    property bool knownToHub: true
+
     //
     // Fullscreen
     //
@@ -322,7 +325,7 @@ ApplicationWindow {
         opacity = 0
         visible = true
 
-        if (controllerRef && !controllerRef.launchedByHub) {
+        if (knownToHub && controllerRef && !controllerRef.launchedByHub) {
 
             showNotification(
                 qsTr("Started as a stand-alone app"),

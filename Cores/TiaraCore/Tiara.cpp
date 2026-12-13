@@ -53,6 +53,12 @@ Tiara::launch(const void *listener, Callback *func)
     emu->launch(listener, func);
 }
 
+void
+Tiara::removeListener()
+{
+    emu->main.msgQueue.setListener(nullptr, nullptr);
+}
+
 bool
 Tiara::isLaunched() const
 {
@@ -139,6 +145,72 @@ Tiara::softReset()
 }
 
 void
+Tiara::powerOnAsync()
+{
+    emu->put(Cmd::POWER_ON);
+}
+
+void
+Tiara::powerOffAsync()
+{
+    emu->put(Cmd::POWER_OFF);
+}
+
+void
+Tiara::runAsync()
+{
+    emu->put(Cmd::RUN);
+}
+
+void
+Tiara::pauseAsync()
+{
+    emu->put(Cmd::PAUSE);
+}
+
+void
+Tiara::hardResetAsync()
+{
+    emu->put(Cmd::HARD_RESET);
+}
+
+void
+Tiara::softResetAsync()
+{
+    emu->put(Cmd::SOFT_RESET);
+}
+
+EmulatorInfo
+Tiara::getInfo() const
+{
+    return emu->cacheInfo();
+}
+
+EmulatorMetrics
+Tiara::getMetrics() const
+{
+    return emu->cacheMetrics();
+}
+
+bool
+Tiara::isWarping() const
+{
+    return emu->isWarping();
+}
+
+void
+Tiara::warpOnAsync(isize source)
+{
+    emu->put(Cmd::WARP_ON, i64(source));
+}
+
+void
+Tiara::warpOffAsync(isize source)
+{
+    emu->put(Cmd::WARP_OFF, i64(source));
+}
+
+void
 Tiara::wakeUp()
 {
     emu->wakeUp();
@@ -174,6 +246,30 @@ Tiara::set(ProfilePreset profile)
     emu->call([&] { emu->set(profile); });
 }
 
+i64
+Tiara::getDefault(Opt opt, isize objid)
+{
+    return Emulator::defaults.get(opt, objid);
+}
+
+void
+Tiara::check(Opt opt, i64 value, isize objid) const
+{
+    emu->check(opt, value, { objid });
+}
+
+void
+Tiara::setAsync(Opt opt, i64 value)
+{
+    emu->put(Cmd::CONFIG_ALL, ConfigCmd { .option = opt, .value = value, .id = 0 });
+}
+
+void
+Tiara::setAsync(Opt opt, i64 value, isize objid)
+{
+    emu->put(Cmd::CONFIG, ConfigCmd { .option = opt, .value = value, .id = objid });
+}
+
 void
 Tiara::attachCartridge(const fs::path &path)
 {
@@ -192,6 +288,12 @@ Tiara::getCartridgeInfo() const
     return emu->main.cartPort.info.current();
 }
 
+bool
+Tiara::getSwitch(PanelSwitch s) const
+{
+    return emu->main.getSwitch(s);
+}
+
 void
 Tiara::setSwitchAsync(PanelSwitch s, bool value)
 {
@@ -203,6 +305,13 @@ Tiara::joystickAsync(isize port, GamePadAction action)
 {
     assert(port == PORT_1 || port == PORT_2);
     emu->put(Cmd::JOY_EVENT, GamePadCmd { .port = port, .action = action });
+}
+
+void
+Tiara::joystickStateAsync(isize port, u8 state, u8 previous)
+{
+    assert(port == PORT_1 || port == PORT_2);
+    emu->put(Command(Cmd::JOY_STATE, JoyStateCmd { .port = port, .state = u32(previous) << 8 | u32(state) }));
 }
 
 void
@@ -248,11 +357,36 @@ Tiara::loadSnapshot(const Snapshot &snapshot)
 }
 
 void
+Tiara::saveSnapshot(const fs::path &path, Compressor compressor)
+{
+    call([&](Atari &atari) { atari.saveSnapshot(path, compressor); });
+}
+
+void
+Tiara::loadSnapshot(const fs::path &path)
+{
+    call([&](Atari &atari) { atari.loadSnapshot(path); });
+}
+
+void
 Tiara::withTexture(const std::function<void(const Texture &)> &func) const
 {
     emu->lockTexture();
     try { func(emu->getTexture()); } catch (...) { emu->unlockTexture(); throw; }
     emu->unlockTexture();
+}
+
+TIATraits
+Tiara::getVideoTraits() const
+{
+    return emu->main.tia.getTraits();
+}
+
+u32
+Tiara::getColor(isize nr) const
+{
+    assert(nr >= 0 && nr < 128);
+    return emu->main.monitor.getColor(nr);
 }
 
 isize
@@ -279,6 +413,238 @@ Tiara::getAudioMetrics() const
     return emu->main.audioPort.cacheMetrics();
 }
 
+float
+Tiara::drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const
+{
+    return emu->main.audioPort.drawWaveform(buffer, width, height, highest, color, channel);
+}
+
+AtariInfo
+Tiara::getAtariInfo() const
+{
+    AtariInfo result;
+    inspect([&](const Atari &atari) { result = atari.cacheInfo(); });
+    return result;
+}
+
+CPUInfo
+Tiara::getCPUInfo() const
+{
+    CPUInfo result;
+    inspect([&](const Atari &atari) { result = atari.cpu.cacheInfo(); });
+    return result;
+}
+
+PIAInfo
+Tiara::getPIAInfo() const
+{
+    PIAInfo result;
+    inspect([&](const Atari &atari) { result = atari.pia.cacheInfo(); });
+    return result;
+}
+
+TIAInfo
+Tiara::getTIAInfo() const
+{
+    TIAInfo result;
+    inspect([&](const Atari &atari) { result = atari.tia.cacheInfo(); });
+    return result;
+}
+
+MemInfo
+Tiara::getMemInfo() const
+{
+    return emu->main.mem.cacheInfo();
+}
+
+isize
+Tiara::getBank() const
+{
+    isize result;
+    inspect([&](const Atari &atari) { result = atari.cartPort.getBank(); });
+    return result;
+}
+
+std::vector<u8>
+Tiara::readMemory(u16 addr, isize count) const
+{
+    std::vector<u8> result(count);
+    inspect([&](const Atari &atari) { for (isize i = 0; i < count; i++) result[i] = atari.mem.spy(u16(addr + i)); });
+    return result;
+}
+
+std::vector<u8>
+Tiara::readMemory(MemType type, u16 addr, isize count) const
+{
+    std::vector<u8> result(count);
+    inspect([&](const Atari &atari) { for (isize i = 0; i < count; i++) result[i] = atari.mem.spy(u16(addr + i), type); });
+    return result;
+}
+
+void
+Tiara::stepIntoAsync()
+{
+    emu->put(Cmd::STEP_INTO);
+}
+
+void
+Tiara::stepOverAsync()
+{
+    emu->put(Cmd::STEP_OVER);
+}
+
+void
+Tiara::stepCycleAsync()
+{
+    emu->put(Cmd::STEP_CYCLE);
+}
+
+void
+Tiara::finishLineAsync()
+{
+    emu->put(Cmd::FINISH_LINE);
+}
+
+void
+Tiara::finishFrameAsync()
+{
+    emu->put(Cmd::FINISH_FRAME);
+}
+
+void
+Tiara::breakAsync()
+{
+    emu->put(Cmd::CPU_BRK);
+}
+
+std::vector<DasmLine>
+Tiara::disassemble(u16 addr, isize count) const
+{
+    std::vector<DasmLine> result;
+    result.reserve(count);
+
+    inspect([&](const Atari &atari) {
+
+        for (isize i = 0; i < count; i++) {
+
+            int len = 0;
+
+            DasmLine line;
+            line.addr = addr;
+            line.addrText = atari.cpu.disassemble("%p", addr);
+            line.bytes = atari.cpu.disassemble("%b", addr);
+            line.instr = atari.cpu.disassemble("%i", addr, &len);
+            result.push_back(line);
+
+            addr += u16(std::max(len, 1));
+        }
+    });
+
+    return result;
+}
+
+bool
+Tiara::isTracking() const
+{
+    return emu->isTracking();
+}
+
+void
+Tiara::trackOnAsync(isize source)
+{
+    emu->put(Cmd::TRACK_ON, i64(source));
+}
+
+void
+Tiara::trackOffAsync(isize source)
+{
+    emu->put(Cmd::TRACK_OFF, i64(source));
+}
+
+std::vector<DasmLine>
+Tiara::getTrace() const
+{
+    std::vector<DasmLine> result;
+
+    inspect([&](const Atari &atari) {
+
+        auto &debugger = atari.cpu.debugger;
+        isize count = debugger.loggedInstructions();
+        result.reserve(count);
+
+        for (isize i = 0; i < count; i++) {
+
+            DasmLine line;
+            line.addr = debugger.loggedPC0Abs(i);
+            line.addrText = debugger.disassembleRecorded("%p", i);
+            line.bytes = debugger.disassembleRecorded("%b", i);
+            line.flags = debugger.disassembleRecorded("%f", i);
+            line.instr = debugger.disassembleRecorded("%i", i);
+            result.push_back(line);
+        }
+    });
+
+    return result;
+}
+
+void
+Tiara::clearTrace()
+{
+    emu->suspend();
+    emu->main.cpu.debugger.clearLog();
+    emu->resume();
+}
+
+std::vector<GuardInfo>
+Tiara::getGuards(GuardType type) const
+{
+    std::vector<GuardInfo> result;
+
+    inspect([&](const Atari &atari) {
+
+        auto &debugger = atari.cpu.debugger;
+        auto &guards = type == GuardType::BREAKPOINT ? (const peddle::Guards &)debugger.breakpoints : debugger.watchpoints;
+
+        for (isize i = 0; i < guards.elements(); i++) {
+
+            auto *guard = guards.guardNr(i);
+            result.push_back(GuardInfo { .addr = guard->addr, .enabled = guard->enabled, .ignore = guard->ignore });
+        }
+    });
+
+    return result;
+}
+
+void
+Tiara::setGuardAtAsync(GuardType type, u16 addr)
+{
+    emu->put(Command(Cmd::GUARD_SET_AT, GuardCmd { .list = type, .addr = addr }));
+}
+
+void
+Tiara::moveGuardAsync(GuardType type, isize nr, u16 addr)
+{
+    emu->put(Command(Cmd::GUARD_MOVE_NR, GuardCmd { .list = type, .nr = nr, .addr = addr }));
+}
+
+void
+Tiara::toggleGuardAsync(GuardType type, isize nr)
+{
+    emu->put(Command(Cmd::GUARD_TOGGLE_NR, GuardCmd { .list = type, .nr = nr }));
+}
+
+void
+Tiara::removeGuardAsync(GuardType type, isize nr)
+{
+    emu->put(Command(Cmd::GUARD_REMOVE_NR, GuardCmd { .list = type, .nr = nr }));
+}
+
+void
+Tiara::removeAllGuardsAsync(GuardType type)
+{
+    emu->put(Command(Cmd::GUARD_REMOVE_ALL, GuardCmd { .list = type }));
+}
+
 isize
 Tiara::execScriptAsync(const fs::path &path)
 {
@@ -289,6 +655,34 @@ isize
 Tiara::execScriptAsync(const string &contents)
 {
     return emu->main.retroShell.asyncExecScript(contents);
+}
+
+void
+Tiara::pressAsync(RSKey key, bool shift)
+{
+    emu->put(Command(Cmd::RSH_PRESS_KEY, i64(key), i64(shift)));
+}
+
+void
+Tiara::pressAsync(char c)
+{
+    emu->put(Cmd::RSH_PRESS_CHAR, i64(c));
+}
+
+void
+Tiara::pressAsync(const string &text)
+{
+    emu->put(Cmd::RSH_PRESS_TEXT, text);
+}
+
+isize
+Tiara::shellCursor() const
+{
+    emu->suspend();
+    isize result = emu->main.retroShell.cursorRel();
+    emu->resume();
+
+    return result;
 }
 
 string
@@ -316,6 +710,14 @@ Tiara::call(const std::function<void(Atari &)> &func)
         emu->markAsDirty();
         func(emu->main);
     });
+}
+
+void
+Tiara::inspect(const std::function<void(const Atari &)> &func) const
+{
+    emu->suspend();
+    try { func(emu->main); } catch (...) { emu->resume(); throw; }
+    emu->resume();
 }
 
 }

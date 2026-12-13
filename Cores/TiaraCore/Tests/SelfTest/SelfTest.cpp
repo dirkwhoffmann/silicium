@@ -891,6 +891,138 @@ testRunAhead()
 #endif
 }
 
+// Tests the functions the app uses to control and inspect the machine
+void
+testFrontend()
+{
+    Machine m;
+    auto &t = m.tiara;
+
+    auto path = folder / "frontend.a26";
+    auto rom = makeRom(4096);
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), isize(rom.size()));
+
+    auto pc = [&]() { return t.getCPUInfo().pc0; };
+    auto breaks = [&]() { return t.getGuards(GuardType::BREAKPOINT); };
+
+    t.attachCartridge(path);
+    t.runAsync();
+    EXPECT(m.wait([&]() { return t.isRunning(); }));
+    EXPECT(m.waitForFrames(5));
+
+    // Breakpoints
+    t.setGuardAtAsync(GuardType::BREAKPOINT, 0xF80C);
+    EXPECT(m.wait([&]() { return t.isPaused(); }));
+    EXPECT(pc() == 0xF80C);
+    EXPECT(breaks().size() == 1 && breaks()[0].addr == 0xF80C && breaks()[0].enabled);
+
+    // Record the instructions that are executed from here
+    t.trackOnAsync();
+    EXPECT(m.wait([&]() { return t.isTracking(); }));
+    t.clearTrace();
+
+    // Single steps
+    auto step = [&](void (Tiara::*func)(), u16 expected) {
+
+        auto cycle = t.getCPUInfo().cycle;
+        (t.*func)();
+        EXPECT(m.wait([&]() { return t.isPaused() && t.getCPUInfo().cycle != cycle; }));
+        EXPECT(pc() == expected);
+    };
+    step(&Tiara::stepIntoAsync, 0xF80E);
+    step(&Tiara::stepOverAsync, 0xF810);
+
+    auto trace = t.getTrace();
+    EXPECT(trace.size() >= 2 && trace[0].addr == 0xF80C);
+    EXPECT(trace.size() >= 2 && trace[1].instr.find("LDA") != string::npos);
+
+    auto cycle = t.getCPUInfo().cycle;
+    t.stepCycleAsync();
+    EXPECT(m.wait([&]() { return t.getCPUInfo().cycle == cycle + 1; }));
+
+    // The pending STA VSYNC starts a new frame, which resets the line counter
+    auto frame = t.getAtariInfo().frame;
+    t.finishLineAsync();
+    EXPECT(m.wait([&]() { return t.isPaused() && t.getAtariInfo().frame == frame + 1; }));
+
+    auto vpos = t.getAtariInfo().vpos;
+    t.finishLineAsync();
+    EXPECT(m.wait([&]() { return t.isPaused() && t.getAtariInfo().vpos == vpos + 1; }));
+
+    // The breakpoint is located in front of the end of the frame
+    t.finishFrameAsync();
+    EXPECT(m.wait([&]() { return t.isPaused() && pc() == 0xF80C; }));
+    EXPECT(t.getAtariInfo().frame == frame + 1);
+
+    // Disabled breakpoints are ignored
+    t.toggleGuardAsync(GuardType::BREAKPOINT, 0);
+    EXPECT(m.wait([&]() { return breaks().size() == 1 && !breaks()[0].enabled; }));
+    t.runAsync();
+    EXPECT(m.waitForFrames(5));
+    EXPECT(t.isRunning());
+
+    // Moved ones are not
+    t.toggleGuardAsync(GuardType::BREAKPOINT, 0);
+    t.moveGuardAsync(GuardType::BREAKPOINT, 0, 0xF84D);
+    EXPECT(m.wait([&]() { return t.isPaused() && pc() == 0xF84D; }));
+    t.removeGuardAsync(GuardType::BREAKPOINT, 0);
+    EXPECT(m.wait([&]() { return breaks().empty(); }));
+
+    // Disassembler and memory
+    auto lines = t.disassemble(0xF800, 4);
+    EXPECT(lines.size() == 4);
+    EXPECT(lines.size() == 4 && lines[2].addr == 0xF802 && lines[3].addr == 0xF804);
+
+    auto bytes = t.readMemory(0xF800, 4);
+    EXPECT(bytes.size() == 4 && std::equal(bytes.begin(), bytes.end(), program.begin()));
+    auto info = t.getMemInfo();
+    EXPECT(info.source[0] == MemType::TIA && info.source[1] == MemType::RAM);
+    EXPECT(info.source[5] == MemType::PIA && info.source[63] == MemType::CART);
+
+    // Controllers and switches. The program copies their state into the RAM.
+    auto ram = [&](u16 addr) { return t.readMemory(addr, 1)[0]; };
+
+    t.runAsync();
+    t.joystickStateAsync(0, 0x01, 0x00);
+    EXPECT(m.wait([&]() { return ram(0x81) == 0xEF; }));
+    t.joystickStateAsync(0, 0x08, 0x01);
+    EXPECT(m.wait([&]() { return ram(0x81) == 0x7F; }));
+    t.joystickStateAsync(0, 0x00, 0x08);
+    EXPECT(m.wait([&]() { return ram(0x81) == 0xFF; }));
+    t.setSwitchAsync(PanelSwitch::RESET, true);
+    EXPECT(m.wait([&]() { return !(ram(0x82) & 0x01); }));
+    t.setSwitchAsync(PanelSwitch::RESET, false);
+    EXPECT(m.wait([&]() { return ram(0x82) & 0x01; }));
+
+    t.setAsync(Opt::PORT_DEVICE, i64(ControlPortDevice::PADDLES), 1);
+    t.paddleButtonAsync(1, 0, true);
+    EXPECT(m.wait([&]() { return ram(0x81) == 0xF7; }));
+    t.paddleButtonAsync(1, 0, false);
+
+    // Snapshot files
+    t.pause();
+    auto checksum = m.checksum();
+    auto file = folder / "frontend.tiasnap";
+    t.saveSnapshot(file);
+    t.run();
+    EXPECT(m.waitForFrames(5));
+    t.pause();
+    EXPECT(m.checksum() != checksum);
+    t.loadSnapshot(file);
+    EXPECT(m.checksum() == checksum);
+
+    // Rejected values
+    bool thrown = false;
+    try { t.check(Opt::TIA_REVISION, 99); } catch (std::exception &) { thrown = true; }
+    EXPECT(thrown);
+
+    // RetroShell
+    t.pressAsync("help");
+    EXPECT(m.wait([&]() { return t.shellText().find("help") != string::npos; }));
+    t.execScriptAsync(string("atari set SPEED_BOOST 120"));
+    EXPECT(m.wait([&]() { return t.get(Opt::ATARI_SPEED_BOOST) == 120; }));
+}
+
 int
 main()
 {
@@ -920,6 +1052,7 @@ main()
     test("Video standards", testVideoStandards);
     test("Sound", testSound);
     test("Run-ahead", testRunAhead);
+    test("Frontend", testFrontend);
 
     fs::remove_all(folder);
 

@@ -33,8 +33,8 @@ namespace tiara {
  *                CoreError if the emulator thread has not been launched.
  *   "Async"    : The function queues the request and returns at once.
  *
- * The interface covers what is needed to run the core. It will be extended
- * along with the app.
+ * Functions that return a piece of the machine state pause the emulator thread
+ * for a moment if this is needed to get consistent values.
  */
 class Tiara {
 
@@ -67,6 +67,9 @@ public:
     void launch(const void *listener, Callback *func);
     bool isLaunched() const;
 
+    // Detaches the message listener (no messages are delivered from now on)
+    void removeListener();
+
     // Terminates the emulator thread
     void halt();
 
@@ -90,6 +93,24 @@ public:
     void hardReset();
     void softReset();
 
+    void powerOnAsync();
+    void powerOffAsync();
+    void runAsync();
+    void pauseAsync();
+    void hardResetAsync();
+    void softResetAsync();
+
+    // Returns the state of the emulator and its performance figures
+    EmulatorInfo getInfo() const;
+    EmulatorMetrics getMetrics() const;
+
+    /* Warp mode runs the machine as fast as possible. It is on as long as it is
+     * requested by at least one source (0 ... 6).
+     */
+    bool isWarping() const;
+    void warpOnAsync(isize source = 0);
+    void warpOffAsync(isize source = 0);
+
     // Informs the emulator thread about the next vertical sync of the display
     void wakeUp();
 
@@ -104,6 +125,18 @@ public:
     void set(MonitorPreset monitor);
     void set(ProfilePreset profile);
 
+    // Returns the value an option has by default
+    static i64 getDefault(Opt opt, isize objid = 0);
+
+    // Throws an exception if an option cannot be set to a value
+    void check(Opt opt, i64 value, isize objid = 0) const;
+
+    /* Queues a configuration request. A failure is reported with Msg::CONFIG.
+     * Without an object id, all components with this option are configured.
+     */
+    void setAsync(Opt opt, i64 value);
+    void setAsync(Opt opt, i64 value, isize objid);
+
 
     //
     // Using the machine
@@ -114,11 +147,18 @@ public:
     void detachCartridge();
     CartPortInfo getCartridgeInfo() const;
 
-    // Operates a switch on the front panel
+    // Returns the position of a switch on the front panel, or operates it
+    bool getSwitch(PanelSwitch s) const;
     void setSwitchAsync(PanelSwitch s, bool value);
 
     // Moves a joystick
     void joystickAsync(isize port, GamePadAction action);
+
+    /* Sets the state of all switches of a joystick at once. The bits 0 to 4
+     * stand for up, down, left, right, and fire. A fire button that is already
+     * down is not pressed again, so autofire keeps going.
+     */
+    void joystickStateAsync(isize port, u8 state, u8 previous);
 
     /* Turns the knob of a paddle (-1.0 = left, 1.0 = right) to a position or by
      * a certain amount, or operates the fire button. Two paddles (nr = 0, 1) are
@@ -135,10 +175,20 @@ public:
     std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor = Compressor::GZIP);
     void loadSnapshot(const Snapshot &snapshot);
 
+    // Saves a snapshot to a file, or restores it
+    void saveSnapshot(const std::filesystem::path &path, Compressor compressor = Compressor::GZIP);
+    void loadSnapshot(const std::filesystem::path &path);
+
     /* Passes the most recent frame to a function. The texture is valid until
      * the function returns.
      */
     void withTexture(const std::function<void(const Texture &)> &func) const;
+
+    // Returns the properties of the TV standard that is in use
+    TIATraits getVideoTraits() const;
+
+    // Returns one of the 128 TIA colors in the texture format of the host
+    u32 getColor(isize nr) const;
 
 
     //
@@ -156,6 +206,72 @@ public:
 
     AudioPortMetrics getAudioMetrics() const;
 
+    /* Plots the waveform of the left (channel = 0) or the right (channel = 1)
+     * output into a pixel buffer. Returns the highest amplitude, which is meant
+     * to be passed in as 'highest' in the next call to scale the picture.
+     */
+    float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
+
+
+    //
+    // Inspecting
+    //
+
+    AtariInfo getAtariInfo() const;
+    CPUInfo getCPUInfo() const;
+    PIAInfo getPIAInfo() const;
+    TIAInfo getTIAInfo() const;
+    MemInfo getMemInfo() const;
+
+    // Returns the number of the selected cartridge bank
+    isize getBank() const;
+
+    /* Returns a portion of memory. The values are read without side effects. If
+     * a memory type is given, the memory is accessed directly. Otherwise, the
+     * values are the ones that are seen by the CPU.
+     */
+    std::vector<u8> readMemory(u16 addr, isize count) const;
+    std::vector<u8> readMemory(MemType type, u16 addr, isize count) const;
+
+
+    //
+    // Debugging
+    //
+
+    // Executes a single instruction or cycle (the emulator has to be paused)
+    void stepIntoAsync();
+    void stepOverAsync();
+    void stepCycleAsync();
+
+    // Runs until the end of the scanline or the frame (the emulator has to be paused)
+    void finishLineAsync();
+    void finishFrameAsync();
+
+    // Lets the CPU execute a BRK instruction
+    void breakAsync();
+
+    // Disassembles a number of instructions
+    std::vector<DasmLine> disassemble(u16 addr, isize count) const;
+
+    /* Track mode records the executed instructions. It is on as long as it is
+     * requested by at least one source (0 ... 6).
+     */
+    bool isTracking() const;
+    void trackOnAsync(isize source = 0);
+    void trackOffAsync(isize source = 0);
+
+    // Returns the recorded instructions (the oldest one first), or forgets them
+    std::vector<DasmLine> getTrace() const;
+    void clearTrace();
+
+    // Returns or modifies the list of breakpoints or watchpoints
+    std::vector<GuardInfo> getGuards(GuardType type) const;
+    void setGuardAtAsync(GuardType type, u16 addr);
+    void moveGuardAsync(GuardType type, isize nr, u16 addr);
+    void toggleGuardAsync(GuardType type, isize nr);
+    void removeGuardAsync(GuardType type, isize nr);
+    void removeAllGuardsAsync(GuardType type);
+
 
     //
     // RetroShell
@@ -164,6 +280,14 @@ public:
     // Queues a script. The returned number identifies the job in messages
     isize execScriptAsync(const std::filesystem::path &path);
     isize execScriptAsync(const string &contents);
+
+    // Types a special key, a character, or a text
+    void pressAsync(RSKey key, bool shift = false);
+    void pressAsync(char c);
+    void pressAsync(const string &text);
+
+    // Returns the cursor position relative to the end of the input line
+    isize shellCursor() const;
 
     // Returns the shell contents, or redirects the output to a stream
     string shellText() const;
@@ -176,6 +300,11 @@ public:
 
     // Executes a function on the emulator thread (used for testing)
     void call(const std::function<void(class Atari &)> &func);
+
+private:
+
+    // Reads from the machine while the emulator thread is suspended
+    void inspect(const std::function<void(const class Atari &)> &func) const;
 };
 
 }

@@ -1,0 +1,166 @@
+// -----------------------------------------------------------------------------
+// This file is part of Silicium UI
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the GNU General Public License v3
+//
+// See https://www.gnu.org for license information
+// -----------------------------------------------------------------------------
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Silicium.Controllers
+import Sulfur
+
+SettingsPage {
+
+    id: root
+
+    readonly property AtariController controller: AtariController
+    readonly property var config: controller.configController
+
+    readonly property int labelWidth: 100
+    readonly property int comboWidth: 200
+    readonly property int sectionWidth: 320
+
+    toolbar: ConfigToolbar {
+
+        heading: "Controller Settings"
+
+        menuContent: [
+
+            MenuItem {
+                text: "Restore factory defaults..."
+                onTriggered: config.restoreControllersDefaults()
+            }
+        ]
+    }
+
+    ConfigGrid {
+
+        //
+        // Control ports
+        //
+
+        ConfigSection {
+
+            header: "CONTROL PORT 1"
+            size: root.sectionWidth
+
+            SuLabeledComboBox {
+
+                l: "Device:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+                enabled: !config.PORT_AUTO_DETECT0
+                model: ["None", "Joystick", "Paddles", "Keypad"]
+
+                currentIndex: config.PORT_DEVICE0
+                onCurrentIndexChanged: config.PORT_DEVICE0 = currentIndex
+            }
+
+            SuLabeledCheckBox {
+
+                lwidth: root.labelWidth
+                r: "Choose automatically"
+
+                checked: config.PORT_AUTO_DETECT0
+                onClicked: config.PORT_AUTO_DETECT0 = checked
+            }
+        }
+
+        ConfigSection {
+
+            header: "CONTROL PORT 2"
+            size: root.sectionWidth
+
+            SuLabeledComboBox {
+
+                l: "Device:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+                enabled: !config.PORT_AUTO_DETECT1
+                model: ["None", "Joystick", "Paddles", "Keypad"]
+
+                currentIndex: config.PORT_DEVICE1
+                onCurrentIndexChanged: config.PORT_DEVICE1 = currentIndex
+            }
+
+            SuLabeledCheckBox {
+
+                lwidth: root.labelWidth
+                r: "Choose automatically"
+
+                checked: config.PORT_AUTO_DETECT1
+                onClicked: config.PORT_AUTO_DETECT1 = checked
+            }
+        }
+
+        //
+        // Joystick
+        //
+
+        ConfigSection {
+
+            header: "JOYSTICK"
+            size: root.sectionWidth
+
+            SuLabeledCheckBox {
+
+                l: "Auto-fire:"
+                lwidth: root.labelWidth
+                Layout.fillWidth: true
+
+                checked: config.AUTOFIRE
+                onClicked: config.AUTOFIRE = checked
+
+                SuLabeledSlider {
+
+                    l: "Fast"
+                    r: "Slow"
+                    from: 1
+                    to: 25
+
+                    value: config.AUTOFIRE_DELAY
+                    onMoved: (value) => config.AUTOFIRE_DELAY = value
+                }
+            }
+
+            SuLabeledCheckBox {
+
+                l: "Burst mode:"
+                lwidth: root.labelWidth
+
+                checked: config.AUTOFIRE_BURSTS
+                onClicked: config.AUTOFIRE_BURSTS = checked
+
+                SuLabeledNumberInput {
+
+                    l: "Fire"
+                    r: "bullets per burst"
+                    controlWidth: 48
+                    minValue: 1
+
+                    intValue: config.AUTOFIRE_BULLETS
+                    onValueEdited: (value) => config.AUTOFIRE_BULLETS = value
+                }
+            }
+        }
+
+        //
+        // Keys
+        //
+
+        ConfigSection {
+
+            header: "KEYS"
+            size: root.sectionWidth
+
+            SuLabel { text: "Console: F1 = Select, F2 = Reset, F3 = Color / B&W"; size: Size.small }
+            SuLabel { text: "F4 = Difficulty (left), F5 = Difficulty (right)"; size: Size.small }
+            SuLabel { text: "Left keypad: 123 QWE ASD ZXC"; size: Size.small }
+            SuLabel { text: "Right keypad: number pad (0 = *, . = 0, Enter = #)"; size: Size.small }
+        }
+    }
+}

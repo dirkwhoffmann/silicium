@@ -423,6 +423,14 @@ AudioPort::copyInterleaved(float *buffer, isize n)
     return didCopy(stream.copyInterleaved(buffer, n), n);
 }
 
+float
+AudioPort::drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const
+{
+    return channel == 0 ?
+    stream.drawL(buffer, width, height, highest, color) :
+    stream.drawR(buffer, width, height, highest, color);
+}
+
 isize
 AudioPort::didCopy(isize count, isize requested)
 {

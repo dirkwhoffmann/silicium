@@ -88,7 +88,7 @@ TIA::_didReset(bool hard)
     rdy = true;
     strobe = TIA_VOID;
 
-    for (auto &tex : emuTex) { tex.clear(); tex.nr = 0; }
+    for (auto &tex : emuTex) { tex.clear(Texture::black, Texture::black); tex.nr = 0; }
     activeBuffer = 0;
 
     updateInpt();

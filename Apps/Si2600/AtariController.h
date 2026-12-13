@@ -1,0 +1,345 @@
+// -----------------------------------------------------------------------------
+// This file is part of Silicium UI
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the GNU General Public License v3
+//
+// See https://www.gnu.org for license information
+// -----------------------------------------------------------------------------
+
+#pragma once
+
+#include "Tiara.h"
+#include "Controller.h"
+#include "AudioController.h"
+#include "AtariMediaController.h"
+#include "Si2600ActivityController.h"
+#include "Si2600ConfigController.h"
+#include "Si2600InfoController.h"
+#include "Si2600Renderer.h"
+#include "Inspector/CPU/Si2600CPUController.h"
+#include "Inspector/Memory/Si2600MemoryController.h"
+#include "Inspector/PIA/Si2600PIAController.h"
+#include "Inspector/TIA/Si2600TIAController.h"
+
+class QCoreApplication;
+
+/* Controller of the emulator window.
+ *
+ * Other than the machines of the other emulators, an Atari machine is not stored
+ * in an RVM yet. The app is launched with a cartridge or without anything. The
+ * settings are lost when the window is closed.
+ */
+class AtariController : public Controller {
+
+    Q_OBJECT
+
+    // Command line arguments
+    QString cartridgePath;
+    std::vector<std::string> execCommands;
+
+    // Describes why the app could not be launched, set by parseArguments()
+    QString errorMessage;
+
+
+    //
+    // Components
+    //
+
+    // Video renderer
+    Si2600Renderer *m_renderer = nullptr;
+
+    // Audio backend
+    AudioController m_audio;
+
+    // Subcontrollers
+    std::unique_ptr<Si2600ConfigController> m_configController;
+    std::unique_ptr<Si2600InfoController> m_infoController;
+    std::unique_ptr<Si2600ActivityController> m_activityController;
+    std::unique_ptr<Si2600CPUController> m_cpuController;
+    std::unique_ptr<Si2600MemoryController> m_memoryController;
+    std::unique_ptr<Si2600PIAController> m_piaController;
+    std::unique_ptr<Si2600TIAController> m_tiaController;
+    std::unique_ptr<AtariMediaController> m_mediaController;
+
+
+    //
+    // State
+    //
+
+    // State of the virtual machine
+    VMState m_state = VMState::OFF;
+
+    // Indicates whether RetroShell is open
+    bool m_retroShell = false;
+
+    // Indicates whether the debug panel is visible
+    bool m_debugPanel = false;
+
+    // Number format of the inspectors
+    // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
+    int m_format = 1;
+
+    // Coalescing update signals
+    bool m_configIsDirty = false;
+    bool m_infoIsDirty = false;
+    bool m_retroShellIsDirty = false;
+
+
+    //
+    // Constructing and initializing
+    //
+
+public:
+
+    AtariController();
+
+    static AtariController &instance();
+    static tiara::Tiara &core();
+
+    // Launches the emulator thread
+    void initialize();
+
+    // Parses the command line. Returns false and sets 'errorMessage' if the
+    // arguments are invalid.
+    bool parseArguments(const QCoreApplication &app);
+
+    const QString &getErrorMessage() const { return errorMessage; }
+
+
+    //
+    // Managing lifetime
+    //
+
+public:
+
+    Q_PROPERTY(VMState state READ getState NOTIFY stateChanged)
+    VMState getState() const { return m_state; }
+
+    /* Connects the controller with the window. The machine is powered on once
+     * the scene graph is ready. It is halted when the window is destroyed.
+     */
+    void attachWindow(QQuickWindow *window);
+
+private:
+
+    void setState(VMState state);
+    void windowDidOpen();
+    void windowDidClose();
+
+
+    //
+    // Interface required by VMWindow
+    //
+
+public:
+
+    // Closing the window does not save anything
+    Q_PROPERTY(bool readOnly READ getReadOnly CONSTANT)
+    bool getReadOnly() const { return true; }
+
+    Q_INVOKABLE bool isSnapshotStorageFull() const { return false; }
+    Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
+
+
+    //
+    // Controlling the machine
+    //
+
+public:
+
+    Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
+    Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
+    Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
+
+    bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
+    bool isRunning() const { return m_state == VMState::RUNNING; }
+    bool isPaused() const { return m_state == VMState::PAUSED; }
+
+    Q_INVOKABLE void powerOnOrOff();
+    Q_INVOKABLE void run();
+    Q_INVOKABLE void pause();
+    Q_INVOKABLE void runOrPause() { isPaused() ? run() : pause(); }
+    Q_INVOKABLE void reset();
+    Q_INVOKABLE void softReset();
+    Q_INVOKABLE void brk();
+    Q_INVOKABLE void stepOver();
+    Q_INVOKABLE void stepInto();
+    Q_INVOKABLE void stepCycle();
+    Q_INVOKABLE void finishLine();
+    Q_INVOKABLE void finishFrame();
+    Q_INVOKABLE void toggleWarp();
+
+    // Presses a button of the console for a moment
+    Q_INVOKABLE void pressSelect() { pressButton(tiara::PanelSwitch::SELECT); }
+    Q_INVOKABLE void pressReset() { pressButton(tiara::PanelSwitch::RESET); }
+
+    // Moves a switch of the console
+    Q_INVOKABLE void toggleColor() { toggleSwitch(tiara::PanelSwitch::COLOR); }
+    Q_INVOKABLE void toggleDifficultyA() { toggleSwitch(tiara::PanelSwitch::DIFF_A); }
+    Q_INVOKABLE void toggleDifficultyB() { toggleSwitch(tiara::PanelSwitch::DIFF_B); }
+
+private:
+
+    void setSwitch(tiara::PanelSwitch s, bool value);
+    void pressButton(tiara::PanelSwitch s);
+    void toggleSwitch(tiara::PanelSwitch s);
+
+
+    //
+    // Handling subcomponents
+    //
+
+public:
+
+    Q_PROPERTY(Si2600ConfigController *configController READ getConfigController CONSTANT)
+    Q_PROPERTY(Si2600InfoController *info READ getInfoController CONSTANT)
+    Q_PROPERTY(Si2600ActivityController *activityController READ getActivityController CONSTANT)
+    Q_PROPERTY(Si2600CPUController *cpuController READ getCPUController CONSTANT)
+    Q_PROPERTY(Si2600MemoryController *memoryController READ getMemoryController CONSTANT)
+    Q_PROPERTY(Si2600PIAController *piaController READ getPIAController CONSTANT)
+    Q_PROPERTY(Si2600TIAController *tiaController READ getTIAController CONSTANT)
+    Q_PROPERTY(AtariMediaController *media READ media CONSTANT)
+    Q_PROPERTY(Si2600Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
+
+    Si2600ConfigController *getConfigController() const { return m_configController.get(); }
+    Si2600InfoController *getInfoController() const { return m_infoController.get(); }
+    Si2600ActivityController *getActivityController() const { return m_activityController.get(); }
+    Si2600CPUController *getCPUController() const { return m_cpuController.get(); }
+    Si2600MemoryController *getMemoryController() const { return m_memoryController.get(); }
+    Si2600PIAController *getPIAController() const { return m_piaController.get(); }
+    Si2600TIAController *getTIAController() const { return m_tiaController.get(); }
+    AtariMediaController *media() const { return m_mediaController.get(); }
+
+    Si2600Renderer *getRenderer() const { return m_renderer; }
+    void setRenderer(Si2600Renderer *ptr);
+
+
+    //
+    // Managing the display state
+    //
+
+public:
+
+    Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
+    Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
+    Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
+
+    bool getRetroShell() const { return m_retroShell; }
+    void setRetroShell(bool value);
+
+    bool getDebugPanel() const { return m_debugPanel; }
+    void setDebugPanel(bool value);
+    Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
+
+    int format() const { return m_format; }
+    void setFormat(int value);
+
+    bool isHex() const { return m_format == 0 || m_format == 1; }
+    bool isPadded() const { return m_format == 1 || m_format == 3; }
+
+private:
+
+    // Hands the keyboard to the machine or back to the app, depending on the
+    // focus of the window and the visibility of RetroShell
+    void updateKeyboardCapture();
+
+
+    //
+    // Working with RetroShell
+    //
+
+public:
+
+    Q_PROPERTY(QString retroShellText READ getRetroShellText NOTIFY retroShellTextChanged)
+    Q_PROPERTY(int cursorPos READ getCursorPos NOTIFY retroShellTextChanged)
+
+    QString getRetroShellText() const;
+    int getCursorPos() const;
+
+    Q_INVOKABLE void pressRetroShellKey(int key, int modifiers, const QString &text);
+
+
+    //
+    // Controlling input devices
+    //
+
+public:
+
+    Q_PROPERTY(bool mouseCaptured READ mouseCaptured NOTIFY captureChanged)
+
+    Q_INVOKABLE void captureMouse() { inputManager.setCaptureMouse(true); }
+    Q_INVOKABLE void releaseMouse() { inputManager.setCaptureMouse(false); }
+    Q_INVOKABLE void captureOrReleaseMouse() { mouseCaptured() ? releaseMouse() : captureMouse(); }
+    bool mouseCaptured() const { return inputManager.getCaptureMouse(); }
+
+    // Methods from InputManagerDelegate
+    void keyDown(QKeyEvent *event, KeyModifier modifiers) override { keyEvent(event, true); }
+    void keyUp(QKeyEvent *event, KeyModifier modifiers) override { keyEvent(event, false); }
+    void capsLock(bool state) override;
+    void mouseDxDy(int port, u64 timestamp, float dx, float dy) override;
+    void mouseButton(int port, u64 timestamp, int button, bool down) override;
+    void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) override;
+    void warpToCenter() override;
+
+    /* Turns the paddles that are controlled by a joystick or by keys. They keep
+     * turning as long as the stick is held, so this function is called once per
+     * frame.
+     */
+    void movePaddles();
+
+private:
+
+    // Returns the device that is connected to a control port of the console
+    tiara::ControlPortDevice connectedDevice(int port) const;
+
+    // Operates the buttons of the console and the keypads
+    void keyEvent(QKeyEvent *event, bool down);
+
+
+    //
+    // Methods from AudioControllerDelegate
+    //
+
+public:
+
+    void linkAudioSink(QAudioSink *sink, QAudioFormat &format) override;
+
+
+    //
+    // Processing messages
+    //
+
+public:
+
+    // Receives the messages of the emulator thread (on the GUI thread)
+    void process(const tiara::Message &msg, std::exception_ptr exception);
+
+    // Updates the user interface. Called once per frame by the renderer
+    void tick();
+
+private:
+
+    // Updates all open inspectors
+    void refreshInspectors();
+
+    // Tells the user that a configuration request has failed
+    void reportConfigError(const tiara::ConfigMsg &cfg, std::exception_ptr exception);
+
+signals:
+
+    void stateChanged();
+    void retroShellChanged();
+    void debugPanelChanged();
+    void captureChanged();
+    void retroShellTextChanged();
+    void rendererChanged();
+    void formatChanged();
+
+    // Lets the window go away. VMWindow calls this signal like a method.
+    void shutdown();
+
+    // Part of the interface of VMWindow. Never emitted, as nothing is saved.
+    void hibernated();
+    void snapshotLimitReached();
+};
