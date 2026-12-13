@@ -32,37 +32,38 @@ Item {
 
         VSpacer {}
 
-        RowLayout {
+        GridLayout {
+
+            id: grid
+
+            // Tiles shrink if the page is too narrow for four of them
+            readonly property real tileSize: Math.min(136, (root.width - 40 - 3 * columnSpacing) / 4)
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: 20
+            columns: 4
+            columnSpacing: 20
+            rowSpacing: 20
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AtariMonitor)
-                text: "Automatic"
-                checked: controller.modelAtari == "auto"
-                onClicked: controller.modelAtari = "auto"
-            }
+            Repeater {
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AtariMonitor)
-                text: "NTSC"
-                checked: controller.modelAtari == "ntsc"
-                onClicked: controller.modelAtari = "ntsc"
-            }
+                model: [
+                    { model: "auto",  text: "Automatic" },
+                    { model: "ntsc",  text: "NTSC" },
+                    { model: "pal",   text: "PAL" },
+                    { model: "secam", text: "SECAM" }
+                ]
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AtariMonitor)
-                text: "PAL"
-                checked: controller.modelAtari == "pal"
-                onClicked: controller.modelAtari = "pal"
-            }
+                delegate: OnboardingOption {
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AtariMonitor)
-                text: "SECAM"
-                checked: controller.modelAtari == "secam"
-                onClicked: controller.modelAtari = "secam"
+                    required property var modelData
+
+                    Layout.preferredWidth: grid.tileSize
+                    Layout.preferredHeight: grid.tileSize
+                    icon.source: Assets.iconUrl(Assets.AtariMonitor)
+                    text: modelData.text
+                    checked: controller.modelAtari == modelData.model
+                    onClicked: controller.modelAtari = modelData.model
+                }
             }
         }
 

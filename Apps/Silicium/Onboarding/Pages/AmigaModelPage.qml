@@ -48,14 +48,14 @@ Item {
             Repeater {
 
                 model: [
-                    { model: "a500",  text: "Amiga 500"  },
-                    { model: "a1000", text: "Amiga 1000" },
-                    { model: "a2000", text: "Amiga 2000" },
-                    { model: "a500+", text: "Amiga 500+" },
-                    { model: "a600",  text: "Amiga 600"  },
-                    { model: "a1200", text: "Amiga 1200" },
-                    { model: "a3000", text: "Amiga 3000" },
-                    { model: "a4000", text: "Amiga 4000" }
+                    { model: "a500",  text: "A500"  },
+                    { model: "a1000", text: "A1000" },
+                    { model: "a2000", text: "A2000" },
+                    { model: "a500+", text: "A500+" },
+                    { model: "a600",  text: "A600"  },
+                    { model: "a1200", text: "A1200" },
+                    { model: "a3000", text: "A3000" },
+                    { model: "a4000", text: "A4000" }
                 ]
 
                 delegate: OnboardingOption {

@@ -32,30 +32,37 @@ Item {
 
         VSpacer {}
 
-        RowLayout {
+        GridLayout {
+
+            id: grid
+
+            // Tiles shrink if the page is too narrow for three of them
+            readonly property real tileSize: Math.min(136, (root.width - 40 - 2 * columnSpacing) / 3)
 
             Layout.alignment: Qt.AlignHCenter
-            spacing: 20
+            columns: 3
+            columnSpacing: 20
+            rowSpacing: 20
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.C64Monitor)
-                text: "Early C64"
-                checked: controller.modelC64 == "early"
-                onClicked: controller.modelC64 = "early"
-            }
+            Repeater {
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.C64Monitor)
-                text: "C64"
-                checked: controller.modelC64 == "c64"
-                onClicked: controller.modelC64 = "c64"
-            }
+                model: [
+                    { model: "early", text: "Early C64" },
+                    { model: "c64",   text: "C64" },
+                    { model: "c64ii", text: "C64 II" }
+                ]
 
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.C64Monitor)
-                text: "C64 II"
-                checked: controller.modelC64 == "c64ii"
-                onClicked: controller.modelC64 = "c64ii"
+                delegate: OnboardingOption {
+
+                    required property var modelData
+
+                    Layout.preferredWidth: grid.tileSize
+                    Layout.preferredHeight: grid.tileSize
+                    icon.source: Assets.iconUrl(Assets.C64Monitor)
+                    text: modelData.text
+                    checked: controller.modelC64 == modelData.model
+                    onClicked: controller.modelC64 = modelData.model
+                }
             }
         }
 
