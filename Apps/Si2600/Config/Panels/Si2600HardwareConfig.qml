@@ -35,6 +35,8 @@ SettingsPage {
                 onTriggered: config.restoreHardwareDefaults()
             }
         ]
+
+        HSpacer { }
     }
 
     ConfigGrid {

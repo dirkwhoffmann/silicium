@@ -166,6 +166,12 @@ Si2600ConfigController::installCartridge(int index)
 }
 
 void
+Si2600ConfigController::installTestCartridge()
+{
+    parent->media()->attachTestCartridge();
+}
+
+void
 Si2600ConfigController::deleteCartridge()
 {
     parent->media()->detachCartridge();

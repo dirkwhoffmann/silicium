@@ -1607,6 +1607,8 @@ CART("71e8e73541b08ea66fb465786f7db672eb64b2c9", "Space Invaders (1983) (CCE) (C
      "Space Invaders", "CCE", 1983, UNKNOWN, NTSC, JOYSTICK),
 CART("71fc0cf5caad1ceac6c3923cfeb450b28a29a828", "Venture (1982) (Coleco, Joseph Biel) (2457) (Prototype) (2K)",
      "Venture", "Coleco", 1982, UNKNOWN, NTSC, JOYSTICK),
+CART("72253f0527156608a6468ebd95e71f7c6d3f37b0", "TESTBR Test Cartridge (2026) (Juliano Giacomeli)",
+     "TESTBR Test Cartridge", "Juliano Giacomeli", 2026, A26_4K, NTSC, JOYSTICK),
 CART("7239d1c64f3dfc2a1613be325cce13803dd2baa5", "Slot Machine - Slots (1979) (Atari, David Crane - Sears) (CX2653 - 6-99823, 49-75111)",
      "Slot Machine - Slots", "Atari", 1979, UNKNOWN, NTSC, JOYSTICK),
 CART("723ef7da21660fe75d14d0f84eba5901aadbc4c2", "Moon Patrol (1983) (Atari - GCC, Mark Ackerman, Noellie Alito) (CX2692, CX2692P) (PAL)",

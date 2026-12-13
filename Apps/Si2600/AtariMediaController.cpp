@@ -46,6 +46,26 @@ AtariMediaController::attachFromLibrary(const std::filesystem::path &path)
 }
 
 bool
+AtariMediaController::attachTestCartridge()
+{
+    try {
+
+        AtariController::core().attachTestCartridge();
+
+    } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to attach the test cartridge."), e.what());
+        return false;
+    }
+
+    // Switch on the console
+    if (!AtariController::core().isPoweredOn()) parent->run();
+
+    refresh();
+    return true;
+}
+
+bool
 AtariMediaController::attachCartridge(const QUrl &url)
 {
     if (!attachFromLibrary(toPath(url))) return false;

@@ -1713,6 +1713,16 @@ Console::initCommanderCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { cmd, "testcart" },
+        .chelp  = { "Attaches the built-in test cartridge" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            cartPort.attachTestCartridge();
+        }
+    });
+
+    root.add({
+
         .tokens = { cmd, "detach" },
         .chelp  = { "Removes the cartridge" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {

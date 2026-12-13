@@ -155,6 +155,7 @@ public:
 
     // Attaches a cartridge and restarts the console
     void attachCartridge(const std::filesystem::path &path);
+    void attachTestCartridge();
     void detachCartridge();
     CartPortInfo getCartridgeInfo() const;
 

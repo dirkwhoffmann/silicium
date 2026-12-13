@@ -125,6 +125,9 @@ public:
     void attachCartridge(const fs::path &path, bool reset = true);
     void attachCartridge(std::span<const u8> image, bool reset = true, const fs::path &path = {});
 
+    // Attaches the built-in test cartridge (see TestCartridge.h)
+    void attachTestCartridge();
+
     // Removes the cartridge
     void detachCartridge();
 

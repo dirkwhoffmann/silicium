@@ -1124,6 +1124,33 @@ testMachineFiles()
     }
 }
 
+void
+testTestCartridge()
+{
+    Machine m;
+    auto &t = m.tiara;
+
+    t.attachTestCartridge();
+
+    auto info = t.getCartridgeInfo();
+    EXPECT(info.type == CartType::A26_4K);
+    EXPECT(info.title == "TESTBR Test Cartridge");
+    EXPECT(info.video == CartVideo::NTSC);
+    EXPECT(info.sha1 == "72253f0527156608a6468ebd95e71f7c6d3f37b0");
+
+    t.run();
+    EXPECT(m.waitForFrames(20));
+
+    // The cartridge survives in a machine file
+    const auto path = folder / "TestCart.rvm";
+    t.saveVmAs(path);
+    t.detachCartridge();
+    EXPECT(m.wait([&]() { return t.getCartridgeInfo().type == CartType::UNKNOWN; }));
+    t.loadVm(path);
+    EXPECT(m.wait([&]() { return t.getCartridgeInfo().sha1 == info.sha1; }));
+    EXPECT(t.getCartridgeInfo().title == info.title);
+}
+
 int
 main()
 {
@@ -1155,6 +1182,7 @@ main()
     test("Run-ahead", testRunAhead);
     test("Frontend", testFrontend);
     test("Machine files", testMachineFiles);
+    test("Test cartridge", testTestCartridge);
 
     fs::remove_all(folder);
 

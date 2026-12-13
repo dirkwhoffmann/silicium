@@ -14,6 +14,7 @@
 #include "CartPort.h"
 #include "Atari.h"
 #include "MediaError.h"
+#include "TestCartridge.h"
 #include "Carts/CartManager.h"
 #include <fstream>
 
@@ -143,6 +144,12 @@ CartPort::attachCartridge(std::span<const u8> image, bool reset, const fs::path 
 
     msgQueue.put(Msg::CRT_ATTACHED, 1);
     logmsg(LOG_CRT, "Cartridge attached: %s\n", traits.title.c_str());
+}
+
+void
+CartPort::attachTestCartridge()
+{
+    attachCartridge(std::span<const u8>(testbr_v1_0));
 }
 
 void

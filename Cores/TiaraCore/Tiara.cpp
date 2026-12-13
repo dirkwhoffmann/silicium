@@ -278,6 +278,12 @@ Tiara::attachCartridge(const fs::path &path)
 }
 
 void
+Tiara::attachTestCartridge()
+{
+    call([](Atari &atari) { atari.cartPort.attachTestCartridge(); });
+}
+
+void
 Tiara::detachCartridge()
 {
     emu->sendAndWait(Command(Cmd::CRT_DETACH));

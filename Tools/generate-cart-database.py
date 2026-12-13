@@ -31,6 +31,15 @@ SPELLING = {"WÅhlmaus": "Wühlmaus", "piÇgÇe": "piégée"}
 # Different spellings
 VENDORS = {"Commavid": "CommaVid", "20th Century Fox": "20th Century Fox Video Games"}
 
+# Cartridges that are missing in the list
+ADDITIONS = {
+
+    # The test cartridge of TiaraCore (github.com/giacomeli/AtariTestCartridgeBR)
+    "72253f0527156608a6468ebd95e71f7c6d3f37b0": (
+        "TESTBR Test Cartridge (2026) (Juliano Giacomeli)",
+        "TESTBR Test Cartridge", "Juliano Giacomeli", 2026, "A26_4K", "NTSC", "JOYSTICK"),
+}
+
 HEADER = """\
 // -----------------------------------------------------------------------------
 // This file is part of RetroVault
@@ -157,6 +166,8 @@ def main():
 
         carts[sha1] = (name, title, vendor_of(name), year_of(entry), f"A26_{kind}" if kind else "UNKNOWN",
                        entry["standard"], CONTROLLERS[entry["peripheral"]])
+
+    carts |= ADDITIONS
 
     with open(sys.argv[2], "w", encoding="utf-8", newline="\n") as file:
 

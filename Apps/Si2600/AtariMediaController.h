@@ -65,6 +65,9 @@ class AtariMediaController : public Controller {
     // Same as attachCartridge, but without remembering the cartridge
     bool attachFromLibrary(const std::filesystem::path &path);
 
+    // Attaches the test cartridge that is part of the core
+    bool attachTestCartridge();
+
     // Reads the state of the cartridge port
     void refresh();
 

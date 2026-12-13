@@ -60,6 +60,7 @@ class Si2600ConfigController : public Controller {
     // Attaches a cartridge. If it is known, it is added to the library
     Q_INVOKABLE void loadCartridge(const QUrl &url);
     Q_INVOKABLE void installCartridge(int index);
+    Q_INVOKABLE void installTestCartridge();
     Q_INVOKABLE void deleteCartridge();
 
   private:

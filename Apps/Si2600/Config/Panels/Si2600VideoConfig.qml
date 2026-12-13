@@ -35,6 +35,8 @@ SettingsPage {
                 onTriggered: config.restoreVideoDefaults()
             }
         ]
+
+        HSpacer { }
     }
 
     component VideoKnob: SuKnob {

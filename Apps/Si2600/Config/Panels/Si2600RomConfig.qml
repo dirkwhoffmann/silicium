@@ -38,6 +38,14 @@ Item {
         ConfigToolbar {
 
             heading: "ROM Settings"
+            menuContent: [
+                SuMenuItem {
+                    text: "Install test cartridge"
+                    onTriggered: cc.installTestCartridge()
+                }
+            ]
+
+            HSpacer { }
         }
 
         VSpacer { }
