@@ -165,22 +165,25 @@ ComboBox {
         width: root.width
         padding: 4
 
-        /* Keeps a long list inside the window instead of letting its last
-         * entries fall off the bottom edge.
+        /* Keeps a long list inside the window, and below the title bar, which
+         * belongs to the client area in most of our windows.
          *
          * Two halves, and both are needed. Non-negative margins are what
-         * make Popup push itself back within the window's bounds, so the
-         * dropdown slides up rather than overflowing. That alone would only
-         * move the overflow to the top edge, so the height is capped to what
-         * the window can hold as well -- past that the ListView below scrolls
-         * (it already clips and carries a scroll indicator).
+         * make Popup push itself back within these bounds, so the dropdown
+         * slides up rather than overflowing. That alone would only move the
+         * overflow to the top edge, so the height is capped to what fits as
+         * well -- past that the ListView below scrolls (it already clips and
+         * carries a scroll indicator).
          *
          * Long enough to matter with the Logic Analyzer's probe selectors,
          * whose preset list runs to about twenty entries.
          */
+        readonly property real titleBarInset: root.Window.contentItem?.SafeArea.margins.top ?? 0
+
         margins: 8
+        topMargin: titleBarInset + margins
         implicitHeight: Math.min(contentItem.implicitHeight + 10,
-                                 root.Window.height - 2 * margins)
+                                 root.Window.height - topMargin - margins)
 
         contentItem: ListView {
 
