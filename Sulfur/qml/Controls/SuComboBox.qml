@@ -185,8 +185,15 @@ ComboBox {
 
         y: root.height + 2
         width: root.width
-        implicitHeight: contentItem.implicitHeight + 10
         padding: 4
+
+        /* The list gets a window of its own, so it can extend beyond the
+         * borders of the window the combo box is in. The margins keep it on
+         * the screen. A list that is longer than that can be scrolled.
+         */
+        popupType: Popup.Window
+        margins: 8
+        implicitHeight: Math.min(contentItem.implicitHeight + 10, 600, root.Screen.desktopAvailableHeight - 2 * margins)
 
         contentItem: ListView {
 
