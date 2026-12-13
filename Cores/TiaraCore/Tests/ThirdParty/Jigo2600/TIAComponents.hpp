@@ -910,8 +910,9 @@ public:
 
   void setI45(std::array<bool, 2> const& I45) {
     this->I45 = I45;
-    INPT[4] = I45[0] || (INPT45Latched && INPT[4]);
-    INPT[5] = I45[1] || (INPT45Latched && INPT[5]);
+    // Tiara: The latch keeps the pressed state (the original code used ||)
+    INPT[4] = I45[0] && (!INPT45Latched || INPT[4]);
+    INPT[5] = I45[1] && (!INPT45Latched || INPT[5]);
   }
 
   void setINPT(std::uint8_t D) {
@@ -955,7 +956,8 @@ protected:
   bool INPT0123Dumped{};
 };
 
-#if TIA_FAST
+// Tiara: Use the explicit models. The fast missile differs after using RESMP.
+#if 0
 using TIABall = TIABallFast;
 using TIAMissile = TIAMissileFast;
 using TIAPlayer = TIAPlayerFast;

@@ -23,8 +23,15 @@ JigoMachine::~JigoMachine() = default;
 bool
 JigoMachine::insert(const std::vector<uint8_t> &rom)
 {
+    using Type = jigo::Atari2600Cartridge::Type;
+
+    /* Pass the type of plain cartridges, because Jigo2600 expects additional RAM
+     * in all cartridges that start with empty space.
+     */
+    auto type = rom.size() == 2048 ? Type::S2K : rom.size() == 4096 ? Type::S4K : Type::unknown;
+
     std::shared_ptr<jigo::Atari2600Cartridge> cart;
-    try { cart = jigo::makeCartridgeFromBytes(std::vector<char>(rom.begin(), rom.end())); } catch (...) { }
+    try { cart = jigo::makeCartridgeFromBytes(std::vector<char>(rom.begin(), rom.end()), type); } catch (...) { }
     if (!cart) return false;
 
     impl->atari.setCartridge(cart);
@@ -33,18 +40,13 @@ JigoMachine::insert(const std::vector<uint8_t> &rom)
 }
 
 void
-JigoMachine::ignoreRSYNC()
-{
-    impl->atari.getTia()->ignoreRSYNC = true;
-}
-
-void
 JigoMachine::execute()
 {
     auto &cpu = *impl->atari.getCpu();
     auto &tia = *impl->atari.getTia();
 
-    stalled = !tia.RDY;
+    // RDY does not stop write accesses. Hence, a read that follows is a new one.
+    stalled = !tia.RDY && !write;
 
     size_t cycles = 1;
     impl->atari.cycle(cycles);

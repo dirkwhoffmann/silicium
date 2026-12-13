@@ -89,7 +89,7 @@ TIA::spy(TIARegister reg) const
 
             logmsg(LOG_TIA_REG, "Ignoring READ from TIA register %lx (%s)\n", long(reg), TIARegisterEnum::key(reg));
 
-            return 0;
+            return atari.dataBus & 0x3F;
     }
 }
 
@@ -110,8 +110,9 @@ TIA::poke(TIARegister reg, u8 val)
 
         case TIA_VBLANK:    strobe = reg; break;
         case TIA_WSYNC:     strobe = reg; break;
-        case TIA_NUSIZ0:    p0.pokeNUSIZ(val); m0.pokeNUSIZ(val); break;
-        case TIA_NUSIZ1:    p1.pokeNUSIZ(val); m1.pokeNUSIZ(val); break;
+        case TIA_RSYNC:     strobe = reg; break;
+        case TIA_NUSIZ0:    strobe = reg; break;
+        case TIA_NUSIZ1:    strobe = reg; break;
 
         case TIA_COLUP0:    colu[TIA_COLOR_P0] = val & 0b11111110; break;
         case TIA_COLUP1:    colu[TIA_COLOR_P1] = val & 0b11111110; break;
@@ -143,8 +144,8 @@ TIA::poke(TIARegister reg, u8 val)
         case TIA_AUDV0:     audv[0] = val & 0x0F; break;
         case TIA_AUDV1:     audv[1] = val & 0x0F; break;
 
-        case TIA_GRP0:      p0.pokeGRP(val); p1.vshift(); break;
-        case TIA_GRP1:      p1.pokeGRP(val); p0.vshift(); bl.vshift(); break;
+        case TIA_GRP0:      strobe = reg; break;
+        case TIA_GRP1:      strobe = reg; break;
         case TIA_ENAM0:     m0.pokeENAM(val); break;
         case TIA_ENAM1:     m1.pokeENAM(val); break;
         case TIA_ENABL:     bl.pokeENABL(val); break;
@@ -233,7 +234,7 @@ TIA::execute()
 void
 TIA::executeColorClock(isize cycle)
 {
-    hc.execute();
+    hc.execute(true, strobe == TIA_RSYNC);
 
     if (hc.phi1()) {
         execute <1, 0> (cycle);
@@ -254,6 +255,11 @@ TIA::execute(isize cycle)
     bool shb = hc.res;
 
     if (phi2 && shb) {
+
+        // Fill up the line if it was cut short by RSYNC
+        for (; x < Texture::width; x++) {
+            emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = Texture::black;
+        }
 
         x = 0;
         y++;
@@ -329,21 +335,11 @@ TIA::execute(isize cycle)
     // RDY logic
     //
 
-    if (rdy) {
+    // The start of a new line has priority over WSYNC
+    if (bool value = shb || (rdy && strobe != TIA_WSYNC); value != rdy) {
 
-        if (strobe == TIA_WSYNC) {
-
-            rdy = false;
-            cpu.pullDownRdyLine(1);
-        }
-
-    } else {
-
-        if (shb) {
-
-            rdy = true;
-            cpu.releaseRdyLine(1);
-        }
+        rdy = value;
+        rdy ? cpu.releaseRdyLine(1) : cpu.pullDownRdyLine(1);
     }
 
 
@@ -375,7 +371,6 @@ TIA::execute(isize cycle)
     // Drawing and collision detection
     //
 
-    assert(x < Texture::width);
     assert(y < Texture::height);
 
     auto texel = Texture::black;
@@ -401,7 +396,10 @@ TIA::execute(isize cycle)
         }
     }
 
-    emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = texel;
+    // Strobing RSYNC at the end of a line makes it a little longer
+    if (x < Texture::width) {
+        emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = texel;
+    }
 
 
     //
@@ -435,11 +433,15 @@ TIA::execute(isize cycle)
                 updateInpt();
                 break;
 
-            case TIA_HMP0:  p0ec.setHM(dataBus); break;
-            case TIA_HMP1:  p1ec.setHM(dataBus); break;
-            case TIA_HMM0:  m0ec.setHM(dataBus); break;
-            case TIA_HMM1:  m1ec.setHM(dataBus); break;
-            case TIA_HMBL:  blec.setHM(dataBus); break;
+            case TIA_NUSIZ0:    p0.pokeNUSIZ(dataBus); m0.pokeNUSIZ(dataBus); break;
+            case TIA_NUSIZ1:    p1.pokeNUSIZ(dataBus); m1.pokeNUSIZ(dataBus); break;
+            case TIA_GRP0:      p0.pokeGRP(dataBus); p1.vshift(); break;
+            case TIA_GRP1:      p1.pokeGRP(dataBus); p0.vshift(); bl.vshift(); break;
+            case TIA_HMP0:      p0ec.setHM(dataBus); break;
+            case TIA_HMP1:      p1ec.setHM(dataBus); break;
+            case TIA_HMM0:      m0ec.setHM(dataBus); break;
+            case TIA_HMM1:      m1ec.setHM(dataBus); break;
+            case TIA_HMBL:      blec.setHM(dataBus); break;
 
             default:
 

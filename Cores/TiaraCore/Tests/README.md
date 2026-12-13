@@ -38,16 +38,24 @@ that the CPU repeats while RDY is low are ignored.
 
 ## Known differences
 
-- **RSYNC** is not emulated by Tiara yet. Most games write to this register once
-  when they clear the memory. Use `--ignore-rsync` to turn it off in Jigo2600,
-  which brings the other differences to light.
-- **Open bus bits:** The TIA drives only some of the data lines. The others keep
-  the value of the previous access. Tiara only remembers written values.
-- **GRP0, GRP1, NUSIZ0 and NUSIZ1** are written too early by Tiara.
-- **Missiles:** The first pixel after releasing a missile from its player
-  (RESMP) differs in some games (e.g., Combat with `--play`).
-- **INPT4 and INPT5:** A pressed button is not seen by Jigo2600 in latched mode.
-  Tiara is right.
+The games in the archive run identically on both emulators, except for the ones
+that use the unstable opcode `LXA #imm` ($AB). Its result varies from chip to
+chip (Peddle and Jigo2600 use different constants).
+
+To get there, some mistakes were corrected in Jigo2600:
+
+- **INPT4 and INPT5:** A pressed button was not seen in latched mode.
+- **INSTAT:** The wrong edges on PA7 were detected.
+- **Unused read addresses ($xE, $xF):** The TIA leaves the lower six data lines
+  alone. The original code returned 0 and marked this as a todo.
+- **Missiles:** Jigo2600 has two models of the movable objects. The comparison
+  uses the explicit one, which follows the circuit. The fast missile draws other
+  pixels after it was released from its player (RESMP), e.g. in Combat.
+
+Both emulators may share mistakes that this test can't find. In particular, this
+has not been verified on a real console:
+
+- The interval timer stops at $80 after it has expired.
 
 ## Third-party code
 

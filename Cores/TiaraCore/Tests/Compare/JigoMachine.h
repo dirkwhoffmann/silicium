@@ -44,9 +44,6 @@ public:
     // Inserts a cartridge and performs a reset (fails for unknown types)
     bool insert(const std::vector<uint8_t> &rom);
 
-    // Turns RSYNC off, because Tiara does not support it yet
-    void ignoreRSYNC();
-
     // Emulates a single CPU cycle
     void execute();
 

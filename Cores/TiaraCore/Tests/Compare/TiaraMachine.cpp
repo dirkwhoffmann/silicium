@@ -69,20 +69,21 @@ TiaraMachine::execute()
     auto &atari = impl->atari;
     auto &texture = atari.tia.getWorkingBuffer();
 
-    x = int(atari.tia.getX()) % int(Texture::width);
-    y = int(atari.tia.getY()) + (atari.tia.getX() == Texture::width);
+    auto oldX = int(atari.tia.getX());
+    auto oldY = int(atari.tia.getY());
+
+    x = oldX % int(Texture::width);
+    y = oldY + (oldX == Texture::width);
     pc = atari.cpu.reg.pc0;
 
     /* This is what Atari::executeCycle() does, interrupted after the CPU to
-     * look at the bus. Reading INSTAT has a side effect, so the value has to be
-     * taken before.
+     * look at the bus.
      */
     constexpr u16 none = 0xFFFF;
     atari.addrBus = none;
 
     ++atari.cpu.clock;
     atari.pia.execute();
-    auto instat = atari.pia.spyReg(0x05);
     atari.cpu.phi2<CPUModel::MOS_6507>();
 
     stalled = atari.addrBus == none;
@@ -91,18 +92,22 @@ TiaraMachine::execute()
 
         addr = atari.addrBus;
         write = !atari.rw;
-        bool isINSTAT = Memory::decode(addr) == MemType::PIA && (addr & 0x05) == 0x05;
-        data = write ? atari.dataBus : isINSTAT ? instat : atari.mem.spy(addr);
+        data = atari.dataBus;
     }
 
     atari.tia.execute();
 
+    // Look up the pixels. RSYNC can start a new line at any position.
+    auto newX = int(atari.tia.getX());
+    auto newLine = newX != oldX + 3;
+
     for (int i = 0; i < 3; i++) {
 
-        auto row = y + (x + i) / Texture::width;
-        auto col = (x + i) % Texture::width;
+        auto isNew = newLine && i >= 3 - newX;
+        auto row = isNew ? (oldY + 1) % int(Texture::height) : oldY;
+        auto col = isNew ? i - (3 - newX) : oldX + i;
 
-        pixels[i] = impl->colors[texture.pixels.ptr[(row % Texture::height) * Texture::width + col]];
+        pixels[i] = col < Texture::width ? impl->colors[texture.pixels.ptr[row * Texture::width + col]] : 0;
     }
 }
 

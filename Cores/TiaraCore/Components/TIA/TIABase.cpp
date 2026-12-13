@@ -52,26 +52,21 @@ TIA::_initialize()
             for (isize score = 0; score < 2; score++) {
                 for (isize side = 0; side < 2; side++) {
 
-                    TIAColor pfcolor =
-                    score ? (side ? TIA_COLOR_P1 : TIA_COLOR_P0) : TIA_COLOR_PF;
+                    /* In score mode, the playfield is drawn in the color of a
+                     * player and gets the priority of this player. The ball is
+                     * not affected. PFP overrides the score mode.
+                     *
+                     * Adapted from Jigo2600 (see Tests/ThirdParty/Jigo2600/COPYING)
+                     */
+                    bool front = pfp && (pf || bl);
+                    bool col0 = !front && (p0 || m0 || (score && !side && pf));
+                    bool col1 = !front && (p1 || m1 || (score && side && pf));
 
-                    if (pfp) {
-
-                        colorTable[pfp][score][side][obj] =
-                        pf || bl ? pfcolor :        // Highest Priority PF, BL
-                        p0 || m0 ? TIA_COLOR_P0 :   // Second Highest P0, M0
-                        p1 || m1 ? TIA_COLOR_P1 :   // Third Highest P1, M1
-                        TIA_COLOR_BK;               // Lowest Priority BK
-
-                    } else {
-
-                        colorTable[pfp][score][side][obj] =
-                        p0 || m0 ? TIA_COLOR_P0 :   // Highest Priority P0, M0
-                        p1 || m1 ? TIA_COLOR_P1 :   // Second Highest P1, M1
-                        pf || bl ? pfcolor  :       // Third Highest PF, BL
-                        TIA_COLOR_BK;               // Lowest Priority BK
-
-                    }
+                    colorTable[pfp][score][side][obj] =
+                    col0 ? TIA_COLOR_P0 :
+                    col1 ? TIA_COLOR_P1 :
+                    pf || bl ? TIA_COLOR_PF :
+                    TIA_COLOR_BK;
                 }
             }
         }

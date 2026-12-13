@@ -141,13 +141,16 @@ CartPort::detachCartridge()
 u8
 CartPort::peek(u16 addr)
 {
-    return cartridge ? cartridge->peek(addr) : atari.dataBus;
+    /* The value is undefined if no cartridge is present. 0 lets the CPU run in
+     * circles (BRK), whereas a random value could jam it.
+     */
+    return cartridge ? cartridge->peek(addr) : 0;
 }
 
 u8
 CartPort::spy(u16 addr) const
 {
-    return cartridge ? cartridge->spy(addr) : atari.dataBus;
+    return cartridge ? cartridge->spy(addr) : 0;
 }
 
 }

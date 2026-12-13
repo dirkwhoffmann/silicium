@@ -22,8 +22,8 @@
 
 /* Self-test of the core
  *
- * The test brings its own cartridge. It checks the interaction of all parts,
- * not the accuracy of the chips (this is the job of TiaraCompare).
+ * The test brings its own cartridge. It checks the interaction of all parts and
+ * some details of the chips. The main test for accuracy is TiaraCompare.
  */
 
 using namespace tiara;
@@ -265,6 +265,72 @@ testPicture()
 }
 
 void
+testChips()
+{
+    Bench b;
+    auto &a = b.atari;
+    auto &tia = a.tia;
+    auto &mem = a.mem;
+
+    auto poke = [&](TIARegister reg, u8 value) { mem.poke(u16(reg), value); tia.execute(); };
+    auto lines = [&](isize count) { for (isize i = 0; i < count * 76; i++) tia.execute(); };
+
+    b.run(2);
+
+    // The TIA only drives the upper two bits. The others keep their value.
+    mem.poke(0x90, 0x55);
+    EXPECT(mem.peek(0x90) == 0x55);
+    EXPECT((mem.peek(0x08) & 0x3F) == 0x15);
+    mem.poke(0x90, 0xFF);
+    EXPECT(mem.peek(0x0E) == 0x3F);
+
+    // Reading INSTAT does not clear the timer flag, but reading INTIM does
+    mem.poke(0x294, 0x01);
+    for (isize i = 0; i < 4; i++) a.pia.execute();
+    EXPECT(mem.peek(0x285) & 0x80);
+    EXPECT(mem.peek(0x285) & 0x80);
+    mem.peek(0x284);
+    EXPECT(!(mem.peek(0x285) & 0x80));
+
+    // Graphics data reaches the player with a delay
+    poke(TIA_GRP0, 0x12);
+    mem.poke(TIA_GRP0, 0x34);
+    EXPECT(tia.spy(TIA_GRP0) == 0x12);
+    tia.execute();
+    EXPECT(tia.spy(TIA_GRP0) == 0x34);
+
+    // RSYNC starts a new line
+    while (tia.getX() < 100 || tia.getX() > 110) tia.execute();
+    auto y = tia.getY();
+    poke(TIA_RSYNC, 0);
+    tia.execute();
+    EXPECT(tia.getX() < 10);
+    EXPECT(tia.getY() == y + 1);
+
+    // In score mode, both halves of the playfield use the colors of the players
+    auto color = [&](isize x) {
+
+        lines(2);
+        return tia.getWorkingBuffer().pixels.ptr[(tia.getY() - 1) * Texture::width + x];
+    };
+
+    for (auto reg : { TIA_VBLANK, TIA_GRP0, TIA_GRP1, TIA_VDELP0, TIA_VDELP1 }) poke(reg, 0);
+    for (auto reg : { TIA_PF0, TIA_PF1, TIA_PF2 }) poke(reg, 0xFF);
+    poke(TIA_COLUP0, 0x24);
+    poke(TIA_COLUP1, 0x46);
+    poke(TIA_COLUPF, 0x68);
+
+    poke(TIA_CTRLPF, 0x02);
+    EXPECT(color(100) == a.monitor.getColor(0x24 >> 1));
+    EXPECT(color(200) == a.monitor.getColor(0x46 >> 1));
+
+    // The priority bit overrides the score mode
+    poke(TIA_CTRLPF, 0x06);
+    EXPECT(color(100) == a.monitor.getColor(0x68 >> 1));
+    EXPECT(color(200) == a.monitor.getColor(0x68 >> 1));
+}
+
+void
 testSnapshots()
 {
     Machine m;
@@ -418,6 +484,7 @@ main()
     test("Without a cartridge", testWithoutCartridge);
     test("Run and pause", testRunPause);
     test("Picture", testPicture);
+    test("Chips", testChips);
     test("Snapshots", testSnapshots);
     test("Determinism", testDeterminism);
     test("Input", testInput);

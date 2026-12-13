@@ -42,8 +42,9 @@ PIA::peekReg(u16 addr)
         case 0x05: case 0x0D: case 0x15: case 0x1D:
         case 0x07: case 0x0F: case 0x17: case 0x1F:
 
+            // Only clears the PA7 flag. The timer flag is cleared by the timer.
             result = instat;
-            CLR_BIT(instat, 7);
+            CLR_BIT(instat, 6);
             break;
 
         default:

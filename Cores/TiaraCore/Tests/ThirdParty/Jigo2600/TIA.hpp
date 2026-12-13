@@ -141,9 +141,6 @@ public:
   // Tiara: Output of the most recent call to cycle() (0 = blank)
   std::uint32_t output[3]{};
 
-  // Tiara: Option to ignore write accesses to RSYNC
-  bool ignoreRSYNC{};
-
   // Access the audio.
   TIASound const& getSound(int channel) { return sound[channel]; }
 

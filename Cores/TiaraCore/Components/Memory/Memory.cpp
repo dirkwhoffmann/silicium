@@ -31,16 +31,21 @@ Memory::peek(u16 addr)
     atari.addrBus = addr;
     atari.rw = true;
 
+    u8 result;
+
     switch (decode(addr)) {
 
-        case MemType::TIA:  return tia.peek(addr);
-        case MemType::PIA:  return pia.peekReg(addr);
-        case MemType::RAM:  return pia.peekRam(addr);
-        case MemType::CART: return cartPort.peek(addr);
+        case MemType::TIA:  result = tia.peek(addr); break;
+        case MemType::PIA:  result = pia.peekReg(addr); break;
+        case MemType::RAM:  result = pia.peekRam(addr); break;
+        case MemType::CART: result = cartPort.peek(addr); break;
 
         default:
             fatalError;
     }
+
+    // The bus keeps this value until the next access (see TIA::spy)
+    return atari.dataBus = result;
 }
 
 u8

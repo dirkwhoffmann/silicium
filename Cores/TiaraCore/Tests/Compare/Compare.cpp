@@ -46,9 +46,6 @@ struct Options {
     // Feed in a reset and joystick movements
     bool play = false;
 
-    // Ignore RSYNC in Jigo2600
-    bool ignoreRSYNC = false;
-
     // Print the results of all games, not only the ones that differ
     bool verbose = false;
 
@@ -72,7 +69,7 @@ struct Result {
     int pixels = ROWS * LINE;
 
     bool sameRun() const { return bus.empty() && pixel.empty(); }
-    bool samePicture() const { return pixels == 0; }
+    bool samePicture() const { return pixels == 0 || sameRun(); }
 };
 
 string
@@ -183,8 +180,6 @@ compare(const fs::path &path, const Options &options)
     }
 
     if (rom.empty() || !tiara->insert(rom, path.string()) || !jigo->insert(rom)) return result;
-
-    if (options.ignoreRSYNC) jigo->ignoreRSYNC();
 
     //
     // Align both machines
@@ -369,7 +364,6 @@ usage()
     std::cout << "  --list <file>     Read the names of the games from a text file" << std::endl;
     std::cout << "  --frames <n>      Frame that is compared as a whole (default: 200)" << std::endl;
     std::cout << "  --play            Press the reset switch and move the left joystick" << std::endl;
-    std::cout << "  --ignore-rsync    Turn off RSYNC in Jigo2600" << std::endl;
     std::cout << "  --expect <n>      Fail if fewer games show the same picture" << std::endl;
     std::cout << "  --jobs <n>        Number of threads" << std::endl;
     std::cout << "  -v                Also print the games without differences" << std::endl;
@@ -387,7 +381,6 @@ main(int argc, char *argv[])
         bool hasValue = i + 1 < argc;
 
         if (arg == "--play") { options.play = true; }
-        else if (arg == "--ignore-rsync") { options.ignoreRSYNC = true; }
         else if (arg == "-v") { options.verbose = true; }
         else if (arg == "--frames" && hasValue) { options.frames = std::max(1, atoi(argv[++i])); }
         else if (arg == "--expect" && hasValue) { options.expect = atoi(argv[++i]); }

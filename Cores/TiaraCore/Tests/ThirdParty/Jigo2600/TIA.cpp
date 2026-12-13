@@ -485,7 +485,7 @@ void TIA::cycle(bool CS, bool Rw, uint16_t address, uint8_t& data) {
       case CXPPMM: set2(collisions >> 15); break;
       case NA1:
       case NA2:
-        data = 0; /* todo: should be set2(0), but other emu get this wrong? */
+        set2(0); // Tiara: Implemented the todo (the original code returned 0)
         break;
       default: break;
       }
@@ -493,7 +493,6 @@ void TIA::cycle(bool CS, bool Rw, uint16_t address, uint8_t& data) {
       // The CPU writes to the TIA.
       strobe = reg;
       D = data;
-      if (ignoreRSYNC && strobe == RSYNC) strobe = VOID; // Tiara
       switch (strobe) {
       case VSYNC: {
         if (D & 0x02) {
