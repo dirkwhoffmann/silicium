@@ -9,9 +9,60 @@
 
 #include "Si2600ConfigController.h"
 #include "AtariController.h"
+#include "AppController.h"
+#include "Carts/CartDetector.h"
+#include "Carts/CartManager.h"
 #include "tiaraconfig.h"
+#include <QRegularExpression>
+#include <filesystem>
 
 using namespace tiara;
+using retro::vault::CartManager;
+
+namespace {
+
+namespace fs = std::filesystem;
+
+fs::path
+toPath(const QUrl &url)
+{
+    return fs::path(url.toLocalFile().toStdWString());
+}
+
+// The name of a cartridge, split up for display
+struct CartName { QString title, vendor, number; };
+
+/* Splits the name of a database entry. A typical one reads like this:
+ *
+ *     Dig Dug (1983) (Atari - GCC, Douglas B. Macrae) (CX2677, CX2677P) (PAL)
+ *
+ * The company and the part numbers are moved out of the title, which keeps the
+ * short name of the vendor. All other remarks stay, because they tell the
+ * variants of a game apart. Names of a different form are used as they are.
+ */
+CartName
+splitName(const QString &name, const QString &vendor)
+{
+    static const QRegularExpression pattern(
+        R"(^(.*? \((?:\d\d-\d\d-)?(?:\d\d){1,2}\)) \(([^()]+)\)(?: \(((?=[^()]*\d)[A-Z0-9][A-Z0-9 .,-]*)\))?(.*)$)");
+
+    auto match = pattern.match(name);
+    if (vendor.isEmpty() || !match.hasMatch() || !match.captured(2).startsWith(vendor, Qt::CaseInsensitive)) return { name, "", "" };
+
+    return {
+        match.captured(1) + " (" + vendor + ")" + match.captured(4), match.captured(2), match.captured(3)
+    };
+}
+
+// Splits the name of the attached cartridge
+CartName
+splitName(const CartPortInfo &info)
+{
+    if (auto traits = CartManager::resolve(info.sha1)) return splitName(traits->name, traits->vendor);
+    return { QString::fromStdString(info.title), "", "" };
+}
+
+}
 
 Si2600ConfigController::Si2600ConfigController(AtariController *parent)
     : Controller(parent), parent(parent)
@@ -29,6 +80,121 @@ int
 Si2600ConfigController::maxRunBehind() const
 {
     return RUN_BEHIND_FRAMES;
+}
+
+bool
+Si2600ConfigController::hasCartridge() const
+{
+    return parent->media()->cartridgeAttached();
+}
+
+QString
+Si2600ConfigController::cartTitle() const
+{
+    return splitName(parent->media()->info()).title;
+}
+
+QString
+Si2600ConfigController::cartVendor() const
+{
+    auto &info = parent->media()->info();
+
+    if (!hasCartridge()) return "";
+    return CartManager::resolve(info.sha1) ? splitName(info).vendor : tr("Unknown cartridge");
+}
+
+QString
+Si2600ConfigController::cartNumber() const
+{
+    return splitName(parent->media()->info()).number;
+}
+
+QString
+Si2600ConfigController::cartType() const
+{
+    if (!hasCartridge()) return "";
+
+    auto type = parent->media()->info().type;
+    return QString("%1 (%2)").arg(CartTypeEnum::key(type), CartTypeEnum::help(type));
+}
+
+QStringList
+Si2600ConfigController::availableCartridges() const
+{
+    QStringList result;
+
+    for (auto &info : CartManager::shared().getCarts()) {
+        result << splitName(QString::fromStdString(info.name), QString::fromStdString(info.vendor)).title;
+    }
+    return result;
+}
+
+bool
+Si2600ConfigController::isCartridge(const QUrl &url) const
+{
+    // No cartridge is larger than that (see CartManager::scanFolders)
+    constexpr auto maxCartSize = 1024 * 1024;
+
+    if (!url.isLocalFile()) return false;
+
+    const auto path = toPath(url);
+
+    std::error_code ec;
+    if (!fs::is_regular_file(path, ec) || fs::file_size(path, ec) > maxCartSize || ec) return false;
+
+    const auto suffix = path.extension().string();
+    if (suffix == ".a26" || suffix == ".bin") return true;
+    if (retro::vault::CartDetector::typeOf(path) != CartType::UNKNOWN) return true;
+
+    const auto info = CartManager::identify(path);
+    return info && info->listed;
+}
+
+void
+Si2600ConfigController::loadCartridge(const QUrl &url)
+{
+    if (parent->media()->attachCartridge(url)) copyToLibrary(url);
+}
+
+void
+Si2600ConfigController::installCartridge(int index)
+{
+    const auto carts = CartManager::shared().getCarts();
+    if (index < 0 || index >= int(carts.size())) return;
+
+    parent->media()->attachFromLibrary(carts[usize(index)].path);
+}
+
+void
+Si2600ConfigController::deleteCartridge()
+{
+    parent->media()->detachCartridge();
+}
+
+void
+Si2600ConfigController::copyToLibrary(const QUrl &url)
+{
+    const auto path = toPath(url);
+    const auto info = CartManager::identify(path);
+    if (!info || !info->listed) return;
+
+    // Cartridges are named by SHA-1
+    const auto dir = fs::path(AppController::romLibraryDir(Platform::ATARI2600).toStdWString());
+    const auto dest = dir / (info->sha1 + ".a26");
+
+    // Already there
+    std::error_code ec;
+    if (fs::exists(dest, ec)) return;
+
+    if (!fs::copy_file(path, dest, ec)) {
+
+        emit showError(tr("Failed to add the cartridge to the library."), QString::fromStdString(ec.message()));
+        return;
+    }
+
+    // Make it show up in the list
+    CartManager::shared().scanFolders();
+    emit romConfigChanged();
 }
 
 i64

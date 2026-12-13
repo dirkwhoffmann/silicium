@@ -124,8 +124,9 @@ AppController::romLibraryDir(Platform platform)
 
     switch (platform) {
 
-        case Platform::AMIGA:   return parent.filePath("SiAmiga/roms/amiga");
-        default:                return parent.filePath("SiC64/roms/c64");
+        case Platform::AMIGA:       return parent.filePath("SiAmiga/roms/amiga");
+        case Platform::ATARI2600:   return parent.filePath("Si2600/roms/atari2600");
+        default:                    return parent.filePath("SiC64/roms/c64");
     }
 }
 

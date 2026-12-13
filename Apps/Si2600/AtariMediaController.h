@@ -13,6 +13,7 @@
 #include "Tiara.h"
 #include <QStringList>
 #include <QUrl>
+#include <filesystem>
 
 class AtariController;
 
@@ -59,6 +60,10 @@ class AtariMediaController : public Controller {
     QString title() const { return QString::fromStdString(m_info.title); }
     QString typeName() const;
     QStringList recentCartridges() const { return m_recentCartridges; }
+    const tiara::CartPortInfo &info() const { return m_info; }
+
+    // Same as attachCartridge, but without remembering the cartridge
+    bool attachFromLibrary(const std::filesystem::path &path);
 
     // Reads the state of the cartridge port
     void refresh();

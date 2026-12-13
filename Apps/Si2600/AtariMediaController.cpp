@@ -26,11 +26,11 @@ AtariMediaController::AtariMediaController(AtariController *parent)
 }
 
 bool
-AtariMediaController::attachCartridge(const QUrl &url)
+AtariMediaController::attachFromLibrary(const std::filesystem::path &path)
 {
     try {
 
-        AtariController::core().attachCartridge(toPath(url));
+        AtariController::core().attachCartridge(path);
 
     } catch (const std::exception &) {
 
@@ -38,15 +38,23 @@ AtariMediaController::attachCartridge(const QUrl &url)
         return false;
     }
 
+    // Switch on the console
+    if (!AtariController::core().isPoweredOn()) parent->run();
+
+    refresh();
+    return true;
+}
+
+bool
+AtariMediaController::attachCartridge(const QUrl &url)
+{
+    if (!attachFromLibrary(toPath(url))) return false;
+
     m_recentCartridges.removeAll(url.toString());
     m_recentCartridges.prepend(url.toString());
     while (m_recentCartridges.size() > maxRecentCartridges) m_recentCartridges.removeLast();
     emit recentCartridgesChanged();
 
-    // Switch on the console
-    if (!AtariController::core().isPoweredOn()) parent->run();
-
-    refresh();
     return true;
 }
 

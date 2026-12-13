@@ -13,10 +13,12 @@
 #include "Preferences.h"
 #include "SleepGuard.h"
 #include "RVMFile.h"
+#include "Carts/CartManager.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCursor>
 #include <QDesktopServices>
+#include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMetaObject>
@@ -54,6 +56,9 @@ AtariController::AtariController()
     m_tiaController       = std::make_unique<Si2600TIAController>(this);
     m_mediaController     = std::make_unique<AtariMediaController>(this);
 
+    connect(m_mediaController.get(), &AtariMediaController::cartridgeChanged,
+            m_configController.get(), &Si2600ConfigController::romConfigChanged);
+
     // Let the window know what the subcontrollers report
     for (auto *child : findChildren<Controller *>(Qt::FindDirectChildrenOnly)) adopt(child);
 }
@@ -77,6 +82,14 @@ AtariController::initialize()
 {
     // Registers the listener, too
     core().launch(this, ::process);
+
+    // Find the cartridges in the library
+    auto romDir = AppController::romLibraryDir(Platform::ATARI2600);
+    QDir().mkpath(romDir);
+
+    auto &cartManager = retro::vault::CartManager::shared();
+    cartManager.addFolder(std::filesystem::path(romDir.toStdWString()));
+    cartManager.scanFolders();
 }
 
 bool

@@ -11,6 +11,8 @@
 
 #include "Controller.h"
 #include "Tiara.h"
+#include <QStringList>
+#include <QUrl>
 
 class AtariController;
 
@@ -26,6 +28,43 @@ class Si2600ConfigController : public Controller {
   public:
 
     explicit Si2600ConfigController(AtariController *parent = nullptr);
+
+
+    //
+    // Roms
+    //
+
+  public:
+
+    // The attached cartridge. The details come from the cartridge database
+    Q_PROPERTY(bool hasCartridge READ hasCartridge NOTIFY romConfigChanged)
+    Q_PROPERTY(QString cartTitle READ cartTitle NOTIFY romConfigChanged)
+    Q_PROPERTY(QString cartVendor READ cartVendor NOTIFY romConfigChanged)
+    Q_PROPERTY(QString cartNumber READ cartNumber NOTIFY romConfigChanged)
+    Q_PROPERTY(QString cartType READ cartType NOTIFY romConfigChanged)
+
+    // Titles of the cartridges in the user's library. Attach one by passing its
+    // index to installCartridge()
+    Q_PROPERTY(QStringList availableCartridges READ availableCartridges NOTIFY romConfigChanged)
+
+    bool hasCartridge() const;
+    QString cartTitle() const;
+    QString cartVendor() const;
+    QString cartNumber() const;
+    QString cartType() const;
+    QStringList availableCartridges() const;
+
+    // Checks if a file looks like a cartridge
+    Q_INVOKABLE bool isCartridge(const QUrl &url) const;
+
+    // Attaches a cartridge. If it is known, it is added to the library
+    Q_INVOKABLE void loadCartridge(const QUrl &url);
+    Q_INVOKABLE void installCartridge(int index);
+    Q_INVOKABLE void deleteCartridge();
+
+  private:
+
+    void copyToLibrary(const QUrl &url);
 
 
     //
@@ -197,4 +236,5 @@ class Si2600ConfigController : public Controller {
   signals:
 
     void configChanged();
+    void romConfigChanged();
 };

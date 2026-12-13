@@ -20,6 +20,7 @@ SiWindow {
     // Page indices. Must match the order of the sidebar model and the
     // StackLayout children below.
     enum Page {
+        Roms,
         Hardware,
         Controllers,
         Performance,
@@ -97,6 +98,7 @@ SiWindow {
 
                 model: [
 
+                    {name: "Roms", symbol: "memory_alt"},
                     {name: "Hardware", symbol: "developer_board"},
                     {name: "Controllers", symbol: "joystick"},
                     {name: "Performance", symbol: "sprint"},
@@ -155,6 +157,9 @@ SiWindow {
             Layout.fillWidth: true
             Layout.fillHeight: true
             currentIndex: root.currentIndex
+
+            Si2600RomConfig {
+            }
 
             Si2600HardwareConfig {
             }

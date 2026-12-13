@@ -1,11 +1,19 @@
 import QtQuick
 import QtQuick.Controls
+import QtQuick.Effects
 
 Item {
     id: root
 
     // Image shown inside the drop zone
-    property alias source: image.source
+    property url source: ""
+
+    // Shown instead while something is dragged over the view (optional)
+    property url dragSource: ""
+
+    // Radius of the image corners. Cuts off the corners of images without an
+    // alpha channel
+    property real imageRadius: 0
 
     // Emitted when something is dropped
     signal urlsDropped(var urls)
@@ -41,6 +49,33 @@ Item {
             width: parent.width * 0.9
             height: parent.height * 0.9
             fillMode: Image.PreserveAspectFit
+            mipmap: root.imageRadius > 0
+            source: root.enabled && dropArea.containsDrag && root.dragSource.toString() !== "" ? root.dragSource : root.source
+
+            layer.enabled: root.imageRadius > 0
+            layer.smooth: true
+            layer.effect: MultiEffect {
+
+                maskEnabled: true
+                maskSource: imageMask
+                maskThresholdMin: 0.5
+                maskSpreadAtMin: 1.0
+            }
+        }
+
+        Item {
+
+            id: imageMask
+            anchors.fill: image
+            visible: false
+            layer.enabled: root.imageRadius > 0
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: image.paintedWidth
+                height: image.paintedHeight
+                radius: root.imageRadius
+            }
         }
     }
 

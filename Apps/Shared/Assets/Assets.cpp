@@ -65,6 +65,9 @@ Assets::getIconUrl(Icon icon)
         case Icon::C64Icon:             return QUrl("qrc:/images/c64-icon.png");
         case Icon::C64Logo:             return QUrl("qrc:/images/c64-logo.png");
         case Icon::C64Monitor:          return QUrl("qrc:/images/c64-monitor.png");
+        case Icon::Cart2600:            return QUrl("qrc:/images/cart-2600.jpg");
+        case Icon::CartDrop:            return QUrl("qrc:/images/cart-drop.jpg");
+        case Icon::CartEmpty:           return QUrl("qrc:/images/cart-empty.jpg");
         case Icon::CommodoreLogo:       return QUrl("qrc:/images/commodore-logo.png");
         case Icon::Help:                return QUrl("qrc:/images/help.png");
         case Icon::LedGray:             return QUrl("qrc:/images/led-gray.png");
