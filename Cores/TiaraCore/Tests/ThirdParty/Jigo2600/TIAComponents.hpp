@@ -421,7 +421,10 @@ public:
 
   uint8_t getNUSIZ() const { return NUSIZ; }
 
-  bool getRESMP() const { return ENA && (SC == 1) && (START.get() == 1); }
+  // Tiara: SC is a bit mask (1 << 7 for the first pixel). RESMP triggers on the
+  // second pixel, which is SC == 1 in TIAPlayerExplicit (the original code also
+  // used SC == 1 here).
+  bool getRESMP() const { return ENA && (SC == (1 << 6)) && (START.get() == 1); }
 
   void shiftGRP() {
     GRP[1] = GRP[0];
@@ -956,8 +959,7 @@ protected:
   bool INPT0123Dumped{};
 };
 
-// Tiara: Use the explicit models. The fast missile differs after using RESMP.
-#if 0
+#if TIA_FAST
 using TIABall = TIABallFast;
 using TIAMissile = TIAMissileFast;
 using TIAPlayer = TIAPlayerFast;

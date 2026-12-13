@@ -48,9 +48,8 @@ To get there, some mistakes were corrected in Jigo2600:
 - **INSTAT:** The wrong edges on PA7 were detected.
 - **Unused read addresses ($xE, $xF):** The TIA leaves the lower six data lines
   alone. The original code returned 0 and marked this as a todo.
-- **Missiles:** Jigo2600 has two models of the movable objects. The comparison
-  uses the explicit one, which follows the circuit. The fast missile draws other
-  pixels after it was released from its player (RESMP), e.g. in Combat.
+- **Missiles:** A missile was not locked to its player (RESMP), because the wrong
+  pixel of the player was checked. This is visible in Combat.
 
 Both emulators may share mistakes that this test can't find. In particular, this
 has not been verified on a real console:
