@@ -232,17 +232,33 @@ ComboBox {
 
         id: item
 
+        // A model entry of the shape {separator: true} is drawn as a divider
+        // line that can't be selected (same as in SuComboInput)
+        readonly property bool isSeparator: typeof modelData === "object" && modelData !== null && modelData.separator === true
+
         width: root.width - 8
-        height: 28
-        highlighted: root.highlightedIndex === index
+        height: isSeparator ? 9 : 28
+        hoverEnabled: !isSeparator
+        highlighted: !isSeparator && root.highlightedIndex === index
 
         // Colour of this row's text and symbol
         readonly property color foreground: highlighted ? "white" : enabled ? root.primary : root.disabled
 
-        enabled: root.isItemEnabled(root.itemText(modelData), index)
+        enabled: !isSeparator && root.isItemEnabled(root.itemText(modelData), index)
+
+        Rectangle {
+
+            visible: item.isSeparator
+            x: item.leftPadding
+            width: item.availableWidth
+            anchors.verticalCenter: parent.verticalCenter
+            height: 1
+            color: item.foreground
+        }
 
         contentItem: RowLayout {
 
+            visible: !item.isSeparator
             spacing: Style.smallSpacing
 
             SuSymbol {

@@ -147,7 +147,6 @@ SiAmInspectorWindow {
             Layout.fillWidth: true
             model: sel.presets
             textRole: "name"
-            isItemEnabled: (itemText, index) => !sel.presets[index].separator
 
             onActivated: (index) => root.logicAnalyzer.selectPreset(sel.channel, index)
 
