@@ -280,8 +280,7 @@ testSnapshots()
     auto frame = m.frame();
     auto checksum = m.checksum();
 
-    // RLE3 is left out, because the encoder in utlib does not work
-    for (auto compressor : { Compressor::NONE, Compressor::GZIP, Compressor::RLE2, Compressor::LZ4 }) {
+    for (auto compressor : { Compressor::NONE, Compressor::GZIP, Compressor::RLE2, Compressor::RLE3, Compressor::LZ4 }) {
 
         // Save the snapshot to disk
         auto file = folder / "test.TIASNAP";
