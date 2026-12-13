@@ -26,7 +26,7 @@ class PlainCartridge final : public Cartridge {
 
     static_assert(size > 0 && size <= 0x1000 && (size & (size - 1)) == 0);
 
-    isize romSize() const override { return size; }
+    isize romSize(isize imageSize) const override { return size; }
 
 public:
 

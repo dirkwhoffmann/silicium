@@ -20,6 +20,7 @@
 #include <fstream>
 #include <iostream>
 #include <iterator>
+#include <map>
 #include <mutex>
 #include <optional>
 #include <set>
@@ -54,11 +55,23 @@ struct Options {
 
     // Minimum number of games that must show the same picture
     int expect = -1;
+
+    // Folder for saving pictures
+    fs::path pictures;
 };
 
 struct Result {
 
-    enum { UNSUPPORTED, BLANK, COMPARED } status = UNSUPPORTED;
+    /* ALONE means that Jigo2600 does not support the cartridge type. In this
+     * case, the game has only been tried out on Tiara.
+     */
+    enum { UNSUPPORTED, BLANK, COMPARED, ALONE } status = UNSUPPORTED;
+
+    // Type of the cartridge
+    string type;
+
+    // Indicates that the CPU has stopped
+    bool jammed = false;
 
     // Descriptions of the first differences (empty if there are none)
     string bus;
@@ -141,19 +154,44 @@ struct Screen {
     }
 };
 
-// Computes the input for a frame (returns true if something happens)
-bool
-inputForFrame(long frame, bool &reset, bool (&joystick)[5])
+// Saves a frame as an image in PPM format. Pixels are twice as wide as high
+void
+save(const Screen &screen, const TiaraMachine &tiara, const fs::path &path)
 {
-    if (frame % 8) return false;
+    constexpr int first = 20, last = 270;
+
+    std::ofstream stream(path, std::ios::binary);
+    stream << "P6 " << 2 * (LINE - HBLANK) << " " << last - first << " 255\n";
+
+    for (int r = first; r < last; r++) {
+        for (int c = 2 * HBLANK; c < 2 * LINE; c++) {
+
+            auto rgb = tiara.getRGB(screen.pixels[r * LINE + c / 2]);
+            for (int i = 0; i < 24; i += 8) stream.put(char(rgb >> i));
+        }
+    }
+}
+
+/* Computes the input for a cycle. Returns false if nothing changes. The input
+ * must not depend on the number of frames, because some games stop drawing
+ * until the reset switch is released.
+ */
+bool
+inputForCycle(long cycle, bool &reset, bool (&joystick)[5])
+{
+    // Change the input about every eight frames
+    constexpr long interval = 160000;
+
+    if (cycle % interval) return false;
+    auto step = cycle / interval;
 
     // Press the reset switch twice, then move around
-    reset = frame == 32 || frame == 64;
+    reset = step == 4 || step == 8;
 
-    uint32_t random = uint32_t(frame / 8) * 2654435761u;
+    uint32_t random = uint32_t(step) * 2654435761u;
     for (auto &it : joystick) it = false;
 
-    if (frame >= 80) {
+    if (step >= 10) {
 
         joystick[(random >> 8) & 3] = true;
         joystick[4] = (random >> 12) & 1;
@@ -161,10 +199,46 @@ inputForFrame(long frame, bool &reset, bool (&joystick)[5])
     return true;
 }
 
+// Tries out a game on Tiara
+void
+runAlone(TiaraMachine &tiara, Result &result, const Options &options, const fs::path &picture)
+{
+    Screen screen;
+
+    const long cycles = long(options.frames + 2) * 30000;
+    long frame = 0;
+
+    result.status = Result::BLANK;
+
+    for (long cycle = 0; cycle < cycles; cycle++) {
+
+        bool reset, joystick[5];
+        if (options.play && inputForCycle(cycle, reset, joystick)) tiara.setInput(reset, joystick);
+
+        tiara.execute();
+        screen.draw(tiara.x, tiara.pixels);
+
+        if (tiara.isJammed()) { result.jammed = true; return; }
+        if (tiara.stalled || !tiara.write || !screen.startsFrame(tiara.addr, tiara.data)) continue;
+
+        if (++frame == options.frames) {
+
+            if (!screen.blank()) result.status = Result::ALONE;
+            if (!picture.empty()) save(screen, tiara, picture);
+            return;
+        }
+        screen.clear();
+    }
+}
+
 Result
 compare(const fs::path &path, const Options &options)
 {
     Result result;
+
+    // Location of the saved picture
+    fs::path picture;
+    if (!options.pictures.empty()) picture = options.pictures / (path.stem().string() + ".ppm");
 
     std::ifstream stream(path, std::ios::binary);
     std::vector<uint8_t> rom((std::istreambuf_iterator<char>(stream)), {});
@@ -179,7 +253,11 @@ compare(const fs::path &path, const Options &options)
         tiara = std::make_unique<TiaraMachine>();
     }
 
-    if (rom.empty() || !tiara->insert(rom, path.string()) || !jigo->insert(rom)) return result;
+    auto supported = !rom.empty() && tiara->insert(rom, path.string());
+    result.type = tiara->type;
+    if (!supported) return result;
+
+    if (!jigo->insert(rom, tiara->type, tiara->bank)) { runAlone(*tiara, result, options, picture); return result; }
 
     //
     // Align both machines
@@ -235,6 +313,13 @@ compare(const fs::path &path, const Options &options)
     const long cycles = long(options.frames + tolerance + 2) * 30000;
 
     for (long cycle = 0; cycle < cycles && (!haveJ || frameT <= options.frames + tolerance); cycle++) {
+
+        bool reset, joystick[5];
+        if (options.play && inputForCycle(cycle, reset, joystick)) {
+
+            jigo->setInput(reset, joystick);
+            tiara->setInput(reset, joystick);
+        }
 
         tiara->execute();
         jigo->execute();
@@ -301,21 +386,13 @@ compare(const fs::path &path, const Options &options)
         if (!tiara->stalled && tiara->write && screenT.startsFrame(tiara->addr, tiara->data)) {
 
             if (std::abs(++frameT - options.frames) <= tolerance) picturesT.push_back(screenT);
+            if (frameT == options.frames && !picture.empty()) save(screenT, *tiara, picture);
             screenT.clear();
         }
         if (jigo->write && screenJ.startsFrame(jigo->addr, jigo->data)) {
 
             if (++frameJ == options.frames) { pictureJ = screenJ; haveJ = true; }
             screenJ.clear();
-
-            if (options.play) {
-
-                bool reset, joystick[5];
-                if (inputForFrame(frameJ, reset, joystick)) {
-                    jigo->setInput(reset, joystick);
-                    tiara->setInput(reset, joystick);
-                }
-            }
         }
     }
 
@@ -343,8 +420,8 @@ collect(const fs::path &path, std::vector<fs::path> &games)
         std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
         if (ext != ".a26" && ext != ".bin") continue;
 
-        // Only these sizes are supported so far
-        if (auto size = it.file_size(); size == 2048 || size == 4096) found.push_back(it.path());
+        // Skip files that are too large for a cartridge
+        if (it.file_size() <= 0x80000) found.push_back(it.path());
     }
     std::sort(found.begin(), found.end());
 
@@ -365,6 +442,7 @@ usage()
     std::cout << "  --frames <n>      Frame that is compared as a whole (default: 200)" << std::endl;
     std::cout << "  --play            Press the reset switch and move the left joystick" << std::endl;
     std::cout << "  --expect <n>      Fail if fewer games show the same picture" << std::endl;
+    std::cout << "  --pictures <dir>  Save the pictures of Tiara in this folder" << std::endl;
     std::cout << "  --jobs <n>        Number of threads" << std::endl;
     std::cout << "  -v                Also print the games without differences" << std::endl;
 }
@@ -385,6 +463,7 @@ main(int argc, char *argv[])
         else if (arg == "--frames" && hasValue) { options.frames = std::max(1, atoi(argv[++i])); }
         else if (arg == "--expect" && hasValue) { options.expect = atoi(argv[++i]); }
         else if (arg == "--jobs" && hasValue) { options.jobs = std::max(1, atoi(argv[++i])); }
+        else if (arg == "--pictures" && hasValue) { options.pictures = argv[++i]; fs::create_directories(options.pictures); }
         else if (arg == "--list" && hasValue) {
 
             std::ifstream list(argv[++i]);
@@ -418,32 +497,66 @@ main(int argc, char *argv[])
     }
     for (auto &it : threads) it.join();
 
-    int compared = 0, sameRun = 0, samePicture = 0, blank = 0, unsupported = 0;
+    // Results for each type
+    struct Statistics { int games, compared, sameRun, samePicture, alone, blank, unsupported; };
+    std::map<string, Statistics> statistics;
+    Statistics total = { };
 
     for (size_t i = 0; i < games.size(); i++) {
 
         auto &r = results[i];
         auto name = games[i].stem().string();
 
-        if (r.status == Result::UNSUPPORTED) { unsupported++; std::cout << name << ": not supported" << std::endl; continue; }
-        if (r.status == Result::BLANK) { blank++; if (options.verbose) std::cout << name << ": no picture" << std::endl; continue; }
+        auto count = [&](int Statistics::*field) { statistics[r.type].*field += 1; total.*field += 1; };
 
-        compared++;
-        sameRun += r.sameRun();
-        samePicture += r.samePicture();
+        count(&Statistics::games);
+
+        if (r.status == Result::UNSUPPORTED) {
+
+            count(&Statistics::unsupported);
+            if (options.verbose) std::cout << name << ": " << r.type << " is not supported" << std::endl;
+            continue;
+        }
+        if (r.status == Result::BLANK) {
+
+            count(&Statistics::blank);
+            if (r.jammed) std::cout << name << " (" << r.type << "): CPU jammed" << std::endl;
+            else if (options.verbose) std::cout << name << ": no picture" << std::endl;
+            continue;
+        }
+        if (r.status == Result::ALONE) {
+
+            count(&Statistics::alone);
+            if (options.verbose) std::cout << name << ": shows a picture" << std::endl;
+            continue;
+        }
+
+        count(&Statistics::compared);
+        if (r.sameRun()) count(&Statistics::sameRun);
+        if (r.samePicture()) count(&Statistics::samePicture);
 
         if (r.sameRun() && !options.verbose) continue;
 
-        std::cout << name << ": " << (r.sameRun() ? "identical" : r.samePicture() ? "same picture" : format("%d pixels differ", r.pixels)) << std::endl;
+        std::cout << name << " (" << r.type << "): " << (r.sameRun() ? "identical" : r.samePicture() ? "same picture" : format("%d pixels differ", r.pixels)) << std::endl;
         if (!r.read.empty())    std::cout << "    Read:  " << r.read << std::endl;
         if (!r.pixel.empty())   std::cout << "    Pixel: " << r.pixel << std::endl;
         if (!r.bus.empty())     std::cout << "    Bus:   " << r.bus << std::endl;
     }
 
-    std::cout << std::endl;
-    std::cout << games.size() << " games, " << compared << " compared, " << blank << " without a picture, " << unsupported << " not supported" << std::endl;
-    std::cout << sameRun << " games behave identically in every cycle" << std::endl;
-    std::cout << samePicture << " games show the same picture in frame " << options.frames << std::endl;
+    /* Compared:     Games running on both emulators
+     * Identical:    Same behavior in every cycle
+     * Picture:      Same picture in the selected frame
+     * Tiara only:   Games that show a picture on Tiara. Jigo2600 can't run them.
+     */
+    auto print = [&](const string &type, const Statistics &s) {
 
-    return samePicture < options.expect ? 1 : 0;
+        std::cout << format("%-8s %7d %9d %10d %8d %11d %9d %12d", type.c_str(), s.games,
+                            s.compared, s.sameRun, s.samePicture, s.alone, s.blank, s.unsupported) << std::endl;
+    };
+
+    std::cout << std::endl << "Type       Games  Compared  Identical  Picture  Tiara only  No frame  Unsupported" << std::endl;
+    for (auto &[type, s] : statistics) print(type, s);
+    print("Total", total);
+
+    return total.samePicture < options.expect ? 1 : 0;
 }

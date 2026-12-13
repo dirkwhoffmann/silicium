@@ -45,11 +45,23 @@ public:
     // Address of the current instruction
     uint16_t pc = 0;
 
+    // Type of the cartridge (also set if the type is unsupported)
+    std::string type;
+
+    // Bank the program starts in
+    int bank = 0;
+
     TiaraMachine();
     ~TiaraMachine();
 
     // Inserts a cartridge and performs a reset (fails for unsupported types)
     bool insert(const std::vector<uint8_t> &rom, const std::string &path);
+
+    // Indicates whether the CPU has run into an instruction that halts it
+    bool isJammed() const;
+
+    // Returns the RGB value (red in the lowest byte) of a color
+    uint32_t getRGB(uint8_t color) const;
 
     // Emulates a single CPU cycle
     void execute();

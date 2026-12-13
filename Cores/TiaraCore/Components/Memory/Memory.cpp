@@ -45,7 +45,10 @@ Memory::peek(u16 addr)
     }
 
     // The bus keeps this value until the next access (see TIA::spy)
-    return atari.dataBus = result;
+    atari.dataBus = result;
+
+    cartPort.snoop(addr, result, false);
+    return result;
 }
 
 u8
@@ -83,6 +86,8 @@ Memory::poke(u16 addr, u8 value)
         default:
             fatalError;
     }
+
+    cartPort.snoop(addr, value, true);
 }
 
 }

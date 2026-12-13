@@ -229,6 +229,8 @@ public:
     return super::operator==(s) && (ram == s.ram) && (activeBank == s.activeBank);
   }
 
+  void setBank(int bank) override { activeBank = bank; } // Tiara: New
+
   void reset() override {
     this->super::reset();
     activeBank = 0;
@@ -291,7 +293,7 @@ public:
       if (naddress < ramSize) {
         // Write operation.
         ram[naddress] = machine.getCpu()->getDataBus();
-      } else {
+      } else if (machine.getCpu()->getRW()) { // Tiara: Added the condition
         // Read operation.
         machine.getCpu()->setDataBus(ram[naddress - ramSize]);
       }
@@ -302,8 +304,7 @@ public:
     if (!((naddress ^ 0xfe0) & 0xfe0)) {
       int bank = (int)naddress - minBankStrobe;
       if (0 <= bank && bank < numBanks) {
-        activeBank = bank;
-        return naddress;
+        activeBank = bank; // Tiara: The Rom is also accessed (removed return)
       }
     }
 
@@ -404,8 +405,7 @@ struct Atari2600CartridgeF0
 
     // Bank switching operation.
     if (naddress == 0xff0) {
-      this->activeBank = (this->activeBank + 1) & 0xf;
-      return naddress;
+      this->activeBank = (this->activeBank + 1) & 0xf; // Tiara: See above
     } else if (naddress == 0x1fec) {
       if (machine.getCpu()->getRW()) {
         machine.getCpu()->setDataBus(this->activeBank);
@@ -487,14 +487,11 @@ public:
       int bank = (int)naddress - minBankStrobe;
       if (bank >= 0) {
         if (bank < 8) {
-          this->activeBanks[0] = bank;
-          return naddress;
+          this->activeBanks[0] = bank; // Tiara: See above
         } else if (bank < 16) {
           this->activeBanks[1] = bank - 8;
-          return naddress;
         } else if (bank < 24) {
           this->activeBanks[2] = bank - 16;
-          return naddress;
         }
       }
     }

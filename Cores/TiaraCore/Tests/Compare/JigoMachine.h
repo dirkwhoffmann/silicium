@@ -14,6 +14,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 #include <vector>
 
 /* Provides access to Jigo2600
@@ -41,8 +42,10 @@ public:
     JigoMachine();
     ~JigoMachine();
 
-    // Inserts a cartridge and performs a reset (fails for unknown types)
-    bool insert(const std::vector<uint8_t> &rom);
+    /* Inserts a cartridge and performs a reset (fails for unsupported types).
+     * 'bank' is the bank the program starts in.
+     */
+    bool insert(const std::vector<uint8_t> &rom, const std::string &type, int bank);
 
     // Emulates a single CPU cycle
     void execute();

@@ -82,6 +82,7 @@ public:
 
     const Descriptions &getDescriptions() const override { return descriptions; }
     void _dump(Category category, std::ostream &os) const override;
+    void _didReset(bool hard) override;
 
 
     //
@@ -129,10 +130,15 @@ public:
 
 public:
 
-    // With no cartridge attached, the value on the data bus remains unchanged
+    // Returns the number of the selected bank
+    isize getBank() const { return cartridge ? cartridge->getBank() : 0; }
+
     u8 peek(u16 addr);
     u8 spy(u16 addr) const;
     void poke(u16 addr, u8 value) { if (cartridge) cartridge->poke(addr, value); }
+
+    // Lets the cartridge see all accesses, including the ones it is not part of
+    void snoop(u16 addr, u8 value, bool write) { if (cartridge) cartridge->snoop(addr, value, write); }
 };
 
 }

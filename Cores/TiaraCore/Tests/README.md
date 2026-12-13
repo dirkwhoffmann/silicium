@@ -2,7 +2,7 @@
 
 | Program | What it checks |
 |---------|----------------|
-| `TiaraSelfTest` | The interaction of all parts: starting, pausing and resetting the console, snapshots, cloned instances (run-ahead), user input. It brings its own small cartridge and is run by `ctest`. |
+| `TiaraSelfTest` | The interaction of all parts: starting, pausing and resetting the console, snapshots, cloned instances (run-ahead), user input. It also checks the bank switching of all cartridge types. It brings its own small cartridge and is run by `ctest`. |
 | `TiaraCompare` | The accuracy of the chips. It runs games on Tiara and Jigo2600 in lockstep and reports the first difference. |
 
 `ctest --test-dir build/Cores/TiaraCore` also runs the scripts of `TiaraHeadless`.
@@ -14,8 +14,7 @@ cmake --build build --target TiaraCompare
 TiaraCompare [options] <file or folder> ...
 ```
 
-Folders are searched for cartridges with 2 KB or 4 KB (`.a26`, `.bin`).
-Duplicates are left out. Use a release build, because the test is slow
+Folders are searched for cartridges (`.a26`, `.bin`). Duplicates are left out. Use a release build, because the test is slow
 otherwise. The options are described by `TiaraCompare --help`.
 
 For each game, up to three differences are printed, together with the frame and
@@ -32,9 +31,24 @@ In addition, the picture in a certain frame (`--frames`) is compared as a whole.
 Small vertical offsets are tolerated. With `--expect <n>`, the test fails if
 fewer than `n` games show the same picture.
 
+Jigo2600 supports the types 2K, 4K, F8, F6, F4 (with and without Super Chip), F0,
+E0, and FE. All others only run on Tiara. The test reports whether they show a
+picture. With `--pictures <dir>`, the pictures are saved, so you can check them.
+
 Before the comparison starts, the registers, the timer and the beam position are
 copied or aligned, because the reset sequences of both emulators differ. Reads
 that the CPU repeats while RDY is low are ignored.
+
+## Cartridges without a picture
+
+- **Bad dumps:** Most of the games concerned are marked with `[b]`.
+- **Unsupported types:** Supercharger (AR), Pitfall II (DPC), Harmony (DPCP, CDF),
+  and 8IN1.
+- **CompuMate:** This program requires a keyboard with additional hardware.
+- **Super Soccer (Digivision):** The program uses the hotspots of two different
+  types (02A0/02C0 and FFF8/FFF9). It is unknown how the cartridge worked.
+- **Moon Patrol (Shock Vision):** The file has an unusual size, which is why the
+  type is not detected.
 
 ## Known differences
 
@@ -50,6 +64,11 @@ To get there, some mistakes were corrected in Jigo2600:
   alone. The original code returned 0 and marked this as a todo.
 - **Missiles:** A missile was not locked to its player (RESMP), because the wrong
   pixel of the player was checked. This is visible in Combat.
+- **Hotspots:** Reading from a hotspot only switched the bank. On a real cartridge,
+  the Rom is accessed as usual. Some games read the byte at this address.
+- **Super Chip:** Writing to the area for reading changed the value on the data bus.
+- **Start bank:** Jigo2600 always starts in the first bank. The bank is passed from
+  Tiara now, because on real hardware, it is a matter of chance.
 
 Both emulators may share mistakes that this test can't find. In particular, this
 has not been verified on a real console:

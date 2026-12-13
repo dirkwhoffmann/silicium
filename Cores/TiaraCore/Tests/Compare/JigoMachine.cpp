@@ -12,6 +12,7 @@
 
 #include "JigoMachine.h"
 #include "Atari2600.hpp"
+#include <map>
 
 using jigo::Atari2600;
 
@@ -21,20 +22,27 @@ JigoMachine::JigoMachine() : impl(std::make_unique<JigoImpl>()) { }
 JigoMachine::~JigoMachine() = default;
 
 bool
-JigoMachine::insert(const std::vector<uint8_t> &rom)
+JigoMachine::insert(const std::vector<uint8_t> &rom, const std::string &type, int bank)
 {
     using Type = jigo::Atari2600Cartridge::Type;
 
-    /* Pass the type of plain cartridges, because Jigo2600 expects additional RAM
-     * in all cartridges that start with empty space.
-     */
-    auto type = rom.size() == 2048 ? Type::S2K : rom.size() == 4096 ? Type::S4K : Type::unknown;
+    static const std::map<std::string, Type> types = {
 
-    std::shared_ptr<jigo::Atari2600Cartridge> cart;
-    try { cart = jigo::makeCartridgeFromBytes(std::vector<char>(rom.begin(), rom.end()), type); } catch (...) { }
+        { "2K", Type::S2K }, { "4K", Type::S4K }, { "4KSC", Type::S4K128R },
+        { "F8", Type::S8K }, { "F8SC", Type::S8K128R },
+        { "F6", Type::S16K }, { "F6SC", Type::S16K128R },
+        { "F4", Type::S32K }, { "F4SC", Type::S32K128R },
+        { "F0", Type::F0 }, { "E0", Type::E0 }, { "FE", Type::FE }
+    };
+
+    auto it = types.find(type);
+    if (it == types.end()) return false;
+
+    auto cart = jigo::makeCartridgeFromBytes(std::vector<char>(rom.begin(), rom.end()), it->second);
     if (!cart) return false;
 
     impl->atari.setCartridge(cart);
+    cart->setBank(bank);
     impl->atari.setPanel({ });
     return true;
 }

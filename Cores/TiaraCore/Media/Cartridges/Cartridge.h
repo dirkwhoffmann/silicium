@@ -25,10 +25,15 @@ using retro::vault::CartTypeEnum;
 
 /* Base class of all cartridges
  *
- * A cartridge sees the lower 12 address lines and decides on its own what to
- * do with an access. Types with bank switching or additional hardware store
- * their state in a derived class and extend the functions for cloning and
- * serializing it.
+ * A cartridge is selected by address line A12 and decides on its own what to do
+ * with an access. The Atari 2600 has no bank switching logic. If a cartridge
+ * contains more than 4 KB, it watches the bus for certain addresses. These are
+ * called hotspots. The cartridge port has no R/W line, so most hotspots react to
+ * read and write accesses alike.
+ *
+ * For the same reason, cartridge RAM shows up in two areas: one for reading and
+ * one for writing. Reading from the area for writing stores whatever is on the
+ * data bus.
  */
 class Cartridge : public Serializable {
 
@@ -36,6 +41,12 @@ protected:
 
     // Rom contents, extended to the size the cartridge type requires
     utl::Buffer<u8> rom;
+
+    // Additional RAM (empty for most cartridge types)
+    utl::Buffer<u8> ram;
+
+    // Selected banks (the meaning depends on the cartridge type)
+    isize bank[3] = { };
 
 
     //
@@ -64,7 +75,11 @@ private:
     {
         if (isResetter(worker)) return;
 
-        worker << rom;
+        worker
+
+        << rom
+        << ram
+        << bank;
     }
 
 public:
@@ -86,7 +101,11 @@ public:
     virtual std::unique_ptr<Cartridge> clone() const = 0;
 
     // Copies everything but the Rom from a cartridge with the same contents
-    virtual void cloneState(const Cartridge &other) { }
+    virtual void cloneState(const Cartridge &other)
+    {
+        ram = other.ram;
+        CLONE_ARRAY(bank)
+    }
 
 
     //
@@ -96,13 +115,44 @@ public:
 protected:
 
     // Returns the Rom size of this cartridge type in bytes
-    virtual isize romSize() const = 0;
+    virtual isize romSize(isize imageSize) const = 0;
+
+    // Returns the RAM size of this cartridge type in bytes
+    virtual isize ramSize() const { return 0; }
+
+    /* Returns the 4 KB bank that is selected when the console is switched on
+     *
+     * On a real cartridge, this is a matter of chance. Robust programs start in
+     * each bank, others rely on a certain one. If there are two banks, most of
+     * the latter expect the second one. If there are more, they expect the
+     * first. Banks are skipped if their reset vector doesn't point into the
+     * cartridge.
+     */
+    isize startBank() const;
+
+    // Reads a byte from Rom
+    u8 readRom(isize bankNr, isize bankSize, u16 addr) const
+    {
+        return rom[bankNr * bankSize + (addr & (bankSize - 1))];
+    }
 
 public:
 
-    virtual u8 peek(u16 addr) { return spy(addr); }
+    // Puts the cartridge in the state it has after switching on the console
+    virtual void reset();
+
+    // Returns the number of the selected bank (the first one if there are several)
+    isize getBank() const { return bank[0]; }
+
+    // Reads a byte. The second argument is the current value on the data bus
+    virtual u8 peek(u16 addr, u8 bus) { return spy(addr); }
     virtual u8 spy(u16 addr) const = 0;
     virtual void poke(u16 addr, u8 value) { }
+
+    /* Watches the bus. This function is called at the end of each access, even
+     * if the cartridge was not selected (A12 = 0).
+     */
+    virtual void snoop(u16 addr, u8 value, bool write) { }
 };
 
 }

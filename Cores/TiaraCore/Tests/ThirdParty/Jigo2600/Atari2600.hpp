@@ -40,6 +40,7 @@ public:
   // Operate.
   virtual Type getType() const = 0;
   virtual void reset() = 0;
+  virtual void setBank(int bank) {} // Tiara: New
 
   // Lifecycle.
   virtual void serialize(nlohmann::json& j) const = 0;

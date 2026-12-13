@@ -331,6 +331,181 @@ testChips()
 }
 
 void
+testCartridges()
+{
+    std::unique_ptr<Cartridge> cart;
+
+    // Each byte contains the number of the 1 KB block it belongs to
+    auto insert = [&](CartType type, isize size) {
+
+        std::vector<u8> rom(size);
+        for (isize i = 0; i < size; i++) rom[i] = u8(i >> 10);
+
+        cart = Cartridge::make(type, rom);
+        cart->reset();
+    };
+
+    // Performs a bus access like class Memory
+    auto peek = [&](u16 addr, u8 bus = 0) {
+
+        u8 result = addr & 0x1000 ? cart->peek(addr, bus) : bus;
+        cart->snoop(addr, result, false);
+        return result;
+    };
+    auto poke = [&](u16 addr, u8 value) {
+
+        if (addr & 0x1000) cart->poke(addr, value);
+        cart->snoop(addr, value, true);
+    };
+
+    // Types with 4 KB banks and one hotspot per bank
+    struct { CartType type; isize banks; u16 hotspot; isize ram; } list[] = {
+
+        { CartType::A26_4KSC,  1, 0x1FF8, 128 },
+        { CartType::A26_F8,    2, 0x1FF8, 0   }, { CartType::A26_F8SC, 2,  0x1FF8, 128 },
+        { CartType::A26_FA,    3, 0x1FF8, 256 },
+        { CartType::A26_F6,    4, 0x1FF6, 0   }, { CartType::A26_F6SC, 4,  0x1FF6, 128 },
+        { CartType::A26_F4,    8, 0x1FF4, 0   }, { CartType::A26_F4SC, 8,  0x1FF4, 128 },
+        { CartType::A26_EF,   16, 0x1FE0, 0   }, { CartType::A26_EFSC, 16, 0x1FE0, 128 },
+        { CartType::A26_DF,   32, 0x1FC0, 0   }, { CartType::A26_DFSC, 32, 0x1FC0, 128 },
+        { CartType::A26_BF,   64, 0x1F80, 0   }, { CartType::A26_BFSC, 64, 0x1F80, 128 }
+    };
+
+    for (auto &it : list) {
+
+        insert(it.type, it.banks * 4096);
+
+        for (isize i = it.banks - 1; i >= 0; i--) {
+
+            // Both read and write accesses switch the bank. Looking at it doesn't.
+            if (i % 2) peek(u16(it.hotspot + i)); else poke(u16(it.hotspot + i), 0);
+            cart->spy(it.hotspot);
+            EXPECT(peek(0x1400) == u8(4 * i + 1));
+            EXPECT(cart->getBank() == i);
+        }
+        if (it.ram) {
+
+            // The RAM doesn't depend on the bank
+            poke(0x1001, 0x55);
+            peek(u16(it.hotspot + it.banks - 1));
+            EXPECT(peek(u16(0x1001 + it.ram)) == 0x55);
+
+            // Writing to the area for reading has no effect
+            poke(u16(0x1001 + it.ram), 0x66);
+            EXPECT(peek(u16(0x1001 + it.ram)) == 0x55);
+
+            // Reading from the area for writing stores the value on the data bus
+            peek(0x1001, 0x77);
+            EXPECT(peek(u16(0x1001 + it.ram)) == 0x77);
+        }
+    }
+
+    // Parker Brothers: Four areas with 1 KB
+    insert(CartType::A26_E0, 8192);
+    peek(0x1FE3); poke(0x1FEC, 0); peek(0x1FF5);
+    EXPECT(peek(0x1000) == 3 && peek(0x1400) == 4 && peek(0x1800) == 5 && peek(0x1C00) == 7);
+
+    // M-Network: 2 KB Rom or 1 KB RAM, followed by 256 bytes of RAM
+    insert(CartType::A26_E7, 16384);
+    peek(0x1FE5);
+    EXPECT(peek(0x1000) == 10 && peek(0x1400) == 11 && peek(0x1A00) == 14 && peek(0x1C00) == 15);
+    peek(0x1FE7);
+    poke(0x13FF, 0x11);
+    EXPECT(peek(0x17FF) == 0x11);
+    for (u16 i = 0; i < 4; i++) { peek(u16(0x1FE8 + i)); poke(0x1800, u8(0x20 + i)); }
+    for (u16 i = 0; i < 4; i++) { peek(u16(0x1FE8 + i)); EXPECT(peek(0x1900) == u8(0x20 + i)); }
+    EXPECT(peek(0x17FF) == 0x11);
+
+    // Activision: The byte that follows an access to 01FE selects the bank
+    insert(CartType::A26_FE, 8192);
+    poke(0x01FE, 0x12); peek(0x1000, 0); peek(0x0080, 0xD0);
+    EXPECT(peek(0x1400) == 1 + 4);
+    peek(0x01FE, 0x12); peek(0x01FF, 0xF0);
+    EXPECT(peek(0x1400) == 1);
+
+    // Tigervision: 2 KB banks, selected by writing to a TIA address
+    for (isize size : { 8192, 32768 }) {
+
+        insert(CartType::A26_3F, size);
+        poke(0x003F, 2);
+        peek(0x003F, 1);
+        poke(0x0040, 1);
+        EXPECT(peek(0x1000) == 4 && peek(0x1800) == u8(size / 1024 - 2));
+    }
+    insert(CartType::A26_3E, 8192);
+    poke(0x003E, 31); poke(0x1400, 0x33);
+    poke(0x003E, 0);  poke(0x1400, 0x44);
+    poke(0x003E, 31); EXPECT(peek(0x1000) == 0x33);
+    poke(0x003F, 1);  EXPECT(peek(0x1000) == 2);
+
+    // CommaVid: 1 KB RAM and 2 KB Rom
+    insert(CartType::A26_CV, 2048);
+    poke(0x1402, 0x44);
+    EXPECT(peek(0x1002) == 0x44 && peek(0x1802) == 0 && peek(0x1C02) == 1);
+
+    // UA Limited, Digivision (in reverse order), EconoBanking
+    insert(CartType::A26_UA, 8192);
+    EXPECT(cart->getBank() == 0);
+    peek(0x0240); EXPECT(peek(0x1000) == 4);
+    peek(0x0220); EXPECT(peek(0x1000) == 0);
+    peek(0x02A0); EXPECT(peek(0x1000) == 4);
+    peek(0x02C0); EXPECT(peek(0x1000) == 0);
+    insert(CartType::A26_0840, 8192);
+    poke(0x0840, 0); EXPECT(peek(0x1000) == 4);
+    peek(0x0800); EXPECT(peek(0x1000) == 0);
+
+    // Megaboy: Each access to the hotspot selects the next bank
+    insert(CartType::A26_F0, 65536);
+    for (isize i = 1; i <= 16; i++) { peek(0x1FF0); EXPECT(peek(0x1000) == u8(4 * (i % 16))); }
+
+    // 32 in 1: Each reset selects the next game
+    insert(CartType::A26_32IN1, 65536);
+    for (isize i = 0; i <= 32; i++) { EXPECT(peek(0x1000) == u8(2 * (i % 32))); cart->reset(); }
+
+    // Without a reset vector in the second bank, the program starts in the first
+    for (bool second : { false, true }) {
+
+        std::vector<u8> rom(8192, 0xFF);
+        rom[0x0FFD] = 0xF0;
+        if (second) rom[0x1FFD] = 0xF0;
+        cart = Cartridge::make(CartType::A26_F8, rom);
+        cart->reset();
+        EXPECT(cart->getBank() == second);
+    }
+
+    // Snapshots and clones contain the RAM and the selected bank
+    std::vector<u8> rom(4096, 0xFF);
+    auto half = makeRom(4096);
+    rom.insert(rom.end(), half.begin(), half.end());
+
+    Bench a, b;
+    for (auto *it : { &a, &b }) {
+
+        auto image = rom;
+        it->atari.cartPort.attachCartridge(std::span<const u8>(image), false, "test.f8sc");
+        EXPECT(it->atari.cartPort.cacheInfo().type == CartType::A26_F8SC);
+        it->atari.powerOn();
+        it->run(3);
+    }
+    EXPECT(a.atari.cartPort.getBank() == 1);
+    EXPECT(b.atari == a.atari);
+
+    auto snapshot = a.atari.takeSnapshot(Compressor::NONE);
+    a.atari.mem.poke(0x1010, 0x42);
+    a.atari.mem.peek(0x1FF8);
+    EXPECT(!(b.atari == a.atari));
+
+    b.atari = a.atari;
+    EXPECT(b.atari == a.atari);
+    EXPECT(b.atari.cartPort.getBank() == 0);
+    EXPECT(b.atari.mem.spy(0x1090) == 0x42);
+
+    b.atari.loadSnapshot(*snapshot);
+    EXPECT(b.atari.cartPort.getBank() == 1);
+    EXPECT(b.atari.mem.spy(0x1090) == 0);
+}
+
+void
 testSnapshots()
 {
     Machine m;
@@ -485,6 +660,7 @@ main()
     test("Run and pause", testRunPause);
     test("Picture", testPicture);
     test("Chips", testChips);
+    test("Cartridges", testCartridges);
     test("Snapshots", testSnapshots);
     test("Determinism", testDeterminism);
     test("Input", testInput);

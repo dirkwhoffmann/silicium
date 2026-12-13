@@ -13,6 +13,7 @@
 #include "tiaraconfig.h"
 #include "TiaraMachine.h"
 #include "Emulator.h"
+#include "Carts/CartManager.h"
 #include <cstring>
 
 using namespace tiara;
@@ -52,6 +53,9 @@ TiaraMachine::insert(const std::vector<uint8_t> &rom, const std::string &path)
 {
     auto &atari = impl->atari;
 
+    auto info = retro::vault::CartManager::identify(std::span<const u8>(rom), path);
+    type = CartTypeEnum::key(info ? info->type : CartType::UNKNOWN);
+
     try {
         atari.cartPort.attachCartridge(std::span<const u8>(rom), false, path);
     } catch (...) {
@@ -60,7 +64,20 @@ TiaraMachine::insert(const std::vector<uint8_t> &rom, const std::string &path)
 
     // Switches the console on, which includes a hard reset
     atari.powerOn();
+    bank = int(atari.cartPort.getBank());
     return true;
+}
+
+bool
+TiaraMachine::isJammed() const
+{
+    return impl->atari.cpu.peddle::Peddle::isHalted();
+}
+
+uint32_t
+TiaraMachine::getRGB(uint8_t color) const
+{
+    return impl->atari.monitor.getColor(color);
 }
 
 void

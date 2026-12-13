@@ -52,6 +52,12 @@ CartPort::operator << (SerReader &worker)
 }
 
 void
+CartPort::_didReset(bool hard)
+{
+    if (hard && cartridge) cartridge->reset();
+}
+
+void
 CartPort::_dump(Category category, std::ostream &os) const
 {
     using namespace utl;
@@ -144,7 +150,7 @@ CartPort::peek(u16 addr)
     /* The value is undefined if no cartridge is present. 0 lets the CPU run in
      * circles (BRK), whereas a random value could jam it.
      */
-    return cartridge ? cartridge->peek(addr) : 0;
+    return cartridge ? cartridge->peek(addr, atari.dataBus) : 0;
 }
 
 u8
