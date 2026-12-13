@@ -32,6 +32,8 @@ public:
     class MsgQueue &msgQueue;
     class PIA &pia;
     class RetroShell &retroShell;
+    class RetroShell &rpcShell;
+    class RpcServer &rpcServer;
     class TIA &tia;
     class VideoPort &videoPort;
 

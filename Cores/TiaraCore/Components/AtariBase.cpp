@@ -14,6 +14,7 @@
 #include "Atari.h"
 #include "Option.h"
 #include "Emulator.h"
+#include "RVMFile.h"
 
 namespace tiara {
 
@@ -34,7 +35,9 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &port1,
         &port2,
         &monitor,
-        &retroShell
+        &retroShell,
+        &rpcShell,
+        &rpcServer
     };
 }
 

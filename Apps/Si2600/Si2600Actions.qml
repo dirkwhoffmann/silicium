@@ -30,13 +30,16 @@ Item {
     required property var canvasOverlayRef
     required property var aboutWindowRef
     required property var attachCartridgeDialogRef
-    required property var saveSnapshotDialogRef
-    required property var loadSnapshotDialogRef
+    required property var exportSnapshotDialogRef
+    required property var importSnapshotDialogRef
+    required property var windowRef
 
     // Shortcuts of the View menu items
     readonly property string toolbarShortcut: "Ctrl+Alt+T"
     readonly property string statusBarShortcut: "Ctrl+Alt+B"
     readonly property var quitShortcut: StandardKey.Quit
+    readonly property var saveShortcut: StandardKey.Save
+    readonly property string saveAsShortcut: "Ctrl+Shift+S"
 
     property alias config: configAction
     property alias toggleCommandBar: toggleCommandBarAction
@@ -74,8 +77,13 @@ Item {
     property alias toggleDifficultyB: toggleDifficultyBAction
     property alias attachCartridge: attachCartridgeAction
     property alias detachCartridge: detachCartridgeAction
+    property alias saveWorkspace: saveWorkspaceAction
+    property alias saveAs: saveAsAction
     property alias saveSnapshot: saveSnapshotAction
     property alias loadSnapshot: loadSnapshotAction
+    property alias browseSnapshots: browseSnapshotsAction
+    property alias exportSnapshot: exportSnapshotAction
+    property alias importSnapshot: importSnapshotAction
 
     Action {
 
@@ -426,19 +434,60 @@ Item {
         onTriggered: atari.media.detachCartridge()
     }
 
+    // A machine that has been launched without an RVM needs a name first
+    Action {
+
+        id: saveWorkspaceAction
+        text: qsTr("Save Workspace")
+        shortcut: root.saveShortcut
+        enabled: !atari.hasRVM || !atari.readOnly
+        onTriggered: atari.hasRVM ? atari.saveWorkspaceAsync() : windowRef.saveAs()
+    }
+
+    Action {
+
+        id: saveAsAction
+        text: qsTr("Save As...")
+        shortcut: root.saveAsShortcut
+        onTriggered: windowRef.saveAs()
+    }
+
     Action {
 
         id: saveSnapshotAction
-        text: qsTr("Save Snapshot...")
-        shortcut: StandardKey.Save
-        enabled: atari.isPoweredOn
-        onTriggered: saveSnapshotDialogRef.open()
+        text: qsTr("Take Snapshot")
+        enabled: !atari.readOnly && atari.isPoweredOn
+        onTriggered: atari.saveSnapshotAsync()
     }
 
     Action {
 
         id: loadSnapshotAction
-        text: qsTr("Load Snapshot...")
-        onTriggered: loadSnapshotDialogRef.open()
+        text: qsTr("Restore Latest Snapshot")
+        enabled: atari.hasRVM
+        onTriggered: atari.revertSnapshot()
+    }
+
+    Action {
+
+        id: browseSnapshotsAction
+        text: qsTr("Browse Snapshots")
+        enabled: atari.hasRVM
+        onTriggered: atari.browseSnapshots()
+    }
+
+    Action {
+
+        id: exportSnapshotAction
+        text: qsTr("Export Snapshot...")
+        enabled: atari.isPoweredOn
+        onTriggered: exportSnapshotDialogRef.open()
+    }
+
+    Action {
+
+        id: importSnapshotAction
+        text: qsTr("Open Snapshot File...")
+        onTriggered: importSnapshotDialogRef.open()
     }
 }

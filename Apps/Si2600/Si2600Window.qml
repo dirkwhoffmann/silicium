@@ -37,7 +37,6 @@ VMWindow {
     controllerRef: atari
     actionsRef: siActions
     canvasRef: wrapper
-    knownToHub: false
 
     title: ""
 
@@ -75,7 +74,7 @@ VMWindow {
         aspectRatio: root.atari.renderer ? root.atari.renderer.aspectRatio : 4.0 / 3.0
         resizeMode: Preferences.resizeMode
         fadeIn: true
-        poweredBySource: ""
+        poweredBySource: Assets.iconUrl(Assets.PoweredByTiara)
 
         onClicked: {
 
@@ -151,8 +150,20 @@ VMWindow {
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
         attachCartridgeDialogRef: attachCartridgeDialog
-        saveSnapshotDialogRef: saveSnapshotDialog
-        loadSnapshotDialogRef: loadSnapshotDialog
+        exportSnapshotDialogRef: exportSnapshotDialog
+        importSnapshotDialogRef: importSnapshotDialog
+        windowRef: root
+    }
+
+    //
+    // Busy box, shown while the machine has a status to report
+    //
+
+    SuBusyDialog {
+
+        id: busyDialog
+        active: root.atari.status !== ""
+        topInset: chrome.titleBarInset
     }
 
     //
@@ -170,8 +181,8 @@ VMWindow {
 
     FileDialog {
 
-        id: saveSnapshotDialog
-        title: qsTr("Save Snapshot")
+        id: exportSnapshotDialog
+        title: qsTr("Export Snapshot")
         fileMode: FileDialog.SaveFile
         nameFilters: [qsTr("Snapshots (*.tiasnap)")]
         defaultSuffix: "tiasnap"
@@ -181,8 +192,8 @@ VMWindow {
 
     FileDialog {
 
-        id: loadSnapshotDialog
-        title: qsTr("Load Snapshot")
+        id: importSnapshotDialog
+        title: qsTr("Open Snapshot File")
         nameFilters: [qsTr("Snapshots (*.tiasnap)")]
 
         onAccepted: root.atari.media.loadSnapshot(selectedFile)
@@ -197,7 +208,7 @@ VMWindow {
         id: aboutWindow
         visible: false
         appName: "Si2600"
-        iconSource: Assets.iconUrl(Assets.AppSi)
+        iconSource: Assets.iconUrl(Assets.AppTiara)
         tagline: qsTr("Atari 2600 Virtual Machine")
     }
 

@@ -128,6 +128,12 @@ public:
     // Removes the cartridge
     void detachCartridge();
 
+    /* Writes the image file of the cartridge into a folder and returns the name
+     * of the file. For cartridges that aren't listed in the database, the name
+     * carries what is known: the title, the TV standard, and the type.
+     */
+    string exportCartridge(const fs::path &folder) const;
+
 private:
 
     // Selects the video standard and the controllers that match the cartridge

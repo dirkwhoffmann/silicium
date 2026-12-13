@@ -36,7 +36,8 @@ SiChrome {
     // The height of the title bar row, as the window reports it
     titleBarInset: window.contentItem.SafeArea.margins.top
 
-    titleText: atari.media.cartridgeAttached ? atari.media.title : "Si2600"
+    titleText: atari.hasRVM ? atari.name + (Preferences.developerMode ? " - " + atari.uuid : "") :
+               atari.media.cartridgeAttached ? atari.media.title : "Si2600"
     paused: atari.isPaused
 
     // The menu bar is part of the chrome only if it is not native

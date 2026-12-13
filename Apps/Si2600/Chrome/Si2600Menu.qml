@@ -35,6 +35,11 @@ SuMenuBar {
             action: window.actions.config
             text: qsTr("Settings...")
         }
+        SuMenuItem {
+            action: window.actions.saveWorkspace
+            text: qsTr("Save")
+        }
+        SuMenuItem { action: window.actions.saveAs }
 
         SuMenu {
             title: qsTr("Inspector")
@@ -75,6 +80,10 @@ SuMenuBar {
         SuMenuSeparator { }
         SuMenuItem { action: window.actions.saveSnapshot }
         SuMenuItem { action: window.actions.loadSnapshot }
+        SuMenuItem { action: window.actions.browseSnapshots }
+        SuMenuSeparator { }
+        SuMenuItem { action: window.actions.exportSnapshot }
+        SuMenuItem { action: window.actions.importSnapshot }
     }
 
     //

@@ -44,6 +44,13 @@ Item {
                 checked: controller.platform == "amiga"
                 onClicked: controller.platform = "amiga"
             }
+
+            OnboardingOption {
+                icon.source: Assets.iconUrl(Assets.AtariLogo)
+                text: "Atari 2600"
+                checked: controller.platform == "atari"
+                onClicked: controller.platform = "atari"
+            }
         }
 
         VSpacer {}

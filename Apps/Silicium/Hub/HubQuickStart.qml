@@ -24,9 +24,9 @@ Item {
     id: root
 
     // What is being dragged (see QuickStart::classify)
-    property var info: ({ amiga: 0, c64: 0, machines: 0, names: [] })
+    property var info: ({ amiga: 0, c64: 0, atari: 0, machines: 0, names: [] })
 
-    readonly property bool hasMedia: info.amiga + info.c64 > 0
+    readonly property bool hasMedia: info.amiga + info.c64 + info.atari > 0
     readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
 
     // A grid of models, laid out as on the onboarding pages
@@ -76,7 +76,8 @@ Item {
                     Layout.preferredWidth: tiles.tileSize
                     Layout.preferredHeight: tiles.tileSize
                     labelSize: Math.max(9, Math.round(Style.large * tiles.tileSize / 136))
-                    icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor : Assets.C64Monitor)
+                    icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor
+                                                : entry.platform === "atari" ? Assets.AtariMonitor : Assets.C64Monitor)
                     text: entry.text
                     hoverEnabled: false
                     checked: !!tiles.target && tiles.target.platform === entry.platform && tiles.target.model === entry.model
@@ -106,9 +107,18 @@ Item {
         { platform: "c64", model: "c64ii", text: "C64 II"    }
     ]
 
+    // The Atari consoles differ in the TV standard only
+    readonly property var atariModels: [
+        { platform: "atari", model: "auto",  text: "Automatic" },
+        { platform: "atari", model: "ntsc",  text: "NTSC"      },
+        { platform: "atari", model: "pal",   text: "PAL"       },
+        { platform: "atari", model: "secam", text: "SECAM"     }
+    ]
+
     // The number of tile rows shown
     readonly property int rows: (info.amiga > 0 ? Math.ceil(amigaModels.length / 4) : 0)
                                 + (info.c64 > 0 ? Math.ceil(c64Models.length / 4) : 0)
+                                + (info.atari > 0 ? Math.ceil(atariModels.length / 4) : 0)
 
     // Tiles shrink if the canvas is too small to show them all at full size.
     // The constant is the room taken by the texts and the spacing around them.
@@ -117,7 +127,7 @@ Item {
         (height - 220 - (rows - 1) * 20) / Math.max(rows, 1)))
 
     // The platform the footer describes
-    readonly property string platform: hovered ? hovered.platform : (info.amiga >= info.c64 ? "amiga" : "c64")
+    readonly property string platform: hovered ? hovered.platform : (info.amiga > 0 && info.amiga >= info.c64 ? "amiga" : info.c64 > 0 ? "c64" : "atari")
 
     function inside(item, x, y) {
 
@@ -130,7 +140,7 @@ Item {
         hovered = null
         if (!hasMedia) return
 
-        for (const tiles of [amigaTiles, c64Tiles]) {
+        for (const tiles of [amigaTiles, c64Tiles, atariTiles]) {
 
             if (!tiles.visible) continue
 
@@ -173,7 +183,7 @@ Item {
 
         onEntered: (drag) => {
 
-            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, machines: 0, names: [] }
+            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, atari: 0, machines: 0, names: [] }
             root.stopTracking()
 
             if (root.hasMedia || root.info.machines > 0) {
@@ -273,6 +283,15 @@ Item {
                 tileSize: root.tileSize
             }
 
+            Tiles {
+                id: atariTiles
+                visible: root.info.atari > 0
+                header: "ATARI 2600"
+                model: root.atariModels
+                target: root.hovered
+                tileSize: root.tileSize
+            }
+
             SuText {
                 Layout.fillWidth: true
                 visible: root.hasMedia
@@ -282,6 +301,8 @@ Item {
                 color: "#88ffffff"
                 text: (root.platform === "amiga"
                        ? "The machine runs the free AROS Kickstart replacement. Some programs need an original Kickstart, which can be added in the machine's settings."
+                       : root.platform === "atari"
+                       ? "By default, the TV standard is detected from the game."
                        : "The machine runs the free Open ROMs. Some programs need the original ROMs, which can be added in the machine's settings.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
             }

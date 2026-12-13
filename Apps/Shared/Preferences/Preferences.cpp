@@ -358,6 +358,8 @@ Preferences::loadAdvancedSettings()
     c64Parameters   = s.value("c64Parameters", "--native true").toString();
     amigaExecutable = s.value("amigaExecutable", "SiAmiga").toString();
     amigaParameters = s.value("amigaParameters", "--native true").toString();
+    atariExecutable = s.value("atariExecutable", "Si2600").toString();
+    atariParameters = s.value("atariParameters", "--native true").toString();
 
     s.endGroup();
 }
@@ -541,6 +543,8 @@ Preferences::saveDeveloperSettings()
     s.setValue("c64Parameters", c64Parameters);
     s.setValue("amigaExecutable", amigaExecutable);
     s.setValue("amigaParameters", amigaParameters);
+    s.setValue("atariExecutable", atariExecutable);
+    s.setValue("atariParameters", atariParameters);
 
     s.endGroup();
 

@@ -165,6 +165,13 @@ Pane {
         }
 
         Component {
+            id: atariModelComponent
+            AtariModelPage {
+                controller: oc
+            }
+        }
+
+        Component {
             id: summaryComponent
             SummaryPage {
                 controller: oc
@@ -247,6 +254,7 @@ Pane {
         if (oc.page == "c64Roms") stack.replace(c64RomsComponent);
         if (oc.page == "amigaModel") stack.replace(amigaModelComponent);
         if (oc.page == "amigaRoms") stack.replace(amigaRomsComponent);
+        if (oc.page == "atariModel") stack.replace(atariModelComponent);
         if (oc.page == "summary") stack.replace(summaryComponent);
     }
 }

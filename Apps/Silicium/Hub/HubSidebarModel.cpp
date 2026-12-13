@@ -77,6 +77,7 @@ SidebarItem::title() const
             if (uuid == HubSidebarModel::UUID_VM) return "VIRTUAL MACHINES";
             if (uuid == HubSidebarModel::UUID_C64) return "COMMODORE 64";
             if (uuid == HubSidebarModel::UUID_AMIGA) return "COMMODORE AMIGA";
+            if (uuid == HubSidebarModel::UUID_ATARI) return "ATARI 2600";
             break;
     }
 
@@ -391,11 +392,14 @@ HubSidebarModel::rebuild(int mode)
 
         QList<VirtualMachine *> amigaVMs;
         QList<VirtualMachine *> c64VMs;
+        QList<VirtualMachine *> atariVMs;
 
         for (auto *vm : vms) {
 
             if (vm->getManifest().isAmiga()) {
                 amigaVMs.append(vm);
+            } else if (vm->getManifest().isAtari2600()) {
+                atariVMs.append(vm);
             } else {
                 c64VMs.append(vm);
             }
@@ -403,6 +407,7 @@ HubSidebarModel::rebuild(int mode)
 
         rebuildGroup(c64VMs, UUID_C64);
         rebuildGroup(amigaVMs, UUID_AMIGA);
+        rebuildGroup(atariVMs, UUID_ATARI);
 
     } else {
 
@@ -494,7 +499,9 @@ void
 HubSidebarModel::rebuildVM(VirtualMachine *vm, UUID parent)
 {
     auto manifest = vm->getManifest();
-    auto icon = manifest.isAmiga() ? Assets::Icon::AmigaCore : Assets::Icon::C64Core;
+    auto icon =
+    manifest.isAmiga()     ? Assets::Icon::AmigaCore :
+    manifest.isAtari2600() ? Assets::Icon::AtariCore : Assets::Icon::C64Core;
 
     SidebarItem item {};
 
@@ -534,6 +541,7 @@ HubSidebarModel::expandCategories()
     expand(UUID_VM);
     expand(UUID_AMIGA);
     expand(UUID_C64);
+    expand(UUID_ATARI);
 }
 
 int

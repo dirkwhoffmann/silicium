@@ -12,13 +12,18 @@
 #include "Logger.h"
 #include "Preferences.h"
 #include "SleepGuard.h"
+#include "RVMFile.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCursor>
+#include <QDesktopServices>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMetaObject>
 #include <QTimer>
 
 using namespace tiara;
+using retro::vault::RVMFile;
 
 // Receives messages from the emulator thread and passes them to the GUI thread
 static void
@@ -29,8 +34,8 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
 
     auto *con = static_cast<AtariController *>(const_cast<void *>(listener));
 
-    QMetaObject::invokeMethod(con, [con, msg, exception] {
-        con->process(msg, exception);
+    QMetaObject::invokeMethod(con, [con, msg, exception, attachment = std::string(msg.str ? msg.str : "")] {
+        con->process(msg, attachment, exception);
     }, Qt::QueuedConnection);
 }
 
@@ -77,10 +82,10 @@ AtariController::initialize()
 bool
 AtariController::parseArguments(const QCoreApplication &app)
 {
-    /* Si2600 [options] [cartridge]
+    /* Si2600 [options] [file]
      *
      * Positional arguments:
-     *   cartridge      Cartridge image or snapshot to load.
+     *   file           RVM, cartridge, or snapshot to load.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -101,7 +106,7 @@ AtariController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("Si2600 - Atari 2600 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("cartridge", "The cartridge (.a26, .bin) or snapshot (.tiasnap) to load.", "[cartridge]");
+    parser.addPositionalArgument("file", "The virtual machine (.rvm), cartridge (.a26, .bin), or snapshot (.tiasnap) to load.", "[file]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -137,10 +142,28 @@ AtariController::parseArguments(const QCoreApplication &app)
     // Only macOS has native menus
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
-    cartridgePath = parser.positionalArguments().value(0);
+    path = parser.positionalArguments().value(0);
     for (const QString &command : parser.values(execOption)) execCommands.push_back(command.toStdString());
 
-    return true;
+    const std::filesystem::path file = path.toStdWString();
+    if (!RVMFile::about(file)) return true;
+
+    try {
+
+        // Opened here to check it. The core opens it again (see windowDidOpen)
+        RVMFile machine(file);
+        if (!machine.getManifest().isAtari2600()) {
+            throw std::runtime_error(tr("This virtual machine is not an Atari 2600.").toStdString());
+        }
+        rvm = RVMInfo { machine.root(), machine.getManifest() };
+        return true;
+
+    } catch (const std::exception &e) {
+
+        errorMessage = QString::fromUtf8(e.what());
+        qCWarning(siLog).noquote() << "Failed to open RVM:" << errorMessage;
+        return false;
+    }
 }
 
 void
@@ -187,8 +210,22 @@ AtariController::windowDidOpen()
     // Pass on the initial format
     core().setAsync(Opt::DASM_NUMBERS, m_format);
 
+    if (rvm) {
+
+        try {
+
+            // Loads the workspace and switches the console on
+            applySnapshotLimit();
+            core().loadVm(rvm->path);
+            refreshRVM();
+
+        } catch (const std::exception &e) {
+
+            emit showError(tr("Failed to load the virtual machine."), e.what());
+        }
+
     // Without a cartridge, the console stays off until one is attached
-    if (!cartridgePath.isEmpty()) m_mediaController->open(QUrl::fromLocalFile(cartridgePath));
+    } else if (!path.isEmpty()) m_mediaController->open(QUrl::fromLocalFile(path));
 
     for (const auto &command : execCommands) core().execScriptAsync(command);
 
@@ -226,7 +263,337 @@ AtariController::windowDidClose()
 void
 AtariController::notifyFatalError(const QString &title, const QString &text)
 {
-    qCCritical(siLog).noquote() << title << text;
+    const QJsonObject rpc {
+        { "jsonrpc", "2.0" },
+        { "method", "fatalError" },
+        { "params", QJsonObject { { "title", title }, { "text", text } } }
+    };
+    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
+
+    try {
+
+        core().sendRpc(packet.toStdString());
+
+    } catch (std::exception &exc) {
+
+        qCWarning(siLog).noquote() << "Failed to report fatal error:" << exc.what();
+    }
+}
+
+QString
+AtariController::getUUID() const
+{
+    return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
+}
+
+QString
+AtariController::getName() const
+{
+    return rvm ? QString::fromStdString(rvm->manifest.name) : "";
+}
+
+void
+AtariController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
+{
+    /* hibernated() is emitted at the end, whatever happens, and at once if there
+     * is nothing to do. A full snapshot storage loses its oldest snapshot
+     * without asking.
+     */
+    if (busy() || (!hibernateSnapshot && !hibernateWorkspace)) {
+
+        emit hibernated();
+        return;
+    }
+
+    try {
+
+        m_hibernating = true;
+        setStatus(tr("Hibernating..."));
+        m_savingSnapshot = hibernateSnapshot;
+        emit busyChanged();
+
+        applySnapshotLimit();
+        core().hibernateAsync(hibernateWorkspace, hibernateSnapshot);
+
+    } catch (const std::exception &e) {
+
+        m_hibernating = m_savingSnapshot = false;
+        setStatus({});
+        emit busyChanged();
+
+        emit showError(tr("Failed to hibernate."), e.what());
+        emit hibernated();
+    }
+}
+
+void
+AtariController::hibernateDidFinish(std::exception_ptr exception)
+{
+    if (!m_hibernating) {
+
+        // A workspace save has ended (see saveWorkspaceAsync). The core has told the Hub already.
+        if (m_savingWorkspace) {
+
+            m_savingWorkspace = false;
+            setStatus({});
+            emit busyChanged();
+            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
+        }
+
+        // The same for "Save As" (see saveAsAsync)
+        if (m_savingAs) {
+
+            m_savingAs = false;
+            setStatus({});
+            emit busyChanged();
+
+            if (exception) {
+                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
+            } else {
+                showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
+            }
+        }
+        return;
+    }
+
+    // A snapshot that was not reached because of an error is still marked
+    m_hibernating = m_savingSnapshot = false;
+    setStatus({});
+    emit busyChanged();
+
+    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
+
+    emit hibernated();
+}
+
+bool
+AtariController::isSnapshotStorageFull() const
+{
+    return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
+}
+
+void
+AtariController::refreshRVM()
+{
+    if (auto info = core().getRVMInfo()) rvm = std::move(info);
+    emit rvmChanged();
+}
+
+void
+AtariController::applySnapshotLimit()
+{
+    core().setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
+}
+
+bool
+AtariController::saveWorkspaceAsync()
+{
+    if (busy()) return false;
+
+    try {
+
+        m_savingWorkspace = true;
+        setStatus(tr("Saving workspace..."));
+        emit busyChanged();
+
+        /* The core replaces the workspace and updates the manifest itself.
+         * Success and failure are reported by HIBERNATED (see
+         * hibernateDidFinish).
+         */
+        core().hibernateAsync(true, false);
+        return true;
+
+    } catch (const std::exception &e) {
+
+        m_savingWorkspace = false;
+        setStatus({});
+        emit busyChanged();
+        emit showError(tr("Failed to save the workspace."), e.what());
+        return false;
+    }
+}
+
+QUrl
+AtariController::saveAsUrl() const
+{
+    // A machine without an RVM is named after the game
+    auto name = getName();
+    if (name.isEmpty()) name = m_mediaController->title();
+    if (name.isEmpty()) name = "Atari 2600";
+
+    return proposeSaveAsUrl(rvm ? rvm->path : std::filesystem::path(), name, getReadOnly());
+}
+
+bool
+AtariController::saveAsAsync(const QUrl &url)
+{
+    if (busy()) return false;
+
+    try {
+
+        const auto path = prepareSaveAs(url, rvm ? rvm->path : std::filesystem::path());
+
+        m_savingAs = true;
+        setStatus(tr("Saving virtual machine..."));
+        emit busyChanged();
+
+        /* The core creates the new RVM and switches to it, which it reports by
+         * RVM_CHANGED. Success and failure are reported by HIBERNATED (see
+         * hibernateDidFinish).
+         */
+        core().saveVmAsAsync(path);
+        return true;
+
+    } catch (const std::exception &e) {
+
+        m_savingAs = false;
+        setStatus({});
+        emit busyChanged();
+        emit showError(tr("Failed to save the virtual machine."), e.what());
+        return false;
+    }
+}
+
+bool
+AtariController::saveSnapshotAsync()
+{
+    if (busy()) return false;
+
+    // The core deletes the oldest snapshot itself. Ask the user first if the preferences say so
+    if (isSnapshotStorageFull() && !preferences().getAutoDeleteSnapshots()) {
+
+        emit snapshotLimitReached();
+        return false;
+    }
+
+    try {
+
+        m_savingSnapshot = true;
+        setStatus(tr("Saving snapshot..."));
+        emit busyChanged();
+
+        // The core adds the snapshot to the manifest itself
+        applySnapshotLimit();
+        core().saveSnapshotAsync(Compressor::LZ4);
+        return true;
+
+    } catch (const std::exception &e) {
+
+        m_savingSnapshot = false;
+        setStatus({});
+        emit busyChanged();
+        emit showError(tr("Failed to save the snapshot."), e.what());
+        return false;
+    }
+}
+
+void
+AtariController::snapshotDidSave(std::exception_ptr exception)
+{
+    // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
+    if (!m_savingSnapshot) return;
+
+    m_savingSnapshot = false;
+    if (!m_hibernating) setStatus({});
+    emit busyChanged();
+
+    if (exception) {
+
+        emit showError(tr("Failed to save the snapshot."), errorText(exception));
+        return;
+    }
+
+    // The core has told the Hub already
+    refreshRVM();
+}
+
+void
+AtariController::browseSnapshots()
+{
+    try {
+
+        if (!rvm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "snapshots");
+        const auto folder = rvm->path / RVMFile::snapshotDir;
+        std::filesystem::create_directories(folder);
+
+        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
+            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
+        }
+
+    } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to open the snapshot folder."), e.what());
+    }
+}
+
+void
+AtariController::revertSnapshot()
+{
+    qCDebug(siLog) << "Reverting to latest snapshot...";
+
+    auto *info = rvm ? rvm->manifest.lookupLatestSnapshot() : nullptr;
+
+    if (!info) {
+
+        emit showError(tr("Failed to load the snapshot."), tr("This virtual machine has no snapshots yet."));
+        return;
+    }
+
+    // The outcome is reported by SNAPSHOT_RESTORED
+    core().loadSnapshotAsync(info->uuid);
+}
+
+void
+AtariController::shrinkSnapshotStorage(int count)
+{
+    // Delete the oldest snapshots (the list is ordered newest first)
+    try {
+
+        while (rvm && rvm->manifest.numSnapshots() > count) {
+
+            auto *oldest = rvm->manifest.lookupSnapshot(rvm->manifest.numSnapshots() - 1);
+            if (!oldest) break;
+
+            core().removeSnapshot(oldest->uuid);
+            refreshRVM();
+        }
+
+    } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to delete a snapshot."), e.what());
+    }
+}
+
+void
+AtariController::rpcReceive(const string &payload)
+{
+    if (payload.empty()) return;
+
+    // Surface all received RPC traffic in the logger window as debug output.
+    qCDebug(siLog).noquote() << "RPC recv:" << payload;
+
+    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
+    if (!doc.isObject()) return;
+
+    const QJsonObject rpc = doc.object();
+    const QString method = rpc["method"].toString();
+
+    if (method == "prefsChanged") {
+
+        // Re-read the changed settings group from the shared file.
+        preferences().reloadGroup(rpc["params"].toString());
+
+    } else if (method == "raise") {
+
+        // The Hub found this instance already running and wants its window
+        // brought to the front instead of launching a second one.
+        if (m_window) {
+            m_window->raise();
+            m_window->requestActivate();
+        }
+    }
+
+    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
 }
 
 void
@@ -592,7 +959,7 @@ AtariController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 }
 
 void
-AtariController::process(const Message &msg, std::exception_ptr exception)
+AtariController::process(const Message &msg, const std::string &attachment, std::exception_ptr exception)
 {
     switch (msg.type) {
 
@@ -660,8 +1027,50 @@ AtariController::process(const Message &msg, std::exception_ptr exception)
             m_infoIsDirty = true;
             break;
 
-        case Msg::CRT_ATTACHED:
+        case Msg::SNAPSHOT_SAVED:
+
+            snapshotDidSave(exception);
+            break;
+
+        case Msg::HIBERNATED:
+
+            hibernateDidFinish(exception);
+            break;
+
+        case Msg::RVM_CHANGED:
+        case Msg::RVM_UPDATED:
+
+            refreshRVM();
+            break;
+
+        case Msg::SRV_RECEIVE:
+
+            rpcReceive(attachment);
+            break;
+
+        case Msg::SRV_SEND:
+
+            qCDebug(siLog).noquote() << "RPC: Sent" << attachment;
+            break;
+
         case Msg::SNAPSHOT_RESTORED:
+        case Msg::WORKSPACE_LOADED:
+
+            // Snapshots of the RVM are restored asynchronously
+            if (exception) emit showError(tr("Failed to load the snapshot."), errorText(exception));
+
+            // The number format belongs to the app
+            core().setAsync(Opt::DASM_NUMBERS, m_format);
+
+            m_mediaController->refresh();
+            m_configIsDirty = true;
+            m_infoIsDirty = true;
+            break;
+
+        case Msg::CRT_ATTACHED:
+
+            // All failures are reported here, including those of a config script
+            if (exception) emit showError(tr("Failed to attach the cartridge."), errorText(exception));
 
             m_mediaController->refresh();
             m_configIsDirty = true;

@@ -15,6 +15,7 @@
 #include "Atari.h"
 #include "MediaError.h"
 #include "Carts/CartManager.h"
+#include <fstream>
 
 namespace tiara {
 
@@ -183,6 +184,26 @@ CartPort::detachCartridge()
         msgQueue.put(Msg::CRT_ATTACHED, 0);
         logmsg(LOG_CRT, "Cartridge detached\n");
     }
+}
+
+string
+CartPort::exportCartridge(const fs::path &folder) const
+{
+    assert(cartridge);
+
+    // Replace everything that has a meaning in paths or in RetroShell scripts
+    auto name = traits.title.empty() ? string("Cartridge") : traits.title;
+    for (auto &c : name) if (u8(c) < 32 || string("/\\:*?\"<>|{}#").find(c) != string::npos) c = '_';
+
+    if (traits.video != CartVideo::UNKNOWN) name += string(" (") + CartVideoEnum::key(traits.video) + ")";
+    name += string(".") + utl::lowercased(CartTypeEnum::key(traits.type));
+
+    auto &rom = cartridge->getRom();
+    std::ofstream file(folder / name, std::ios::binary);
+    file.write((const char *)rom.ptr, rom.size);
+    if (!file) throw IOError(IOError::FILE_CANT_WRITE, folder / name);
+
+    return name;
 }
 
 u8

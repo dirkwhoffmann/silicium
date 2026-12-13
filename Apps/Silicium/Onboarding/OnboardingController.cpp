@@ -79,6 +79,7 @@ OnboardingController::platformIcon() const
 {
     if (m_platform == "c64") return Assets::getIconUrl(Assets::Icon::C64Logo);
     if (m_platform == "amiga") return Assets::getIconUrl(Assets::Icon::AmigaLogo);
+    if (m_platform == "atari") return Assets::getIconUrl(Assets::Icon::AtariLogo);
 
     return QUrl("");
 }
@@ -112,6 +113,8 @@ OnboardingController::modelName() const
 {
     // The Amiga models are named after their number ("a500+", "a1200", ...)
     if (m_platform == "amiga") return "Amiga " + m_modelAmiga.mid(1);
+
+    if (m_platform == "atari") return "Atari 2600";
 
     return m_modelC64 == "early" ? "Early C64" : m_modelC64 == "c64ii" ? "C64 II" : "C64";
 }
@@ -191,6 +194,16 @@ OnboardingController::setModelAmiga(const QString &value)
 }
 
 void
+OnboardingController::setModelAtari(const QString &value)
+{
+    if (value != m_modelAtari) {
+
+        m_modelAtari = value;
+        emit modelAtariChanged();
+    }
+}
+
+void
 OnboardingController::setRomAmiga(const QString &value)
 {
     if (value != m_romAmiga) {
@@ -263,6 +276,10 @@ OnboardingController::buildPageList()
 
         flow << "c64Model";
         flow << "c64Roms";
+
+    } else if (m_platform == "atari") {
+
+        flow << "atariModel";
     }
 
     flow << "summary";
@@ -280,17 +297,28 @@ OnboardingController::create()
 
     try {
 
-        bool amiga = m_platform != "c64";
-
         const auto newName = name();
+        MachineFactory::Spec spec { .name = newName.toStdString() };
 
-        auto rvmPath = MachineFactory::create(QuickStart::defaultPath(newName).toStdString(), {
+        if (m_platform == "amiga") {
 
-            .platform = amiga ? Platform::AMIGA : Platform::C64,
-            .name     = newName.toStdString(),
-            .model    = (amiga ? m_modelAmiga : m_modelC64).toStdString(),
-            .rom      = (amiga ? romAmiga() : romC64()).toStdString()
-        });
+            spec.platform = Platform::AMIGA;
+            spec.model    = m_modelAmiga.toStdString();
+            spec.rom      = romAmiga().toStdString();
+
+        } else if (m_platform == "atari") {
+
+            spec.platform = Platform::ATARI2600;
+            spec.model    = m_modelAtari.toStdString();
+
+        } else {
+
+            spec.platform = Platform::C64;
+            spec.model    = m_modelC64.toStdString();
+            spec.rom      = romC64().toStdString();
+        }
+
+        auto rvmPath = MachineFactory::create(QuickStart::defaultPath(newName).toStdString(), spec);
 
         return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));
 

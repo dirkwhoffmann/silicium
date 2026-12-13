@@ -19,15 +19,16 @@ using retro::vault::Platform;
 
 /* The emulator apps a virtual machine can be launched in.
  *
- * Each platform has a built-in app (SiC64, SiAmiga) that ships with Silicium.
+ * Each platform has a built-in app (SiC64, SiAmiga, Si2600) that ships with Silicium.
  * Alternatively, the user can select any executable, e.g. a standalone
  * emulator such as vAmiga or VirtualC64. Whether that app can run virtual
  * machines is up to the app; it reports an error if it can't.
  *
- * The choice is stored in the c64Executable and amigaExecutable preferences:
+ * The choice is stored in the preferences (c64Executable, amigaExecutable,
+ * atariExecutable):
  *
  *   ""                The built-in app. The plain names of the built-in apps
- *                     ("SiC64", "SiAmiga") mean the same.
+ *                     ("SiC64", "SiAmiga", "Si2600") mean the same.
  *   An absolute path  An executable or an app bundle.
  *   Any other name    An executable installed next to Silicium.
  */

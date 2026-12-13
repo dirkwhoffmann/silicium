@@ -26,13 +26,21 @@ Backends::instance()
 Platform
 Backends::toPlatform(const QString &key)
 {
-    return key.compare("AMIGA", Qt::CaseInsensitive) == 0 ? Platform::AMIGA : Platform::C64;
+    for (auto platform : { Platform::AMIGA, Platform::ATARI2600 }) {
+        if (key.compare(retro::vault::PlatformEnum::key(platform), Qt::CaseInsensitive) == 0) return platform;
+    }
+    return Platform::C64;
 }
 
 QString
 Backends::builtInName(Platform platform)
 {
-    return platform == Platform::AMIGA ? "SiAmiga" : "SiC64";
+    switch (platform) {
+
+        case Platform::AMIGA:       return "SiAmiga";
+        case Platform::ATARI2600:   return "Si2600";
+        default:                    return "SiC64";
+    }
 }
 
 QString

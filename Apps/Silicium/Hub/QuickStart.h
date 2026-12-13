@@ -32,15 +32,15 @@ public:
 
     static QuickStart &instance();
 
-    /* Analyzes the dragged files. Returns a map with the keys 'amiga' and
-     * 'c64' (the number of media for each platform), 'machines' (the number
-     * of virtual machines among them) and 'names' (the file names of the
-     * media, sorted).
+    /* Analyzes the dragged files. Returns a map with the keys 'amiga',
+     * 'c64' and 'atari' (the number of media for each platform), 'machines'
+     * (the number of virtual machines among them) and 'names' (the file names
+     * of the media, sorted).
      */
     Q_INVOKABLE QVariantMap classify(const QList<QUrl> &urls) const;
 
-    /* Creates a machine of the given platform ("amiga", "c64") and model
-     * from those files that belong to the platform. Returns the location of
+    /* Creates a machine of the given platform ("amiga", "c64", "atari") and
+     * model from those files that belong to the platform. Returns the location of
      * the new machine, or an empty URL on error (which is reported via
      * HubController::showError).
      */

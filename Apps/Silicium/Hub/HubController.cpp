@@ -28,10 +28,29 @@ using retro::vault::ImageError;
 using retro::vault::PlatformEnum;
 
 static QString
+emulatorExecutable(Platform platform)
+{
+    auto &prefs = Preferences::instance();
+
+    switch (platform) {
+
+        case Platform::AMIGA:       return prefs.getAmigaExecutable();
+        case Platform::ATARI2600:   return prefs.getAtariExecutable();
+        default:                    return prefs.getC64Executable();
+    }
+}
+
+static QString
 emulatorParameters(Platform platform)
 {
     auto &prefs = Preferences::instance();
-    return platform == Platform::AMIGA ? prefs.getAmigaParameters() : prefs.getC64Parameters();
+
+    switch (platform) {
+
+        case Platform::AMIGA:       return prefs.getAmigaParameters();
+        case Platform::ATARI2600:   return prefs.getAtariParameters();
+        default:                    return prefs.getC64Parameters();
+    }
 }
 
 HubController &
@@ -312,7 +331,9 @@ HubController::select(UUID uuid)
 
         auto m = vm->getManifest();
         const auto *dateString = "yyyy-MM-dd hh:mm:ss";
-        auto engine = m.isAmiga() ? Assets::Icon::PoweredByVA : Assets::Icon::PoweredByVC;
+        auto engine =
+        m.isAmiga()     ? Assets::Icon::PoweredByVA :
+        m.isAtari2600() ? Assets::Icon::PoweredByTiara : Assets::Icon::PoweredByVC;
 
         m_vUUID = m.uuid;
 
@@ -709,8 +730,9 @@ HubController::resetLibrary(const QString &quuid)
         auto custom = library.collect([&](const VirtualMachine &vm) {
 
             if (vm.isPreinstalled()) return false;
-            if (section == HubSidebarModel::UUID_C64) return !vm.getManifest().isAmiga();
+            if (section == HubSidebarModel::UUID_C64) return vm.getManifest().isC64();
             if (section == HubSidebarModel::UUID_AMIGA) return vm.getManifest().isAmiga();
+            if (section == HubSidebarModel::UUID_ATARI) return vm.getManifest().isAtari2600();
             return true;
         });
 
@@ -808,9 +830,7 @@ HubController::launch(UUID vUUID, UUID sUUID)
 
         // Locate the emulator app
         auto &manifest = vm->getManifest();
-        auto &prefs = Preferences::instance();
-        const QString exePath = Backends::resolve(manifest.platform, manifest.platform == Platform::AMIGA ?
-                                                  prefs.getAmigaExecutable() : prefs.getC64Executable());
+        const QString exePath = Backends::resolve(manifest.platform, emulatorExecutable(manifest.platform));
 
         const QString rvmPath = QString::fromStdString(vm->root().string());
 
@@ -961,9 +981,8 @@ HubController::buildArguments(const QString &rvmPath, const Manifest &manifest, 
     // Instruct the emulator to power up -- unless a specific snapshot was
     // requested, in which case the state it captures (including whether the
     // machine was running) replaces it, so booting fresh would just be
-    // immediately overwritten.
-
-    if (!sUUID) argv << "--exec" << "power on";
+    // immediately overwritten. Si2600 powers up on its own when it loads a machine.
+    if (!sUUID && !manifest.isAtari2600()) argv << "--exec" << "power on";
 
     return argv;
 }

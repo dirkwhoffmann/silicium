@@ -59,7 +59,7 @@ main(int argc, char *argv[])
 
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
-    app.setWindowIcon(QIcon(":/icons/app-si.png"));
+    app.setWindowIcon(QIcon(":/icons/app-tiara.png"));
 
     // Register types
     qmlRegisterType<Si2600ConfigController>("Silicium.Controllers", 1, 0, "Si2600ConfigController");
@@ -70,7 +70,7 @@ main(int argc, char *argv[])
     qmlRegisterType<Si2600Waveform>("Silicium.Components", 1, 0, "Si2600Waveform");
 
     // Tell the UI toolkit what the user has set up
-    SulfurBridge::install(Assets::Icon::AppSi);
+    SulfurBridge::install(Assets::Icon::AppTiara);
 
     // Register singletons
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
@@ -127,7 +127,7 @@ main(int argc, char *argv[])
     if (!ok) {
         engine.setInitialProperties({
             { "appName", "Si2600" },
-            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppSi) },
+            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppTiara) },
             { "tagline", QObject::tr("Atari 2600 Virtual Machine") },
             { "errorMessage", AtariController::instance().getErrorMessage() }
         });

@@ -75,6 +75,17 @@ enum class Msg : long
     SNAPSHOT_RESTORED,  ///< A snapshot has been restored (carries the exception if it failed)
     SNAPSHOT_SAVED,     ///< A snapshot has been saved into the machine's RVM (carries the exception if it failed)
 
+    // Virtual machine file
+    WORKSPACE_LOADED,   ///< A workspace has been loaded
+    HIBERNATED,         ///< The machine has been saved (carries the exception if it failed)
+    RVM_CHANGED,        ///< The machine is stored in another RVM now (see Tiara::getRVMInfo)
+    RVM_UPDATED,        ///< The machine's RVM has been written, or its manifest re-read (see Tiara::getRVMInfo)
+
+    // Remote server
+    SRV_STATE,          ///< The server has changed its state (value = SrvState)
+    SRV_RECEIVE,        ///< A packet has been received (attached as a string)
+    SRV_SEND,           ///< A packet has been sent (attached as a string)
+
     // Command queue
     QUEUE_FULL          ///< The command queue is full and commands are dropped
 };
@@ -126,6 +137,15 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
 
             case Msg::SNAPSHOT_RESTORED:     return "SNAPSHOT_RESTORED";
             case Msg::SNAPSHOT_SAVED:        return "SNAPSHOT_SAVED";
+
+            case Msg::WORKSPACE_LOADED:      return "WORKSPACE_LOADED";
+            case Msg::HIBERNATED:            return "HIBERNATED";
+            case Msg::RVM_CHANGED:           return "RVM_CHANGED";
+            case Msg::RVM_UPDATED:           return "RVM_UPDATED";
+
+            case Msg::SRV_STATE:             return "SRV_STATE";
+            case Msg::SRV_RECEIVE:           return "SRV_RECEIVE";
+            case Msg::SRV_SEND:              return "SRV_SEND";
 
             case Msg::QUEUE_FULL:            return "QUEUE_FULL";
 

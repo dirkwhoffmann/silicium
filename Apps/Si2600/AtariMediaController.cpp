@@ -32,9 +32,9 @@ AtariMediaController::attachCartridge(const QUrl &url)
 
         AtariController::core().attachCartridge(toPath(url));
 
-    } catch (const std::exception &e) {
+    } catch (const std::exception &) {
 
-        emit showError(tr("Failed to attach the cartridge."), e.what());
+        // The core has sent a message. AtariController shows the error.
         return false;
     }
 

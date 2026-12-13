@@ -26,7 +26,6 @@
 # Si2600 – Atari 2600 backend
 #
 #   This application is the Atari 2600 emulator. It is based on the Tiara core.
-#   It has not yet been integrated into Silicium, so it is launched on its own.
 
 #
 # Version
@@ -176,7 +175,7 @@ qt_add_executable(silicium
         "Silicium/main.cpp")
 
 # Silicium carries a plist of its own because it is the app that declares the
-# .rvm document type; SiC64 and SiAmiga stay on Qt's stock template.
+# .rvm document type; the emulators stay on Qt's stock template.
 set_target_properties(silicium PROPERTIES
         RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
         MACOSX_BUNDLE_INFO_PLIST "${CMAKE_CURRENT_SOURCE_DIR}/Silicium/Info.plist.in"
@@ -473,8 +472,7 @@ set_target_properties(Si2600 PROPERTIES
         MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
         MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
 
-# There is no Atari icon yet
-si_app_icon(Si2600 SiIcon)
+si_app_icon(Si2600 Si2600Icon)
 
 # The binary dir carries the generated version.h, which config.h includes.
 target_include_directories(Si2600 PUBLIC

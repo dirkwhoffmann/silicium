@@ -19,6 +19,7 @@
 #include "CPUTypes.h"
 #include "MonitorTypes.h"
 #include "PIATypes.h"
+#include "RemoteServerTypes.h"
 #include "TIATypes.h"
 #include "CoreError.h"
 
@@ -95,6 +96,10 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::AUTOFIRE_BURSTS:           return boolParser();
         case Opt::AUTOFIRE_BULLETS:          return numParser(" bullets");
         case Opt::AUTOFIRE_DELAY:            return numParser(" frames");
+
+        case Opt::SRV_ENABLE:                return boolParser();
+        case Opt::SRV_TRANSPORT:             return enumParser.template operator()<TransportProtocolEnum,TransportProtocol>();
+        case Opt::SRV_VERBOSE:               return boolParser();
 
         default:
             fatalError;

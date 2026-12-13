@@ -43,6 +43,7 @@ class HubSidebarController : public Controller {
     Q_PROPERTY(QString CATEGORY_VM READ categoryVM CONSTANT)
     Q_PROPERTY(QString CATEGORY_C64 READ categoryC64 CONSTANT)
     Q_PROPERTY(QString CATEGORY_AMIGA READ categoryAmiga CONSTANT)
+    Q_PROPERTY(QString CATEGORY_ATARI READ categoryAtari CONSTANT)
 
   private:
 
@@ -51,6 +52,7 @@ class HubSidebarController : public Controller {
     QString categoryVM() const { return quuid(HubSidebarModel::UUID_VM); }
     QString categoryC64() const { return quuid(HubSidebarModel::UUID_C64); }
     QString categoryAmiga() const { return quuid(HubSidebarModel::UUID_AMIGA); }
+    QString categoryAtari() const { return quuid(HubSidebarModel::UUID_ATARI); }
 
     //
     // Accessing the model

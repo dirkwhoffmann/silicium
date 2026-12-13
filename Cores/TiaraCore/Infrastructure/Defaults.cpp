@@ -79,6 +79,10 @@ Defaults::Defaults()
     setFallback(Opt::AUTOFIRE_BURSTS,           false);
     setFallback(Opt::AUTOFIRE_BULLETS,          3);
     setFallback(Opt::AUTOFIRE_DELAY,            5);
+
+    setFallback(Opt::SRV_ENABLE,                false);
+    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::STDIO);
+    setFallback(Opt::SRV_VERBOSE,               false);
 }
 
 void

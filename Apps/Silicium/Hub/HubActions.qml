@@ -20,6 +20,7 @@ Item {
     property alias onboarding: onboardingAction
     property alias onboardingC64: onboardingC64Action
     property alias onboardingAmiga: onboardingAmigaAction
+    property alias onboardingAtari: onboardingAtariAction
     property alias onboardingToggle: onboardingToggleAction
     property alias info: infoAction
     property alias logger: loggerAction
@@ -82,6 +83,13 @@ Item {
         id: onboardingAmigaAction
         text: "New Virtual Amiga"
         onTriggered: root.startOnboarding("amiga", "amigaModel")
+    }
+
+    Action {
+
+        id: onboardingAtariAction
+        text: "New Virtual Atari 2600"
+        onTriggered: root.startOnboarding("atari", "atariModel")
     }
 
     Action {

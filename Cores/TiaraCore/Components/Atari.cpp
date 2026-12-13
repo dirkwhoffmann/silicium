@@ -14,7 +14,12 @@
 #include "Atari.h"
 #include "Emulator.h"
 #include "Option.h"
+#include "RVMFile.h"
+#include "Images/ImageError.h"
 #include "utl/chrono.h"
+#include "utl/gfx/Images.h"
+#include <fstream>
+#include <iomanip>
 #include <map>
 
 namespace tiara {
@@ -464,6 +469,7 @@ Atari::update(CmdQueue &queue)
                 case Cmd::RSH_EXECUTE:
 
                     retroShell.exec();
+                    rpcShell.exec();
                     break;
 
                 case Cmd::FOCUS:
@@ -505,6 +511,10 @@ Atari::update(CmdQueue &queue)
 
     // Inform the GUI about new RetroShell content
     if (retroShell.isDirty) { retroShell.isDirty = false; msgQueue.put(Msg::RSH_UPDATE, 0); }
+    if (rpcShell.isDirty)   { rpcShell.isDirty = false;   msgQueue.put(Msg::RSH_UPDATE, 2); }
+
+    // Start or stop the remote server
+    rpcServer.update();
 }
 
 void
@@ -626,6 +636,7 @@ Atari::_powerOn()
 
     hardReset();
     msgQueue.put(Msg::POWER, 1);
+    rpcServer.reportState();
 }
 
 void
@@ -634,6 +645,7 @@ Atari::_powerOff()
     logmsg(LOG_RUN, "_powerOff\n");
 
     msgQueue.put(Msg::POWER, 0);
+    rpcServer.reportState();
 }
 
 void
@@ -642,6 +654,7 @@ Atari::_run()
     logmsg(LOG_RUN, "_run\n");
 
     msgQueue.put(Msg::RUN);
+    rpcServer.reportState();
 }
 
 void
@@ -653,6 +666,7 @@ Atari::_pause()
     flags = 0;
 
     msgQueue.put(Msg::PAUSE);
+    rpcServer.reportState();
 }
 
 void
@@ -722,6 +736,7 @@ Atari::endFrame()
     port1.endFrame();
     port2.endFrame();
     retroShell.endFrame();
+    rpcShell.endFrame();
 
     if (inspectionMask && frame % inspectionInterval == 0) inspect();
 }
@@ -890,6 +905,379 @@ Atari::clearFlag(u32 flag)
     flags &= ~flag;
 }
 
+void
+Atari::loadVm(const fs::path &path, const utl::UUID &snapshot)
+{
+    using namespace retro::vault;
+
+    // Check everything first, so nothing changes if this fails
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Open, path);
+    auto workspace = newRVM->root() / RVMFile::workspaceDir;
+    auto &manifest = newRVM->getManifest();
+
+    if (!manifest.isAtari2600()) {
+        throw utl::Error(0, path.filename().string() + " does not contain an Atari 2600.");
+    }
+    if (snapshot && !manifest.lookupSnapshot(snapshot)) {
+        throw utl::Error(0, "The requested snapshot could not be found.");
+    }
+
+    // Restore the snapshot after the workspace has been loaded
+    string epilogue;
+    if (snapshot) epilogue = "vm restore " + snapshot.toString() + "\n";
+
+    adoptRVM(std::move(newRVM), "load");
+    loadWorkspace(workspace, epilogue);
+}
+
+void
+Atari::saveVm()
+{
+    hibernate(true, false);
+}
+
+void
+Atari::hibernate(bool workspace, bool snapshot)
+{
+    auto &rvm = requireRVM();
+
+    if (workspace) hibernateWorkspace(rvm);
+    if (snapshot) storeSnapshot(rvm, Compressor::LZ4);
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
+}
+
+void
+Atari::saveVmAs(const fs::path &path)
+{
+    using namespace retro::vault;
+
+    auto target = utl::ensureExtension(path, RVMFile::suffix);
+
+    // Saving into the current RVM is a plain save
+    std::error_code ec;
+    if (rvm && fs::exists(target) && fs::equivalent(target, rvm->root(), ec)) {
+        saveVm();
+        return;
+    }
+
+    // Creating an RVM replaces what is stored under its name
+    if (fs::exists(target)) throw ImageError(ImageError::VM_EXISTS, target);
+
+    auto newRVM = std::make_unique<RVMFile>(RVMFile::Create, target);
+
+    try {
+
+        auto &manifest = newRVM->getManifest();
+        manifest.name = target.stem().string();
+        manifest.platform = Platform::ATARI2600;
+
+        // Take the snapshots and screenshots along
+        if (rvm) {
+            newRVM->copySnapshots(*rvm);
+            newRVM->copyScreenshots(*rvm);
+        }
+        hibernateWorkspace(*newRVM);
+
+    } catch (...) {
+
+        // Don't leave a half-written RVM behind
+        fs::remove_all(newRVM->root(), ec);
+        throw;
+    }
+
+    // The new RVM is complete and becomes the machine's RVM
+    adoptRVM(std::move(newRVM), "saveAs");
+
+    // Inform the GUI
+    msgQueue.put(Msg::HIBERNATED);
+}
+
+void
+Atari::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &reason)
+{
+    rvm = std::move(newRVM);
+
+    // Inform the Hub
+    rpcServer.reportRVMSwitch(rvm->root(), rvm->getManifest().uuid.toString(), reason);
+
+    // Inform the GUI
+    msgQueue.put(Msg::RVM_CHANGED);
+}
+
+retro::vault::RVMFile &
+Atari::requireRVM()
+{
+    if (!rvm) throw utl::Error(0, "The machine has not been saved to a virtual machine file.");
+    return *rvm;
+}
+
+void
+Atari::loadWorkspace(const fs::path &path, const string &epilogue)
+{
+    std::stringstream ss;
+
+    // Set the search path to the workspace directoy
+    host.setSearchPath(path);
+
+    // Assemble the setup script
+    try {
+
+        // Power off the console to make it configurable
+        ss << "\n";
+        ss << "try { workspace init }";
+        ss << "\n";
+
+        // Read the config script
+        if (fs::exists(path / "config.retrosh")) {
+
+            std::ifstream script(path / "config.retrosh");
+            if (!script) throw IOError(IOError::FILE_CANT_READ, path / "config.retrosh");
+            ss << string { std::istreambuf_iterator<char>(script), {} };
+        }
+
+        // Power on the console with the new configuration
+        ss << "\n";
+        ss << "try { workspace activate }";
+
+        // Run the epilogue on the loaded machine
+        if (!epilogue.empty()) ss << "\n" << epilogue;
+
+    } catch (std::exception &exc) {
+
+        printf("Error: %s\n", exc.what());
+        throw;
+    }
+
+    /* Execute the setup script. If a shell command has loaded the workspace
+     * (e.g., in a script), it runs next, before the remaining commands. These
+     * then run on the loaded machine. Prepending reverses the order.
+     */
+    if (retroShell.isExecuting()) {
+
+        retroShell.asyncExecScript(ss, false);
+        retroShell.asyncExec("commander", false);
+
+    } else {
+
+        retroShell.asyncExec("commander");
+        retroShell.asyncExecScript(ss);
+    }
+}
+
+void
+Atari::saveSnapshot(Compressor compressor)
+{
+    storeSnapshot(requireRVM(), compressor);
+}
+
+void
+Atari::setSnapshotLimit(isize limit)
+{
+    if (limit < 1) throw utl::Error(0, "The snapshot limit must be at least 1.");
+    snapshotLimit = limit;
+}
+
+void
+Atari::removeSnapshot(const utl::UUID &uuid)
+{
+    auto &rvm = requireRVM();
+
+    // Refuse before the manifest is touched
+    rvm.requireWritable();
+
+    // persist() deletes the files that are no longer referenced
+    rvm.getManifest().removeSnapshot(uuid);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshots");
+}
+
+void
+Atari::hibernateWorkspace(retro::vault::RVMFile &rvm)
+{
+    updateWorkspace(rvm);
+    rvm.persist();
+    reportRVMChange(rvm, "workspace");
+}
+
+utl::UUID
+Atari::storeSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
+{
+    auto uuid = updateSnapshot(rvm, compressor);
+    rvm.persist();
+    reportRVMChange(rvm, "snapshot", uuid);
+    msgQueue.put(Msg::SNAPSHOT_SAVED);
+
+    return uuid;
+}
+
+utl::UUID
+Atari::saveScreenshot(const u8 *data, isize size, const string &extension)
+{
+    auto &rvm = requireRVM();
+
+    auto info = rvm.addScreenshot(data, size, extension);
+    reportRVMChange(rvm, "screenshot", info.uuid);
+
+    return info.uuid;
+}
+
+void
+Atari::removeScreenshot(const utl::UUID &uuid)
+{
+    auto &rvm = requireRVM();
+
+    rvm.removeScreenshot(uuid);
+    reportRVMChange(rvm, "screenshot", uuid);
+}
+
+void
+Atari::writeWorkspace(const fs::path &path)
+{
+    std::stringstream ss;
+
+    // If a file with the specified name exists, delete it
+    if (fs::exists(path) && !fs::is_directory(path)) fs::remove(path);
+
+    // Create the directory if necessary
+    if (!fs::exists(path)) fs::create_directories(path);
+
+    // Prepare the config script
+    auto now = std::time(nullptr);
+    auto local = utl::Time::local(now);
+    ss << "# Workspace setup (" << std::put_time(&local, "%c") << ")\n";
+    ss << "# Generated with Tiara " << Atari::build() << "\n";
+
+    /* The cartridge comes first. Attaching it chooses the TV standard and the
+     * controllers, which the configuration below may override.
+     */
+    if (cartPort.hasCartridge()) {
+
+        ss << "\n# Cartridge\n\n";
+        ss << "try { cartridge attach \"" << cartPort.exportCartridge(path) << "\" }\n";
+    }
+
+    // Dump the current config
+    ss << "\n";
+    exportConfig(ss, false, workspaceExclusions);
+
+    // Dump the switch positions (except the ones that are buttons)
+    ss << "# Console switches\n\n";
+    for (auto s : { PanelSwitch::COLOR, PanelSwitch::DIFF_A, PanelSwitch::DIFF_B }) {
+        ss << "try { switch " << PanelSwitchEnum::key(s) << " " << int(getSwitch(s)) << " }\n";
+    }
+
+    // Add a preview image
+    try { savePicture(path / "preview.png"); } catch (...) { }
+
+    // Write the script into the workspace bundle
+    std::ofstream file(path / "config.retrosh");
+    file << ss.str();
+    if (!file) throw IOError(IOError::FILE_CANT_WRITE, path / "config.retrosh");
+}
+
+void
+Atari::updateWorkspace(retro::vault::RVMFile &rvm)
+{
+    using namespace retro::vault;
+
+    // Refuse before the old workspace is removed
+    rvm.requireWritable();
+
+    auto folder = rvm.root() / RVMFile::workspaceDir;
+    fs::remove_all(folder);
+    writeWorkspace(folder);
+
+    rvm.getManifest().screenshot = "preview.png";
+}
+
+utl::UUID
+Atari::updateSnapshot(retro::vault::RVMFile &rvm, Compressor compressor)
+{
+    using namespace retro::vault;
+
+    // Refuse before files are written
+    rvm.requireWritable();
+
+    /* Bring the snapshot folder into being. Nothing else creates it, and the
+     * first snapshot of an RVM is exactly the case where it is not there yet.
+     */
+    auto folder = rvm.root() / RVMFile::snapshotDir;
+    fs::create_directories(folder);
+
+    SnapshotInfo info {};
+    info.version    = snapshotVersion();
+    info.platform   = Platform::ATARI2600;
+    info.created    = time(nullptr);
+    info.modified   = info.created;
+
+    // Give the files a unique name
+    const auto name = utl::UUID::v4().toString();
+    info.screenshot = fs::path(name + ".png");
+    info.binary     = fs::path(name + ".tiasnap");
+    info.uuid       = rvm.snapshotUUID(info.binary);
+
+    // Take the screenshot and the snapshot, both of the same moment
+    savePicture(folder / info.screenshot);
+    Snapshot(*this, compressor).writeToFile(folder / info.binary);
+
+    // Make room by deleting the oldest snapshots (persist() removes their files)
+    auto &manifest = rvm.getManifest();
+    manifest.appendSnapshot(info);
+    manifest.snapshots.shrink(snapshotLimit);
+
+    return info.uuid;
+}
+
+void
+Atari::reloadManifest()
+{
+    if (!rvm) return;
+
+    rvm->readManifest();
+
+    // Inform the GUI (but not the Hub, which has asked for this)
+    msgQueue.put(Msg::RVM_UPDATED);
+}
+
+void
+Atari::reportRVMChange(const retro::vault::RVMFile &changed,
+                         const string &kind, const utl::UUID &uuid)
+{
+    if (&changed == rvm.get()) {
+        rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
+        msgQueue.put(Msg::RVM_UPDATED);
+    }
+}
+
+void
+Atari::initWorkspace()
+{
+    /* This function is called at the beginning of a workspace script */
+
+    /* Start from the factory configuration. A workspace script sets all
+     * options, except those that did not exist when it was written. These
+     * take the values that reproduce the machine of that time. The user's
+     * defaults, or what the previous machine used, would not.
+     */
+    emulator.revertToFactoryConfig(workspaceExclusions);
+
+    // Remove what the script doesn't mention
+    cartPort.detachCartridge();
+    for (auto &it : panel) it = false;
+    pia.updatePB();
+}
+
+void
+Atari::activateWorkspace()
+{
+    /* This function is called at the end of a workspace script */
+
+    emulator.run();
+    msgQueue.put(Msg::WORKSPACE_LOADED);
+}
+
 std::unique_ptr<Snapshot>
 Atari::takeSnapshot(Compressor compressor)
 {
@@ -915,6 +1303,30 @@ Atari::loadSnapshot(const fs::path &path)
         msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
         throw;
     }
+}
+
+void
+Atari::loadSnapshot(const utl::UUID &uuid)
+{
+    fs::path path;
+
+    try {
+
+        auto &rvm = requireRVM();
+
+        auto *info = rvm.getManifest().lookupSnapshot(uuid);
+        if (!info) throw utl::Error(0, "The requested snapshot could not be found.");
+
+        path = rvm.root() / retro::vault::RVMFile::snapshotDir / info->binary;
+
+    } catch (...) {
+
+        // Inform the GUI (the exception is also passed on to the caller)
+        msgQueue.put(Msg::SNAPSHOT_RESTORED, std::current_exception());
+        throw;
+    }
+
+    loadSnapshot(path);
 }
 
 void
@@ -952,6 +1364,37 @@ void
 Atari::saveSnapshot(const fs::path &path, Compressor compressor)
 {
     Snapshot(*this, compressor).writeToFile(path);
+}
+
+void
+Atari::savePicture(const fs::path &path) const
+{
+    auto &traits = tia.getTraits();
+    auto &texture = videoPort.getTexture();
+
+    /* The pixels of the TIA are wider than high. Enlarge the picture such that
+     * it has about the right proportions when it is displayed with square
+     * pixels: 5:3 on a 60 Hz TV and 2:1 on a 50 Hz TV.
+     */
+    const isize sx = traits.fps == 50 ? 4 : 5;
+    const isize sy = traits.fps == 50 ? 2 : 3;
+
+    const isize width  = VISIBLE_PIXELS * sx;
+    const isize height = traits.visibleHeight;
+    std::vector<Texel> picture(usize(width * height));
+
+    for (isize y = 0; y < height; y++) {
+
+        auto *src = texture.pixels.ptr + (traits.firstVisibleLine + y) * Texture::width + FIRST_VISIBLE_PIXEL;
+        for (isize x = 0; x < width; x++) picture[usize(y * width + x)] = src[x / sx];
+    }
+
+    auto format = static_cast<utl::TexelFormat>(host.getConfig().texFormat);
+    auto png = utl::encodePNG(picture.data(), width, height, width, sy, format);
+
+    std::ofstream file(path, std::ios::binary);
+    file.write(reinterpret_cast<const char *>(png.data()), std::streamsize(png.size()));
+    if (!file) throw IOError(IOError::FILE_CANT_WRITE, path);
 }
 
 u32

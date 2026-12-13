@@ -55,6 +55,7 @@ public:
     static constexpr UUID UUID_VM = UUID(1);
     static constexpr UUID UUID_C64 = UUID(2);
     static constexpr UUID UUID_AMIGA = UUID(3);
+    static constexpr UUID UUID_ATARI = UUID(4);
 
     enum SidebarRoles {
 

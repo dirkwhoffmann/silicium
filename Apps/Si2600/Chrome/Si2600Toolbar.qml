@@ -110,6 +110,13 @@ Item {
         SuBarDivider {}
 
         SuBarButton {
+            phosphor: "database"
+            action: root.window.actions.saveWorkspace
+        }
+
+        SuBarDivider {}
+
+        SuBarButton {
             phosphor: "download-simple"
             action: root.window.actions.saveSnapshot
         }

@@ -96,13 +96,18 @@ enum class Opt : long
     AUTOFIRE_BULLETS,       ///< Number of bullets per burst
     AUTOFIRE_DELAY,         ///< Delay between two shots [frames]
 
+    // Remote server
+    SRV_ENABLE,             ///< Server enable status
+    SRV_TRANSPORT,          ///< Server transport protocol
+    SRV_VERBOSE,            ///< Verbose mode
+
     COUNT                   ///< Sentinel: the number of options (not an option)
 };
 
 struct OptEnum : utl::Reflectable<OptEnum, Opt> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(Opt::AUTOFIRE_DELAY);
+    static constexpr long maxVal = long(Opt::SRV_VERBOSE);
 
     static const char *_key(Opt value)
     {
@@ -169,6 +174,10 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUTOFIRE_BURSTS:          return "AUTOFIRE.BURSTS";
             case Opt::AUTOFIRE_BULLETS:         return "AUTOFIRE.BULLETS";
             case Opt::AUTOFIRE_DELAY:           return "AUTOFIRE.DELAY";
+
+            case Opt::SRV_ENABLE:               return "SRV.ENABLE";
+            case Opt::SRV_TRANSPORT:            return "SRV.TRANSPORT";
+            case Opt::SRV_VERBOSE:              return "SRV.VERBOSE";
 
             case Opt::COUNT:                    return "???";
         }
@@ -240,6 +249,10 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUTOFIRE_BURSTS:          return "Burst mode";
             case Opt::AUTOFIRE_BULLETS:         return "Number of bullets per burst";
             case Opt::AUTOFIRE_DELAY:           return "Autofire delay in frames";
+
+            case Opt::SRV_ENABLE:               return "Server enable status";
+            case Opt::SRV_TRANSPORT:            return "Server transport protocol";
+            case Opt::SRV_VERBOSE:              return "Show received packets";
 
             case Opt::COUNT:                    return "???";
         }

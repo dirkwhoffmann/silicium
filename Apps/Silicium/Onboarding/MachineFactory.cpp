@@ -10,6 +10,8 @@
 #include "MachineFactory.h"
 
 #include "AppController.h"
+#include "Carts/CartDetector.h"
+#include "Carts/CartManager.h"
 #include "Images/AnyImage.h"
 #include "Logger.h"
 #include "RomManager.h"
@@ -57,6 +59,8 @@ MachineFactory::create(const fs::path &path, const Spec &spec)
 
     if (manifest.isAmiga()) {
         createAmigaWorkspace(rvm, spec, folder);
+    } else if (manifest.isAtari2600()) {
+        createAtariWorkspace(spec, folder);
     } else {
         createC64Workspace(rvm, spec, folder);
     }
@@ -65,6 +69,39 @@ MachineFactory::create(const fs::path &path, const Spec &spec)
     rvm.persist();
 
     return rvmPath;
+}
+
+/* Cartridges of the Atari 2600 carry no signature. Files with the official suffix
+ * are taken for granted. Files with a common suffix have to look like one.
+ */
+static bool
+isAtariCartridge(const fs::path &path)
+{
+    const auto suffix = utl::lowercased(path.extension().string());
+
+    if (suffix == ".a26") return true;
+    if (suffix != ".bin" && CartDetector::typeOf(path) == CartType::UNKNOWN) return false;
+
+    // The largest cartridges hold 512 KB
+    std::error_code ec;
+    if (auto size = fs::file_size(path, ec); ec || size > 512 * 1024) return false;
+
+    try {
+
+        utl::Buffer<u8> image(path);
+        const std::span<const u8> bytes { image.ptr, usize(image.size) };
+
+        // The Roms of the C64 and the Amiga often come as .bin files, too
+        if (retro::vault::RomManager::shared().identify(bytes)) return false;
+
+        const auto info = CartManager::identify(bytes, path);
+        if (!info || info->type == CartType::UNKNOWN) return false;
+        if (info->listed) return true;
+
+        // The program starts in the cartridge, i.e., at an address with bit 12 set
+        return image.size >= 2048 && image.size % 1024 == 0 && (image.ptr[image.size - 3] & 0x10);
+
+    } catch (...) { return false; }
 }
 
 MachineFactory::MediaKind
@@ -107,7 +144,7 @@ MachineFactory::classify(const fs::path &path)
     auto suffix = utl::lowercased(path.extension().string());
     if (auto it = table.find(suffix); it != table.end()) return it->second;
 
-    return MediaKind::UNKNOWN;
+    return isAtariCartridge(path) ? MediaKind::ATARI_CARTRIDGE : MediaKind::UNKNOWN;
 }
 
 std::optional<Platform>
@@ -122,6 +159,8 @@ MachineFactory::platformOf(MediaKind kind)
         case MediaKind::C64_TAPE:
         case MediaKind::C64_CARTRIDGE:
         case MediaKind::C64_PROGRAM:        return Platform::C64;
+
+        case MediaKind::ATARI_CARTRIDGE:    return Platform::ATARI2600;
 
         default:
             return std::nullopt;
@@ -621,5 +660,56 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
         if (!attachProgram(program) && !insertDisk(program)) {
             copyMedium(program, folder / program.filename());
         }
+    }
+}
+
+void
+MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
+{
+    const auto scriptFile = folder / "config.retrosh";
+    std::ofstream os(scriptFile);
+    if (!os) throw IOError(IOError::FILE_CANT_CREATE, scriptFile);
+
+    os << "# Created with Silicium " << AppController::version() << std::endl;
+    os << std::endl;
+
+    //
+    // Media
+    //
+
+    /* The first cartridge is attached. Further ones are copied, so the user can
+     * swap them in. The file names are kept, because the emulator takes the
+     * title of an unknown game from there.
+     */
+    bool attached = false;
+
+    for (const auto &medium : spec.media) {
+
+        if (classify(medium) != MediaKind::ATARI_CARTRIDGE) continue;
+
+        // Replace everything that has a meaning in a script
+        auto file = medium.filename().string();
+        for (auto &c : file) if (string_view("\\\"{}#").find(c) != string_view::npos) c = '_';
+
+        copyMedium(medium, folder / file);
+        if (!std::exchange(attached, true)) os << "cartridge attach \"" << file << "\"" << std::endl;
+    }
+
+    //
+    // Model
+    //
+
+    // Attaching a cartridge selects the TV standard, so this has to come last
+    static const std::unordered_map<string, string> table = {
+
+        { "ntsc",  "NTSC"  },
+        { "pal",   "PAL"   },
+        { "secam", "SECAM" }
+    };
+
+    if (auto it = table.find(spec.model); it != table.end()) {
+
+        os << "tia set AUTO_DETECT false" << std::endl;
+        os << "tia set REVISION " << it->second << std::endl;
     }
 }

@@ -22,21 +22,29 @@
 #include "Inspector/PIA/Si2600PIAController.h"
 #include "Inspector/TIA/Si2600TIAController.h"
 
+#include <optional>
+
 class QCoreApplication;
 
 /* Controller of the emulator window.
  *
- * Other than the machines of the other emulators, an Atari machine is not stored
- * in an RVM yet. The app is launched with a cartridge or without anything. The
- * settings are lost when the window is closed.
+ * The machine is usually stored in an RVM. It is also possible to launch the app
+ * with a cartridge, a snapshot, or without anything. Such a machine is lost when
+ * the window is closed, unless it has been saved as an RVM.
  */
 class AtariController : public Controller {
 
     Q_OBJECT
 
-    // Command line arguments
-    QString cartridgePath;
+    // Command line arguments (the path of a cartridge, a snapshot, or an RVM)
+    QString path;
     std::vector<std::string> execCommands;
+
+    /* The RVM this machine is stored in (if any): its path and a copy of its
+     * manifest. The core owns the RVM. The copy is renewed whenever the core
+     * reports a change (see refreshRVM).
+     */
+    std::optional<tiara::RVMInfo> rvm;
 
     // Describes why the app could not be launched, set by parseArguments()
     QString errorMessage;
@@ -75,6 +83,17 @@ class AtariController : public Controller {
 
     // Indicates whether the debug panel is visible
     bool m_debugPanel = false;
+
+    /* Saves that the emulator thread carries out. A flag is set while one is
+     * under way. All of them end with the HIBERNATED message (see
+     * hibernateDidFinish), except a snapshot save, which ends with
+     * SNAPSHOT_SAVED (see snapshotDidSave). A hibernation that adds a snapshot
+     * sets m_savingSnapshot, too.
+     */
+    bool m_savingWorkspace = false;
+    bool m_savingAs = false;
+    bool m_savingSnapshot = false;
+    bool m_hibernating = false;
 
     // Number format of the inspectors
     // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
@@ -134,12 +153,74 @@ private:
 
 public:
 
-    // Closing the window does not save anything
-    Q_PROPERTY(bool readOnly READ getReadOnly CONSTANT)
-    bool getReadOnly() const { return true; }
+    // Indicates that nothing can be saved into the RVM. Also true without an RVM
+    Q_PROPERTY(bool readOnly READ getReadOnly NOTIFY rvmChanged)
+    bool getReadOnly() const { return !rvm || rvm->manifest.isReadOnly(); }
 
-    Q_INVOKABLE bool isSnapshotStorageFull() const { return false; }
+    // Reports a fatal error to the Hub, which shows it to the user
     Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
+
+
+    //
+    // Saving the machine
+    //
+
+public:
+
+    // Indicates whether the machine is stored in an RVM
+    Q_PROPERTY(bool hasRVM READ hasRVM NOTIFY rvmChanged)
+    Q_PROPERTY(QString uuid READ getUUID NOTIFY rvmChanged)
+    Q_PROPERTY(QString name READ getName NOTIFY rvmChanged)
+
+    bool hasRVM() const { return rvm.has_value(); }
+    QString getUUID() const;
+    QString getName() const;
+
+    /* Ask the emulator thread to save the workspace, the whole machine, or a
+     * snapshot. The functions return at once; busy() is true until the core
+     * reports the result. They return false if nothing was started.
+     *
+     * saveAsAsync() stores the machine in a new RVM and continues with it.
+     *
+     * saveSnapshotAsync() emits snapshotLimitReached() and starts nothing if
+     * the storage is full and the preferences say that the user has to be asked.
+     */
+    Q_INVOKABLE bool saveWorkspaceAsync();
+    Q_INVOKABLE bool saveAsAsync(const QUrl &url);
+    Q_INVOKABLE bool saveSnapshotAsync();
+
+    // Proposes a location for saveAsAsync()
+    Q_INVOKABLE QUrl saveAsUrl() const;
+
+    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating; }
+
+    // Saves the machine before the window closes. Emits hibernated() at the end
+    Q_INVOKABLE void hibernate(bool hibernateSnapshot, bool hibernateWorkspace);
+
+    // Restores the latest snapshot of the RVM
+    Q_INVOKABLE void revertSnapshot();
+
+    // Shows the snapshot folder of the RVM in the file browser
+    Q_INVOKABLE void browseSnapshots();
+
+    // Manages the number of snapshots
+    Q_INVOKABLE bool isSnapshotStorageFull() const;
+    Q_INVOKABLE void shrinkSnapshotStorage(int count);
+
+private:
+
+    // Called when the emulator thread reports the result of a save
+    void snapshotDidSave(std::exception_ptr exception);
+    void hibernateDidFinish(std::exception_ptr exception);
+
+    // Renews the copy of the RVM's details
+    void refreshRVM();
+
+    // Hands the snapshot capacity from the preferences to the core
+    void applySnapshotLimit();
+
+    // Processes a JSON-RPC packet of the Hub
+    void rpcReceive(const std::string &payload);
 
 
     //
@@ -313,7 +394,7 @@ public:
 public:
 
     // Receives the messages of the emulator thread (on the GUI thread)
-    void process(const tiara::Message &msg, std::exception_ptr exception);
+    void process(const tiara::Message &msg, const std::string &attachment, std::exception_ptr exception);
 
     // Updates the user interface. Called once per frame by the renderer
     void tick();
@@ -339,7 +420,11 @@ signals:
     // Lets the window go away. VMWindow calls this signal like a method.
     void shutdown();
 
-    // Part of the interface of VMWindow. Never emitted, as nothing is saved.
+    void rvmChanged();
+
+    // Emitted when the machine has been saved and the window may close
     void hibernated();
+
+    // Emitted when the user has to be asked before the oldest snapshot goes
     void snapshotLimitReached();
 };

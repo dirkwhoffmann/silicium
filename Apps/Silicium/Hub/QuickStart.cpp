@@ -43,7 +43,7 @@ sortNaturally(QList<QUrl> &urls)
 QVariantMap
 QuickStart::classify(const QList<QUrl> &urls) const
 {
-    int amiga = 0, c64 = 0, machines = 0;
+    int amiga = 0, c64 = 0, atari = 0, machines = 0;
     QStringList names;
 
     auto sorted = urls;
@@ -64,12 +64,12 @@ QuickStart::classify(const QList<QUrl> &urls) const
         auto platform = MachineFactory::platformOf(kind);
         if (!platform) continue;
 
-        (*platform == Platform::AMIGA ? amiga : c64)++;
+        (*platform == Platform::AMIGA ? amiga : *platform == Platform::ATARI2600 ? atari : c64)++;
         names << url.fileName();
     }
 
     return {
-        { "amiga", amiga }, { "c64", c64 }, { "machines", machines }, { "names", names } };
+        { "amiga", amiga }, { "c64", c64 }, { "atari", atari }, { "machines", machines }, { "names", names } };
 }
 
 QUrl
@@ -77,7 +77,9 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 {
     LogTask task("Creating a virtual machine from dropped files...");
 
-    const auto platform = platformKey == "amiga" ? Platform::AMIGA : Platform::C64;
+    const auto platform =
+    platformKey == "amiga" ? Platform::AMIGA :
+    platformKey == "atari" ? Platform::ATARI2600 : Platform::C64;
 
     try {
 

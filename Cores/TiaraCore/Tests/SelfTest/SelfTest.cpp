@@ -1023,6 +1023,107 @@ testFrontend()
     EXPECT(m.wait([&]() { return t.get(Opt::ATARI_SPEED_BOOST) == 120; }));
 }
 
+void
+testMachineFiles()
+{
+    auto path = folder / "Machine.rvm";
+    auto copy = folder / "Copy.rvm";
+    fs::remove_all(path);
+    fs::remove_all(copy);
+
+    // The name contains characters with a special meaning in scripts
+    auto rom = makeRom(2048);
+    auto cart = folder / "My {Game} #1 (PAL).a26";
+    std::ofstream(cart, std::ios::binary).write((const char *)rom.data(), 2048);
+
+    u64 checksum = 0;
+    CartPortInfo info;
+    auto uuid = utl::UUID();
+
+    {   Machine m;
+        auto &t = m.tiara;
+
+        // Without an RVM, there is nothing to save into
+        EXPECT(!t.getRVMInfo());
+        bool thrown = false;
+        try { t.hibernate(true, true); } catch (std::exception &) { thrown = true; }
+        EXPECT(thrown);
+
+        t.attachCartridge(cart);
+        info = t.getCartridgeInfo();
+        EXPECT(info.video == CartVideo::PAL);
+
+        // These values deviate from the ones the cartridge asks for
+        t.set(Opt::TIA_REVISION, i64(TIARevision::SECAM));
+        t.set(Opt::TIA_AUTO_DETECT, false);
+        t.set(Opt::PORT_DEVICE, i64(ControlPortDevice::PADDLES), 1);
+        t.set(Opt::ATARI_SPEED_BOOST, 130);
+        t.setSwitchAsync(PanelSwitch::DIFF_B, true);
+
+        t.run();
+        EXPECT(m.waitForFrames(10));
+
+        t.saveVmAs(path);
+        EXPECT(t.getRVMInfo() && t.getRVMInfo()->manifest.isAtari2600());
+        EXPECT(fs::exists(path / "workspace" / "config.retrosh"));
+        EXPECT(fs::exists(path / "workspace" / "preview.png"));
+
+        // Snapshots beyond the limit are deleted
+        t.pause();
+        t.setSnapshotLimit(2);
+        for (int i = 0; i < 3; i++) t.hibernate(false, true);
+        EXPECT(t.getRVMInfo()->manifest.numSnapshots() == 2);
+        uuid = t.getRVMInfo()->manifest.lookupLatestSnapshot()->uuid;
+        checksum = m.checksum();
+
+        // "Save as" takes the snapshots along and refuses to overwrite anything
+        t.saveVmAs(copy);
+        EXPECT(t.getRVMInfo()->path == copy);
+        EXPECT(t.getRVMInfo()->manifest.numSnapshots() == 2);
+        thrown = false;
+        try { t.saveVmAs(path); } catch (std::exception &) { thrown = true; }
+        EXPECT(thrown);
+        EXPECT(t.getRVMInfo()->path == copy);
+    }
+    {   Machine m;
+        auto &t = m.tiara;
+
+        // Loading replaces the configuration, but not the one of the server
+        t.set(Opt::AUD_VOL0, 7);
+        t.setSwitchAsync(PanelSwitch::COLOR, true);
+        t.set(Opt::SRV_VERBOSE, true);
+
+        t.loadVm(path);
+        EXPECT(m.wait([&]() { return t.isRunning(); }));
+        EXPECT(t.getCartridgeInfo().type == info.type);
+        EXPECT(t.getCartridgeInfo().sha1 == info.sha1);
+        EXPECT(t.getCartridgeInfo().video == info.video);
+        EXPECT(t.get(Opt::TIA_REVISION) == i64(TIARevision::SECAM));
+        EXPECT(t.get(Opt::TIA_AUTO_DETECT) == 0);
+        EXPECT(t.get(Opt::PORT_DEVICE, 1) == i64(ControlPortDevice::PADDLES));
+        EXPECT(t.get(Opt::ATARI_SPEED_BOOST) == 130);
+        EXPECT(t.get(Opt::AUD_VOL0) == 100);
+        EXPECT(t.get(Opt::SRV_VERBOSE) == 1);
+        EXPECT(t.getSwitch(PanelSwitch::DIFF_B));
+        EXPECT(!t.getSwitch(PanelSwitch::COLOR));
+        EXPECT(m.waitForFrames(5));
+
+        // Restore a snapshot by its UUID
+        t.pause();
+        t.loadSnapshotAsync(uuid);
+        EXPECT(m.checksum() == checksum);
+
+        // Delete it
+        t.removeSnapshot(uuid);
+        EXPECT(t.getRVMInfo()->manifest.numSnapshots() == 1);
+
+        // A machine without anything inside
+        fs::remove_all(copy / "workspace");
+        t.loadVm(copy);
+        EXPECT(m.wait([&]() { return t.isRunning() && t.getCartridgeInfo().type == CartType::UNKNOWN; }));
+    }
+}
+
 int
 main()
 {
@@ -1053,6 +1154,7 @@ main()
     test("Sound", testSound);
     test("Run-ahead", testRunAhead);
     test("Frontend", testFrontend);
+    test("Machine files", testMachineFiles);
 
     fs::remove_all(folder);
 

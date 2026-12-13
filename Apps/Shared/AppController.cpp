@@ -98,6 +98,7 @@ AppController::locateExecutable(Platform platform)
 
         case Platform::C64:   name = "SiC64"; break;
         case Platform::AMIGA: name = "SiAmiga"; break;
+        case Platform::ATARI2600: name = "Si2600"; break;
 
         default:
             break;

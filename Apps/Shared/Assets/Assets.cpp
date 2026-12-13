@@ -24,6 +24,7 @@ Assets::getIconUrl(Icon icon)
         case Icon::Star:                return QUrl("qrc:/icons/star.svg");
 
         case Icon::AppSi:               return QUrl("qrc:/icons/app-si.png");
+        case Icon::AppTiara:            return QUrl("qrc:/icons/app-tiara.png");
         case Icon::AppVa:               return QUrl("qrc:/icons/app-va.png");
         case Icon::AppVc:               return QUrl("qrc:/icons/app-vc.png");
         case Icon::Cartridge:           return QUrl("qrc:/icons/cartridge.png");
@@ -56,6 +57,9 @@ Assets::getIconUrl(Icon icon)
         case Icon::AmigaMonitor:        return QUrl("qrc:/images/amiga-monitor.png");
         case Icon::Biohazard:           return QUrl("qrc:/images/biohazard.png");
         case Icon::Bomb:                return QUrl("qrc:/images/bomb.png");
+        case Icon::AtariCore:           return QUrl("qrc:/images/atari-core.png");
+        case Icon::AtariLogo:           return QUrl("qrc:/images/atari-logo.png");
+        case Icon::AtariMonitor:        return QUrl("qrc:/images/atari-monitor.png");
         case Icon::C64Bg:               return QUrl("qrc:/images/c64-bg.png");
         case Icon::C64Core:             return QUrl("qrc:/images/c64-core.png");
         case Icon::C64Icon:             return QUrl("qrc:/images/c64-icon.png");
@@ -122,6 +126,7 @@ Assets::getIconUrl(Icon icon)
         case Icon::Amigaball:           return QUrl("qrc:/images/amiga-ball.png");
         case Icon::Background:          return QUrl("qrc:/backgrounds/background.jpg");
         case Icon::Logo:                return QUrl("qrc:/images/logo.png");
+        case Icon::PoweredByTiara:      return QUrl("qrc:/images/atari-engine.png");
         case Icon::PoweredByVA:         return QUrl("qrc:/images/amiga-engine.png");
         case Icon::PoweredByVC:         return QUrl("qrc:/images/c64-engine.png");
 

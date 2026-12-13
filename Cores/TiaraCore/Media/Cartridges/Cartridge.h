@@ -141,6 +141,9 @@ public:
     // Puts the cartridge in the state it has after switching on the console
     virtual void reset();
 
+    // Returns the Rom contents
+    const utl::Buffer<u8> &getRom() const { return rom; }
+
     // Returns the number of the selected bank (the first one if there are several)
     isize getBank() const { return bank[0]; }
 

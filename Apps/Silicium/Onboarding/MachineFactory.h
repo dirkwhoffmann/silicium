@@ -36,7 +36,8 @@ public:
         C64_DISK,           // D64, G64, T64
         C64_TAPE,           // TAP
         C64_CARTRIDGE,      // CRT
-        C64_PROGRAM         // PRG, P00
+        C64_PROGRAM,        // PRG, P00
+        ATARI_CARTRIDGE     // A26, BIN, and the suffixes of the cartridge types
     };
 
     // Describes the machine to create
@@ -46,11 +47,12 @@ public:
         std::string name = "Untitled";
 
         // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000. C64: early, c64, c64ii.
+        // Atari: auto (the TV standard is detected from the game), ntsc, pal, secam.
         std::string model;
 
         /* Amiga: aros, diag, kickslopstart, native. C64: mega, native. 'native' stands for
          * the Roms the model shipped with, taken from the emulator's Rom
-         * library (see nativeRoms()).
+         * library (see nativeRoms()). An Atari has no Roms.
          */
         std::string rom = "aros";
 
@@ -96,6 +98,7 @@ private:
 
     static void createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
     static void createC64Workspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
+    static void createAtariWorkspace(const Spec &spec, const utl::fs::path &folder);
 
     // Creates the workspace folder of a freshly made RVM and returns its path
     static utl::fs::path prepareWorkspaceFolder(RVMFile &rvm);

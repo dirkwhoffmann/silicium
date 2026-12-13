@@ -13,6 +13,7 @@
 #include "tiaraconfig.h"
 #include "Tiara.h"
 #include "Emulator.h"
+#include "RVMFile.h"
 
 namespace tiara {
 
@@ -366,6 +367,93 @@ void
 Tiara::loadSnapshot(const fs::path &path)
 {
     call([&](Atari &atari) { atari.loadSnapshot(path); });
+}
+
+std::optional<RVMInfo>
+Tiara::getRVMInfo() const
+{
+    std::optional<RVMInfo> result;
+
+    emu->call([&] {
+        if (auto *rvm = emu->main.getRVM()) result = RVMInfo { rvm->root(), rvm->getManifest() };
+    });
+    return result;
+}
+
+void
+Tiara::loadVm(const fs::path &path)
+{
+    call([&](Atari &atari) { atari.loadVm(path); });
+}
+
+void
+Tiara::hibernate(bool workspace, bool snapshot)
+{
+    call([&](Atari &atari) { atari.hibernate(workspace, snapshot); });
+}
+
+void
+Tiara::hibernateAsync(bool workspace, bool snapshot)
+{
+    emu->callAsync([this, workspace, snapshot] {
+
+        try { emu->main.hibernate(workspace, snapshot); } catch (...) {
+            emu->main.msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+Tiara::saveVmAs(const fs::path &path)
+{
+    call([&](Atari &atari) { atari.saveVmAs(path); });
+}
+
+void
+Tiara::saveVmAsAsync(const fs::path &path)
+{
+    emu->callAsync([this, path] {
+
+        try { emu->main.saveVmAs(path); } catch (...) {
+            emu->main.msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+Tiara::saveSnapshotAsync(Compressor compressor)
+{
+    emu->callAsync([this, compressor] {
+
+        try { emu->main.saveSnapshot(compressor); } catch (...) {
+            emu->main.msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
+        }
+    });
+}
+
+void
+Tiara::loadSnapshotAsync(const utl::UUID &uuid)
+{
+    // A failure is reported by the core
+    emu->callAsync([this, uuid] { emu->main.loadSnapshot(uuid); });
+}
+
+void
+Tiara::removeSnapshot(const utl::UUID &uuid)
+{
+    call([&](Atari &atari) { atari.removeSnapshot(uuid); });
+}
+
+void
+Tiara::setSnapshotLimit(isize limit)
+{
+    call([&](Atari &atari) { atari.setSnapshotLimit(limit); });
+}
+
+void
+Tiara::sendRpc(const string &packet)
+{
+    emu->main.rpcServer.send(packet);
 }
 
 void

@@ -135,6 +135,8 @@ class Preferences : public QObject {
     QString c64Parameters;
     QString amigaExecutable;
     QString amigaParameters;
+    QString atariExecutable;
+    QString atariParameters;
 
 
     //
@@ -574,6 +576,8 @@ private:
     Q_PROPERTY(QString c64Parameters READ getC64Parameters WRITE setC64Parameters NOTIFY advancedPrefsChanged)
     Q_PROPERTY(QString amigaExecutable READ getAmigaExecutable WRITE setAmigaExecutable NOTIFY advancedPrefsChanged)
     Q_PROPERTY(QString amigaParameters READ getAmigaParameters WRITE setAmigaParameters NOTIFY advancedPrefsChanged)
+    Q_PROPERTY(QString atariExecutable READ getAtariExecutable WRITE setAtariExecutable NOTIFY advancedPrefsChanged)
+    Q_PROPERTY(QString atariParameters READ getAtariParameters WRITE setAtariParameters NOTIFY advancedPrefsChanged)
 
     bool getDeveloperMode() const { return developerMode; }
     void setDeveloperMode(bool value) { setDeveloperProperty(developerMode, value); }
@@ -589,6 +593,10 @@ private:
     void setAmigaExecutable(const QString &value) { setDeveloperProperty(amigaExecutable, value); }
     QString getAmigaParameters() const { return amigaParameters; }
     void setAmigaParameters(const QString &value) { setDeveloperProperty(amigaParameters, value); }
+    QString getAtariExecutable() const { return atariExecutable; }
+    void setAtariExecutable(const QString &value) { setDeveloperProperty(atariExecutable, value); }
+    QString getAtariParameters() const { return atariParameters; }
+    void setAtariParameters(const QString &value) { setDeveloperProperty(atariParameters, value); }
 
   private:
 

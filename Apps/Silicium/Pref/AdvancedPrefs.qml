@@ -207,6 +207,17 @@ PrefPage {
             parameters: Preferences.amigaParameters
             onExecutableEdited: (value) => Preferences.amigaExecutable = value
             onParametersEdited: (value) => Preferences.amigaParameters = value
+            Layout.bottomMargin: Style.mediumSpacing
+        }
+
+        BackendRow {
+
+            platform: "ATARI2600"
+            label: "Atari 2600:"
+            executable: Preferences.atariExecutable
+            parameters: Preferences.atariParameters
+            onExecutableEdited: (value) => Preferences.atariExecutable = value
+            onParametersEdited: (value) => Preferences.atariParameters = value
         }
     }
 

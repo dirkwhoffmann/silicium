@@ -171,6 +171,8 @@ ItemDelegate {
                 root.actions.onboardingC64.trigger()
             } else if (uuid === myDelegate.sc.CATEGORY_AMIGA) {
                 root.actions.onboardingAmiga.trigger()
+            } else if (uuid === myDelegate.sc.CATEGORY_ATARI) {
+                root.actions.onboardingAtari.trigger()
             } else {
                 root.actions.onboarding.trigger()
             }

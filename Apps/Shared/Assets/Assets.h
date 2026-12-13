@@ -41,6 +41,7 @@ public:
 
         // Icons (Custom)
         AppSi,
+        AppTiara,
         AppVa,
         AppVc,
         Cartridge,
@@ -73,6 +74,9 @@ public:
         AmigaIcon,
         AmigaLogo,
         AmigaMonitor,
+        AtariCore,
+        AtariLogo,
+        AtariMonitor,
         Biohazard,
         Bomb,
         C64Bg,
@@ -141,6 +145,7 @@ public:
         Amigaball,
         Background,
         Logo,
+        PoweredByTiara,
         PoweredByVA,
         PoweredByVC
     };

@@ -17,10 +17,21 @@
 #include "MediaError.h"
 #include "Snapshot.h"
 #include "Texture.h"
+#include "Images/RVM/Manifest.h"
 #include <functional>
 #include <memory>
+#include <optional>
 
 namespace tiara {
+
+/* Describes the RVM a machine is stored in. This is a copy. It does not change
+ * when the RVM is written later.
+ */
+struct RVMInfo {
+
+    std::filesystem::path path;
+    retro::vault::Manifest manifest;
+};
 
 /* Public interface of the emulator core
  *
@@ -178,6 +189,55 @@ public:
     // Saves a snapshot to a file, or restores it
     void saveSnapshot(const std::filesystem::path &path, Compressor compressor = Compressor::GZIP);
     void loadSnapshot(const std::filesystem::path &path);
+
+
+    //
+    // Using virtual machine files (RVM)
+    //
+
+    /* A machine can be stored in an RVM, together with its snapshots and
+     * screenshots. The Async functions report success and failure by
+     * Msg::HIBERNATED or Msg::SNAPSHOT_SAVED.
+     */
+
+    // Returns a description of the machine's RVM (if any)
+    std::optional<RVMInfo> getRVMInfo() const;
+
+    /* Opens an RVM, which becomes the machine's RVM (Msg::RVM_CHANGED), and
+     * loads its workspace. Nothing changes if the RVM cannot be opened.
+     */
+    void loadVm(const std::filesystem::path &path);
+
+    // Saves the workspace and/or a snapshot into the machine's RVM
+    void hibernate(bool workspace, bool snapshot);
+    void hibernateAsync(bool workspace, bool snapshot);
+
+    // Saves the machine into a new RVM, which becomes the machine's RVM
+    void saveVmAs(const std::filesystem::path &path);
+    void saveVmAsAsync(const std::filesystem::path &path);
+
+    // Saves, restores, or deletes a snapshot of the machine's RVM
+    void saveSnapshotAsync(Compressor compressor = Compressor::LZ4);
+    void loadSnapshotAsync(const utl::UUID &uuid);
+    void removeSnapshot(const utl::UUID &uuid);
+
+    // Sets the number of snapshots an RVM keeps. The oldest ones are deleted
+    void setSnapshotLimit(isize limit);
+
+
+    //
+    // Communicating with the process that has launched the app
+    //
+
+    /* Sends a JSON-RPC packet. It is dropped if the RPC server is not running.
+     * Received packets are reported by Msg::SRV_RECEIVE.
+     */
+    void sendRpc(const string &packet);
+
+
+    //
+    // Getting pictures
+    //
 
     /* Passes the most recent frame to a function. The texture is valid until
      * the function returns.

@@ -30,6 +30,7 @@ class OnboardingController : public Controller {
     QString m_romC64 = "native";
     QString m_modelAmiga = "a500";
     QString m_romAmiga = "native";
+    QString m_modelAtari = "auto";
 
     QStringList m_pageList;
 
@@ -50,6 +51,7 @@ class OnboardingController : public Controller {
     Q_PROPERTY(QString romC64 READ romC64 WRITE setRomC64 NOTIFY romC64Changed)
     Q_PROPERTY(QString modelAmiga READ modelAmiga WRITE setModelAmiga NOTIFY modelAmigaChanged)
     Q_PROPERTY(QString romAmiga READ romAmiga WRITE setRomAmiga NOTIFY romAmigaChanged)
+    Q_PROPERTY(QString modelAtari READ modelAtari WRITE setModelAtari NOTIFY modelAtariChanged)
 
     // Availability of the original Roms (rom value "native") in the Rom libraries
     Q_PROPERTY(bool hasNativeRomAmiga READ hasNativeRomAmiga NOTIFY nativeRomsChanged)
@@ -107,6 +109,10 @@ public:
     QString modelAmiga() const { return m_modelAmiga; }
     void setModelAmiga(const QString &value);
 
+    // The TV standard of the console, or "auto" to match the game
+    QString modelAtari() const { return m_modelAtari; }
+    void setModelAtari(const QString &value);
+
     // The Roms to use. "native" is chosen only while the original Roms are available.
     QString romC64() const;
     void setRomC64(const QString &value);
@@ -129,6 +135,7 @@ public:
     void romC64Changed();
     void modelAmigaChanged();
     void romAmigaChanged();
+    void modelAtariChanged();
     void nativeRomsChanged();
 
   private:

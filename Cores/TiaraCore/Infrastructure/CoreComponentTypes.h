@@ -31,6 +31,7 @@ enum class Class : long
     Host,
     Memory,
     PIA,
+    RemoteServer,
     RetroShell,
     TIA,
     
