@@ -96,18 +96,52 @@ JigoMachine::getTimer(uint8_t &value, int &counter, int &interval, bool &expired
     expired = pia.timerInterrupt;
 }
 
+uint8_t
+JigoMachine::getSound(int channel) const
+{
+    return impl->atari.getTia()->soundOutput[channel];
+}
+
 void
-JigoMachine::setInput(bool reset, const bool (&joystick)[5])
+JigoMachine::setInput(const Input &input)
 {
     Atari2600::Panel panel;
-    panel.set(Atari2600::Panel::reset, reset);
+    panel.set(Atari2600::Panel::reset, input.reset);
+    panel.set(Atari2600::Panel::select, input.select);
+    panel.set(Atari2600::Panel::colorMode, input.blackWhite);
+    panel.set(Atari2600::Panel::difficultyLeft, input.easy[0]);
+    panel.set(Atari2600::Panel::difficultyRight, input.easy[1]);
     impl->atari.setPanel(panel);
 
-    Atari2600::Joystick stick;
-    stick.set(Atari2600::Joystick::up, joystick[0]);
-    stick.set(Atari2600::Joystick::down, joystick[1]);
-    stick.set(Atari2600::Joystick::left, joystick[2]);
-    stick.set(Atari2600::Joystick::right, joystick[3]);
-    stick.set(Atari2600::Joystick::fire, joystick[4]);
-    impl->atari.setJoystick(0, stick);
+    switch (input.type) {
+
+        case Controllers::PADDLES:
+
+            for (int i = 0; i < 4; i++) {
+
+                // See Atari2600::syncPorts for the meaning of the angle
+                auto angle = float(input.lines[i] * 270.0 / 380.0 - 135.1);
+                impl->atari.setPaddle(i, Atari2600::Paddle(input.button[i], angle));
+            }
+            break;
+
+        case Controllers::KEYPADS:
+
+            for (int i = 0; i < 2; i++) impl->atari.setKeyboard(i, Atari2600::Keyboard(input.keys[i]));
+            break;
+
+        default:
+
+            for (int i = 0; i < 2; i++) {
+
+                Atari2600::Joystick stick;
+                stick.set(Atari2600::Joystick::up, input.joystick[i][0]);
+                stick.set(Atari2600::Joystick::down, input.joystick[i][1]);
+                stick.set(Atari2600::Joystick::left, input.joystick[i][2]);
+                stick.set(Atari2600::Joystick::right, input.joystick[i][3]);
+                stick.set(Atari2600::Joystick::fire, input.joystick[i][4]);
+                impl->atari.setJoystick(i, stick);
+            }
+            break;
+    }
 }

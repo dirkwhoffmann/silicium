@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "Input.h"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -81,8 +82,14 @@ public:
     // Sets the state of the interval timer
     void setTimer(uint8_t value, int counter, int interval, bool expired);
 
-    // Operates the reset switch and the left joystick (up, down, left, right, fire)
-    void setInput(bool reset, const bool (&joystick)[5]);
+    // Returns the output of a sound channel
+    uint8_t getSound(int channel) const;
+
+    // Returns the controllers that match the game
+    Controllers getControllers() const;
+
+    // Operates the console switches and the controllers
+    void setInput(const Input &input);
 
     // Disassembles the instruction at an address
     std::string disassemble(uint16_t addr) const;

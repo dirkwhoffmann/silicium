@@ -28,6 +28,7 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &cpu,
         &pia,
         &tia,
+        &audioPort,
         &cartPort,
         &videoPort,
         &port1,

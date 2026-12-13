@@ -665,7 +665,7 @@ Console::parse(const RSCommand &cmd, const Tokens &args)
             auto last = inner.find_last_not_of(" \t");
             std.push_back(first == string::npos ? "" : inner.substr(first, last - first + 1));
 
-        } else if (token[0] == '-') {
+        } else if (token[0] == '-' && !(token.size() > 1 && std::isdigit(u8(token[1])))) {
             for (usize j = 1; j < token.size(); j++) flags.push_back(string("-") + token[j]);
         } else if (token.find('=') != std::string::npos) {
             keyVal.push_back(token);
@@ -1525,7 +1525,18 @@ Console::initCommanderCommands(RSCommand &root)
         }
     });
 
+    registerComponent(audioPort);
     registerComponent(videoPort);
+
+    root.add({
+
+        .tokens = { "port[n]" },
+        .ghelp  = { "Control port n" },
+        .chelp  = { "Commands: port1, port2" }
+    });
+
+    registerComponent(port1, rs::shadowed);
+    registerComponent(port2, rs::shadowed);
 
 
     //
@@ -1657,6 +1668,104 @@ Console::initCommanderCommands(RSCommand &root)
 
                 auto &port = (values.front() == PORT_1) ? atari.port1 : atari.port2;
                 port.joystick.trigger(GamePadAction::RELEASE_Y);
+
+            }, .payload = {i}
+        });
+    }
+
+
+    //
+    // Peripherals (Paddles)
+    //
+
+    root.add({
+
+        .tokens = { "paddle[n]" },
+        .ghelp  = { "Paddles in port n" },
+        .chelp  = { "Commands: paddle1, paddle2" }
+    });
+
+    for (isize i = 0; i <= 1; i++) {
+
+        cmd = registerComponent(atari.controlPort(i).paddle, rs::shadowed);
+
+        for (isize nr = 0; nr <= 1; nr++) {
+
+            auto name = std::to_string(nr + 1);
+
+            root.add({
+
+                .tokens = { cmd, "turn" + name },
+                .chelp  = { "Turns knob " + name },
+                .args   = { { .name = { "position", "Position in percent" }, .key = "{ -100 ... 100 }" } },
+                .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                    auto &paddle = atari.controlPort(values[0]).paddle;
+                    paddle.setPosition(values[1], double(parseNum(args, "position")) / 100.0);
+
+                }, .payload = {i, nr}
+            });
+
+            root.add({
+
+                .tokens = { cmd, "press" + name },
+                .chelp  = { "Presses fire button " + name },
+                .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                    atari.controlPort(values[0]).paddle.setButton(values[1], true);
+
+                }, .payload = {i, nr}
+            });
+
+            root.add({
+
+                .tokens = { cmd, "unpress" + name },
+                .chelp  = { "Releases fire button " + name },
+                .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                    atari.controlPort(values[0]).paddle.setButton(values[1], false);
+
+                }, .payload = {i, nr}
+            });
+        }
+    }
+
+
+    //
+    // Peripherals (Keypad)
+    //
+
+    root.add({
+
+        .tokens = { "keypad[n]" },
+        .ghelp  = { "Keypad in port n" },
+        .chelp  = { "Commands: keypad1, keypad2" }
+    });
+
+    for (isize i = 0; i <= 1; i++) {
+
+        cmd = registerComponent(atari.controlPort(i).keypad, rs::shadowed);
+
+        root.add({
+
+            .tokens = { cmd, "press" },
+            .chelp  = { "Presses a key" },
+            .args   = { { .name = { "key", "The key to press" }, .key = KeypadKeyEnum::argList() } },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                atari.controlPort(values[0]).keypad.setKey(KeypadKey(parseEnum<KeypadKeyEnum>(args.at("key"))), true);
+
+            }, .payload = {i}
+        });
+
+        root.add({
+
+            .tokens = { cmd, "unpress" },
+            .chelp  = { "Releases a key" },
+            .args   = { { .name = { "key", "The key to release" }, .key = KeypadKeyEnum::argList() } },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                atari.controlPort(values[0]).keypad.setKey(KeypadKey(parseEnum<KeypadKeyEnum>(args.at("key"))), false);
 
             }, .payload = {i}
         });
@@ -2193,6 +2302,17 @@ Console::initDebuggerCommands(RSCommand &root)
 
     root.add({
 
+        .tokens = { "?", "audio" },
+        .ghelp  = { "Audio port" },
+        .chelp  = { "Inspect the internal state" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, audioPort, Category::State);
+        }
+    });
+
+    root.add({
+
         .tokens = { "?", "cartridge" },
         .ghelp  = { "Cartridge port" },
         .chelp  = { "Inspect the internal state" },
@@ -2272,6 +2392,50 @@ Console::initDebuggerCommands(RSCommand &root)
 
                 if (values[0] == 1) dump(os, port1.joystick, Category::State);
                 if (values[0] == 2) dump(os, port2.joystick, Category::State);
+            }, .payload = {i}
+        });
+    }
+
+    root.add({
+
+        .tokens = { "?", "paddle" },
+        .chelp  = { "Paddles" }
+    });
+
+    for (isize i = 1; i <= 2; i++) {
+
+        string nr = (i == 1) ? "1" : "2";
+
+        root.add({
+
+            .tokens = { "?", "paddle", nr },
+            .ghelp  = { "Paddles in port " + nr },
+            .chelp  = { "Inspect the internal state" },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                dump(os, atari.controlPort(values[0] - 1).paddle, Category::State);
+            }, .payload = {i}
+        });
+    }
+
+    root.add({
+
+        .tokens = { "?", "keypad" },
+        .chelp  = { "Keypad" }
+    });
+
+    for (isize i = 1; i <= 2; i++) {
+
+        string nr = (i == 1) ? "1" : "2";
+
+        root.add({
+
+            .tokens = { "?", "keypad", nr },
+            .ghelp  = { "Keypad in port " + nr },
+            .chelp  = { "Inspect the internal state" },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                dump(os, atari.controlPort(values[0] - 1).keypad, Category::State);
             }, .payload = {i}
         });
     }

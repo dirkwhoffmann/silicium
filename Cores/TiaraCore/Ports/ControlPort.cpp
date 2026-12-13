@@ -20,7 +20,46 @@ namespace tiara {
 void
 ControlPort::endFrame()
 {
-    if (device == ControlPortDevice::JOYSTICK) joystick.eofHandler();
+    if (config.device == ControlPortDevice::JOYSTICK) joystick.eofHandler();
+}
+
+u8
+ControlPort::getPiaBits() const
+{
+    switch (config.device) {
+
+        case ControlPortDevice::JOYSTICK:   return joystick.getPiaBits();
+        case ControlPortDevice::PADDLES:    return paddle.getPiaBits();
+
+        default:
+            return 0xFF;
+    }
+}
+
+u8
+ControlPort::getTiaBits() const
+{
+    switch (config.device) {
+
+        case ControlPortDevice::JOYSTICK:   return joystick.getTiaBits();
+        case ControlPortDevice::KEYPAD:     return keypad.getTiaBits();
+
+        default:
+            return 0x80;
+    }
+}
+
+i32
+ControlPort::getPotRate(isize nr) const
+{
+    switch (config.device) {
+
+        case ControlPortDevice::PADDLES:    return paddle.getPotRate(nr);
+        case ControlPortDevice::KEYPAD:     return keypad.getPotRate(nr);
+
+        default:
+            return 0;
+    }
 }
 
 void
@@ -46,6 +85,11 @@ ControlPort::processCommand(const Command &cmd)
             joystick.trigger(unpack(0), unpack(8));
             break;
         }
+
+        case Cmd::PADDLE_POS:       paddle.setPosition(cmd.paddle.nr, cmd.paddle.value); break;
+        case Cmd::PADDLE_MOVE:      paddle.move(cmd.paddle.nr, cmd.paddle.value); break;
+        case Cmd::PADDLE_BUTTON:    paddle.setButton(cmd.paddle.nr, cmd.paddle.value != 0.0); break;
+        case Cmd::KEYPAD_KEY:       keypad.setKey(cmd.keypad.key, cmd.keypad.down); break;
 
         default:
             fatalError;

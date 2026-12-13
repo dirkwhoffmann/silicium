@@ -201,7 +201,13 @@ PIA::updatePA(u8 val)
         if (FALLING_EDGE_BIT(pa, val, 7)) SET_BIT(instat, 6);
     }
 
-    pa = val;
+    if (pa != val) {
+
+        pa = val;
+
+        // Port A selects the rows of a keypad
+        tia.updateInpt();
+    }
 }
 
 void
@@ -229,7 +235,9 @@ PIA::pbExternal() const
 
     if (atari.getSwitch(PanelSwitch::RESET)) CLR_BIT(result, 0);
     if (atari.getSwitch(PanelSwitch::SELECT)) CLR_BIT(result, 1);
-    if (atari.getSwitch(PanelSwitch::COLOR)) CLR_BIT(result, 3);
+    // In SECAM consoles, this line is hard-wired to the position for black and white
+    auto secam = tia.getTraits().palette == TIAPalette::SECAM;
+    if (atari.getSwitch(PanelSwitch::COLOR) || secam) CLR_BIT(result, 3);
     if (atari.getSwitch(PanelSwitch::DIFF_A)) CLR_BIT(result, 6);
     if (atari.getSwitch(PanelSwitch::DIFF_B)) CLR_BIT(result, 7);
 

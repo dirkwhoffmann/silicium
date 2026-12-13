@@ -45,6 +45,16 @@ enum class Opt : long
     TIA_AUTO_DETECT,        ///< Choose the video standard based on the picture height
     TIA_COLLISIONS,         ///< Enabled collision checks
 
+    // Audio port
+    AUD_VOL0,               ///< Volume of the first channel
+    AUD_VOL1,               ///< Volume of the second channel
+    AUD_PAN0,               ///< Stereo position of the first channel
+    AUD_PAN1,               ///< Stereo position of the second channel
+    AUD_VOL_L,              ///< Master volume (left)
+    AUD_VOL_R,              ///< Master volume (right)
+    AUD_BUFFER_SIZE,        ///< Capacity of the output buffer
+    AUD_ASR,                ///< Adaptive sample rate
+
     // Video port
     VID_WHITE_NOISE,        ///< Generate white-noise when switched off
 
@@ -75,6 +85,10 @@ enum class Opt : long
 
     // PIA
     MEM_INIT_PATTERN,       ///< Ram initialization pattern
+
+    // Control ports
+    PORT_DEVICE,            ///< Connected device
+    PORT_AUTO_DETECT,       ///< Connect the device that matches the cartridge
 
     // Joystick
     AUTOFIRE,               ///< Autofire status [on/off]
@@ -111,6 +125,15 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_AUTO_DETECT:          return "TIA.AUTO_DETECT";
             case Opt::TIA_COLLISIONS:           return "TIA.COLLISIONS";
 
+            case Opt::AUD_VOL0:                 return "AUD.VOL0";
+            case Opt::AUD_VOL1:                 return "AUD.VOL1";
+            case Opt::AUD_PAN0:                 return "AUD.PAN0";
+            case Opt::AUD_PAN1:                 return "AUD.PAN1";
+            case Opt::AUD_VOL_L:                return "AUD.VOL_L";
+            case Opt::AUD_VOL_R:                return "AUD.VOL_R";
+            case Opt::AUD_BUFFER_SIZE:          return "AUD.BUFFER_SIZE";
+            case Opt::AUD_ASR:                  return "AUD.ASR";
+
             case Opt::VID_WHITE_NOISE:          return "VID.WHITE_NOISE";
 
             case Opt::MON_PALETTE:              return "MON.PALETTE";
@@ -138,6 +161,9 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::MON_DISALIGNMENT_V:       return "MON.DISALIGNMENT_V";
 
             case Opt::MEM_INIT_PATTERN:         return "MEM.INIT_PATTERN";
+
+            case Opt::PORT_DEVICE:              return "PORT.DEVICE";
+            case Opt::PORT_AUTO_DETECT:         return "PORT.AUTO_DETECT";
 
             case Opt::AUTOFIRE:                 return "AUTOFIRE.ENABLE";
             case Opt::AUTOFIRE_BURSTS:          return "AUTOFIRE.BURSTS";
@@ -170,6 +196,15 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_AUTO_DETECT:          return "Video standard auto detection";
             case Opt::TIA_COLLISIONS:           return "Collision checking";
 
+            case Opt::AUD_VOL0:                 return "Channel 1 volume";
+            case Opt::AUD_VOL1:                 return "Channel 2 volume";
+            case Opt::AUD_PAN0:                 return "Channel 1 pan";
+            case Opt::AUD_PAN1:                 return "Channel 2 pan";
+            case Opt::AUD_VOL_L:                return "Left master volume";
+            case Opt::AUD_VOL_R:                return "Right master volume";
+            case Opt::AUD_BUFFER_SIZE:          return "Audio buffer capacity";
+            case Opt::AUD_ASR:                  return "Adaptive sample rate";
+
             case Opt::VID_WHITE_NOISE:          return "White noise";
     
             case Opt::MON_PALETTE:              return "Color palette";
@@ -197,6 +232,9 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::MON_DISALIGNMENT_V:       return "Vertical cathode ray shift";
 
             case Opt::MEM_INIT_PATTERN:         return "Memory start-up pattern";
+
+            case Opt::PORT_DEVICE:              return "Connected device";
+            case Opt::PORT_AUTO_DETECT:         return "Device auto detection";
 
             case Opt::AUTOFIRE:                 return "Autofire";
             case Opt::AUTOFIRE_BURSTS:          return "Burst mode";

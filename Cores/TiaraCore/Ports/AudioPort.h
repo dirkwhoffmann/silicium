@@ -1,0 +1,258 @@
+// -----------------------------------------------------------------------------
+// This file is part of Tiara
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// This FILE is dual-licensed. You are free to choose between:
+//
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
+// -----------------------------------------------------------------------------
+#pragma once
+
+#include "AudioPortTypes.h"
+#include "AudioStream.h"
+#include "SubComponent.h"
+#include "utl/wrappers/Animated.h"
+#include <vector>
+
+namespace tiara {
+
+/* Converts the output of the TIA into samples for the host
+ *
+ * In each CPU cycle, the TIA hands over the levels of both channels. The audio
+ * port adds them up and emits the average whenever the time for a new sample has
+ * come. This way, level changes between two samples are not lost, which matters
+ * for games that play back digitized sound by writing to AUDV.
+ *
+ * At the end of each frame, the collected samples are mixed and written into the
+ * output buffer, where the audio thread of the host picks them up.
+ */
+class AudioPort final : public SubComponent {
+
+    Descriptions descriptions = {{
+
+        .type           = Class::AudioPort,
+        .name           = "Audio",
+        .description    = "Audio port",
+        .shell          = "audio"
+    }};
+
+    Options options = {
+
+        Opt::AUD_VOL0,
+        Opt::AUD_VOL1,
+        Opt::AUD_PAN0,
+        Opt::AUD_PAN1,
+        Opt::AUD_VOL_L,
+        Opt::AUD_VOL_R,
+        Opt::AUD_BUFFER_SIZE,
+        Opt::AUD_ASR
+    };
+
+    // Current configuration
+    AudioPortConfig config = { };
+
+
+    //
+    // Collecting samples
+    //
+
+    // Sum of all levels since the last sample
+    isize sum[2] = { };
+    isize cycles = 0;
+
+    // Position between two samples and the distance covered by a CPU cycle
+    double position = 0.0;
+    double step = 0.0;
+
+    // Samples of the current frame (average levels of both channels)
+    std::vector<SamplePair> collected;
+
+    // Average number of CPU cycles per frame and the start of the current frame
+    double cyclesPerFrame = 0.0;
+    i64 frameStart = 0;
+
+
+    //
+    // Mixing
+    //
+
+    // Share of each channel in the left and the right output
+    float gain[2][2] = { };
+
+    // Master volumes (fadable)
+    utl::Animated<float> volL;
+    utl::Animated<float> volR;
+
+    // High-pass filter, removes the direct component
+    struct { float x, y; } filter[2] = { };
+
+    // Used to determine if Msg::MUTE should be sent
+    bool wasMuted = false;
+
+    // Correction of the sample rate, keeps the output buffer half full
+    double sampleRateCorrection = 0.0;
+
+    // Output buffer (shared with the audio thread)
+    AudioStream stream = AudioStream(4096);
+
+    // Statistics (protected by the mutex of the output buffer)
+    AudioPortMetrics stats = { };
+
+
+    //
+    // Methods
+    //
+
+public:
+
+    AudioPort(Atari &ref) : SubComponent(ref) { }
+
+    AudioPort& operator= (const AudioPort& other) {
+
+        // The run-ahead instance is silent
+        CLONE(config)
+
+        return *this;
+    }
+
+
+    //
+    // Methods from Serializable
+    //
+
+public:
+
+    /* Neither the settings nor the buffers are part of a snapshot, because they
+     * belong to the user and the host, and not to the machine.
+     */
+    template <class T> void serialize(T& worker) { } SERIALIZERS(serialize);
+
+
+    //
+    // Methods from CoreComponent
+    //
+
+public:
+
+    const Descriptions &getDescriptions() const override { return descriptions; }
+
+private:
+
+    void _dump(Category category, std::ostream &os) const override;
+    void _didLoad() override;
+    void _didReset(bool hard) override;
+    void _run() override;
+    void _pause() override;
+    void _warpOn() override;
+    void _warpOff() override;
+    void _focus() override;
+    void _unfocus() override;
+
+
+    //
+    // Methods from Configurable
+    //
+
+public:
+
+    const AudioPortConfig &getConfig() const { return config; }
+    const Options &getOptions() const override { return options; }
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
+
+
+    //
+    // Analyzing
+    //
+
+public:
+
+    utl::Backed<AudioPortMetrics> metrics = utl::Backed<AudioPortMetrics>([this] { return cacheMetrics(); });
+
+    AudioPortMetrics cacheMetrics() const;
+
+private:
+
+    // Returns true if the output is silent
+    bool isMuted() const;
+
+
+    //
+    // Generating samples
+    //
+
+public:
+
+    // Takes over the levels of both channels (called in each CPU cycle)
+    void execute(u8 channel0, u8 channel1)
+    {
+        sum[0] += channel0;
+        sum[1] += channel1;
+        cycles++;
+
+        if ((position += step) >= 1.0) collect();
+    }
+
+    // Invoked at the end of each frame
+    void endFrame();
+
+private:
+
+    // Resets the sample collector
+    void restart();
+
+    // Stores the average of the recent levels as a new sample
+    void collect();
+
+    // Computes the distance between two samples
+    void updateStep();
+
+    // Adapts the sample rate to the fill level of the output buffer
+    void updateSampleRateCorrection();
+
+    // Writes the collected samples into the output buffer
+    void generateSamples();
+
+
+    //
+    // Controlling the volume
+    //
+
+private:
+
+    // Computes the share of the channels in the output
+    void updateGain();
+
+    // Gradually changes the master volume
+    void mute(isize steps) { volL.fadeOut(steps); volR.fadeOut(steps); }
+    void unmute(isize steps) { volL.fadeIn(steps); volR.fadeIn(steps); }
+
+    // Stops the sound at once, but avoids a crack
+    void silence();
+
+
+    //
+    // Reading samples (called by the audio thread)
+    //
+
+public:
+
+    /* Copies n samples into a buffer of the host. If there are not enough
+     * samples, the rest is filled with zeroes. Returns the number of samples
+     * that have been available.
+     */
+    isize copyMono(float *buffer, isize n);
+    isize copyStereo(float *left, float *right, isize n);
+    isize copyInterleaved(float *buffer, isize n);
+
+private:
+
+    // Updates the statistics and handles a buffer underflow
+    isize didCopy(isize count, isize requested);
+};
+
+}

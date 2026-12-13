@@ -13,6 +13,8 @@
 #pragma once
 
 #include "TIAComponents.h"
+#include "AudioChannel.h"
+#include "ControlPortTypes.h"
 #include "AtariTypes.h"
 #include "SubComponent.h"
 #include "Playfield.h"
@@ -54,7 +56,7 @@ class TIA final : public SubComponent {
         },{
             // TIARevision::SECAM
             .palette            = TIAPalette::SECAM,
-            .cpuFrequency       = PAL::CPU_FREQUENCY,
+            .cpuFrequency       = SECAM::CPU_FREQUENCY,
             .fps                = PAL::FPS,
             .height             = PAL::HEIGHT,
             .firstVisibleLine   = PAL::FIRST_VISIBLE_LINE,
@@ -157,12 +159,15 @@ class TIA final : public SubComponent {
     // Port bits
     u8 inpt[6] = { };
 
-    /* Sound registers of both channels. They only hold the written values,
-     * because sound is not emulated yet.
-     */
-    u8 audc[2] = { };
-    u8 audf[2] = { };
-    u8 audv[2] = { };
+    // Charge of the capacitors that are connected to INPT0 - INPT3
+    i32 charge[4] = { };
+
+
+    //
+    // Sound
+    //
+
+    AudioChannel audio[2];
 
 
     //
@@ -251,9 +256,8 @@ public:
         CLONE(ctrlpf)
         CLONE(cx)
         CLONE_ARRAY(inpt)
-        CLONE_ARRAY(audc)
-        CLONE_ARRAY(audf)
-        CLONE_ARRAY(audv)
+        CLONE_ARRAY(charge)
+        CLONE_ARRAY(audio)
 
         CLONE(vsync)
         CLONE(vblank)
@@ -304,9 +308,9 @@ public:
         << ctrlpf
         << cx
         << inpt
-        << audc
-        << audf
-        << audv
+        << charge
+        << audio[0]
+        << audio[1]
 
         << vsync
         << vblank
@@ -401,6 +405,12 @@ public:
 
     // Updates the registers connected to the fire buttons
     void updateInpt();
+
+    // Updates the registers connected to the paddles (once per scanline)
+    void updatePots();
+
+    // Returns the current output of a sound channel
+    u8 getSound(isize channel) const { return audio[channel].get(); }
 
 
     //

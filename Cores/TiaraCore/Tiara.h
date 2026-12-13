@@ -120,6 +120,17 @@ public:
     // Moves a joystick
     void joystickAsync(isize port, GamePadAction action);
 
+    /* Turns the knob of a paddle (-1.0 = left, 1.0 = right) to a position or by
+     * a certain amount, or operates the fire button. Two paddles (nr = 0, 1) are
+     * connected to each port.
+     */
+    void paddleAsync(isize port, isize nr, double position);
+    void movePaddleAsync(isize port, isize nr, double delta);
+    void paddleButtonAsync(isize port, isize nr, bool pressed);
+
+    // Presses or releases a key of a keypad
+    void keypadAsync(isize port, KeypadKey key, bool pressed);
+
     // Takes or restores a snapshot
     std::unique_ptr<Snapshot> takeSnapshot(Compressor compressor = Compressor::GZIP);
     void loadSnapshot(const Snapshot &snapshot);
@@ -128,6 +139,22 @@ public:
      * the function returns.
      */
     void withTexture(const std::function<void(const Texture &)> &func) const;
+
+
+    //
+    // Sound
+    //
+
+    /* Copies audio samples into a buffer of the host. These functions are meant
+     * to be called by the audio thread. If there are not enough samples, the
+     * rest of the buffer is filled with zeroes. The number of samples that have
+     * been available is returned.
+     */
+    isize copyMono(float *buffer, isize n);
+    isize copyStereo(float *left, float *right, isize n);
+    isize copyInterleaved(float *buffer, isize n);
+
+    AudioPortMetrics getAudioMetrics() const;
 
 
     //

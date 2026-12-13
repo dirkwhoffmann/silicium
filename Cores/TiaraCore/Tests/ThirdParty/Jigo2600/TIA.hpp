@@ -141,6 +141,9 @@ public:
   // Tiara: Output of the most recent call to cycle() (0 = blank)
   std::uint32_t output[3]{};
 
+  // Tiara: Levels of both sound channels during the most recent call to cycle()
+  std::array<std::uint8_t, 2> soundOutput{};
+
   // Access the audio.
   TIASound const& getSound(int channel) { return sound[channel]; }
 

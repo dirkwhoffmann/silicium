@@ -31,7 +31,7 @@ static constexpr isize FIRST_VISIBLE_LINE   = 20;       ///< First line after VB
 static constexpr isize VISIBLE_HEIGHT       = 234;      ///< Number of visible lines
 }
 
-/** PAL and SECAM related constants
+/** PAL related constants
  */
 namespace PAL {
 
@@ -42,12 +42,22 @@ static constexpr isize FIRST_VISIBLE_LINE   = 24;       ///< First line after VB
 static constexpr isize VISIBLE_HEIGHT       = 280;      ///< Number of visible lines
 }
 
+/** SECAM related constants. All others are the same as in PAL mode.
+ */
+namespace SECAM {
+
+static constexpr isize CPU_FREQUENCY        = 1187500;  ///< CPU clock frequency in Hz
+}
+
 /** Emulator texture parameters
  */
 namespace Tex {
 
-/// Height of the emulator texture in texels
-static constexpr long height                = 312;
+/* Height of the emulator texture in texels. Many PAL games draw a few more lines
+ * than they should, some up to 341. If the beam reaches the end of the texture,
+ * the TIA starts a new frame on its own.
+ */
+static constexpr long height                = 342;
 
 /// Width of the emulator texture in texels
 static constexpr long width                 = TIA_CYCLES_PER_LINE;

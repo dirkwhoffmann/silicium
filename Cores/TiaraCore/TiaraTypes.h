@@ -30,13 +30,16 @@
 #include "Components/TIA/TIATypes.h"
 
 // Ports
+#include "Ports/AudioPortTypes.h"
 #include "Ports/CartPortTypes.h"
 #include "Ports/ControlPortTypes.h"
 #include "Ports/VideoPortTypes.h"
 
 // Peripherals
 #include "Peripherals/Joystick/JoystickTypes.h"
+#include "Peripherals/Keypad/KeypadTypes.h"
 #include "Peripherals/Monitor/MonitorTypes.h"
+#include "Peripherals/Paddle/PaddleTypes.h"
 
 // Media
 #include "Media/MediaFileTypes.h"

@@ -21,6 +21,7 @@ class References {
 public:
 
     class Atari &atari;
+    class AudioPort &audioPort;
     class CartPort &cartPort;
     class ControlPort &port1;
     class ControlPort &port2;

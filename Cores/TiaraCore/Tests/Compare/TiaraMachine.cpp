@@ -41,6 +41,9 @@ TiaraMachine::TiaraMachine() : impl(std::make_unique<TiaraImpl>())
     atari.set(Opt::TIA_AUTO_DETECT, false);
     atari.set(Opt::MON_CONTRAST, 100);
 
+    // The controllers are connected by setInput()
+    atari.set(Opt::PORT_AUTO_DETECT, false);
+
     for (isize i = 127; i >= 0; i--) impl->colors[atari.monitor.getColor(i)] = u8(i);
     impl->colors[Texture::black] = 0;
     assert(impl->colors.size() == 128);
@@ -164,17 +167,72 @@ TiaraMachine::setTimer(uint8_t value, int counter, int interval, bool expired)
     impl->atari.pia.setTimer(value, counter, interval, expired);
 }
 
+uint8_t
+TiaraMachine::getSound(int channel) const
+{
+    return impl->atari.tia.getSound(channel);
+}
+
+Controllers
+TiaraMachine::getControllers() const
+{
+    switch (impl->atari.cartPort.getTraits().controller) {
+
+        case CartController::PADDLE:        return Controllers::PADDLES;
+        case CartController::KEYPAD:        return Controllers::KEYPADS;
+
+        default:
+            return Controllers::JOYSTICKS;
+    }
+}
+
 void
-TiaraMachine::setInput(bool reset, const bool (&joystick)[5])
+TiaraMachine::setInput(const Input &input)
 {
     auto &atari = impl->atari;
-    auto trigger = [&](GamePadAction action) { atari.port1.joystick.trigger(action); };
 
-    atari.setSwitch(PanelSwitch::RESET, reset);
+    atari.setSwitch(PanelSwitch::RESET, input.reset);
+    atari.setSwitch(PanelSwitch::SELECT, input.select);
+    atari.setSwitch(PanelSwitch::COLOR, input.blackWhite);
+    atari.setSwitch(PanelSwitch::DIFF_A, input.easy[0]);
+    atari.setSwitch(PanelSwitch::DIFF_B, input.easy[1]);
 
-    trigger(joystick[0] ? GamePadAction::PULL_UP : joystick[1] ? GamePadAction::PULL_DOWN : GamePadAction::RELEASE_Y);
-    trigger(joystick[2] ? GamePadAction::PULL_LEFT : joystick[3] ? GamePadAction::PULL_RIGHT : GamePadAction::RELEASE_X);
-    trigger(joystick[4] ? GamePadAction::PRESS_FIRE : GamePadAction::RELEASE_FIRE);
+    for (int i = 0; i < 2; i++) {
+
+        auto &port = atari.controlPort(i);
+
+        switch (input.type) {
+
+            case Controllers::PADDLES:
+
+                port.setOption(Opt::PORT_DEVICE, i64(ControlPortDevice::PADDLES));
+
+                for (int k = 0; k < 2; k++) {
+
+                    port.paddle.setPosition(k, 1.0 - 2.0 * input.lines[2 * i + k] / 380.0);
+                    port.paddle.setButton(k, input.button[2 * i + k]);
+                }
+                break;
+
+            case Controllers::KEYPADS:
+
+                port.setOption(Opt::PORT_DEVICE, i64(ControlPortDevice::KEYPAD));
+                for (int k = 0; k < 12; k++) port.keypad.setKey(KeypadKey(k), input.keys[i] >> k & 1);
+                break;
+
+            default:
+            {
+                auto &stick = input.joystick[i];
+                auto trigger = [&](GamePadAction action) { port.joystick.trigger(action); };
+
+                port.setOption(Opt::PORT_DEVICE, i64(ControlPortDevice::JOYSTICK));
+                trigger(stick[0] ? GamePadAction::PULL_UP : stick[1] ? GamePadAction::PULL_DOWN : GamePadAction::RELEASE_Y);
+                trigger(stick[2] ? GamePadAction::PULL_LEFT : stick[3] ? GamePadAction::PULL_RIGHT : GamePadAction::RELEASE_X);
+                trigger(stick[4] ? GamePadAction::PRESS_FIRE : GamePadAction::RELEASE_FIRE);
+                break;
+            }
+        }
+    }
 }
 
 std::string

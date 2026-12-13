@@ -19,6 +19,10 @@ namespace tiara {
 
 using retro::vault::CartType;
 using retro::vault::CartTypeEnum;
+using retro::vault::CartVideo;
+using retro::vault::CartVideoEnum;
+using retro::vault::CartController;
+using retro::vault::CartControllerEnum;
 
 /// State of the cartridge port
 struct CartPortInfo
@@ -26,6 +30,8 @@ struct CartPortInfo
     CartType type = CartType::UNKNOWN;      ///< Cartridge type (UNKNOWN if no cartridge is attached)
     string sha1;                            ///< Fingerprint of the image file
     string title;                           ///< Title of the cartridge
+    CartVideo video = CartVideo::UNKNOWN;   ///< TV standard (if known)
+    CartController controller = CartController::UNKNOWN;    ///< Preferred controller (if known)
 };
 
 }

@@ -35,6 +35,7 @@ enum class Class : long
     TIA,
     
     // Ports
+    AudioPort,
     CartPort,
     ControlPort,
     VideoPort,
@@ -42,7 +43,9 @@ enum class Class : long
     // Peripherals
     Cartridge,
     Joystick,
-    Monitor
+    Keypad,
+    Monitor,
+    Paddle
 };
 
 }

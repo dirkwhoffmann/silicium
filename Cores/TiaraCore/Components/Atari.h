@@ -24,6 +24,7 @@
 #include "TIA.h"
 
 // Ports
+#include "AudioPort.h"
 #include "CartPort.h"
 #include "ControlPort.h"
 #include "VideoPort.h"
@@ -97,6 +98,7 @@ public:
     TIA tia = TIA(*this);
 
     // Ports
+    AudioPort audioPort = AudioPort(*this);
     CartPort cartPort = CartPort(*this);
     VideoPort videoPort = VideoPort(*this);
     ControlPort port1 = ControlPort(*this, PORT_1);
@@ -192,6 +194,7 @@ public:
         CLONE(cpu)
         CLONE(pia)
         CLONE(tia)
+        CLONE(audioPort)
         CLONE(cartPort)
         CLONE(videoPort)
         CLONE(port1)
@@ -361,9 +364,6 @@ public:
     // Returns the emulated refresh rate
     double refreshRate() const;
 
-    // Returns the clock frequency based on the emulated refresh rate
-    i64 clockFrequency() const;
-
 
     //
     // Emulating
@@ -420,6 +420,9 @@ public:
     // Reads or operates a switch on the front panel
     bool getSwitch(PanelSwitch s) const { return panel[long(s)]; }
     void setSwitch(PanelSwitch s, bool value);
+
+    // Returns a control port
+    ControlPort &controlPort(isize nr) { assert(nr == PORT_1 || nr == PORT_2); return nr == PORT_1 ? port1 : port2; }
 
     // Processes a command from the command queue
     void processCommand(const Command &cmd);

@@ -59,6 +59,12 @@ enum class Msg : long
     // TIA
     VIDEO_FORMAT,       ///< The video format has changed (value = TIARevision)
 
+    // Audio port
+    MUTE,               ///< The sound has been switched off (value = 1) or on (value = 0)
+
+    // Control ports
+    PORT_DEVICE,        ///< A device has been connected (value = port, value2 = ControlPortDevice)
+
     // Monitor
     MON_SETTING,        ///< The monitor configuration has changed
 
@@ -112,6 +118,8 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
 
             case Msg::VIDEO_FORMAT:          return "VIDEO_FORMAT";
 
+            case Msg::MUTE:                  return "MUTE";
+            case Msg::PORT_DEVICE:           return "PORT_DEVICE";
             case Msg::MON_SETTING:           return "MON_SETTING";
 
             case Msg::CRT_ATTACHED:          return "CRT_ATTACHED";

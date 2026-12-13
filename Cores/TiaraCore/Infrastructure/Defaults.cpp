@@ -35,6 +35,15 @@ Defaults::Defaults()
     setFallback(Opt::TIA_AUTO_DETECT,           true);
     setFallback(Opt::TIA_COLLISIONS,            0xFFFF);
 
+    setFallback(Opt::AUD_VOL0,                  100);
+    setFallback(Opt::AUD_VOL1,                  100);
+    setFallback(Opt::AUD_PAN0,                  0);
+    setFallback(Opt::AUD_PAN1,                  0);
+    setFallback(Opt::AUD_VOL_L,                 50);
+    setFallback(Opt::AUD_VOL_R,                 50);
+    setFallback(Opt::AUD_BUFFER_SIZE,           4096);
+    setFallback(Opt::AUD_ASR,                   true);
+
     setFallback(Opt::VID_WHITE_NOISE,           true);
 
     setFallback(Opt::MON_PALETTE,               (i64)Palette::COLOR);
@@ -62,6 +71,9 @@ Defaults::Defaults()
     setFallback(Opt::MON_DISALIGNMENT_V,        250);
 
     setFallback(Opt::MEM_INIT_PATTERN,          (i64)RamPattern::RANDOM);
+
+    setFallback(Opt::PORT_DEVICE,               (i64)ControlPortDevice::JOYSTICK);
+    setFallback(Opt::PORT_AUTO_DETECT,          true);
 
     setFallback(Opt::AUTOFIRE,                  false);
     setFallback(Opt::AUTOFIRE_BURSTS,           false);

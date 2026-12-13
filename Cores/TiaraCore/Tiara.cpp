@@ -205,6 +205,34 @@ Tiara::joystickAsync(isize port, GamePadAction action)
     emu->put(Cmd::JOY_EVENT, GamePadCmd { .port = port, .action = action });
 }
 
+void
+Tiara::paddleAsync(isize port, isize nr, double position)
+{
+    assert(port == PORT_1 || port == PORT_2);
+    emu->put(Command(Cmd::PADDLE_POS, PaddleCmd { .port = port, .nr = nr, .value = position }));
+}
+
+void
+Tiara::movePaddleAsync(isize port, isize nr, double delta)
+{
+    assert(port == PORT_1 || port == PORT_2);
+    emu->put(Command(Cmd::PADDLE_MOVE, PaddleCmd { .port = port, .nr = nr, .value = delta }));
+}
+
+void
+Tiara::paddleButtonAsync(isize port, isize nr, bool pressed)
+{
+    assert(port == PORT_1 || port == PORT_2);
+    emu->put(Command(Cmd::PADDLE_BUTTON, PaddleCmd { .port = port, .nr = nr, .value = double(pressed) }));
+}
+
+void
+Tiara::keypadAsync(isize port, KeypadKey key, bool pressed)
+{
+    assert(port == PORT_1 || port == PORT_2);
+    emu->put(Command(Cmd::KEYPAD_KEY, KeypadCmd { .port = port, .key = key, .down = pressed }));
+}
+
 std::unique_ptr<Snapshot>
 Tiara::takeSnapshot(Compressor compressor)
 {
@@ -225,6 +253,30 @@ Tiara::withTexture(const std::function<void(const Texture &)> &func) const
     emu->lockTexture();
     try { func(emu->getTexture()); } catch (...) { emu->unlockTexture(); throw; }
     emu->unlockTexture();
+}
+
+isize
+Tiara::copyMono(float *buffer, isize n)
+{
+    return emu->main.audioPort.copyMono(buffer, n);
+}
+
+isize
+Tiara::copyStereo(float *left, float *right, isize n)
+{
+    return emu->main.audioPort.copyStereo(left, right, n);
+}
+
+isize
+Tiara::copyInterleaved(float *buffer, isize n)
+{
+    return emu->main.audioPort.copyInterleaved(buffer, n);
+}
+
+AudioPortMetrics
+Tiara::getAudioMetrics() const
+{
+    return emu->main.audioPort.cacheMetrics();
 }
 
 isize

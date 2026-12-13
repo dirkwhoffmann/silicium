@@ -64,7 +64,9 @@ public:
 
         << traits.type
         << traits.sha1
-        << traits.title;
+        << traits.title
+        << traits.video
+        << traits.controller;
     }
 
     void operator << (SerChecker &worker) override { serialize(worker); if (cartridge) *cartridge << worker; }
@@ -96,6 +98,9 @@ public:
 
     CartPortInfo cacheInfo() const;
 
+    // Returns information about the attached cartridge
+    const CartPortInfo &getTraits() const { return traits; }
+
 
     //
     // Methods from Configurable
@@ -122,6 +127,11 @@ public:
 
     // Removes the cartridge
     void detachCartridge();
+
+private:
+
+    // Selects the video standard and the controllers that match the cartridge
+    void configureConsole();
 
 
     //

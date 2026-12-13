@@ -14,6 +14,7 @@
 #pragma once
 
 #include "Peripherals/Joystick/JoystickTypes.h"
+#include "Peripherals/Keypad/KeypadTypes.h"
 #include "Components/CPU/CPUTypes.h"
 #include "Infrastructure/OptionTypes.h"
 
@@ -73,6 +74,14 @@ enum class Cmd : long
     // Joystick
     JOY_EVENT,              ///< Signal a joystick button event
     JOY_STATE,              ///< Set the complete joystick state (directions and fire button)
+
+    // Paddles
+    PADDLE_POS,             ///< Turn a paddle to a certain position
+    PADDLE_MOVE,            ///< Turn a paddle by a certain amount
+    PADDLE_BUTTON,          ///< Press or release the fire button of a paddle
+
+    // Keypad
+    KEYPAD_KEY,             ///< Press or release a key
 
     // Cartridge
     CRT_ATTACH,             ///< Attach a cartridge (path attached, value = reset)
@@ -146,6 +155,11 @@ struct CmdEnum : utl::Reflectable<CmdEnum, Cmd> {
             case Cmd::JOY_EVENT:             return "JOY_EVENT";
             case Cmd::JOY_STATE:             return "JOY_STATE";
 
+            case Cmd::PADDLE_POS:            return "PADDLE_POS";
+            case Cmd::PADDLE_MOVE:           return "PADDLE_MOVE";
+            case Cmd::PADDLE_BUTTON:         return "PADDLE_BUTTON";
+            case Cmd::KEYPAD_KEY:            return "KEYPAD_KEY";
+
             case Cmd::CRT_ATTACH:            return "CRT_ATTACH";
             case Cmd::CRT_DETACH:            return "CRT_DETACH";
 
@@ -198,6 +212,24 @@ typedef struct
 }
 JoyStateCmd;
 
+/// Payload of paddle commands
+typedef struct
+{
+    isize port;                          ///< Control port number
+    isize nr;                            ///< Number of the paddle (0 or 1)
+    double value;                        ///< Position (-1.0 = left, 1.0 = right), amount, or button state (0 or 1)
+}
+PaddleCmd;
+
+/// Payload of keypad commands
+typedef struct
+{
+    isize port;                          ///< Control port number
+    KeypadKey key;                       ///< The key to press or release
+    bool down;                           ///< Indicates if the key is pressed
+}
+KeypadCmd;
+
 // The guard list to modify is identified by a GuardType
 /// Payload of breakpoint and watchpoint commands
 typedef struct
@@ -226,6 +258,8 @@ struct Command
         GamePadCmd action;               ///< Payload of joystick commands
         GuardCmd guard;                  ///< Payload of breakpoint and watchpoint commands
         JoyStateCmd joyState;            ///< Payload of joystick state commands
+        PaddleCmd paddle;                ///< Payload of paddle commands
+        KeypadCmd keypad;                ///< Payload of keypad commands
     };
 
     /* Attached string (may be null). Set by the command queue when a string
@@ -248,6 +282,10 @@ struct Command
     Command(Cmd type, const GuardCmd &cmd) : type(type), guard(cmd) { }
     /// Creates a command with a joystick state payload
     Command(Cmd type, const JoyStateCmd &cmd) : type(type), joyState(cmd) { }
+    /// Creates a command with a paddle payload
+    Command(Cmd type, const PaddleCmd &cmd) : type(type), paddle(cmd) { }
+    /// Creates a command with a keypad payload
+    Command(Cmd type, const KeypadCmd &cmd) : type(type), keypad(cmd) { }
 };
 
 }

@@ -83,6 +83,8 @@ TIA::_didReset(bool hard)
     hc.current = 56;
     hc.res = true;
 
+    for (auto &it : audio) it.reset();
+
     rdy = true;
     strobe = TIA_VOID;
 
@@ -205,6 +207,7 @@ TIA::setOption(Opt opt, i64 value)
 
             config.revision = TIARevision(value);
             monitor.updateColors();
+            pia.updatePB();
             msgQueue.put(Msg::VIDEO_FORMAT, value);
             return;
 

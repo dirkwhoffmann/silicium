@@ -373,11 +373,14 @@ void Atari2600::syncPorts() {
       rates[num] = 270.0f / (380.0f * (paddles[num].angle + 135.1f));
     }
     tia.ports.setI03(rates);
-    pia.writePortA((1 << 7) * !paddles[0].fire + (1 << 6) * !paddles[1].fire +
+    // Tiara: Unused bits read as 1
+    pia.writePortA(0x33 + (1 << 7) * !paddles[0].fire + (1 << 6) * !paddles[1].fire +
                    (1 << 3) * !paddles[2].fire + (1 << 2) * !paddles[3].fire);
     break;
   }
   case InputType::keyboard: {
+    // Tiara: Unused bits read as 1
+    pia.writePortA(0xff);
     auto I03 = tia.ports.getI03();
     auto I45 = tia.ports.getI45();
     // num = 0: left

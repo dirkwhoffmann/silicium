@@ -212,6 +212,9 @@ private:
 
 public:
 
+    // Returns the levels of port A
+    u8 getPA() const { return pa; }
+
     void updatePA();
     void updatePB();
 

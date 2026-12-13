@@ -14,6 +14,7 @@
 #include "Tiara.h"
 #include "Emulator.h"
 #include <chrono>
+#include <cmath>
 #include <cstdio>
 #include <filesystem>
 #include <functional>
@@ -609,6 +610,257 @@ testInput()
 }
 
 void
+testSound()
+{
+    // Length of the output pattern in audio clock cycles
+    constexpr isize periods[16] = { 1, 15, 465, 465, 2, 2, 31, 31, 511, 31, 31, 1, 6, 6, 93, 93 };
+
+    for (u8 audc = 0; audc < 16; audc++) {
+
+        AudioChannel channel;
+        channel.setAUDC(audc);
+        channel.setAUDV(1);
+
+        // Skip the start and record the output
+        std::vector<u8> output;
+        for (isize i = 0; i < 1000; i++) channel.execute();
+        for (isize i = 0; i < 2000; i++) { channel.execute(); output.push_back(channel.get()); }
+
+        auto hasPeriod = [&](isize p) { return std::equal(output.begin() + p, output.end(), output.begin()); };
+        isize period = 1;
+        while (period < 1000 && !hasPeriod(period)) period++;
+
+        EXPECT(period == periods[audc]);
+    }
+
+    // Play a square wave with a period of 32 cycles on the first channel
+    Machine m;
+    auto rom = makeRom(2048);
+    auto path = folder / "sound.a26";
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), 2048);
+
+    m.tiara.set(Opt::HOST_SAMPLE_RATE, 48000);
+    m.tiara.attachCartridge(path);
+    m.tiara.run();
+    EXPECT(m.waitForFrames(10));
+    m.tiara.call([](Atari &a) { a.mem.poke(TIA_AUDC0, 4); a.mem.poke(TIA_AUDF0, 15); a.mem.poke(TIA_AUDV0, 8); });
+
+    // Read the samples in the same way as a sound card
+    std::vector<float> left, right;
+    auto play = [&](isize blocks) {
+
+        left.clear();
+        right.clear();
+        auto start = std::chrono::steady_clock::now();
+
+        for (isize i = 1; i <= blocks; i++) {
+
+            float l[480], r[480];
+            m.tiara.copyStereo(l, r, 480);
+            left.insert(left.end(), l, l + 480);
+            right.insert(right.end(), r, r + 480);
+            std::this_thread::sleep_until(start + std::chrono::milliseconds(10 * i));
+        }
+    };
+    auto peak = [&]() {
+
+        float result = 0.0f;
+        for (auto &it : left) result = std::max(result, std::abs(it));
+        return result;
+    };
+
+    play(50);
+    play(100);
+
+    // Measure the period. The median ignores gaps if the test runs too slowly.
+    std::vector<isize> distances;
+    for (isize i = 1, last = 0; i < isize(left.size()); i++) {
+        if (left[i - 1] < 0 && left[i] >= 0) { distances.push_back(i - last); last = i; }
+    }
+    EXPECT(distances.size() > 100);
+    std::sort(distances.begin(), distances.end());
+
+    // The program draws 261 lines in each of the 60 frames
+    auto expected = 48000.0 / (2.0 * 261 * 60 / 32);
+    EXPECT(!distances.empty() && std::abs(double(distances[distances.size() / 2]) - expected) <= 2.0);
+    EXPECT(left == right);
+    EXPECT(peak() > 0.05 && peak() < 0.5);
+
+    // The number of samples matches the refresh rate, even with an unusual picture height
+    auto samples = m.tiara.getAudioMetrics().producedSamples;
+    auto frames = m.frame();
+    m.waitForFrames(60);
+    samples = m.tiara.getAudioMetrics().producedSamples - samples;
+    EXPECT(std::abs(double(samples) / double(m.frame() - frames) - 800.0) < 80.0);
+
+    // A channel can be moved to one side
+    m.tiara.set(Opt::AUD_PAN0, -100);
+    play(20);
+    play(20);
+    EXPECT(peak() > 0.05);
+    for (auto &it : right) it = std::abs(it);
+    EXPECT(*std::max_element(right.begin(), right.end()) < 0.01);
+
+    // There is no sound in warp mode, with a closed volume control, and in pause mode
+    m.tiara.set(Opt::AUD_VOL_L, 0);
+    play(20);
+    play(20);
+    EXPECT(peak() == 0);
+    m.tiara.set(Opt::AUD_VOL_L, 50);
+    play(20);
+    EXPECT(peak() > 0);
+    m.tiara.set(Opt::ATARI_WARP_MODE, i64(Warp::ALWAYS));
+    play(20);
+    play(20);
+    EXPECT(peak() == 0);
+    m.tiara.set(Opt::ATARI_WARP_MODE, i64(Warp::NEVER));
+    play(50);
+    EXPECT(peak() > 0);
+    m.tiara.pause();
+    play(20);
+    play(20);
+    EXPECT(peak() == 0);
+}
+
+void
+testControllers()
+{
+    Bench b;
+    auto &a = b.atari;
+
+    auto connect = [&](ControlPortDevice device) { a.set(Opt::PORT_DEVICE, i64(device)); };
+    auto poke = [&](u16 reg, u8 value) { a.mem.poke(reg, value); a.tia.execute(); };
+    auto line = [&]() { for (isize i = 0; i < 76; i++) a.tia.execute(); };
+    auto input = [&](isize nr) { return bool(a.tia.spy(TIARegister(TIA_INPT0 + nr)) & 0x80); };
+
+    EXPECT(a.port1.getConfig().device == ControlPortDevice::JOYSTICK);
+
+    // The capacitors are charged via the paddles
+    connect(ControlPortDevice::PADDLES);
+    double positions[4] = { 1.0, 0.5, 0.0, -1.0 };
+    for (isize i = 0; i < 4; i++) a.controlPort(i / 2).paddle.setPosition(i % 2, positions[i]);
+
+    for (isize run = 0; run < 2; run++) {
+
+        // Discharge the capacitors
+        poke(TIA_VBLANK, 0x80);
+        line(); line();
+        for (isize i = 0; i < 4; i++) EXPECT(!input(i));
+        poke(TIA_VBLANK, 0x00);
+
+        // Count the lines
+        isize lines[4] = { };
+        for (isize i = 0; i < 400; i++) { line(); for (isize k = 0; k < 4; k++) lines[k] += !input(k); }
+        isize expected[4] = { 0, 95, 190, 380 };
+        for (isize i = 0; i < 4; i++) EXPECT(std::abs(lines[i] - expected[i]) <= 2);
+    }
+
+    // The fire buttons are connected to the PIA
+    for (isize i = 0; i < 4; i++) {
+
+        u8 bits[4] = { 0x80, 0x40, 0x08, 0x04 };
+        a.controlPort(i / 2).paddle.setButton(i % 2, true);
+        EXPECT(a.pia.getPA() == u8(~bits[i]));
+        a.controlPort(i / 2).paddle.setButton(i % 2, false);
+        EXPECT(a.pia.getPA() == 0xFF);
+    }
+
+    // Keypads: Select one row after the other
+    connect(ControlPortDevice::KEYPAD);
+    poke(TIA_VBLANK, 0x00);
+    a.mem.poke(0x281, 0xFF);
+
+    for (isize port = 0; port < 2; port++) {
+        for (isize key = 0; key < 12; key++) {
+
+            a.controlPort(port).keypad.setKey(KeypadKey(key), true);
+
+            for (isize row = 0; row < 4; row++) {
+
+                a.mem.poke(0x280, u8(~((port ? 0x01 : 0x10) << row)));
+                line(); line();
+
+                isize columns[3] = { 2 * port, 2 * port + 1, 4 + port };
+                for (isize col = 0; col < 3; col++) EXPECT(input(columns[col]) == (key != 3 * row + col));
+            }
+            a.controlPort(port).keypad.setKey(KeypadKey(key), false);
+        }
+    }
+    a.mem.poke(0x281, 0x00);
+
+    // Nothing happens without a controller
+    connect(ControlPortDevice::NONE);
+    a.port1.joystick.trigger(GamePadAction::PULL_UP);
+    a.port1.joystick.trigger(GamePadAction::PRESS_FIRE);
+    EXPECT(a.pia.getPA() == 0xFF);
+    EXPECT(input(4));
+    connect(ControlPortDevice::JOYSTICK);
+    EXPECT(a.pia.getPA() == 0xEF);
+    EXPECT(!input(4));
+}
+
+void
+testVideoStandards()
+{
+    Bench b;
+    auto &a = b.atari;
+
+    // Draws a couple of frames with a certain number of lines
+    auto draw = [&](isize lines) {
+
+        for (isize i = 0; i < 80; i++) {
+
+            for (isize k = 0; k < lines * 76; k++) a.tia.execute();
+            a.mem.poke(TIA_VSYNC, 0x00);
+            a.mem.poke(TIA_VSYNC, 0x02);
+        }
+        return a.tia.getConfig().revision;
+    };
+    auto insert = [&](const char *name) {
+
+        auto rom = makeRom(2048);
+        rom.front() = u8(strlen(name));
+        a.cartPort.attachCartridge(std::span<const u8>(rom), true, name);
+        return a.tia.getConfig().revision;
+    };
+
+    // Without any information, the number of lines decides
+    EXPECT(insert("Game.a26") == TIARevision::NTSC);
+    EXPECT(draw(262) == TIARevision::NTSC);
+    EXPECT(draw(312) == TIARevision::PAL);
+    EXPECT(draw(262) == TIARevision::NTSC);
+
+    // Even if a frame is a bit too long, it is not cut in two parts
+    EXPECT(draw(320) == TIARevision::PAL);
+    auto frame = a.frame;
+    draw(320);
+    EXPECT(a.frame - frame == 80);
+
+    // The palette is determined by the cartridge
+    EXPECT(insert("Game (PAL).a26") == TIARevision::PAL);
+    EXPECT(draw(262) == TIARevision::PAL60);
+    EXPECT(draw(312) == TIARevision::PAL);
+    EXPECT(insert("Game (SECAM).a26") == TIARevision::SECAM);
+    EXPECT(draw(262) == TIARevision::SECAM60);
+
+    // A SECAM console has no switch for black and white
+    EXPECT(!(a.pia.spyReg(0x02) & 0x08));
+    EXPECT(insert("Game (NTSC).a26") == TIARevision::NTSC);
+    EXPECT(a.pia.spyReg(0x02) & 0x08);
+    a.setSwitch(PanelSwitch::COLOR, true);
+    EXPECT(!(a.pia.spyReg(0x02) & 0x08));
+
+    // Number of different colors
+    for (auto [revision, count] : { std::pair(TIARevision::NTSC, 128), std::pair(TIARevision::PAL, 104), std::pair(TIARevision::SECAM, 8) }) {
+
+        a.set(Opt::TIA_REVISION, i64(revision));
+        std::set<u32> colors;
+        for (isize i = 0; i < 128; i++) colors.insert(a.monitor.getColor(i));
+        EXPECT(isize(colors.size()) == count);
+    }
+}
+
+void
 testRunAhead()
 {
 #ifndef NDEBUG
@@ -664,6 +916,9 @@ main()
     test("Snapshots", testSnapshots);
     test("Determinism", testDeterminism);
     test("Input", testInput);
+    test("Controllers", testControllers);
+    test("Video standards", testVideoStandards);
+    test("Sound", testSound);
     test("Run-ahead", testRunAhead);
 
     fs::remove_all(folder);

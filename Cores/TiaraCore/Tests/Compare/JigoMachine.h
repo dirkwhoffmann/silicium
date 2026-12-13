@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "Input.h"
 #include <cstdint>
 #include <memory>
 #include <string>
@@ -59,6 +60,9 @@ public:
     // Returns the state of the interval timer
     void getTimer(uint8_t &value, int &counter, int &interval, bool &expired) const;
 
-    // Operates the reset switch and the left joystick (up, down, left, right, fire)
-    void setInput(bool reset, const bool (&joystick)[5]);
+    // Returns the output of a sound channel
+    uint8_t getSound(int channel) const;
+
+    // Operates the console switches and the controllers
+    void setInput(const Input &input);
 };

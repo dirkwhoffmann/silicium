@@ -98,7 +98,6 @@ Joystick::trigger(GamePadAction event)
             fatalError;
     }
 
-    port.device = ControlPortDevice::JOYSTICK;
     port.update();
 }
 

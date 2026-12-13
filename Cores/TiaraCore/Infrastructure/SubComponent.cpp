@@ -19,6 +19,7 @@ namespace tiara {
 References::References(Atari& ref) :
 
 atari(ref),
+audioPort(ref.audioPort),
 cartPort(ref.cartPort),
 port1(ref.port1),
 port2(ref.port2),

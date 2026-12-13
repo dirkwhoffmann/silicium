@@ -322,6 +322,9 @@ void TIA::cycle(bool CS, bool Rw, uint16_t address, uint8_t& data) {
       }
     }
 
+    // Tiara: Record the sound before the registers change
+    if (cycle == 2) soundOutput = {sound[0].getOutput(), sound[1].getOutput()};
+
     // Playfield logic
     PF.cycle(Hphasec);
 

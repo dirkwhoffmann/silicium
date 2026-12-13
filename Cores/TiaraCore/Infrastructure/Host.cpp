@@ -47,8 +47,14 @@ Host::checkOption(Opt opt, i64 value)
             }
             return;
 
-        case Opt::HOST_REFRESH_RATE:
         case Opt::HOST_SAMPLE_RATE:
+
+            if (value < 8000 || value > 192000) {
+                throw CoreError(CoreError::OPT_INV_ARG, "8000...192000");
+            }
+            return;
+
+        case Opt::HOST_REFRESH_RATE:
         case Opt::HOST_FRAMEBUF_WIDTH:
         case Opt::HOST_FRAMEBUF_HEIGHT:
             return;

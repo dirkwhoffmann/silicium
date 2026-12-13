@@ -45,12 +45,12 @@ TIA::spy(TIARegister reg) const
         case TIA_RESM0:     return strobe == reg ? 1 : 0;
         case TIA_RESM1:     return strobe == reg ? 1 : 0;
         case TIA_RESBL:     return strobe == reg ? 1 : 0;
-        case TIA_AUDC0:     return audc[0];
-        case TIA_AUDC1:     return audc[1];
-        case TIA_AUDF0:     return audf[0];
-        case TIA_AUDF1:     return audf[1];
-        case TIA_AUDV0:     return audv[0];
-        case TIA_AUDV1:     return audv[1];
+        case TIA_AUDC0:     return audio[0].getAUDC();
+        case TIA_AUDC1:     return audio[1].getAUDC();
+        case TIA_AUDF0:     return audio[0].getAUDF();
+        case TIA_AUDF1:     return audio[1].getAUDF();
+        case TIA_AUDV0:     return audio[0].getAUDV();
+        case TIA_AUDV1:     return audio[1].getAUDV();
         case TIA_GRP0:      return p0.getGRP();
         case TIA_GRP1:      return p1.getGRP();
         case TIA_ENAM0:     return m0.spyENAM();
@@ -137,12 +137,12 @@ TIA::poke(TIARegister reg, u8 val)
         case TIA_RESM1:     strobe = reg; break;
         case TIA_RESBL:     strobe = reg; break;
 
-        case TIA_AUDC0:     audc[0] = val & 0x0F; break;
-        case TIA_AUDC1:     audc[1] = val & 0x0F; break;
-        case TIA_AUDF0:     audf[0] = val & 0x1F; break;
-        case TIA_AUDF1:     audf[1] = val & 0x1F; break;
-        case TIA_AUDV0:     audv[0] = val & 0x0F; break;
-        case TIA_AUDV1:     audv[1] = val & 0x0F; break;
+        case TIA_AUDC0:     audio[0].setAUDC(val); break;
+        case TIA_AUDC1:     audio[1].setAUDC(val); break;
+        case TIA_AUDF0:     audio[0].setAUDF(val); break;
+        case TIA_AUDF1:     audio[1].setAUDF(val); break;
+        case TIA_AUDV0:     audio[0].setAUDV(val); break;
+        case TIA_AUDV1:     audio[1].setAUDV(val); break;
 
         case TIA_GRP0:      strobe = reg; break;
         case TIA_GRP1:      strobe = reg; break;
@@ -209,6 +209,23 @@ TIA::updateInpt()
     inpt[5] = (latched ? inpt[5] : 0x80) & port2.getTiaBits();
 }
 
+void
+TIA::updatePots()
+{
+    /* Each input is connected to a capacitor. The game discharges all of them
+     * by setting the highest bit in VBLANK. After clearing this bit, they are
+     * charged via the paddles. The game counts the lines until the input is seen
+     * as 1.
+     */
+    for (isize i = 0; i < 4; i++) {
+
+        auto rate = (i < 2 ? port1 : port2).getPotRate(i & 1);
+
+        charge[i] = (vblank & 0x80) ? 0 : std::clamp(charge[i] + rate, 0, POT_CHARGED);
+        inpt[i] = charge[i] == POT_CHARGED ? 0x80 : 0x00;
+    }
+}
+
 const Texture &
 TIA::getStableBuffer(isize offset) const
 {
@@ -226,6 +243,8 @@ TIA::execute()
     strobe = TIA_VOID;
 
     executeColorClock(2);
+
+    audioPort.execute(audio[0].get(), audio[1].get());
 
     // VSYNC logic
     if (vsedge) atari.endFrame();
@@ -340,6 +359,22 @@ TIA::execute(isize cycle)
 
         rdy = value;
         rdy ? cpu.releaseRdyLine(1) : cpu.pullDownRdyLine(1);
+    }
+
+
+    //
+    // Paddles and sound
+    //
+
+    if (phi2) {
+
+        if (hc.current == 0) updatePots();
+
+        if (hc.current == 9 || hc.current == 37) {
+
+            audio[0].execute();
+            audio[1].execute();
+        }
     }
 
 

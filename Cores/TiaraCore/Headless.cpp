@@ -254,6 +254,7 @@ Headless::reportSize()
     printf("               CPU : %zu bytes\n", sizeof(CPU));
     printf("               PIA : %zu bytes\n", sizeof(PIA));
     printf("               TIA : %zu bytes\n", sizeof(TIA));
+    printf("         AudioPort : %zu bytes\n", sizeof(AudioPort));
     printf("          CartPort : %zu bytes\n", sizeof(CartPort));
     printf("       ControlPort : %zu bytes\n", sizeof(ControlPort));
     printf("         VideoPort : %zu bytes\n", sizeof(VideoPort));
@@ -340,6 +341,27 @@ Headless::smokeTestScript[] = {
     "tia set COLLISIONS 0xFFFF",
 
     "# Ports",
+    "audio",
+    "audio set VOL0 50",
+    "audio set VOL0 100",
+    "audio set PAN0 -50",
+    "audio set PAN0 0",
+    "audio set VOL_L 0",
+    "audio set VOL_L 50",
+    "audio set BUFFER_SIZE 8192",
+    "audio set BUFFER_SIZE 4096",
+    "audio set ASR false",
+    "audio set ASR true",
+    "try audio set VOL0 101",
+    "port1",
+    "port1 set AUTO_DETECT false",
+    "port1 set DEVICE NONE",
+    "port1 set DEVICE JOYSTICK",
+    "port1 set DEVICE PADDLES",
+    "port1 set DEVICE KEYPAD",
+    "port1 set DEVICE JOYSTICK",
+    "port1 set AUTO_DETECT true",
+    "port2",
     "cartridge detach",
     "try cartridge attach doesnotexist",
     "video",
@@ -388,6 +410,18 @@ Headless::smokeTestScript[] = {
     "joystick2 pull down",
     "joystick2 release x",
     "joystick2 release y",
+
+    "paddle1 turn1 50",
+    "paddle1 turn2 -50",
+    "paddle1 press1",
+    "paddle1 unpress1",
+    "paddle1 press2",
+    "paddle1 unpress2",
+    "paddle2 turn1 0",
+    "keypad1 press 1",
+    "keypad1 unpress 1",
+    "keypad2 press HASH",
+    "keypad2 unpress HASH",
 
     "# Miscellaneous",
     "host",

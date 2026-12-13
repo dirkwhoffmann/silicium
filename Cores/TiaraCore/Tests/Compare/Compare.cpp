@@ -44,8 +44,11 @@ struct Options {
     // Number of the frame that is compared as a whole
     int frames = 200;
 
-    // Feed in a reset and joystick movements
+    // Operate the switches and the controllers
     bool play = false;
+
+    // The controllers to use (NONE = the ones that match the game)
+    Controllers controllers = Controllers::NONE;
 
     // Print the results of all games, not only the ones that differ
     bool verbose = false;
@@ -77,12 +80,13 @@ struct Result {
     string bus;
     string pixel;
     string read;
+    string sound;
 
     // Number of pixels that differ in the compared frame
     int pixels = ROWS * LINE;
 
-    bool sameRun() const { return bus.empty() && pixel.empty(); }
-    bool samePicture() const { return pixels == 0 || sameRun(); }
+    bool sameRun() const { return bus.empty() && pixel.empty() && sound.empty(); }
+    bool samePicture() const { return pixels == 0 || (bus.empty() && pixel.empty()); }
 };
 
 string
@@ -177,26 +181,51 @@ save(const Screen &screen, const TiaraMachine &tiara, const fs::path &path)
  * until the reset switch is released.
  */
 bool
-inputForCycle(long cycle, bool &reset, bool (&joystick)[5])
+inputForCycle(long cycle, Input &input, bool play)
 {
     // Change the input about every eight frames
     constexpr long interval = 160000;
 
-    if (cycle % interval) return false;
-    auto step = cycle / interval;
+    if (cycle % interval || (cycle && !play)) return false;
+    auto step = play ? cycle / interval : 0;
 
-    // Press the reset switch twice, then move around
-    reset = step == 4 || step == 8;
+    auto type = input.type;
+    input = Input { .type = type };
 
-    uint32_t random = uint32_t(step) * 2654435761u;
-    for (auto &it : joystick) it = false;
+    // Press select and reset, then move around
+    input.reset = step == 4 || step == 8;
+    input.select = step == 6;
 
-    if (step >= 10) {
+    if (step < 10) return true;
 
-        joystick[(random >> 8) & 3] = true;
-        joystick[4] = (random >> 12) & 1;
+    uint32_t state = uint32_t(step) * 2654435761u;
+    auto random = [&](uint32_t max) { state = state * 1664525 + 1013904223; return (state >> 8) % max; };
+
+    // Flip the other switches from time to time
+    auto phase = uint32_t(step) / 8;
+    input.blackWhite = phase % 4 == 3;
+    input.easy[0] = phase & 1;
+    input.easy[1] = phase & 2;
+
+    for (auto &it : input.joystick) { it[random(4)] = true; it[4] = random(2); }
+
+    for (int i = 0; i < 4; i++) {
+
+        // Cross the threshold between two scanlines to rule out rounding errors
+        input.lines[i] = double(random(380)) + 0.5;
+        input.button[i] = random(2);
     }
+
+    for (auto &it : input.keys) if (random(4)) it = uint16_t(1 << random(12));
+
     return true;
+}
+
+// Chooses the controllers
+Controllers
+controllers(const TiaraMachine &tiara, const Options &options)
+{
+    return options.controllers == Controllers::NONE ? tiara.getControllers() : options.controllers;
 }
 
 // Tries out a game on Tiara
@@ -204,6 +233,7 @@ void
 runAlone(TiaraMachine &tiara, Result &result, const Options &options, const fs::path &picture)
 {
     Screen screen;
+    Input input { .type = controllers(tiara, options) };
 
     const long cycles = long(options.frames + 2) * 30000;
     long frame = 0;
@@ -212,8 +242,7 @@ runAlone(TiaraMachine &tiara, Result &result, const Options &options, const fs::
 
     for (long cycle = 0; cycle < cycles; cycle++) {
 
-        bool reset, joystick[5];
-        if (options.play && inputForCycle(cycle, reset, joystick)) tiara.setInput(reset, joystick);
+        if (inputForCycle(cycle, input, options.play)) tiara.setInput(input);
 
         tiara.execute();
         screen.draw(tiara.x, tiara.pixels);
@@ -293,14 +322,15 @@ compare(const fs::path &path, const Options &options)
     // Run both machines
     //
 
+    Input input { .type = controllers(*tiara, options) };
     Screen screenT, screenJ, pictureJ;
     std::vector<Screen> picturesT;
     long frameT = 0, frameJ = 0;
 
     std::deque<Access> busT, busJ;
-    bool checkBus = true, checkPixels = true, haveJ = false;
+    bool checkBus = true, checkPixels = true, checkSound = true, haveJ = false;
 
-    uint8_t last[3] = { };
+    uint8_t last[3] = { }, lastSound[2] = { };
     int lastX = -1, lastY = 0;
     uint16_t lastPC = 0;
 
@@ -314,11 +344,10 @@ compare(const fs::path &path, const Options &options)
 
     for (long cycle = 0; cycle < cycles && (!haveJ || frameT <= options.frames + tolerance); cycle++) {
 
-        bool reset, joystick[5];
-        if (options.play && inputForCycle(cycle, reset, joystick)) {
+        if (inputForCycle(cycle, input, options.play)) {
 
-            jigo->setInput(reset, joystick);
-            tiara->setInput(reset, joystick);
+            jigo->setInput(input);
+            tiara->setInput(input);
         }
 
         tiara->execute();
@@ -371,6 +400,21 @@ compare(const fs::path &path, const Options &options)
                 checkPixels = false;
             }
         }
+
+        //
+        // Compare the sound
+        //
+
+        for (int i = 0; i < 2 && checkSound && checkBus && lastX >= 0; i++) {
+
+            if (auto expected = jigo->getSound(i); lastSound[i] != expected) {
+
+                result.sound = where(frameT, lastPC) + format(": channel %d: level %d instead of %d", i, lastSound[i], expected);
+                checkSound = false;
+            }
+        }
+
+        for (int i = 0; i < 2; i++) lastSound[i] = tiara->getSound(i);
         std::copy(std::begin(tiara->pixels), std::end(tiara->pixels), last);
         lastX = tiara->x;
         lastY = tiara->y;
@@ -440,7 +484,8 @@ usage()
     std::cout << "Usage: TiaraCompare [options] <file or folder> ..." << std::endl << std::endl;
     std::cout << "  --list <file>     Read the names of the games from a text file" << std::endl;
     std::cout << "  --frames <n>      Frame that is compared as a whole (default: 200)" << std::endl;
-    std::cout << "  --play            Press the reset switch and move the left joystick" << std::endl;
+    std::cout << "  --play            Operate the switches and the controllers" << std::endl;
+    std::cout << "  --controllers <t> Use joysticks, paddles, or keypads (default: the ones that match the game)" << std::endl;
     std::cout << "  --expect <n>      Fail if fewer games show the same picture" << std::endl;
     std::cout << "  --pictures <dir>  Save the pictures of Tiara in this folder" << std::endl;
     std::cout << "  --jobs <n>        Number of threads" << std::endl;
@@ -464,7 +509,15 @@ main(int argc, char *argv[])
         else if (arg == "--expect" && hasValue) { options.expect = atoi(argv[++i]); }
         else if (arg == "--jobs" && hasValue) { options.jobs = std::max(1, atoi(argv[++i])); }
         else if (arg == "--pictures" && hasValue) { options.pictures = argv[++i]; fs::create_directories(options.pictures); }
-        else if (arg == "--list" && hasValue) {
+        else if (arg == "--controllers" && hasValue) {
+
+            string type = argv[++i];
+            if (type == "joysticks") options.controllers = Controllers::JOYSTICKS;
+            else if (type == "paddles") options.controllers = Controllers::PADDLES;
+            else if (type == "keypads") options.controllers = Controllers::KEYPADS;
+            else { usage(); return 1; }
+
+        } else if (arg == "--list" && hasValue) {
 
             std::ifstream list(argv[++i]);
             for (string line; std::getline(list, line); ) if (!line.empty()) games.push_back(line);
@@ -540,6 +593,7 @@ main(int argc, char *argv[])
         std::cout << name << " (" << r.type << "): " << (r.sameRun() ? "identical" : r.samePicture() ? "same picture" : format("%d pixels differ", r.pixels)) << std::endl;
         if (!r.read.empty())    std::cout << "    Read:  " << r.read << std::endl;
         if (!r.pixel.empty())   std::cout << "    Pixel: " << r.pixel << std::endl;
+        if (!r.sound.empty())   std::cout << "    Sound: " << r.sound << std::endl;
         if (!r.bus.empty())     std::cout << "    Bus:   " << r.bus << std::endl;
     }
 

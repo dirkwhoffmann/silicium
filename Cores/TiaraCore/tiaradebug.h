@@ -107,6 +107,7 @@ using utl::FlagInfo;
     E(LOG_FILE,         LOG_OFF,  "Media files")                              \
                                                                               \
     /* Peripherals */                                                         \
+    E(LOG_AUD,          LOG_OFF,  "Sound")                                    \
     E(LOG_JOY,          LOG_OFF,  "Joystick")                                 \
     E(LOG_PRT,          LOG_OFF,  "Ports")                                    \
                                                                               \

@@ -16,12 +16,12 @@
 #include "CmdQueueTypes.h"
 #include "SubComponent.h"
 #include "Joystick.h"
+#include "Keypad.h"
+#include "Paddle.h"
 
 namespace tiara {
 
 class ControlPort final : public SubComponent {
-
-    friend class Joystick;
 
     Descriptions descriptions = {
         {
@@ -40,10 +40,12 @@ class ControlPort final : public SubComponent {
 
     Options options = {
 
+        Opt::PORT_DEVICE,
+        Opt::PORT_AUTO_DETECT
     };
 
-    // The connected device
-    ControlPortDevice device = ControlPortDevice::NONE;
+    // Current configuration
+    ControlPortConfig config = { };
 
 
     //
@@ -53,6 +55,8 @@ class ControlPort final : public SubComponent {
 public:
 
     Joystick joystick = Joystick(atari, *this);
+    Paddle paddle = Paddle(atari, *this);
+    Keypad keypad = Keypad(atari, *this);
 
 
     //
@@ -66,7 +70,9 @@ public:
     ControlPort& operator= (const ControlPort& other) {
 
         CLONE(joystick)
-        CLONE(device)
+        CLONE(paddle)
+        CLONE(keypad)
+        CLONE(config)
 
         return *this;
     }
@@ -78,7 +84,14 @@ public:
 
 public:
 
-    template <class T> void serialize(T& worker) { } SERIALIZERS(serialize);
+    template <class T> void serialize(T& worker) {
+
+        if (isResetter(worker)) return;
+
+        // The game may depend on the device
+        worker << config.device;
+
+    } SERIALIZERS(serialize);
 
 
     //
@@ -101,7 +114,11 @@ private:
 
 public:
 
+    const ControlPortConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
 
     //
@@ -113,9 +130,15 @@ public:
     // Invoked at the end of each frame
     void endFrame();
 
-    // Returns the port bits as seen by the PIA (directions) and the TIA (button)
-    u8 getPiaBits() const { return joystick.getPiaBits(); }
-    u8 getTiaBits() const { return joystick.getTiaBits(); }
+    // Returns the port bits as seen by the PIA (port A) and the TIA (INPT4, INPT5)
+    u8 getPiaBits() const;
+    u8 getTiaBits() const;
+
+    /* Returns the charging rate of one of the two capacitors that are connected
+     * to INPT0 and INPT1 (first port) or INPT2 and INPT3 (second port). The rate
+     * is added to the charge once per scanline. It is 0 if nothing is connected.
+     */
+    i32 getPotRate(isize nr) const;
 
     // Informs the connected chips about a change of the port bits
     void update();

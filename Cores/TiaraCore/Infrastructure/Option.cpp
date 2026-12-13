@@ -15,6 +15,7 @@
 #include <sstream>
 #include "HostTypes.h"
 #include "AtariTypes.h"
+#include "ControlPortTypes.h"
 #include "CPUTypes.h"
 #include "MonitorTypes.h"
 #include "PIATypes.h"
@@ -50,6 +51,15 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::TIA_AUTO_DETECT:           return boolParser();
         case Opt::TIA_COLLISIONS:            return hexParser();
 
+        case Opt::AUD_VOL0:                  return numParser("%");
+        case Opt::AUD_VOL1:                  return numParser("%");
+        case Opt::AUD_PAN0:                  return numParser();
+        case Opt::AUD_PAN1:                  return numParser();
+        case Opt::AUD_VOL_L:                 return numParser("%");
+        case Opt::AUD_VOL_R:                 return numParser("%");
+        case Opt::AUD_BUFFER_SIZE:           return numParser(" samples");
+        case Opt::AUD_ASR:                   return boolParser();
+
         case Opt::VID_WHITE_NOISE:           return boolParser();
             
         case Opt::MON_PALETTE:               return enumParser.template operator()<PaletteEnum,Palette>();
@@ -77,6 +87,9 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::MON_DISALIGNMENT_V:        return numParser();
 
         case Opt::MEM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum,RamPattern>();
+
+        case Opt::PORT_DEVICE:               return enumParser.template operator()<ControlPortDeviceEnum,ControlPortDevice>();
+        case Opt::PORT_AUTO_DETECT:          return boolParser();
 
         case Opt::AUTOFIRE:                  return boolParser();
         case Opt::AUTOFIRE_BURSTS:           return boolParser();

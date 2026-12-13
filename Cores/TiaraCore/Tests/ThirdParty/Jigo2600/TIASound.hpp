@@ -23,6 +23,9 @@ public:
   void setState(std::uint16_t x);
   void reset();
 
+  // Tiara: Returns the current output
+  std::uint8_t getOutput() const { return (poly4 & 0x8) ? AUDV : 0; }
+
   // Audio buffer.
   static constexpr int bufferSize = (1 << 16);
   static constexpr int bufferMask = bufferSize - 1;

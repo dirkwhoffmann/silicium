@@ -128,13 +128,6 @@ Atari::refreshRate() const
 }
 
 i64
-Atari::clockFrequency() const
-{
-    auto boost = config.speedBoost ? config.speedBoost : 100;
-    return nativeClockFrequency() * boost / 100;
-}
-
-i64
 Atari::get(Opt opt, isize objid) const
 {
     logmsg(LOG_CNF, "get(%s, %ld)\n", OptEnum::key(opt), objid);
@@ -427,32 +420,24 @@ Atari::update(CmdQueue &queue)
 
                 case Cmd::JOY_EVENT:
 
-                    switch (cmd.action.port) {
-
-                        case PORT_1:
-                            port1.processCommand(cmd);
-                            break;
-                        case PORT_2:
-                            port2.processCommand(cmd);
-                            break;
-                        default:
-                            fatalError;
-                    }
+                    controlPort(cmd.action.port).processCommand(cmd);
                     break;
 
                 case Cmd::JOY_STATE:
 
-                    switch (cmd.joyState.port) {
+                    controlPort(cmd.joyState.port).processCommand(cmd);
+                    break;
 
-                        case PORT_1:
-                            port1.processCommand(cmd);
-                            break;
-                        case PORT_2:
-                            port2.processCommand(cmd);
-                            break;
-                        default:
-                            fatalError;
-                    }
+                case Cmd::PADDLE_POS:
+                case Cmd::PADDLE_MOVE:
+                case Cmd::PADDLE_BUTTON:
+
+                    controlPort(cmd.paddle.port).processCommand(cmd);
+                    break;
+
+                case Cmd::KEYPAD_KEY:
+
+                    controlPort(cmd.keypad.port).processCommand(cmd);
                     break;
 
                 case Cmd::RSH_PRESS_KEY:
@@ -731,6 +716,7 @@ Atari::endFrame()
 {
     frame++;
 
+    audioPort.endFrame();
     videoPort.endFrame();
     tia.endFrame();
     port1.endFrame();
@@ -750,9 +736,12 @@ Atari::inspect()
     if (wants(Class::Memory))       { mem.info.record(); }
     if (wants(Class::PIA))          { pia.info.record(); }
     if (wants(Class::TIA))          { tia.info.record(); }
+    if (wants(Class::AudioPort))    { audioPort.metrics.record(); }
     if (wants(Class::CartPort))     { cartPort.info.record(); }
     if (wants(Class::VideoPort))    { videoPort.info.record(); }
     if (wants(Class::Joystick))     { port1.joystick.info.record(); port2.joystick.info.record(); }
+    if (wants(Class::Paddle))       { port1.paddle.info.record(); port2.paddle.info.record(); }
+    if (wants(Class::Keypad))       { port1.keypad.info.record(); port2.keypad.info.record(); }
     if (wants(Class::Emulator))     { emulator.info.record(); emulator.metrics.record(); }
     if (wants(Class::RetroShell))   { retroShell.info.record(); }
 }

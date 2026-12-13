@@ -211,16 +211,20 @@ VideoPort::findInnerAreaNormalized(double &x1, double &x2, double &y1, double &y
 void
 VideoPort::endFrame()
 {
-    const isize tolerance = 20;
+    auto height = tia.getY();
 
-    auto hasHeight = [&](isize height) { return std::abs(tia.getY() - height) < tolerance; };
+    /* Ignore frames that are much too short. They are drawn by games that don't
+     * generate a proper VSYNC signal, or while a game starts.
+     */
+    if (height < 200) return;
 
-    if (hasHeight(NTSC::HEIGHT)) {
+    // The games rarely stick to the official number of lines
+    if (height < (NTSC::HEIGHT + PAL::HEIGHT) / 2) {
 
         if (ntsc < 32) ntsc++;
         if (pal > 0) pal--;
-    }
-    if (hasHeight(PAL::HEIGHT)) {
+
+    } else {
 
         if (pal < 32) pal++;
         if (ntsc > 0) ntsc--;
@@ -230,12 +234,34 @@ VideoPort::endFrame()
 TIARevision
 VideoPort::predict() const
 {
-    auto current = tia.getConfig().revision;
+    auto is50Hz = pal == 32;
+    auto is60Hz = ntsc == 32;
 
-    if (pal == 32) return current == TIARevision::SECAM ? TIARevision::SECAM : TIARevision::PAL;
-    if (ntsc == 32) return TIARevision::NTSC;
+    /* The number of lines reveals the refresh rate, but not the color palette.
+     * If the standard of the cartridge is known, it decides.
+     */
+    switch (cartPort.getTraits().video) {
 
-    return current;
+        case CartVideo::PAL:
+
+            if (is50Hz) return TIARevision::PAL;
+            if (is60Hz) return TIARevision::PAL60;
+            break;
+
+        case CartVideo::SECAM:
+
+            if (is50Hz) return TIARevision::SECAM;
+            if (is60Hz) return TIARevision::SECAM60;
+            break;
+
+        default:
+
+            if (is50Hz) return TIARevision::PAL;
+            if (is60Hz) return TIARevision::NTSC;
+            break;
+    }
+
+    return tia.getConfig().revision;
 }
 
 }

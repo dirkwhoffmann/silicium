@@ -71,6 +71,10 @@ CartPort::_dump(Category category, std::ostream &os) const
 
             os << tab("Type");
             os << CartTypeEnum::key(traits.type) << std::endl;
+            os << tab("TV standard");
+            os << CartVideoEnum::key(traits.video) << std::endl;
+            os << tab("Controller");
+            os << CartControllerEnum::key(traits.controller) << std::endl;
             os << tab("SHA-1");
             os << traits.sha1 << std::endl;
         }
@@ -123,12 +127,49 @@ CartPort::attachCartridge(std::span<const u8> image, bool reset, const fs::path 
         throw MediaError(MediaError::CRT_UNSUPPORTED, CartTypeEnum::key(info->type));
 
     cartridge = std::move(cart);
-    traits = CartPortInfo { .type = info->type, .sha1 = info->sha1, .title = info->title };
+    traits = CartPortInfo {
+
+        .type       = info->type,
+        .sha1       = info->sha1,
+        .title      = info->title,
+        .video      = info->video,
+        .controller = info->controller
+    };
+
+    configureConsole();
 
     if (reset) atari.hardReset();
 
     msgQueue.put(Msg::CRT_ATTACHED, 1);
     logmsg(LOG_CRT, "Cartridge attached: %s\n", traits.title.c_str());
+}
+
+void
+CartPort::configureConsole()
+{
+    /* The choice is preliminary if the standard is unknown. The video port
+     * corrects it as soon as it has seen enough frames (see VideoPort::predict).
+     */
+    if (tia.getConfig().autoDetect) {
+
+        auto revision =
+        traits.video == CartVideo::PAL ? TIARevision::PAL :
+        traits.video == CartVideo::SECAM ? TIARevision::SECAM : TIARevision::NTSC;
+
+        tia.setOption(Opt::TIA_REVISION, i64(revision));
+    }
+
+    for (auto *port : { &port1, &port2 }) {
+
+        if (port->getConfig().autoDetect) {
+
+            auto device =
+            traits.controller == CartController::PADDLE ? ControlPortDevice::PADDLES :
+            traits.controller == CartController::KEYPAD ? ControlPortDevice::KEYPAD : ControlPortDevice::JOYSTICK;
+
+            port->setOption(Opt::PORT_DEVICE, i64(device));
+        }
+    }
 }
 
 void
