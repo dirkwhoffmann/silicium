@@ -281,6 +281,15 @@ void
 CPU::write(u16 addr, u8 val)
 {
     mem.poke(addr, val);
+
+    // Pause if a watched TIA register has been written
+    if (tia.hasWatches()) [[unlikely]] {
+
+        addr &= 0x1FFF;
+        if (mem.decode(addr) == MemType::TIA && tia.isWatched(TIARegister(addr & 0x3F))) {
+            if (!isRunAheadInstance()) didReachWatchpoint(addr);
+        }
+    }
 }
 
 u8

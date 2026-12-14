@@ -34,7 +34,11 @@ PIA::peekReg(u16 addr)
         case 0x04: case 0x0C: case 0x14: case 0x1C:
         case 0x06: case 0x0E: case 0x16: case 0x1E:
 
-            if (timer != 0xFF) CLR_BIT(instat, 7);
+            if (timer != 0xFF && GET_BIT(instat, 7)) {
+
+                CLR_BIT(instat, 7);
+                scheduleTimer();
+            }
             REPLACE_BIT(intena, 7, GET_BIT(addr, 3));
             result = timer;
             break;
@@ -178,7 +182,8 @@ PIA::pokeTIMxT(isize x, u8 val, bool irqEnable)
     timer = val;
     REPLACE_BIT(intena, 7, irqEnable);
     CLR_BIT(instat, 7);
-    counter = 0;
+    timerStart = cpu.clock + 1;
+    scheduleTimer();
 }
 
 void
@@ -245,18 +250,54 @@ PIA::pbExternal() const
 }
 
 void
-PIA::execute()
+PIA::processEvent()
 {
+    // The timer expires if it is decremented at zero
+    if (timer == 0) SET_BIT(instat, 7);
+
+    timer--;
+    scheduleTimer();
+}
+
+Cycle
+PIA::timerPeriod() const
+{
+    // A soft reset leaves the interval at zero. The prescaler has 10 bits.
+    return interval ? interval : 1024;
+}
+
+void
+PIA::scheduleTimer()
+{
+    auto next = cpu.clock + 1;
+
     if (GET_BIT(instat, 7)) {
 
-        if (timer != 0x80) timer--;
+        // Count in each cycle until the final value has been reached
+        if (timer == 0x80) {
+            atari.cancel<SLOT_PIA>();
+        } else {
+            atari.scheduleAbs<SLOT_PIA>(next, PIA_TICK);
+        }
 
-    } else if ((counter & (interval - 1)) == 0) {
+    } else {
 
-        if (timer == 0) SET_BIT(instat, 7);
-        timer--;
+        // Find the first tick that has not been processed yet
+        auto period = timerPeriod();
+        auto ticks = (next - timerStart + period - 1) / period;
+
+        atari.scheduleAbs<SLOT_PIA>(timerStart + ticks * period, timer ? PIA_TICK : PIA_EXPIRE);
     }
-    counter = (counter + 1) % 1024;
+}
+
+void
+PIA::setTimer(u8 timer, isize counter, isize interval, bool expired)
+{
+    this->timer = timer;
+    this->interval = interval;
+    REPLACE_BIT(instat, 7, expired);
+    timerStart = cpu.clock + 1 - counter;
+    scheduleTimer();
 }
 
 }

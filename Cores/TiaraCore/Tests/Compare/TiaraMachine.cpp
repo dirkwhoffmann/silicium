@@ -102,8 +102,7 @@ TiaraMachine::execute()
     constexpr u16 none = 0xFFFF;
     atari.addrBus = none;
 
-    ++atari.cpu.clock;
-    atari.pia.execute();
+    atari.processEvents(++atari.cpu.clock);
     atari.cpu.phi2<CPUModel::MOS_6507>();
 
     stalled = atari.addrBus == none;

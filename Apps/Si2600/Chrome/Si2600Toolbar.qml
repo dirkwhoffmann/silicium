@@ -73,6 +73,9 @@ Item {
                 SuMenuItem {
                     action: root.window.actions.openTIAInspector
                 }
+                SuMenuItem {
+                    action: root.window.actions.openEventsInspector
+                }
                 SuMenuSeparator { }
                 SuMenuItem {
                     action: root.window.actions.openLogicAnalyzer

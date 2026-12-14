@@ -287,7 +287,7 @@ testChips()
 
     // Reading INSTAT does not clear the timer flag, but reading INTIM does
     mem.poke(0x294, 0x01);
-    for (isize i = 0; i < 4; i++) a.pia.execute();
+    for (isize i = 0; i < 4; i++) a.processEvents(++a.cpu.clock);
     EXPECT(mem.peek(0x285) & 0x80);
     EXPECT(mem.peek(0x285) & 0x80);
     mem.peek(0x284);
@@ -1451,6 +1451,288 @@ testLogicAnalyzer()
     EXPECT(m.tiara.getLogicTrace().empty());
 }
 
+void
+testEvents()
+{
+    Bench b;
+    auto &a = b.atari;
+    auto &mem = a.mem;
+
+    // Compare the interval timer with a model that counts in each cycle
+    struct {
+
+        u8 timer; isize interval; isize counter; bool expired;
+
+        void execute() {
+
+            if (expired) { if (timer != 0x80) timer--; }
+            else if (counter % interval == 0) { if (timer == 0) expired = true; timer--; }
+            counter = (counter + 1) % 1024;
+        }
+    } model;
+
+    const isize intervals[] = { 1, 8, 64, 1024 };
+    isize errors = 0, expirations = 0;
+
+    auto ran = a.random(42);
+    auto random = [&](u32 max) { ran = a.random(ran); return isize((ran >> 8) % max); };
+    auto write = [&]() {
+
+        auto nr = random(4);
+        auto value = u8(random(nr < 2 ? 256 : 8));
+        mem.poke(u16(0x294 + nr), value);
+        model = { value, intervals[nr], 0, false };
+    };
+
+    write();
+    for (isize i = 0; i < 2000000; i++) {
+
+        a.processEvents(++a.cpu.clock);
+        expirations -= model.expired; model.execute(); expirations += model.expired;
+
+        errors += mem.spy(0x284) != model.timer;
+        errors += bool(mem.spy(0x285) & 0x80) != model.expired;
+
+        if (random(3000) == 0) write();
+        if (random(500) == 0) {
+
+            errors += mem.peek(0x284) != model.timer;
+            if (model.timer != 0xFF) model.expired = false;
+        }
+    }
+    EXPECT(errors == 0);
+    EXPECT(expirations > 100);
+
+    // The scheduler predicts when the timer expires
+    Bench c;
+    c.run(2);
+    c.atari.mem.poke(0x295, 0);
+    c.atari.executeCycle();
+    c.atari.executeCycle();
+    EXPECT(c.atari.mem.spy(0x285) & 0x80);
+
+    c.atari.mem.poke(0x296, 1);
+    c.atari.executeCycle();
+    auto info = c.atari.cacheInfo();
+    auto slot = info.slotInfo[SLOT_PIA];
+    EXPECT(slot.eventId == PIA_EXPIRE);
+    EXPECT(slot.triggerRel == 64);
+    while (c.atari.cpu.clock < slot.trigger - 1) c.atari.executeCycle();
+    EXPECT(!(c.atari.mem.spy(0x285) & 0x80));
+    EXPECT(slot.frameRel == 0 && c.atari.tia.getY() == slot.vpos && c.atari.tia.getX() == slot.hpos);
+    c.atari.executeCycle();
+    EXPECT(c.atari.mem.spy(0x285) & 0x80);
+
+    // Automatic inspections occupy a slot, but do not influence the machine
+    Bench d, e;
+    EXPECT(!d.atari.hasEvent<SLOT_INS>());
+    e.atari.setAutoInspectionMask(~0ULL);
+    EXPECT(e.atari.hasEvent<SLOT_INS>(INS_INSPECT));
+    d.run(30); e.run(30);
+    EXPECT(e.atari.hasEvent<SLOT_INS>(INS_INSPECT));
+    EXPECT(d.atari.cpu.clock == e.atari.cpu.clock);
+    EXPECT(d.atari.pia.checksum(true) == e.atari.pia.checksum(true));
+    EXPECT(fingerprint(d.atari.tia.getStableBuffer()) == fingerprint(e.atari.tia.getStableBuffer()));
+    e.atari.setAutoInspectionMask(0);
+    EXPECT(!e.atari.hasEvent<SLOT_INS>());
+    EXPECT(d.atari.checksum(true) == e.atari.checksum(true));
+}
+
+void
+testBeamTraps()
+{
+    Bench b;
+    auto &a = b.atari;
+    auto &tia = a.tia;
+    auto &traps = tia.beamTraps;
+
+    EXPECT(!a.hasEvent<SLOT_BTR>());
+
+    /* The ignore counters tell when a trap is hit. They are compared with the
+     * positions the beam has drawn. Random writes to RSYNC and VSYNC cut lines
+     * and frames short.
+     */
+    constexpr isize ignores = 1LL << 40;
+
+    auto ran = a.random(4711);
+    auto random = [&](u32 max) { ran = a.random(ran); return isize((ran >> 8) % max); };
+
+    while (traps.getGuards().elements() < 60) {
+
+        auto addr = BeamTraps::encode(random(100), random(Texture::width));
+        if (!traps.getGuards().isSetAt(addr)) traps.set(addr, ignores);
+    }
+    traps.set(BeamTraps::encode(Texture::height - 1, 227), ignores);
+    traps.toggle(0);
+    EXPECT(a.hasEvent<SLOT_BTR>(BTR_TRIGGER));
+
+    std::vector<isize> before(61, ignores);
+    isize hits = 0, missing = 0, wrong = 0;
+
+    // The first part runs without any disturbances, the last one without VSYNC
+    for (isize i = 0; i < 3000000; i++) {
+
+        if (i == 2500000) tia.setOption(Opt::TIA_REG_LOCK, 1 << TIA_VSYNC);
+        if (i > 1000000) {
+
+            if (random(400) == 0) tia.poke(TIA_RSYNC, 0);
+            if (random(9000) == 0) { tia.poke(TIA_VSYNC, 0); tia.poke(TIA_VSYNC, 2); }
+        }
+
+        auto x = tia.getX(), y = tia.getY();
+        a.executeCycle();
+        auto newX = tia.getX();
+        bool wrap = newX < x || (x == Texture::width && newX <= 3);
+
+        for (isize nr = 0; nr < 61; nr++) {
+
+            auto *guard = traps.getGuards().guardNr(nr);
+            auto v = BeamTraps::vpos(guard->addr), h = BeamTraps::hpos(guard->addr);
+
+            bool hit = guard->ignore != before[nr];
+            before[nr] = guard->ignore;
+
+            // Positions that have been drawn for sure
+            auto nextY = y + 1 == Texture::height ? 0 : y + 1;
+            bool drawn = wrap ?
+            (v == y && h >= x && h < x + 3 - newX) || (v == nextY && h < newX) :
+            (v == y && h >= x && h < newX);
+
+            // Positions that may have been cut off in the middle of the cycle
+            bool maybe = v == y && h >= x && h < x + 3;
+
+            hits += hit;
+            if (nr == 0) { wrong += hit; continue; }
+            missing += drawn && !hit;
+            wrong += hit && !drawn && !maybe;
+        }
+    }
+    EXPECT(hits > 10000);
+    EXPECT(missing == 0);
+    EXPECT(wrong == 0);
+
+    // The last line is only reached without VSYNC
+    EXPECT(before[60] < ignores);
+
+    // Invalid arguments
+    auto fails = [&](const std::function<void()> &func) {
+        try { func(); } catch (CoreError &) { return true; }
+        return false;
+    };
+    auto &guards = traps.getGuards();
+    EXPECT(fails([&]() { traps.set(BeamTraps::encode(Texture::height, 0)); }));
+    EXPECT(fails([&]() { traps.set(BeamTraps::encode(0, Texture::width)); }));
+    EXPECT(fails([&]() { traps.set(guards.guardNr(3)->addr); }));
+    EXPECT(fails([&]() { traps.move(3, guards.guardNr(4)->addr); }));
+    EXPECT(fails([&]() { traps.remove(61); }));
+    EXPECT(fails([&]() { traps.remove(-1); }));
+    EXPECT(guards.elements() == 61);
+    traps.removeAll();
+    EXPECT(!a.hasEvent<SLOT_BTR>());
+
+    // The emulator pauses right behind the position, also in run-ahead mode
+    Machine m;
+    auto &t = m.tiara;
+    auto path = folder / "traps.a26";
+    auto rom = makeRom(4096);
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), isize(rom.size()));
+    t.attachCartridge(path);
+
+    for (isize frames : { 0, 2 }) {
+
+        t.set(Opt::ATARI_RUN_AHEAD, frames);
+        t.setGuardAtAsync(GuardType::BEAMTRAP, BeamTraps::encode(100, 0));
+        t.setGuardAtAsync(GuardType::BEAMTRAP, BeamTraps::encode(100, 227));
+
+        i64 last = -1;
+        for (isize i = 0; i < 6; i++) {
+
+            t.run();
+            EXPECT(m.wait([&]() { return t.isPaused(); }));
+
+            auto info = t.getAtariInfo();
+            auto h = i & 1 ? 227 : 0;
+            EXPECT(info.vpos == 100 && info.hpos > h && info.hpos <= h + 3);
+            EXPECT(i == 0 || info.frame == last + !(i & 1));
+            last = info.frame;
+
+            // The trap is kept when a snapshot is loaded
+            if (i == 3) { auto snapshot = t.takeSnapshot(); t.loadSnapshot(*snapshot); }
+        }
+        EXPECT(t.getGuards(GuardType::BEAMTRAP).size() == 2);
+        t.removeAllGuardsAsync(GuardType::BEAMTRAP);
+        EXPECT(m.wait([&]() { return t.getGuards(GuardType::BEAMTRAP).empty(); }));
+        t.run();
+        EXPECT(m.waitForFrames(5));
+        EXPECT(t.isRunning());
+        t.pause();
+    }
+}
+
+void
+testRegisterGuards()
+{
+    Machine m;
+    auto &t = m.tiara;
+    auto path = folder / "guards.a26";
+    auto rom = makeRom(4096);
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), isize(rom.size()));
+    t.attachCartridge(path);
+    t.run();
+    EXPECT(m.waitForFrames(5));
+
+    auto reg = [&](TIARegister r) { return t.getTIAInfo().regs[r]; };
+    auto set = [&](Opt opt, i64 mask) { t.set(opt, mask); EXPECT(t.get(opt) == mask); };
+    auto bit = [&](TIARegister r) { return 1LL << long(r); };
+
+    // Locked registers keep their value
+    t.pause();
+    t.call([&](Atari &a) { a.tia.poke(TIA_COLUBK, 0x42); });
+    set(Opt::TIA_REG_LOCK, bit(TIA_COLUBK) | bit(TIA_CXCLR));
+    t.run();
+    isize changes = 0;
+    for (isize i = 0; i < 20; i++) { EXPECT(m.waitForFrames(1)); changes += reg(TIA_COLUBK) != 0x42; }
+    EXPECT(changes == 0);
+
+    // The lock belongs to the debugger. Snapshots do not influence it.
+    auto snapshot = t.takeSnapshot();
+    set(Opt::TIA_REG_LOCK, 0);
+    t.loadSnapshot(*snapshot);
+    EXPECT(t.get(Opt::TIA_REG_LOCK) == 0);
+    EXPECT(m.wait([&]() { return reg(TIA_COLUBK) != 0x42; }));
+
+    // Watched registers pause the emulator after the value has been written
+    for (isize frames : { 0, 2 }) {
+
+        t.pause();
+        t.set(Opt::ATARI_RUN_AHEAD, frames);
+        set(Opt::TIA_REG_WATCH, bit(TIA_VBLANK));
+
+        for (isize i = 0; i < 4; i++) {
+
+            auto old = reg(TIA_VBLANK);
+            t.run();
+            EXPECT(m.wait([&]() { return t.isPaused(); }));
+
+            // The write access is the last cycle of the instruction
+            EXPECT(t.getCPUInfo().pc0 == 0xF834 || t.getCPUInfo().pc0 == 0xF84D);
+            EXPECT((reg(TIA_VBLANK) & 2) != (old & 2) || i == 0);
+        }
+
+        // Writing the register by hand does not count
+        t.call([&](Atari &a) { a.mem.poke(TIA_VBLANK, 0); });
+        set(Opt::TIA_REG_WATCH, 0);
+        t.run();
+        EXPECT(m.waitForFrames(5));
+        EXPECT(t.isRunning());
+    }
+
+    // Read-only registers can not be selected
+    bool thrown = false;
+    try { t.set(Opt::TIA_REG_LOCK, bit(TIA_CXM0P)); } catch (CoreError &) { thrown = true; }
+    EXPECT(thrown);
+}
+
 int
 main()
 {
@@ -1485,6 +1767,9 @@ main()
     test("Test cartridge", testTestCartridge);
     test("X-Ray", testXRay);
     test("Logic analyzer", testLogicAnalyzer);
+    test("Events", testEvents);
+    test("Beam traps", testBeamTraps);
+    test("Register guards", testRegisterGuards);
 
     fs::remove_all(folder);
 

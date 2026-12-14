@@ -339,6 +339,10 @@ Headless::smokeTestScript[] = {
     "tia set AUTO_DETECT true",
     "tia set COLLISIONS 0",
     "tia set COLLISIONS 0xFFFF",
+    "tia lock COLUBK",
+    "tia lock COLUBK",
+    "tia watch COLUBK",
+    "tia watch COLUBK",
 
     "# Ports",
     "audio",

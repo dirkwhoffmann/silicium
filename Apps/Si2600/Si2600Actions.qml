@@ -28,6 +28,7 @@ Item {
     required property var tiaInspectorRef
     required property var xrayInspectorRef
     required property var logicAnalyzerRef
+    required property var eventsInspectorRef
     required property var chromeRef
     required property var canvasOverlayRef
     required property var aboutWindowRef
@@ -54,6 +55,7 @@ Item {
     property alias openTIAInspector: openTIAInspectorAction
     property alias openXRayInspector: openXRayInspectorAction
     property alias openLogicAnalyzer: openLogicAnalyzerAction
+    property alias openEventsInspector: openEventsInspectorAction
     property alias retroShell: retroShellAction
     property alias logger: loggerAction
     property alias pause: pauseAction
@@ -142,6 +144,18 @@ Item {
             logicAnalyzerRef.show()
             logicAnalyzerRef.raise()
             logicAnalyzerRef.requestActivate()
+        }
+    }
+
+    Action {
+
+        id: openEventsInspectorAction
+        text: qsTr("Events...")
+        onTriggered: {
+
+            eventsInspectorRef.show()
+            eventsInspectorRef.raise()
+            eventsInspectorRef.requestActivate()
         }
     }
 

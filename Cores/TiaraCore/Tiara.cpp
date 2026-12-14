@@ -735,7 +735,10 @@ Tiara::getGuards(GuardType type) const
     inspect([&](const Atari &atari) {
 
         auto &debugger = atari.cpu.debugger;
-        auto &guards = type == GuardType::BREAKPOINT ? (const peddle::Guards &)debugger.breakpoints : debugger.watchpoints;
+        auto &guards =
+        type == GuardType::BREAKPOINT ? (const peddle::Guards &)debugger.breakpoints :
+        type == GuardType::WATCHPOINT ? debugger.watchpoints :
+        atari.tia.beamTraps.getGuards();
 
         for (isize i = 0; i < guards.elements(); i++) {
 
@@ -748,13 +751,13 @@ Tiara::getGuards(GuardType type) const
 }
 
 void
-Tiara::setGuardAtAsync(GuardType type, u16 addr)
+Tiara::setGuardAtAsync(GuardType type, u32 addr)
 {
     emu->put(Command(Cmd::GUARD_SET_AT, GuardCmd { .list = type, .addr = addr }));
 }
 
 void
-Tiara::moveGuardAsync(GuardType type, isize nr, u16 addr)
+Tiara::moveGuardAsync(GuardType type, isize nr, u32 addr)
 {
     emu->put(Command(Cmd::GUARD_MOVE_NR, GuardCmd { .list = type, .nr = nr, .addr = addr }));
 }

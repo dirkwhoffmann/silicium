@@ -53,6 +53,8 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum,TIARevision>();
         case Opt::TIA_AUTO_DETECT:           return boolParser();
         case Opt::TIA_COLLISIONS:            return hexParser();
+        case Opt::TIA_REG_LOCK:              return hexParser();
+        case Opt::TIA_REG_WATCH:             return hexParser();
 
         case Opt::XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum,XRayMode>();
         case Opt::XRAY_OVERLAY:              return boolParser();

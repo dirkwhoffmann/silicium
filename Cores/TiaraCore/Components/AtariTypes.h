@@ -24,6 +24,9 @@ namespace tiara {
 /// Emulator time in CPU clock cycles
 typedef i64 Cycle;
 
+/// Trigger cycle of an empty event slot
+static constexpr Cycle NEVER = INT64_MAX;
+
 
 //
 // Enumerations
@@ -162,6 +165,64 @@ struct PanelSwitchEnum : utl::Reflectable<PanelSwitchEnum, PanelSwitch>
     }
 };
 
+/// Slots of the event scheduler
+enum EventSlot : long
+{
+    SLOT_PIA,                               ///< Interval timer
+    SLOT_BTR,                               ///< Beam traps
+    SLOT_INS,                               ///< Handles periodic calls to inspect()
+
+    SLOT_COUNT
+};
+
+struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
+{
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = SLOT_COUNT - 1;
+
+    static const char *_key(EventSlot value)
+    {
+        switch (value) {
+
+            case SLOT_PIA:      return "PIA";
+            case SLOT_BTR:      return "BTR";
+            case SLOT_INS:      return "INS";
+            case SLOT_COUNT:    return "???";
+        }
+        return "???";
+    }
+    static const char *help(EventSlot value)
+    {
+        switch (value) {
+
+            case SLOT_PIA:      return "Interval Timer";
+            case SLOT_BTR:      return "Beam Traps";
+            case SLOT_INS:      return "Inspector";
+            case SLOT_COUNT:    return "???";
+        }
+        return "???";
+    }
+};
+
+/// Events that can be scheduled in the event slots
+enum EventID : u8
+{
+    EVENT_NONE          = 0,
+
+    // Interval timer
+    PIA_TICK            = 1,                ///< The timer counts down
+    PIA_EXPIRE,                             ///< The timer counts down from zero
+    PIA_EVENT_COUNT,
+
+    // Beam traps
+    BTR_TRIGGER         = 1,
+    BTR_EVENT_COUNT,
+
+    // Inspector
+    INS_INSPECT         = 1,
+    INS_EVENT_COUNT
+};
+
 
 //
 // Structures
@@ -177,6 +238,26 @@ typedef struct
 }
 AtariConfig;
 
+/// State of a single event slot
+typedef struct
+{
+    EventSlot slot;                         ///< The event slot
+    EventID eventId;                        ///< Identifier of the scheduled event (0 if the slot is empty)
+    const char *eventName;                  ///< Name of the scheduled event
+
+    Cycle trigger;                          ///< Trigger cycle of the event (NEVER if the slot is empty)
+    Cycle triggerRel;                       ///< Time until the event triggers (in CPU cycles)
+
+    /* The trigger cycle translated to a beam position. The game decides how
+     * many lines a frame has, so everything behind the current frame is an
+     * estimate based on the nominal number of lines.
+     */
+    isize frameRel;                         ///< Trigger frame relative to the current frame
+    isize vpos;                             ///< Scanline at which the event triggers
+    isize hpos;                             ///< Color clock cycle at which the event triggers
+}
+EventSlotInfo;
+
 /// State of the Atari
 typedef struct
 {
@@ -184,6 +265,7 @@ typedef struct
     i64 frame;                              ///< Current frame
     isize vpos;                             ///< Current scanline
     isize hpos;                             ///< Current color clock cycle
+    EventSlotInfo slotInfo[SLOT_COUNT];     ///< Event scheduler
 }
 AtariInfo;
 
@@ -202,6 +284,8 @@ constexpr u32 STOP          = (1 << 0);
 constexpr u32 BREAKPOINT    = (1 << 3);
 /// A watchpoint was reached
 constexpr u32 WATCHPOINT    = (1 << 4);
+/// A beam trap was reached
+constexpr u32 BEAMTRAP      = (1 << 2);
 /// The CPU jammed
 constexpr u32 CPU_JAM       = (1 << 5);
 /// Execute a single instruction

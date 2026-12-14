@@ -348,6 +348,8 @@ typedef struct
     TIARevision revision;                   ///< Chip revision
     bool autoDetect;                        ///< Choose the revision based on the picture height
     u16 collMask;                           ///< Enabled collision checks
+    u64 lockMask;                           ///< Write-protected registers (one bit per register)
+    u64 watchMask;                          ///< Registers that pause the emulator when written
 }
 TIAConfig;
 

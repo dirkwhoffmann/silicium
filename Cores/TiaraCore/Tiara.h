@@ -347,8 +347,8 @@ public:
 
     // Returns or modifies the list of breakpoints or watchpoints
     std::vector<GuardInfo> getGuards(GuardType type) const;
-    void setGuardAtAsync(GuardType type, u16 addr);
-    void moveGuardAsync(GuardType type, isize nr, u16 addr);
+    void setGuardAtAsync(GuardType type, u32 addr);
+    void moveGuardAsync(GuardType type, isize nr, u32 addr);
     void toggleGuardAsync(GuardType type, isize nr);
     void removeGuardAsync(GuardType type, isize nr);
     void removeAllGuardsAsync(GuardType type);

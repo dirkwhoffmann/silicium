@@ -24,6 +24,7 @@
 #include "Constants.h"
 #include "Texture.h"
 #include "XRay.h"
+#include "BeamTraps.h"
 
 namespace tiara {
 
@@ -95,7 +96,9 @@ class TIA final : public SubComponent {
 
         Opt::TIA_REVISION,
         Opt::TIA_AUTO_DETECT,
-        Opt::TIA_COLLISIONS
+        Opt::TIA_COLLISIONS,
+        Opt::TIA_REG_LOCK,
+        Opt::TIA_REG_WATCH
     };
 
     // Current configuration
@@ -109,6 +112,7 @@ class TIA final : public SubComponent {
 public:
 
     XRay xray;
+    BeamTraps beamTraps;
 
 private:
 
@@ -349,6 +353,8 @@ public:
         << config.autoDetect
         << config.collMask;
 
+        // Locked and watched registers are debugger settings, like breakpoints
+
     } SERIALIZERS(serialize);
 
 
@@ -417,8 +423,12 @@ public:
     u8 spy(u16 addr) const { return spy(TIARegister((addr & 0x0F) | 0x30)); }
     u8 spy(TIARegister reg) const;
 
-    // Writes a register
+    // Writes a register (locked registers keep their value)
     void poke(TIARegister reg, u8 val);
+
+    // Checks whether a write access has to pause the emulator
+    bool isWatched(TIARegister reg) const { return config.watchMask >> long(reg) & 1; }
+    bool hasWatches() const { return config.watchMask != 0; }
 
     // Updates the registers connected to the fire buttons
     void updateInpt();

@@ -17,6 +17,7 @@ namespace tiara {
 enum class Category : long
 {
     BankMap,
+    Beamtraps,
     Breakpoints,
     Checksums,
     Config,

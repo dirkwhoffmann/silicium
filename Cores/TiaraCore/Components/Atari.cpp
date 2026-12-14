@@ -102,8 +102,22 @@ Atari::_didReset(bool hard)
 {
     if (hard) flags = 0;
 
+    // The CPU clock and the beam position may have changed
+    scheduleInspection();
+    tia.beamTraps.update();
+
     // Inform the GUI
     msgQueue.put(Msg::RESET);
+}
+
+void
+Atari::_didLoad()
+{
+    nextTrigger = *std::min_element(std::begin(trigger), std::end(trigger));
+
+    // These events belong to the host, not to the loaded state
+    scheduleInspection();
+    tia.beamTraps.update();
 }
 
 double
@@ -397,6 +411,10 @@ Atari::update(CmdQueue &queue)
                     break;
 
                 case Cmd::CPU_BRK:
+
+                    cpu.processCommand(cmd);
+                    break;
+
                 case Cmd::GUARD_SET_AT:
                 case Cmd::GUARD_MOVE_NR:
                 case Cmd::GUARD_REMOVE_NR:
@@ -410,7 +428,11 @@ Atari::update(CmdQueue &queue)
                 case Cmd::GUARD_DISABLE_ALL:
                 case Cmd::GUARD_TOGGLE_NR:
 
-                    cpu.processCommand(cmd);
+                    if (cmd.guard.list == GuardType::BEAMTRAP) {
+                        tia.beamTraps.processCommand(cmd);
+                    } else {
+                        cpu.processCommand(cmd);
+                    }
                     break;
 
                 case Cmd::CRT_ATTACH:
@@ -537,14 +559,66 @@ Atari::computeFrame()
 void
 Atari::executeCycle()
 {
-    ++cpu.clock;
+    auto cycle = ++cpu.clock;
 
     // The timer counts before the CPU gets access to it
-    pia.execute();
+    if (nextTrigger <= cycle) processEvents(cycle);
     cpu.phi2<CPUModel::MOS_6507>();
 
     // A CPU cycle equals three color clock cycles
     tia.execute();
+}
+
+const char *
+Atari::eventName(EventSlot slot, EventID id)
+{
+    if (id == EVENT_NONE) return "none";
+
+    switch (slot) {
+
+        case SLOT_PIA:
+
+            switch (id) {
+
+                case PIA_TICK:      return "PIA_TICK";
+                case PIA_EXPIRE:    return "PIA_EXPIRE";
+                default:            break;
+            }
+            break;
+
+        case SLOT_BTR:
+
+            switch (id) {
+
+                case BTR_TRIGGER:   return "BTR_TRIGGER";
+                default:            break;
+            }
+            break;
+
+        case SLOT_INS:
+
+            switch (id) {
+
+                case INS_INSPECT:   return "INS_INSPECT";
+                default:            break;
+            }
+            break;
+
+        default:
+            break;
+    }
+    return "*** INVALID ***";
+}
+
+void
+Atari::processEvents(Cycle cycle)
+{
+    if (isDue<SLOT_PIA>(cycle)) pia.processEvent();
+    if (isDue<SLOT_BTR>(cycle)) tia.beamTraps.processEvent();
+    if (isDue<SLOT_INS>(cycle)) { inspect(); scheduleInspection(); }
+
+    // Determine the next trigger cycle
+    nextTrigger = *std::min_element(std::begin(trigger), std::end(trigger));
 }
 
 void
@@ -563,6 +637,13 @@ Atari::processFlags()
 
         clearFlag(RL::WATCHPOINT);
         msgQueue.put(Msg::WATCHPOINT_REACHED, CpuMsg {u16(cpu.watchpointPC)});
+        interrupt = true;
+    }
+
+    if (flags & RL::BEAMTRAP) {
+
+        clearFlag(RL::BEAMTRAP);
+        msgQueue.put(Msg::BEAMTRAP_REACHED);
         interrupt = true;
     }
 
@@ -720,6 +801,32 @@ Atari::cacheInfo() const
         result.frame = frame;
         result.vpos = tia.getY();
         result.hpos = tia.getX();
+
+        for (isize i = 0; i < SLOT_COUNT; i++) {
+
+            auto &slot = result.slotInfo[i];
+
+            slot.slot = EventSlot(i);
+            slot.eventId = eventid[i];
+            slot.eventName = eventName(EventSlot(i), eventid[i]);
+            slot.trigger = trigger[i];
+
+            if (trigger[i] == NEVER) continue;
+
+            slot.triggerRel = trigger[i] - cpu.clock;
+
+            // Events are processed at the beginning of a cycle
+            auto clocks = result.hpos + 3 * (slot.triggerRel - 1);
+            auto lines = result.vpos + clocks / Texture::width;
+
+            // The current frame may be longer than usual
+            auto height = tia.getTraits().height;
+            auto rest = std::max(height, result.vpos + 1);
+
+            slot.frameRel = lines < rest ? 0 : 1 + (lines - rest) / height;
+            slot.vpos = lines < rest ? lines : (lines - rest) % height;
+            slot.hpos = clocks % Texture::width;
+        }
     }
 
     return result;
@@ -738,8 +845,6 @@ Atari::endFrame()
     port2.endFrame();
     retroShell.endFrame();
     rpcShell.endFrame();
-
-    if (inspectionMask && frame % inspectionInterval == 0) inspect();
 }
 
 void
@@ -767,6 +872,17 @@ Atari::setAutoInspectionMask(u64 mask)
 {
     inspectionMask = mask;
     if (mask) inspect();
+    scheduleInspection();
+}
+
+void
+Atari::scheduleInspection()
+{
+    if (inspectionMask) {
+        scheduleRel<SLOT_INS>(Cycle(inspectionInterval * double(nativeClockFrequency())), INS_INSPECT);
+    } else {
+        cancel<SLOT_INS>();
+    }
 }
 
 void

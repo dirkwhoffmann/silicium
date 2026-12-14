@@ -57,7 +57,7 @@ enum class Cmd : long
     // CPU
     CPU_BRK,                ///< Let the CPU execute a BRK instruction
 
-    // CPU (Breakpoints, Watchpoints)
+    // Breakpoints, watchpoints, and beam traps
     GUARD_SET_AT,           ///< Set a guard
     GUARD_REMOVE_NR,        ///< Remove the n-th guard
     GUARD_MOVE_NR,          ///< Change the address of a guard
@@ -231,12 +231,12 @@ typedef struct
 KeypadCmd;
 
 // The guard list to modify is identified by a GuardType
-/// Payload of breakpoint and watchpoint commands
+/// Payload of breakpoint, watchpoint, and beam trap commands
 typedef struct
 {
     GuardType list;                      ///< The guard list to modify
     isize nr;                            ///< Number of a guard in the list
-    u32 addr;                            ///< Target of a guard
+    u32 addr;                            ///< Target of a guard (see GuardInfo)
     isize ignores;                       ///< Ignore count
 }
 GuardCmd;

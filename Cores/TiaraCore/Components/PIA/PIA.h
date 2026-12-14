@@ -47,10 +47,16 @@ class PIA final : public SubComponent {
     u8 ddra = 0;
     u8 ddrb = 0;
 
-    // Interval timer
+    /* Interval timer
+     *
+     * The timer counts down every 'interval' cycles, beginning in cycle
+     * 'timerStart'. Once it has expired, it counts down in every cycle until it
+     * reaches 0x80. Reading the timer brings it back to the original pace.
+     * Counting is done by events (see scheduleTimer()).
+     */
     u8 timer = 0;
-    isize counter = 0;
     isize interval = 0;
+    Cycle timerStart = 0;
 
     /* Interrupt registers (enable and status)
      *
@@ -96,8 +102,8 @@ public:
         CLONE(ddra)
         CLONE(ddrb)
         CLONE(timer)
-        CLONE(counter)
         CLONE(interval)
+        CLONE(timerStart)
         CLONE(intena)
         CLONE(instat)
         CLONE(posEdgeDetect)
@@ -126,8 +132,8 @@ public:
         << ddra
         << ddrb
         << timer
-        << counter
         << interval
+        << timerStart
         << intena
         << instat
         << posEdgeDetect
@@ -235,17 +241,19 @@ private:
 
 public:
 
-    // Executes a single CPU cycle
-    void execute();
+    // Counts down the interval timer
+    void processEvent();
 
     // Puts the interval timer into a certain state (used by the comparison test)
-    void setTimer(u8 timer, isize counter, isize interval, bool expired) {
+    void setTimer(u8 timer, isize counter, isize interval, bool expired);
 
-        this->timer = timer;
-        this->counter = counter;
-        this->interval = interval;
-        instat = u8((instat & 0x7F) | (expired ? 0x80 : 0));
-    }
+private:
+
+    // Returns the number of cycles between two ticks
+    Cycle timerPeriod() const;
+
+    // Schedules the next tick of the interval timer (if any)
+    void scheduleTimer();
 };
 
 }

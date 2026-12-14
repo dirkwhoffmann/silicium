@@ -142,11 +142,31 @@ private:
     // The frame to complete when the FINISH_FRAME flag is set
     i64 stepFrame = 0;
 
-    // Number of frames between two automatic inspections
-    static constexpr isize inspectionInterval = 6;
+    // Time span between two automatic inspections (in seconds)
+    static constexpr double inspectionInterval = 0.1;
 
     // Components to inspect periodically (one bit per Class)
     u64 inspectionMask = 0;
+
+
+    //
+    // Event scheduler
+    //
+
+private:
+
+    /* Trigger cycles (NEVER if the slot is empty). An event is processed at the
+     * beginning of its trigger cycle, that is, before the CPU is executed.
+     */
+    Cycle trigger[SLOT_COUNT];
+
+    // The event IDs (0 if the slot is empty)
+    EventID eventid[SLOT_COUNT] = { };
+
+    /* Nothing is due before this cycle. The value can be too low if an event
+     * has been cancelled or moved, so it is not part of a snapshot.
+     */
+    Cycle nextTrigger = NEVER;
 
 
     //
@@ -223,6 +243,10 @@ public:
         CLONE(monitor)
         CLONE(retroShell)
 
+        CLONE_ARRAY(trigger)
+        CLONE_ARRAY(eventid)
+        CLONE(nextTrigger)
+
         CLONE(frame)
         CLONE(addrBus)
         CLONE(dataBus)
@@ -259,6 +283,9 @@ public:
 
         worker
 
+        << trigger
+        << eventid
+
         << panel
 
         << config.warpMode
@@ -283,6 +310,7 @@ private:
     void _dump(Category category, std::ostream &os) const override;
 
     void _didReset(bool hard) override;
+    void _didLoad() override;
     void _powerOn() override;
     void _powerOff() override;
     void _run() override;
@@ -313,6 +341,9 @@ private:
 
     // Inspects all selected components
     void inspect();
+
+    // Schedules the next automatic inspection (if any)
+    void scheduleInspection();
 
 
     //
@@ -398,6 +429,49 @@ public:
     // Emulates a single CPU cycle
     void executeCycle();
 
+
+    //
+    // Managing events
+    //
+
+public:
+
+    // Returns the name of an event
+    static const char *eventName(EventSlot slot, EventID id);
+
+    // Processes all events that are due
+    void processEvents(Cycle cycle);
+
+    // Returns true iff the specified slot contains any event
+    template<EventSlot s> bool hasEvent() const { return eventid[s] != EVENT_NONE; }
+
+    // Returns true iff the specified slot contains a specific event
+    template<EventSlot s> bool hasEvent(EventID id) const { return eventid[s] == id; }
+
+    // Returns true iff the specified slot contains a due event
+    template<EventSlot s> bool isDue(Cycle cycle) const { return cycle >= trigger[s]; }
+
+    // Schedules an event at a certain cycle
+    template<EventSlot s> void scheduleAbs(Cycle cycle, EventID id)
+    {
+        trigger[s] = cycle;
+        eventid[s] = id;
+        if (cycle < nextTrigger) nextTrigger = cycle;
+    }
+
+    // Schedules an event relative to the current cycle
+    template<EventSlot s> void scheduleRel(Cycle cycle, EventID id)
+    {
+        scheduleAbs<s>(cpu.clock + cycle, id);
+    }
+
+    // Empties a slot
+    template<EventSlot s> void cancel()
+    {
+        trigger[s] = NEVER;
+        eventid[s] = EVENT_NONE;
+    }
+
 private:
 
     // Called by the Emulator class in it's own update function
@@ -428,6 +502,7 @@ public:
     // Convenience wrappers
     void signalBreakpoint() { setFlag(RL::BREAKPOINT); }
     void signalWatchpoint() { setFlag(RL::WATCHPOINT); }
+    void signalBeamtrap() { setFlag(RL::BEAMTRAP); }
     void signalJammed() { setFlag(RL::CPU_JAM); }
     void signalStop() { setFlag(RL::STOP); }
 

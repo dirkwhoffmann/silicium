@@ -15,13 +15,17 @@
 #include <QVariantMap>
 
 // Controller of the TIA inspector, which shows the graphics objects, the
-// collisions, the inputs, the sound channels, and the audio buffer
+// collisions, the inputs, the sound channels, the audio buffer, and the registers
 class Si2600TIAController : public Si2600InspectorController {
 
     Q_OBJECT
 
     tiara::TIAInfo m_info { };
     tiara::AudioPortMetrics m_audio { };
+
+    // Write-protected and watched registers (one bit per register)
+    qint64 m_lockMask = 0;
+    qint64 m_watchMask = 0;
 
   public:
 
@@ -50,6 +54,14 @@ class Si2600TIAController : public Si2600InspectorController {
     Q_PROPERTY(int underflows READ underflows NOTIFY tiaChanged)
     Q_PROPERTY(int overflows READ overflows NOTIFY tiaChanged)
 
+    // All writable registers (name, value, locked, watched)
+    Q_PROPERTY(QVariantList registers READ registers NOTIFY tiaChanged)
+    Q_PROPERTY(int registerCount READ registerCount CONSTANT)
+
+    // Write-protects a register, or pauses the emulator when it is written
+    Q_INVOKABLE void toggleLock(int nr);
+    Q_INVOKABLE void toggleWatch(int nr);
+
   protected:
 
     void refreshData() override;
@@ -68,6 +80,8 @@ class Si2600TIAController : public Si2600InspectorController {
     bool vsync() const { return reg(tiara::TIA_VSYNC) & 0x02; }
     bool vblank() const { return reg(tiara::TIA_VBLANK) & 0x02; }
     QVariantList channels() const;
+    QVariantList registers() const;
+    int registerCount() const { return tiara::TIA_CXCLR + 1; }
     int audioFill() const { return int(100.0 * m_audio.fillLevel); }
     int underflows() const { return int(m_audio.bufferUnderflows); }
     int overflows() const { return int(m_audio.bufferOverflows); }

@@ -16,9 +16,9 @@
 
 namespace tiara {
 
-TIA::TIA(Atari &ref) : SubComponent(ref), xray(ref)
+TIA::TIA(Atari &ref) : SubComponent(ref), xray(ref), beamTraps(ref)
 {
-    subComponents = std::vector<CoreComponent *> { &xray };
+    subComponents = std::vector<CoreComponent *> { &xray, &beamTraps };
 
     clearXRayTextures();
 }
@@ -130,7 +130,10 @@ TIA::_dump(Category category, std::ostream &os) const
         std::stringstream ss;
         ss << TIARegisterEnum::key(reg) << " (0x" << std::hex << long(reg) << ")";
         os << tab(ss.str());
-        os << hex(spy(reg)) << std::endl;
+        os << hex(spy(reg));
+        if (config.lockMask >> long(reg) & 1) os << " (Locked)";
+        if (config.watchMask >> long(reg) & 1) os << " (Watched)";
+        os << std::endl;
     };
 
     if (category == Category::Config) {
@@ -170,6 +173,8 @@ TIA::getOption(Opt opt) const
         case Opt::TIA_REVISION:     return (i64)config.revision;
         case Opt::TIA_AUTO_DETECT:  return (i64)config.autoDetect;
         case Opt::TIA_COLLISIONS:   return (i64)config.collMask;
+        case Opt::TIA_REG_LOCK:     return (i64)config.lockMask;
+        case Opt::TIA_REG_WATCH:    return (i64)config.watchMask;
 
         default:
             fatalError;
@@ -196,6 +201,14 @@ TIA::checkOption(Opt opt, i64 value)
 
             if (value < 0 || value > 0xFFFF) {
                 throw CoreError(CoreError::OPT_INV_ARG, "0x0000...0xFFFF");
+            }
+            return;
+
+        case Opt::TIA_REG_LOCK:
+        case Opt::TIA_REG_WATCH:
+
+            if (value < 0 || value >= 1LL << (TIA_CXCLR + 1)) {
+                throw CoreError(CoreError::OPT_INV_ARG, "0x0000...0x1FFFFFFFFFFF");
             }
             return;
 
@@ -227,6 +240,16 @@ TIA::setOption(Opt opt, i64 value)
         case Opt::TIA_COLLISIONS:
 
             config.collMask = u16(value);
+            return;
+
+        case Opt::TIA_REG_LOCK:
+
+            config.lockMask = u64(value);
+            return;
+
+        case Opt::TIA_REG_WATCH:
+
+            config.watchMask = u64(value);
             return;
 
         default:

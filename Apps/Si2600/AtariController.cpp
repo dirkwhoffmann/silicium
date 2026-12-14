@@ -56,6 +56,7 @@ AtariController::AtariController()
     m_tiaController       = std::make_unique<Si2600TIAController>(this);
     m_xrayController      = std::make_unique<Si2600XRayController>(this);
     m_logicAnalyzerController = std::make_unique<Si2600LogicAnalyzerController>(this);
+    m_eventController = std::make_unique<Si2600EventController>(this);
     m_mediaController     = std::make_unique<AtariMediaController>(this);
 
     connect(m_mediaController.get(), &AtariMediaController::cartridgeChanged,
@@ -1158,4 +1159,5 @@ AtariController::tick()
     m_tiaController->tick();
     m_xrayController->tick();
     m_logicAnalyzerController->tick();
+    m_eventController->tick();
 }

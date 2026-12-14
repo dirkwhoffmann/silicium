@@ -16,6 +16,8 @@ target_sources(Si2600 PRIVATE
         Inspector/CPU/Si2600CPUController.cpp
         Inspector/CPU/Si2600InstructionModel.cpp
         Inspector/CPU/Si2600TraceModel.cpp
+        Inspector/Events/Si2600EventController.cpp
+        Inspector/Events/Si2600EventTableModel.cpp
         Inspector/LogicAnalyzer/Si2600LogicAnalyzerController.cpp
         Inspector/LogicAnalyzer/Si2600LogicView.cpp
         Inspector/Memory/Si2600MemoryController.cpp

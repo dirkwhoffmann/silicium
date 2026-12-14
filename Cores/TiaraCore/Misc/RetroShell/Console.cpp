@@ -1689,7 +1689,39 @@ Console::initCommanderCommands(RSCommand &root)
     }
 
     registerComponent(pia);
-    registerComponent(tia);
+    cmd = registerComponent(tia);
+
+    auto toggleRegister = [this](Opt opt, const string &name) {
+
+        // Only writable registers can be selected
+        auto reg = parseEnum<TIARegisterEnum>(name);
+        if (reg > TIA_CXCLR) throw CoreError(CoreError::OPT_INV_ARG, "VSYNC...CXCLR");
+
+        atari.set(opt, atari.get(opt) ^ (1LL << reg));
+    };
+
+    root.add({
+
+        .tokens = { cmd, "lock" },
+        .chelp  = { "Write-protects or unprotects a register" },
+        .args   = { { .name = { "register", "Name of a writable register" } } },
+        .func   = [toggleRegister] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            toggleRegister(Opt::TIA_REG_LOCK, args.at("register"));
+        }
+    });
+
+    root.add({
+
+        .tokens = { cmd, "watch" },
+        .chelp  = { "Pauses the emulator when a register is written (on or off)" },
+        .args   = { { .name = { "register", "Name of a writable register" } } },
+        .func   = [toggleRegister] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            toggleRegister(Opt::TIA_REG_WATCH, args.at("register"));
+        }
+    });
+
     registerComponent(tia.xray);
     registerComponent(logicAnalyzer);
 
@@ -2281,6 +2313,65 @@ Console::initDebuggerCommands(RSCommand &root)
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
             cpu.toggleWatchpoint(parseNum(args, "nr"));
+        }
+    });
+
+
+    //
+    // Beam traps
+    //
+
+    root.add({
+
+        .tokens = { "btrap" },
+        .ghelp  = { "Manage beam traps" },
+        .chelp  = { "List all beam traps" },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            dump(os, tia.beamTraps, Category::Beamtraps);
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "at" },
+        .chelp  = { "Pause when the beam reaches a position" },
+        .args   = {
+            { .name = { "vpos", "Scanline" } },
+            { .name = { "hpos", "Color clock cycle" } },
+            { .name = { "ignores", "Ignore count" }, .flags = rs::opt }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            auto v = parseNum(args, "vpos");
+            auto h = parseNum(args, "hpos");
+
+            // Keep the position within 16 bits (invalid ones are rejected below)
+            v = std::clamp(v, -1L, 0xFFFFL) & 0xFFFF;
+            h = std::clamp(h, -1L, 0xFFFFL) & 0xFFFF;
+            tia.beamTraps.set(BeamTraps::encode(v, h), parseNum(args, "ignores", 0));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "delete" },
+        .chelp  = { "Delete a beam trap" },
+        .args   = { { .name = { "nr", "Beam trap number" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            tia.beamTraps.remove(parseNum(args, "nr"));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "btrap", "toggle" },
+        .chelp  = { "Enable or disable a beam trap" },
+        .args   = { { .name = { "nr", "Beam trap number" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            tia.beamTraps.toggle(parseNum(args, "nr"));
         }
     });
 

@@ -22,6 +22,8 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
 {    
     logmsg(LOG_RUN, "Creating Atari\n");
 
+    std::fill(std::begin(trigger), std::end(trigger), NEVER);
+
     subComponents = std::vector<CoreComponent *> {
 
         &host,
@@ -70,6 +72,7 @@ Atari::_dump(Category category, std::ostream &os) const
         string str = "";
         if (flags & RL::BREAKPOINT)     str = append(str, "BREAKPOINT");
         if (flags & RL::WATCHPOINT)     str = append(str, "WATCHPOINT");
+        if (flags & RL::BEAMTRAP)       str = append(str, "BEAMTRAP");
         if (flags & RL::CPU_JAM)        str = append(str, "CPU_JAM");
         if (flags & RL::SINGLE_STEP)    str = append(str, "SINGLE_STEP");
         if (flags & RL::SINGLE_CYCLE)   str = append(str, "SINGLE_CYCLE");

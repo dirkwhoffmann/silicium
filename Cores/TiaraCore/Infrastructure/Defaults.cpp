@@ -34,6 +34,8 @@ Defaults::Defaults()
     setFallback(Opt::TIA_REVISION,              (i64)TIARevision::NTSC);
     setFallback(Opt::TIA_AUTO_DETECT,           true);
     setFallback(Opt::TIA_COLLISIONS,            0xFFFF);
+    setFallback(Opt::TIA_REG_LOCK,              0);
+    setFallback(Opt::TIA_REG_WATCH,             0);
 
     setFallback(Opt::XRAY_MODE,                 (i64)XRayMode::NONE);
     setFallback(Opt::XRAY_OVERLAY,              false);

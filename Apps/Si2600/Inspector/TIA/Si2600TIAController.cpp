@@ -24,6 +24,8 @@ Si2600TIAController::refreshData()
 {
     m_info = AtariController::core().getTIAInfo();
     m_audio = AtariController::core().getAudioMetrics();
+    m_lockMask = AtariController::core().get(Opt::TIA_REG_LOCK);
+    m_watchMask = AtariController::core().get(Opt::TIA_REG_WATCH);
 
     emit tiaChanged();
 }
@@ -163,4 +165,40 @@ Si2600TIAController::channels() const
         });
     }
     return result;
+}
+
+QVariantList
+Si2600TIAController::registers() const
+{
+    QVariantList result;
+    for (int i = 0; i < registerCount(); i++) {
+
+        result.append(QVariantMap {
+            { "name", TIARegisterEnum::key(TIARegister(i)) },
+            { "value", reg(i) },
+            { "locked", bool(m_lockMask >> i & 1) },
+            { "watched", bool(m_watchMask >> i & 1) }
+        });
+    }
+    return result;
+}
+
+void
+Si2600TIAController::toggleLock(int nr)
+{
+    if (nr < 0 || nr >= registerCount()) return;
+
+    m_lockMask ^= 1LL << nr;
+    AtariController::core().setAsync(Opt::TIA_REG_LOCK, m_lockMask);
+    emit tiaChanged();
+}
+
+void
+Si2600TIAController::toggleWatch(int nr)
+{
+    if (nr < 0 || nr >= registerCount()) return;
+
+    m_watchMask ^= 1LL << nr;
+    AtariController::core().setAsync(Opt::TIA_REG_WATCH, m_watchMask);
+    emit tiaChanged();
 }

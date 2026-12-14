@@ -44,6 +44,8 @@ enum class Opt : long
     TIA_REVISION,           ///< Chip revision (defines the video standard)
     TIA_AUTO_DETECT,        ///< Choose the video standard based on the picture height
     TIA_COLLISIONS,         ///< Enabled collision checks
+    TIA_REG_LOCK,           ///< Write-protected registers
+    TIA_REG_WATCH,          ///< Registers that pause the emulator when written
 
     // X-Ray
     XRAY_MODE,              ///< X-Ray mode (off, signals, layers, crosshairs)
@@ -166,6 +168,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_REVISION:             return "TIA.REVISION";
             case Opt::TIA_AUTO_DETECT:          return "TIA.AUTO_DETECT";
             case Opt::TIA_COLLISIONS:           return "TIA.COLLISIONS";
+            case Opt::TIA_REG_LOCK:             return "TIA.REG_LOCK";
+            case Opt::TIA_REG_WATCH:            return "TIA.REG_WATCH";
 
             case Opt::XRAY_MODE:                return "XRAY.MODE";
             case Opt::XRAY_OVERLAY:             return "XRAY.OVERLAY";
@@ -276,6 +280,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_REVISION:             return "Chip revision";
             case Opt::TIA_AUTO_DETECT:          return "Video standard auto detection";
             case Opt::TIA_COLLISIONS:           return "Collision checking";
+            case Opt::TIA_REG_LOCK:             return "Write-protected registers (bit mask)";
+            case Opt::TIA_REG_WATCH:            return "Watched registers (bit mask)";
 
             case Opt::XRAY_MODE:                return "X-Ray mode";
             case Opt::XRAY_OVERLAY:             return "Enable X-Ray overlay";

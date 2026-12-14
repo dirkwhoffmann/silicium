@@ -148,6 +148,7 @@ VMWindow {
         tiaInspectorRef: tiaInspectorWindow
         xrayInspectorRef: xrayInspectorWindow
         logicAnalyzerRef: logicAnalyzerWindow
+        eventsInspectorRef: eventsInspectorWindow
         chromeRef: chrome
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
@@ -254,6 +255,12 @@ VMWindow {
     Si2600LogicAnalyzerPanel {
 
         id: logicAnalyzerWindow
+        actions: root.actions
+    }
+
+    Si2600EventsPanel {
+
+        id: eventsInspectorWindow
         actions: root.actions
     }
 }

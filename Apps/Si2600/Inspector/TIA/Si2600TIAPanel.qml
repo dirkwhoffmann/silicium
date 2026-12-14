@@ -336,6 +336,67 @@ Si2600InspectorWindow {
                 SuLabel { size: Size.small; leftPadding: root.lwidth; text: qsTr("%1 overflows").arg(tia.overflows) }
                 VSpacer { }
             }
+
+            //
+            // Row 5
+            //
+
+            Box {
+
+                title: qsTr("Registers")
+                Layout.columnSpan: 3
+
+                GridLayout {
+
+                    rows: 9
+                    flow: GridLayout.TopToBottom
+                    rowSpacing: 0
+                    columnSpacing: Style.largeSpacing
+
+                    Repeater {
+
+                        // Iterate over numbers to keep the buttons alive when
+                        // the values are refreshed
+                        model: tia.registerCount
+
+                        delegate: RowLayout {
+
+                            id: entry
+
+                            required property int index
+                            readonly property var v: tia.registers[index]
+
+                            spacing: Style.smallSpacing
+
+                            SuSymbol {
+
+                                enabled: true
+                                size: Size.small
+                                symbol: entry.v.locked ? "lock" : "lock_open_right"
+                                color: entry.v.locked ? Palette.accent : Palette.disabled
+                                onClicked: tia.toggleLock(entry.index)
+
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 500
+                                ToolTip.text: qsTr("Protect %1 from being written").arg(entry.v.name)
+                            }
+                            SuSymbol {
+
+                                enabled: true
+                                size: Size.small
+                                symbol: entry.v.watched ? "visibility" : "visibility_off"
+                                color: entry.v.watched ? Palette.accent : Palette.disabled
+                                onClicked: tia.toggleWatch(entry.index)
+
+                                ToolTip.visible: hovered
+                                ToolTip.delay: 500
+                                ToolTip.text: qsTr("Pause when %1 is written").arg(entry.v.name)
+                            }
+                            Byte { l: entry.v.name + ":"; lwidth: 60; value: entry.v.value }
+                        }
+                    }
+                }
+            }
         }
     }
 }

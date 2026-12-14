@@ -98,6 +98,8 @@ TIA::poke(TIARegister reg, u8 val)
 {
     logmsg(LOG_TIA_REG, "%s = %02X\n", TIARegisterEnum::key(reg), val);
 
+    if (config.lockMask >> long(reg) & 1) [[unlikely]] return;
+
     dataBus = val;
     xray.reg = reg;
 
@@ -293,6 +295,7 @@ TIA::execute(isize cycle)
     if (phi2 && shb) {
 
         // Fill up the line if it was cut short by RSYNC
+        bool jump = x < Texture::width;
         for (; x < Texture::width; x++) {
             emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = Texture::black;
         }
@@ -306,7 +309,11 @@ TIA::execute(isize cycle)
             logmsg(LOG_TIA, "Emergency VSYNC\n");
             y = 0;
             vsedge = true;
+            jump = true;
         }
+
+        // The beam did not move to the expected position
+        if (jump) [[unlikely]] beamTraps.update(cycle);
     }
 
 
@@ -544,6 +551,7 @@ TIA::endFrame()
     getWorkingBuffer().clear(Texture::black, Texture::black);
     y = 0;
     vsedge = false;
+    beamTraps.update();
 }
 
 }
