@@ -170,7 +170,7 @@ public:
 
 private:
 
-    /* Copies every Rom bundled under Shared/Assets/Roms (embedded as Qt
+    /* Copies every Rom bundled under Assets/Roms (embedded as Qt
      * resources under ":/Roms", see the ASSET_RESOURCES glob in
      * Apps/CMakeLists.txt) into the Rom library, keeping their original
      * filenames -- unlike copyToLibrary(), there's no need to name these by

@@ -27,7 +27,6 @@ if (APPLE)
     target_link_libraries(Si2600 PRIVATE "-framework IOKit")
 endif()
 
-add_subdirectory(Assets)
 add_subdirectory(Audio)
 add_subdirectory(Input)
 add_subdirectory(Logger)

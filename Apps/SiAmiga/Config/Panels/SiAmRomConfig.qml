@@ -113,7 +113,7 @@ Item {
                 // installEmuTOS(). The CRC32 passed to installAros()/
                 // installDiagRom() picks the version; it has to match one of
                 // the cases those functions switch on, which in turn has to
-                // match a Rom file actually bundled under Shared/Assets/Roms
+                // match a Rom file actually bundled under Assets/Roms
                 // -- see their own comments for why not every version
                 // VACore's RomFileTypes.h knows about is offered here.
                 menuContent: [

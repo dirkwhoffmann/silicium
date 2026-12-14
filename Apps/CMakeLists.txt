@@ -75,7 +75,10 @@ set(SI_BUNDLE_PREFIX "de.dirkwhoffmann")
 
 set(SI_COPYRIGHT "Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de")
 
-# Gives a bundle the Icon Composer icon Shared/Assets/icons/<icon>.icon.
+# Icons, images, sounds, Roms, and other content shared by all apps
+set(SI_ASSETS_DIR "${PROJECT_SOURCE_DIR}/Assets")
+
+# Gives a bundle the Icon Composer icon Assets/icons/<icon>.icon.
 #
 # macOS Tahoe puts every icon that is not one of those into a gray container,
 # so the icon is compiled into an asset catalog with actool and the catalog is
@@ -89,7 +92,7 @@ function(si_app_icon target icon)
         return()
     endif()
 
-    set(source "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets/icons/${icon}.icon")
+    set(source "${SI_ASSETS_DIR}/icons/${icon}.icon")
     set(output "${CMAKE_CURRENT_BINARY_DIR}/${icon}")
 
     if(CMAKE_OSX_DEPLOYMENT_TARGET)
@@ -253,23 +256,20 @@ target_compile_options(silicium PRIVATE
         $<$<CXX_COMPILER_ID:AppleClang>:-Wno-nested-anon-types>
 )
 
-# Assets under Shared/Assets are embedded into both apps (icons, images,
-# fonts, sounds, markdown, ...). BASE = Shared/Assets, so a file such as
-# Shared/Assets/images/foo.png becomes :/images/foo.png. The glob is recursive
-# and indiscriminate, so drop everything that isn't content: the Assets.cpp/.h
-# in that folder are C++ sources compiled elsewhere, the CMakeLists.txt builds
-# them, and .DS_Store is Finder litter.
-file(GLOB_RECURSE ASSET_RESOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets/*")
-list(FILTER ASSET_RESOURCES EXCLUDE REGEX "\\.(cpp|h)$")
-list(FILTER ASSET_RESOURCES EXCLUDE REGEX "/(CMakeLists\\.txt|\\.DS_Store)$")
+# The content of the top-level Assets folder is embedded into all apps (icons,
+# images, sounds, markdown, ...). BASE = Assets, so a file such as
+# Assets/images/foo.png becomes :/images/foo.png. The glob is recursive and
+# indiscriminate, so drop .DS_Store, which is Finder litter.
+file(GLOB_RECURSE ASSET_RESOURCES CONFIGURE_DEPENDS "${SI_ASSETS_DIR}/*")
+list(FILTER ASSET_RESOURCES EXCLUDE REGEX "/\\.DS_Store$")
 
 qt_add_resources(silicium "assets_files"
         PREFIX "/"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets"
+        BASE "${SI_ASSETS_DIR}"
         FILES ${ASSET_RESOURCES})
 
 # The showcase virtual machines are Silicium (Hub) content only -- SiC64 has no
-# use for them -- so they live under Silicium/ rather than Shared/Assets. BASE =
+# use for them -- so they live under Silicium/ rather than Assets. BASE =
 # Silicium keeps their resource prefix at :/Showcases/..., which is what
 # HubController::setupShowcases() reads.
 # Finder litter would otherwise be embedded in the binary and extracted into
@@ -335,11 +335,11 @@ target_link_libraries(SiC64 PRIVATE
         Qt6::QuickEffects
         SDL3::SDL3)
 
-# SiC64 embeds the same Shared/Assets tree as silicium (but not the showcases,
+# SiC64 embeds the same Assets tree as silicium (but not the showcases,
 # which now live under Silicium/ and are therefore excluded automatically).
 qt_add_resources(SiC64 "assets_files"
         PREFIX "/"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets"
+        BASE "${SI_ASSETS_DIR}"
         FILES ${ASSET_RESOURCES})
 
 file(GLOB_RECURSE SIC64_QML_SOURCES CONFIGURE_DEPENDS
@@ -430,10 +430,10 @@ qt_add_shaders(SiC64 "sic64_shaders"
         "SiC64/Shaders/sic64merge.vert"
         "SiC64/Shaders/sic64merge.frag")
 
-# SiAmiga embeds the same Shared/Assets tree as the other two apps.
+# SiAmiga embeds the same Assets tree as the other two apps.
 qt_add_resources(SiAmiga "assets_files"
         PREFIX "/"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets"
+        BASE "${SI_ASSETS_DIR}"
         FILES ${ASSET_RESOURCES})
 
 file(GLOB_RECURSE SIAMIGA_QML_SOURCES CONFIGURE_DEPENDS
@@ -504,10 +504,10 @@ qt_add_shaders(Si2600 "si2600_shaders"
         "Si2600/Shaders/si2600merge.vert"
         "Si2600/Shaders/si2600merge.frag")
 
-# Si2600 embeds the same Shared/Assets tree as the other apps.
+# Si2600 embeds the same Assets tree as the other apps.
 qt_add_resources(Si2600 "assets_files"
         PREFIX "/"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Shared/Assets"
+        BASE "${SI_ASSETS_DIR}"
         FILES ${ASSET_RESOURCES})
 
 file(GLOB_RECURSE SI2600_QML_SOURCES CONFIGURE_DEPENDS

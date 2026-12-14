@@ -131,7 +131,7 @@ SiAmController::initialize()
 
     // There is no free, redistributable Kickstart ROM, so the stub plugs in
     // the AROS Kickstart replacement instead (open-source, bundled under
-    // Shared/Assets/Roms and installed into the Rom library above just like
+    // Assets/Roms and installed into the Rom library above just like
     // any other bundled Rom -- see installBundledRomFiles()). A real Amiga
     // backend eventually wants a way to install a user-supplied Kickstart
     // here.
