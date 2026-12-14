@@ -18,6 +18,12 @@
 using tiara::Opt;
 using tiara::Texture;
 
+Si2600Renderer::Si2600Renderer(QQuickItem *parent) : Renderer(parent)
+{
+    // Start with the visible texture area
+    zoomOut.fadeOut(0);
+}
+
 void
 Si2600Renderer::setController(AtariController *ptr)
 {
@@ -112,6 +118,13 @@ Si2600Renderer::tick()
 
     controller->tick();
 
+    // Proceed with the zoom animation
+    if (zoomOut.isFading()) {
+
+        zoomOut.shift();
+        computeTextureCutout();
+    }
+
     grab();
 
     // Sample the input devices as late as possible, so that the emulator
@@ -148,9 +161,7 @@ Si2600Renderer::grab()
     grabPicture();
 
     // Check if the GPU has to merge the X-Ray texture into the picture
-    bool merge = core.get(Opt::XRAY_OVERLAY)
-        && core.get(Opt::XRAY_MODE) != (i64)tiara::XRayMode::NONE
-        && core.get(Opt::XRAY_COMPOSITOR) == (i64)tiara::XRayCompositor::GPU;
+    bool merge = hasOverlay() && core.get(Opt::XRAY_COMPOSITOR) == (i64)tiara::XRayCompositor::GPU;
 
     if (!merge) { xrayPicture = QImage(); return; }
 
@@ -280,16 +291,36 @@ Si2600Renderer::visible() const
                      .h = height };
 }
 
+bool
+Si2600Renderer::hasOverlay() const
+{
+    auto &core = controller->core();
+    return core.get(Opt::XRAY_OVERLAY) && core.get(Opt::XRAY_MODE) != (i64)tiara::XRayMode::NONE;
+}
+
 void
 Si2600Renderer::updateTextureCutout()
 {
     if (!controller) return;
 
-    auto rect = visible();
-    x = rect.x;
-    y = rect.y;
-    w = rect.w;
-    h = rect.h;
+    // Zoom in or out within half a second, or at once if nothing is drawn yet
+    isize steps = m_frameConnection ? qRound(window()->screen()->refreshRate() / 2) : 0;
+    hasOverlay() ? zoomOut.fadeIn(steps) : zoomOut.fadeOut(steps);
+
+    computeTextureCutout();
+}
+
+void
+Si2600Renderer::computeTextureCutout()
+{
+    auto from = visible();
+    auto to = entire();
+    auto mix = [&](double a, double b) { return a + zoomOut.current * (b - a); };
+
+    x = mix(from.x, to.x);
+    y = mix(from.y, to.y);
+    w = mix(from.w, to.w);
+    h = mix(from.h, to.h);
 
     // Repaint even if the render loop isn't running
     update();

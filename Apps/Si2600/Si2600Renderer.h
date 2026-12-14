@@ -32,6 +32,10 @@ class Si2600Renderer : public Renderer {
     float xrayStyle = 0.0f;
     float xrayWeight = 0.0f;
 
+    // Position between the visible texture area (0) and the entire texture (1).
+    // X-Ray overlays are shown on the entire texture.
+    utl::Animated<double> zoomOut;
+
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
 
@@ -42,7 +46,7 @@ class Si2600Renderer : public Renderer {
 
   public:
 
-    using Renderer::Renderer;
+    Si2600Renderer(QQuickItem *parent = nullptr);
 
     AtariController *getController() const { return controller; }
     void setController(AtariController *ptr);
@@ -94,8 +98,14 @@ class Si2600Renderer : public Renderer {
 
     TexRect normalize(TexRect rect) const;
 
-    // Recomputes the cutout from visible(). Called on every config change.
+    // Checks if an X-Ray overlay is visible in the picture
+    bool hasOverlay() const;
+
+    // Adapts the cutout to the current settings. Called on every config change.
     void updateTextureCutout();
+
+    // Computes the cutout for the current zoom position
+    void computeTextureCutout();
 
   signals:
 
