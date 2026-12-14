@@ -1,0 +1,187 @@
+// -----------------------------------------------------------------------------
+// This file is part of Silicium UI
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the GNU General Public License v3
+//
+// See https://www.gnu.org for license information
+// -----------------------------------------------------------------------------
+
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Layouts
+import Silicium.Controllers
+import Sulfur
+
+Si2600InspectorWindow {
+
+    id: root
+
+    titleText: qsTr("Events Inspector")
+    currentController: controller.eventController
+
+    readonly property var ec: controller.eventController
+
+    ColumnLayout {
+
+        anchors.fill: parent
+        anchors.margins: Style.largeSpacing
+        spacing: Style.largeSpacing
+
+        //
+        // Progress counters
+        //
+
+        RowLayout {
+
+            spacing: Style.mediumSpacing
+
+            component ProgressBox : SiBox {
+
+                default property alias content: grid.data
+
+                Layout.fillWidth: true
+                Layout.preferredWidth: 260
+                spacing: Style.mediumSpacing
+                color: Palette.inset
+                borderColor: Palette.insetBorder
+
+                GridLayout {
+
+                    id: grid
+                    columns: 2
+                    columnSpacing: Style.smallSpacing
+                    Layout.alignment: Qt.AlignCenter
+                }
+            }
+
+            ProgressBox {
+
+                title: qsTr("CPU Progress")
+                SuText { text: ec.cpuProgress; font.family: Fonts.data }
+                SuText { text: qsTr("Cycles") }
+            }
+
+            ProgressBox {
+
+                title: qsTr("TIA Progress")
+                SuText { text: ec.tiaProgress; font.family: Fonts.data }
+                SuText { text: qsTr("Frames") }
+            }
+        }
+
+        //
+        // Event table
+        //
+
+        QtObject {
+
+            id: widths
+            readonly property int slot: 70
+            readonly property int event: 150
+            readonly property int trigger: 110
+            readonly property int frame: 110
+            readonly property int vpos: 70
+            readonly property int hpos: 70
+        }
+
+        component HeaderLabel: SuLabel {
+
+            topPadding: 2
+            bottomPadding: 2
+            font.bold: false
+            elide: Text.ElideRight
+        }
+
+        component Cell: SuLabel {
+
+            property bool pending: true
+
+            topPadding: 4
+            bottomPadding: 4
+            color: pending ? Palette.primary : Palette.tertiary
+            elide: Text.ElideRight
+        }
+
+        Rectangle {
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            color: Palette.inset
+            border.color: Palette.insetBorder
+            border.width: 1
+            radius: Style.radius
+
+            ColumnLayout {
+
+                anchors.fill: parent
+                anchors.margins: Style.smallSpacing
+                spacing: 0
+
+                RowLayout {
+
+                    Layout.fillWidth: true
+                    spacing: Style.smallSpacing
+
+                    HeaderLabel { text: "Slot"; Layout.preferredWidth: widths.slot; Layout.leftMargin: Style.smallSpacing }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Event"; Layout.preferredWidth: widths.event }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Trigger"; Layout.preferredWidth: widths.trigger }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Frame"; Layout.preferredWidth: widths.frame }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Vpos"; Layout.preferredWidth: widths.vpos }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Hpos"; Layout.preferredWidth: widths.hpos }
+                    Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
+                    HeaderLabel { text: "Remark"; Layout.fillWidth: true; Layout.rightMargin: Style.smallSpacing }
+                }
+
+                Rectangle {
+
+                    Layout.fillWidth: true
+                    height: 1
+                    color: Palette.surfaceBorder
+                }
+
+                ListView {
+
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    clip: true
+                    model: ec.events
+
+                    delegate: Rectangle {
+
+                        width: ListView.view.width
+                        implicitHeight: rowLayout.implicitHeight
+                        color: model.due ? Qt.alpha(Palette.tint, 0.75)
+                            : index % 2 === 0 ? Palette.insetEven : Palette.insetOdd
+
+                        RowLayout {
+
+                            id: rowLayout
+                            width: parent.width
+                            spacing: Style.smallSpacing
+
+                            Cell { text: slot; pending: model.pending; Layout.preferredWidth: widths.slot; Layout.leftMargin: Style.smallSpacing }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: event; pending: model.pending; Layout.preferredWidth: widths.event }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: trigger; pending: model.pending; Layout.preferredWidth: widths.trigger }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: frame; pending: model.pending; Layout.preferredWidth: widths.frame }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: vpos; pending: model.pending; Layout.preferredWidth: widths.vpos }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: hpos; pending: model.pending; Layout.preferredWidth: widths.hpos }
+                            Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
+                            Cell { text: remark; pending: model.pending; Layout.fillWidth: true; Layout.rightMargin: Style.smallSpacing }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
