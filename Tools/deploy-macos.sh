@@ -33,7 +33,12 @@
 # failure this script exists to prevent. So the bundle is proved first under
 # an ad-hoc signature, and only then re-signed hardened for submission.
 #
-# Usage:  Tools/deploy-macos.sh [--build] [--no-smoke-test] [--out <dir>]
+# The build folder is brought up to date first, unless --no-build is given.
+# Packaging an outdated build is not only a matter of shipping old code:
+# macdeployqt reads the QML imports from the source tree, not from the binary.
+# If the two differ, a module the binary needs may be missing in the bundle.
+#
+# Usage:  Tools/deploy-macos.sh [--no-build] [--no-smoke-test] [--out <dir>]
 #                               [--notarize] [--identity <name>]
 #                               [--keychain-profile <name>]
 #                               [--entitlements <plist>]
@@ -59,9 +64,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 OUT_DIR="$BUILD_DIR/dist"
-APPS=(Silicium SiC64 SiAmiga)
+APPS=(Silicium SiC64 SiAmiga Si2600)
 
-DO_BUILD=0
+DO_BUILD=1
 DO_SMOKE_TEST=1
 DO_NOTARIZE=0
 
@@ -73,7 +78,8 @@ ENTITLEMENTS=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --build)            DO_BUILD=1; shift ;;
+        --build)            DO_BUILD=1; shift ;;   # the default
+        --no-build)         DO_BUILD=0; shift ;;
         --no-smoke-test)    DO_SMOKE_TEST=0; shift ;;
         --out)              OUT_DIR="$2"; shift 2 ;;
         --notarize)         DO_NOTARIZE=1; shift ;;
@@ -88,17 +94,30 @@ while [ $# -gt 0 ]; do
     esac
 done
 
-# The machine apps (SiC64, SiAmiga) are normally started by the Hub with a
+# The machine apps (SiC64, SiAmiga, Si2600) are normally started by the Hub with a
 # machine to open, and quit on their own without one. The launch checks
 # therefore give them a showcase; otherwise they would be measuring that
-# rather than the bundle. Sets launch_args.
+# rather than the bundle. There is no showcase for the Atari 2600, so Si2600
+# gets a generated cartridge (see make_test_cartridge). Sets launch_args.
 set_launch_args()
 {
     case "$1" in
         SiC64)   launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/norah.rvm") ;;
         SiAmiga) launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/rink-a-dink.rvm") ;;
+        Si2600)  launch_args=("$OUT_DIR/smoke-test.a26") ;;
         *)       launch_args=() ;;
     esac
+}
+
+# Writes a 4 KB cartridge with an endless loop: JMP $F000 at $F000, and the
+# reset and interrupt vectors at $FFFC, which point there.
+make_test_cartridge()
+{
+    {
+        printf '\x4c\x00\xf0'
+        head -c 4089 /dev/zero
+        printf '\x00\xf0\x00\xf0'
+    } > "$OUT_DIR/smoke-test.a26"
 }
 
 say()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -182,7 +201,7 @@ fi
 
 for app in "${APPS[@]}"; do
     [ -d "$BUILD_DIR/Apps/bin/$app.app" ] || \
-        fail "$app.app not found in $BUILD_DIR/Apps/bin -- build first, or pass --build"
+        fail "$app.app not found in $BUILD_DIR/Apps/bin -- build first, or omit --no-build"
 done
 
 #
@@ -201,10 +220,14 @@ done
 
 say "Deploying to $OUT_DIR"
 info "macdeployqt:  $MACDEPLOYQT"
+info "build type:   $(sed -n 's/^CMAKE_BUILD_TYPE:[A-Z]*=//p' "$BUILD_DIR/CMakeCache.txt")"
 info "Qt lib paths: ${#LIBPATH_ARGS[@]}"
 
-rm -rf "$OUT_DIR"
+# If the folder is open in the Finder, a .DS_Store may reappear while the folder
+# is being deleted, which makes rm fail. A second attempt gets rid of it.
+rm -rf "$OUT_DIR" 2>/dev/null || { sleep 1; rm -rf "$OUT_DIR"; }
 mkdir -p "$OUT_DIR"
+make_test_cartridge
 
 #
 # Strips every absolute rpath that points outside the bundle.
@@ -461,7 +484,7 @@ if [ "$DO_NOTARIZE" -eq 1 ]; then
     # Submit
     #
     # All apps ride in one archive. They belong together -- the Hub cannot
-    # start a machine without SiC64 or SiAmiga -- and one submission means
+    # start a machine without SiC64, SiAmiga, or Si2600 -- and one submission means
     # one wait rather than several sequential ones.
     #
     # ditto, not zip(1): the frameworks are full of symlinks, and zip(1)
@@ -625,9 +648,9 @@ du -sh "$OUT_DIR"/*.app | sed 's/^/    /'
 if [ "$DO_NOTARIZE" -eq 1 ]; then
 cat <<EOF
 
-    Copy ALL bundles to the target machine -- the Hub launches SiC64 and
-    SiAmiga as separate processes, so Silicium.app alone cannot start a
-    machine.
+    Copy ALL bundles to the target machine -- the Hub launches SiC64,
+    SiAmiga, and Si2600 as separate processes, so Silicium.app alone cannot
+    start a machine.
 
     Signed with "$IDENTITY", notarized and stapled. They open by
     double-click on any Mac running macOS $(sed -n 's/^set(CMAKE_OSX_DEPLOYMENT_TARGET "\(.*\)").*/\1/p' "$ROOT_DIR/CMakeLists.txt") or later --
@@ -640,9 +663,9 @@ EOF
 else
 cat <<EOF
 
-    Copy ALL bundles to the target machine -- the Hub launches SiC64 and
-    SiAmiga as separate processes, so Silicium.app alone cannot start a
-    machine.
+    Copy ALL bundles to the target machine -- the Hub launches SiC64,
+    SiAmiga, and Si2600 as separate processes, so Silicium.app alone cannot
+    start a machine.
 
     They are ad-hoc signed, not notarized. On the target machine, clear the
     quarantine flag once after copying:
@@ -650,6 +673,7 @@ cat <<EOF
         xattr -dr com.apple.quarantine /path/to/Silicium.app
         xattr -dr com.apple.quarantine /path/to/SiC64.app
         xattr -dr com.apple.quarantine /path/to/SiAmiga.app
+        xattr -dr com.apple.quarantine /path/to/Si2600.app
 
     To produce bundles that open by double-click instead, re-run with:
 

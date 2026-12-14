@@ -4,8 +4,15 @@
     {
       "layers" : [
         {
-          "image-name" : "SiC64.png",
-          "name" : "SiC64"
+          "image-name" : "SiC64 2.png",
+          "name" : "SiC64",
+          "position" : {
+            "scale" : 1.02,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
       "shadow" : {

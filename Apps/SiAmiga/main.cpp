@@ -56,7 +56,10 @@ main(int argc, char *argv[])
 
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
-    app.setWindowIcon(QIcon(":/assets/images/amiga-icon.png"));
+#ifndef Q_OS_MACOS
+    // On macOS, this call would replace the bundle icon in the Dock
+    app.setWindowIcon(QIcon(":/images/amiga-icon.png"));
+#endif
 
     // Register types
     qmlRegisterType<SiAmRenderer>("Silicium.Controllers", 1, 0, "SiAmRenderer");

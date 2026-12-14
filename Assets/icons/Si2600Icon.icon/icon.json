@@ -5,7 +5,14 @@
       "layers" : [
         {
           "image-name" : "Si2600.png",
-          "name" : "Si2600"
+          "name" : "Si2600",
+          "position" : {
+            "scale" : 1.02,
+            "translation-in-points" : [
+              0,
+              0
+            ]
+          }
         }
       ],
       "shadow" : {

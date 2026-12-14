@@ -179,7 +179,10 @@ main(int argc, char *argv[])
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, true);
-    app.setWindowIcon(QIcon(":/assets/images/si-icon.png"));
+#ifndef Q_OS_MACOS
+    // On macOS, this call would replace the bundle icon in the Dock
+    app.setWindowIcon(QIcon(":/images/si-icon.png"));
+#endif
 
     // Register types (Controllers)
     qmlRegisterType<AudioController>("Silicium.Controllers", 1, 0, "AudioController");

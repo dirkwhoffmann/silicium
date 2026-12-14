@@ -61,7 +61,10 @@ main(int argc, char *argv[])
 
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
-    app.setWindowIcon(QIcon(":/assets/images/c64-icon.png"));
+#ifndef Q_OS_MACOS
+    // On macOS, this call would replace the bundle icon in the Dock
+    app.setWindowIcon(QIcon(":/images/c64-icon.png"));
+#endif
 
     // Register types
     qmlRegisterType<SiC64ConfigController>("Silicium.Controllers", 1, 0, "SiC64ConfigController");
