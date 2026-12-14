@@ -11,6 +11,8 @@
 
 #include "Controller.h"
 #include "Tiara.h"
+#include <QColor>
+#include <QList>
 #include <QStringList>
 #include <QUrl>
 
@@ -218,6 +220,42 @@ class Si2600ConfigController : public Controller {
     void setWhiteNoise(bool value) { set(tiara::Opt::VID_WHITE_NOISE, (i64)value); }
 
     Q_INVOKABLE void restoreVideoDefaults();
+
+
+    //
+    // X-Ray
+    //
+
+  public:
+
+    Q_PROPERTY(int XRAY_MODE READ xrayMode WRITE setXrayMode NOTIFY configChanged)
+    Q_PROPERTY(bool XRAY_OVERLAY READ xrayOverlay WRITE setXrayOverlay NOTIFY configChanged)
+    Q_PROPERTY(int XRAY_OVERLAY_STYLE READ xrayOverlayStyle WRITE setXrayOverlayStyle NOTIFY configChanged)
+    Q_PROPERTY(int XRAY_OVERLAY_OPACITY READ xrayOpacity WRITE setXrayOpacity NOTIFY configChanged)
+    Q_PROPERTY(int XRAY_COMPOSITOR READ xrayCompositor WRITE setXrayCompositor NOTIFY configChanged)
+    Q_PROPERTY(int XRAY_CUT_LAYERS READ xrayCutLayers NOTIFY configChanged)
+
+    // XRAY_CHANNEL0 - XRAY_CHANNEL8 and XRAY_COLOR0 - XRAY_COLOR8
+    Q_PROPERTY(QList<bool> xrayChannels READ xrayChannels NOTIFY configChanged)
+    Q_PROPERTY(QList<QColor> xrayColors READ xrayColors NOTIFY configChanged)
+
+    int xrayMode() const { return (int)get(tiara::Opt::XRAY_MODE); }
+    void setXrayMode(int value) { set(tiara::Opt::XRAY_MODE, (i64)value); }
+    bool xrayOverlay() const { return (bool)get(tiara::Opt::XRAY_OVERLAY); }
+    void setXrayOverlay(bool value) { set(tiara::Opt::XRAY_OVERLAY, (i64)value); }
+    int xrayOverlayStyle() const { return (int)get(tiara::Opt::XRAY_OVERLAY_STYLE); }
+    void setXrayOverlayStyle(int value) { set(tiara::Opt::XRAY_OVERLAY_STYLE, (i64)value); }
+    int xrayOpacity() const { return (int)get(tiara::Opt::XRAY_OVERLAY_OPACITY); }
+    void setXrayOpacity(int value) { set(tiara::Opt::XRAY_OVERLAY_OPACITY, (i64)value); }
+    int xrayCompositor() const { return (int)get(tiara::Opt::XRAY_COMPOSITOR); }
+    void setXrayCompositor(int value) { set(tiara::Opt::XRAY_COMPOSITOR, (i64)value); }
+    int xrayCutLayers() const { return (int)get(tiara::Opt::XRAY_CUT_LAYERS); }
+    QList<bool> xrayChannels() const;
+    QList<QColor> xrayColors() const;
+
+    Q_INVOKABLE void enableXrayChannel(int nr, bool value);
+    Q_INVOKABLE void cutXrayLayer(int nr, bool value);
+    Q_INVOKABLE void setXrayColor(int nr, const QColor &color);
 
 
     //

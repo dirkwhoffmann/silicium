@@ -146,6 +146,7 @@ VMWindow {
         memoryInspectorRef: memoryInspectorWindow
         piaInspectorRef: piaInspectorWindow
         tiaInspectorRef: tiaInspectorWindow
+        xrayInspectorRef: xrayInspectorWindow
         chromeRef: chrome
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
@@ -238,6 +239,13 @@ VMWindow {
     Si2600TIAPanel {
 
         id: tiaInspectorWindow
+        actions: root.actions
+        height: 640
+    }
+
+    Si2600XRayPanel {
+
+        id: xrayInspectorWindow
         actions: root.actions
         height: 640
     }

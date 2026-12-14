@@ -73,6 +73,10 @@ Item {
                 SuMenuItem {
                     action: root.window.actions.openTIAInspector
                 }
+                SuMenuSeparator { }
+                SuMenuItem {
+                    action: root.window.actions.openXRayInspector
+                }
             }
         }
 

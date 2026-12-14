@@ -26,6 +26,7 @@ Item {
     required property var cpuInspectorRef
     required property var memoryInspectorRef
     required property var tiaInspectorRef
+    required property var xrayInspectorRef
     required property var chromeRef
     required property var canvasOverlayRef
     required property var aboutWindowRef
@@ -50,6 +51,7 @@ Item {
     property alias openCPUInspector: openCPUInspectorAction
     property alias openMemoryInspector: openMemoryInspectorAction
     property alias openTIAInspector: openTIAInspectorAction
+    property alias openXRayInspector: openXRayInspectorAction
     property alias retroShell: retroShellAction
     property alias logger: loggerAction
     property alias pause: pauseAction
@@ -114,6 +116,18 @@ Item {
             tiaInspectorRef.show()
             tiaInspectorRef.raise()
             tiaInspectorRef.requestActivate()
+        }
+    }
+
+    Action {
+
+        id: openXRayInspectorAction
+        text: qsTr("XRay...")
+        onTriggered: {
+
+            xrayInspectorRef.show()
+            xrayInspectorRef.raise()
+            xrayInspectorRef.requestActivate()
         }
     }
 

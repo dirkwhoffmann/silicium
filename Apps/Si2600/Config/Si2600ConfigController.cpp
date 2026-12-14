@@ -294,3 +294,51 @@ Si2600ConfigController::restoreVideoDefaults()
         Opt::VID_WHITE_NOISE
     });
 }
+
+QList<bool>
+Si2600ConfigController::xrayChannels() const
+{
+    QList<bool> result;
+    for (isize i = 0; i < XRAY_CHANNEL_COUNT; i++) {
+        result << bool(get(Opt(long(Opt::XRAY_CHANNEL0) + i)));
+    }
+    return result;
+}
+
+QList<QColor>
+Si2600ConfigController::xrayColors() const
+{
+    QList<QColor> result;
+    for (isize i = 0; i < XRAY_COLOR_COUNT; i++) {
+
+        // Red is stored in the lowest byte
+        auto value = u32(get(Opt(long(Opt::XRAY_COLOR0) + i)));
+        result << QColor(value & 0xFF, (value >> 8) & 0xFF, (value >> 16) & 0xFF);
+    }
+    return result;
+}
+
+void
+Si2600ConfigController::enableXrayChannel(int nr, bool value)
+{
+    if (nr >= 0 && nr < XRAY_CHANNEL_COUNT) set(Opt(long(Opt::XRAY_CHANNEL0) + nr), (i64)value);
+}
+
+void
+Si2600ConfigController::cutXrayLayer(int nr, bool value)
+{
+    if (nr < 0 || nr >= XRAY_LAYER_COUNT) return;
+
+    auto mask = i64(1) << nr;
+    auto layers = get(Opt::XRAY_CUT_LAYERS);
+    set(Opt::XRAY_CUT_LAYERS, value ? layers | mask : layers & ~mask);
+}
+
+void
+Si2600ConfigController::setXrayColor(int nr, const QColor &color)
+{
+    if (nr < 0 || nr >= XRAY_COLOR_COUNT) return;
+
+    set(Opt(long(Opt::XRAY_COLOR0) + nr),
+        (i64(0xFF) << 24) | (i64(color.blue()) << 16) | (i64(color.green()) << 8) | i64(color.red()));
+}

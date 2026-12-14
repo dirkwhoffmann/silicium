@@ -7,6 +7,7 @@ target_include_directories(Si2600 PUBLIC
 target_sources(Si2600 PRIVATE
         AtariController.cpp
         AtariMediaController.cpp
+        Si2600MergeNode.cpp
         Si2600Renderer.cpp
         Si2600InfoController.cpp
         Si2600ActivityController.cpp
@@ -19,4 +20,6 @@ target_sources(Si2600 PRIVATE
         Inspector/Memory/Si2600MemDumpModel.cpp
         Inspector/PIA/Si2600PIAController.cpp
         Inspector/TIA/Si2600TIAController.cpp
-        Inspector/TIA/Si2600Waveform.cpp)
+        Inspector/TIA/Si2600Waveform.cpp
+        Inspector/XRay/Si2600XRayController.h
+        Inspector/XRay/Si2600XRayView.cpp)

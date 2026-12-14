@@ -495,6 +495,15 @@ target_link_libraries(Si2600 PRIVATE
         Qt6::QuickEffects
         SDL3::SDL3)
 
+# The merge shader of Si2600 (see the comment above SiAmiga's shaders)
+qt_add_shaders(Si2600 "si2600_shaders"
+        BATCHABLE
+        PREFIX "/shaders"
+        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/Shaders"
+        FILES
+        "Si2600/Shaders/si2600merge.vert"
+        "Si2600/Shaders/si2600merge.frag")
+
 # Si2600 embeds the same Shared/Assets tree as the other apps.
 qt_add_resources(Si2600 "assets_files"
         PREFIX "/"

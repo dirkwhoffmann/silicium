@@ -18,6 +18,7 @@
 #include "Si2600InfoController.h"
 #include "Inspector/Si2600InspectorController.h"
 #include "Inspector/TIA/Si2600Waveform.h"
+#include "Inspector/XRay/Si2600XRayView.h"
 #include "Si2600ActivityController.h"
 #include "SulfurBridge.h"
 #include <QGuiApplication>
@@ -68,6 +69,7 @@ main(int argc, char *argv[])
     qmlRegisterType<Si2600ActivityController>("Silicium.Controllers", 1, 0, "Si2600ActivityController");
     qmlRegisterType<Si2600Renderer>("Silicium.Components", 1, 0, "Si2600Renderer");
     qmlRegisterType<Si2600Waveform>("Silicium.Components", 1, 0, "Si2600Waveform");
+    qmlRegisterType<Si2600XRayView>("Silicium.Components", 1, 0, "Si2600XRayView");
 
     // Tell the UI toolkit what the user has set up
     SulfurBridge::install(Assets::Icon::AppTiara);

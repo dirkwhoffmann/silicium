@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600Renderer.h"
+#include "Si2600MergeNode.h"
 #include "AtariController.h"
 #include "AppServices.h"
 #include "Logger.h"
 #include <QQuickWindow>
-#include <QSGSimpleTextureNode>
 #include <QScreen>
 
 using tiara::Opt;
@@ -51,6 +51,9 @@ Si2600Renderer::start()
 
     // Set the texture format
     controller->core().setAsync(Opt::HOST_TEX_FORMAT, (i64)tiara::TexFormat::ARGB);
+
+    // Let the GPU merge the X-Ray texture into the picture (see si2600merge.frag)
+    controller->core().setAsync(Opt::XRAY_COMPOSITOR, (i64)tiara::XRayCompositor::GPU);
 
     // Only proceed if no connection exists yet
     if (m_frameConnection) return;
@@ -109,15 +112,7 @@ Si2600Renderer::tick()
 
     controller->tick();
 
-    // Copy the latest frame
-    core.withTexture([&](const Texture &texture) {
-
-        if (texture.nr == pictureNr && !picture.isNull()) return;
-
-        pictureNr = texture.nr;
-        picture = QImage(reinterpret_cast<const uchar *>(texture.pixels.ptr),
-                         int(Texture::width), int(Texture::height), QImage::Format_ARGB32).copy();
-    });
+    grab();
 
     // Sample the input devices as late as possible, so that the emulator
     // sees the latest state when it computes the next frame
@@ -128,6 +123,52 @@ Si2600Renderer::tick()
     core.wakeUp();
 }
 
+void
+Si2600Renderer::grab()
+{
+    auto &core = controller->core();
+
+    auto toImage = [](const Texture &texture) {
+
+        return QImage(reinterpret_cast<const uchar *>(texture.pixels.ptr),
+                      int(Texture::width), int(Texture::height), QImage::Format_ARGB32).copy();
+    };
+
+    auto grabPicture = [&]() {
+
+        core.withTexture([&](const Texture &texture) {
+
+            if (texture.nr == pictureNr && !picture.isNull()) return;
+
+            pictureNr = texture.nr;
+            picture = toImage(texture);
+        });
+    };
+
+    grabPicture();
+
+    // Check if the GPU has to merge the X-Ray texture into the picture
+    bool merge = core.get(Opt::XRAY_OVERLAY)
+        && core.get(Opt::XRAY_MODE) != (i64)tiara::XRayMode::NONE
+        && core.get(Opt::XRAY_COMPOSITOR) == (i64)tiara::XRayCompositor::GPU;
+
+    if (!merge) { xrayPicture = QImage(); return; }
+
+    xrayStyle = float(core.get(Opt::XRAY_OVERLAY_STYLE));
+    xrayWeight = float(core.get(Opt::XRAY_OVERLAY_OPACITY)) / 255.0f;
+
+    // The texture also changes while the emulator is paused, so always copy it
+    isize xrayNr = -1;
+    core.withXRayTexture([&](const Texture &texture) {
+
+        xrayNr = texture.nr;
+        xrayPicture = toImage(texture);
+    });
+
+    // Catch up if a new frame was completed in between
+    if (xrayNr != pictureNr) grabPicture();
+}
+
 QSGNode *
 Si2600Renderer::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
 {
@@ -136,20 +177,33 @@ Si2600Renderer::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
         return nullptr;
     }
 
-    auto *textureNode = static_cast<QSGSimpleTextureNode *>(node);
+    auto *mergeNode = static_cast<Si2600MergeNode *>(node);
+    if (!mergeNode) mergeNode = new Si2600MergeNode();
 
-    if (!textureNode) {
+    auto toTexture = [this](const QImage &image) {
+        return image.isNull() ? nullptr :
+        window()->createTextureFromImage(image, QQuickWindow::TextureIsOpaque);
+    };
 
-        textureNode = new QSGSimpleTextureNode();
-        textureNode->setOwnsTexture(true);
-        textureNode->setFiltering(QSGTexture::Nearest);
-    }
+    mergeNode->setPictureTexture(toTexture(picture));
+    mergeNode->setXrayTexture(toTexture(xrayPicture));
 
-    textureNode->setTexture(window()->createTextureFromImage(picture, QQuickWindow::TextureIsOpaque));
-    textureNode->setRect(boundingRect());
-    textureNode->setSourceRect(QRectF(x.current, y.current, w.current, h.current));
+    auto *material = mergeNode->mergeMaterial();
+    material->picture = mergeNode->pictureTexture();
+    material->xrayOverlay = mergeNode->xrayTexture() ? 1.0f : 0.0f;
+    material->xrayStyle = xrayStyle;
+    material->xrayWeight = xrayWeight;
 
-    return textureNode;
+    // Without an X-Ray texture, the shader gets the picture in its place
+    material->xray = mergeNode->xrayTexture() ? mergeNode->xrayTexture() : material->picture;
+
+    // Set the texture cutout
+    mergeNode->updateGeometry(boundingRect(),
+                              QRectF(x.current / Texture::width, y.current / Texture::height,
+                                     w.current / Texture::width, h.current / Texture::height));
+    mergeNode->markDirty(QSGNode::DirtyMaterial);
+
+    return mergeNode;
 }
 
 void

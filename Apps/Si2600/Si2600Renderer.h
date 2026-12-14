@@ -26,6 +26,12 @@ class Si2600Renderer : public Renderer {
     QImage picture;
     utl::isize pictureNr = -1;
 
+    // Copy of the X-Ray texture of the same frame. It is null if the GPU has
+    // nothing to merge (see si2600merge.frag).
+    QImage xrayPicture;
+    float xrayStyle = 0.0f;
+    float xrayWeight = 0.0f;
+
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
 
@@ -61,6 +67,9 @@ class Si2600Renderer : public Renderer {
 
     // Called once per host frame
     void tick();
+
+    // Copies the latest frame
+    void grab();
 
 
     //
