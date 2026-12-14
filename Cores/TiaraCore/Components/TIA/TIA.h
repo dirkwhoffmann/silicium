@@ -23,10 +23,13 @@
 #include "Ball.h"
 #include "Constants.h"
 #include "Texture.h"
+#include "XRay.h"
 
 namespace tiara {
 
 class TIA final : public SubComponent {
+
+    friend class XRay;
 
     Descriptions descriptions = {{
 
@@ -97,6 +100,17 @@ class TIA final : public SubComponent {
 
     // Current configuration
     TIAConfig config = { };
+
+
+    //
+    // Subcomponents
+    //
+
+public:
+
+    XRay xray;
+
+private:
 
 
     //
@@ -214,10 +228,12 @@ class TIA final : public SubComponent {
 
     /* The TIA writes its output into the active buffer. All other buffers
      * contain the previous frames, which can be accessed by the GUI. Buffers
-     * are switched at the end of each frame (see endFrame()).
+     * are switched at the end of each frame (see endFrame()). The second set of
+     * textures belongs to X-Ray.
      */
     static constexpr isize NUM_TEXTURES = RUN_BEHIND_FRAMES + 2;
     Texture emuTex[NUM_TEXTURES];
+    Texture xrayTex[NUM_TEXTURES];
 
     // The active buffer
     isize activeBuffer = 0;
@@ -229,11 +245,12 @@ class TIA final : public SubComponent {
 
 public:
 
-    TIA(Atari &ref) : SubComponent(ref) { }
+    TIA(Atari &ref);
 
     TIA& operator= (const TIA& other) {
 
         CLONE(config)
+        CLONE(xray)
 
         CLONE(pf)
         CLONE(p0)
@@ -424,6 +441,11 @@ public:
 
     // Returns the most recent finished texture, or an older one
     const Texture &getStableBuffer(isize offset = 0) const;
+    const Texture &getStableXRayBuffer(isize offset = 0) const;
+
+private:
+
+    void clearXRayTextures();
 
 
     //

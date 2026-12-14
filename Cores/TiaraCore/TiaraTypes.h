@@ -28,6 +28,7 @@
 #include "Components/Memory/MemoryTypes.h"
 #include "Components/PIA/PIATypes.h"
 #include "Components/TIA/TIATypes.h"
+#include "Components/TIA/XRay/XRayTypes.h"
 
 // Ports
 #include "Ports/AudioPortTypes.h"

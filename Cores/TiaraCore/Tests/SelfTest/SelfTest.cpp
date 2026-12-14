@@ -1151,6 +1151,184 @@ testTestCartridge()
     EXPECT(t.getCartridgeInfo().title == info.title);
 }
 
+void
+testXRay()
+{
+    Bench a, b;
+    auto &tia = b.atari.tia;
+    auto &xray = tia.xray;
+
+    auto set = [&](Opt opt, i64 value) { xray.setOption(opt, value); };
+    auto emuTexel = [&](isize i) { return tia.getStableBuffer().pixels.ptr[i]; };
+    auto xrayTexel = [&](isize i) { return tia.getStableXRayBuffer().pixels.ptr[i]; };
+    auto color = [&](isize nr) { return u32(xray.getOption(Opt(long(Opt::XRAY_COLOR0) + nr))); };
+    auto effects = [&]() {
+
+        isize result = 0;
+        for (isize i = 0; i < Texture::texels; i++) result += xrayTexel(i) != Texture::black;
+        return result;
+    };
+
+    for (auto bench : { &a, &b }) bench->atari.host.setOption(Opt::HOST_TEX_FORMAT, i64(TexFormat::ABGR));
+
+    // The texture is empty while X-Ray is off
+    a.run(5); b.run(5);
+    EXPECT(!xray.isActive());
+    EXPECT(effects() == 0);
+
+    // X-Ray does not influence the machine
+    for (auto mode : { XRayMode::SIGNALS, XRayMode::LAYERS, XRayMode::CROSSHAIRS, XRayMode::SIGNALS }) {
+
+        set(Opt::XRAY_MODE, i64(mode));
+        a.run(3); b.run(3);
+        EXPECT(a.atari.cpu.clock == b.atari.cpu.clock);
+        EXPECT(a.atari.cpu.CoreComponent::checksum(true) == b.atari.cpu.CoreComponent::checksum(true));
+        EXPECT(a.atari.mem.checksum(true) == b.atari.mem.checksum(true));
+        EXPECT(a.atari.pia.checksum(true) == b.atari.pia.checksum(true));
+        EXPECT(a.atari.tia.checksum(false) == b.atari.tia.checksum(false));
+        EXPECT(fingerprint(a.atari.tia.getStableBuffer()) == fingerprint(b.atari.tia.getStableBuffer()));
+    }
+
+    // Find the register writes in a visible line
+    const isize y = 100;
+    auto *line = xray.getSignals(y);
+    std::vector<TIARegister> regs;
+    isize wsync = 0;
+
+    for (isize x = 0; x < Texture::width; x++) {
+
+        EXPECT(line[x].is(XRAY_HBLANK) == (x < 68));
+        EXPECT(!line[x].is(XRAY_VBLANK));
+        if (line[x].reg == TIA_VOID) continue;
+
+        // A CPU cycle equals three color clock cycles
+        if (x == 0 || line[x - 1].reg != line[x].reg) {
+
+            EXPECT(line[x + 1].reg == line[x].reg && line[x + 2].reg == line[x].reg);
+            regs.push_back(TIARegister(line[x].reg));
+        }
+        EXPECT((line[x].addrBus & 0x3F) == line[x].reg);
+        if (line[x].reg == TIA_WSYNC) wsync = x;
+    }
+    EXPECT((regs == std::vector<TIARegister> { TIA_COLUBK, TIA_GRP0, TIA_COLUP0, TIA_RESP0, TIA_WSYNC }));
+
+    // The CPU waits until the line ends
+    EXPECT(wsync > 68 && line[wsync - 3].is(XRAY_RDY));
+    for (isize x = wsync; x < Texture::width; x++) EXPECT(!line[x].is(XRAY_RDY));
+
+    // Compare the texture with the signals
+    for (isize x = 0; x < Texture::width; x++) {
+
+        auto i = y * Texture::width + x;
+        if (line[x].reg == TIA_COLUBK) EXPECT(xrayTexel(i) == color(long(XRayChannel::COLORS)));
+        if (line[x].reg == TIA_GRP0) EXPECT(xrayTexel(i) == color(long(XRayChannel::PLAYERS)));
+        if (x > wsync) EXPECT(xrayTexel(i) == color(long(XRayChannel::WAIT)));
+    }
+
+    // The frame starts inside a line, when the game writes into VSYNC
+    EXPECT(std::any_of(xray.getSignals(0), xray.getSignals(0) + Texture::width,
+                       [](const RecordedSignals &it) { return it.reg == TIA_VSYNC && it.is(XRAY_VSYNC); }));
+
+    // Options take effect without running the machine
+    auto count = effects();
+    set(Opt::XRAY_CHANNEL6, false);
+    EXPECT(effects() < count && effects() > 0);
+    set(Opt::XRAY_CHANNEL6, true);
+    EXPECT(effects() == count);
+    set(Opt::XRAY_COLOR3, 0xFF123456);
+    EXPECT(color(3) == 0xFF123456);
+    for (isize x = 0; x < Texture::width; x++) {
+        if (line[x].reg == TIA_COLUBK) EXPECT(xrayTexel(y * Texture::width + x) == 0xFF123456);
+    }
+
+    // Cut out the background
+    set(Opt::XRAY_MODE, i64(XRayMode::LAYERS));
+    EXPECT(effects() == 0);
+    set(Opt::XRAY_CUT_LAYERS, 1 << long(XRayLayer::BACKGROUND));
+    isize player = 0;
+    for (isize x = 0; x < Texture::width; x++) {
+
+        bool background = XRay::layerOf(line[x]) == XRayLayer::BACKGROUND;
+        EXPECT((xrayTexel(y * Texture::width + x) != Texture::black) == (x >= 68 && background));
+        if (!background) { EXPECT(XRay::layerOf(line[x]) == XRayLayer::PLAYER0); player++; }
+    }
+    EXPECT(player > 0);
+
+    // Merge the textures
+    set(Opt::XRAY_OVERLAY, true);
+    set(Opt::XRAY_OVERLAY_OPACITY, 255);
+    a.run(1); b.run(1);
+    for (isize i = 0; i < Texture::texels; i++) {
+
+        auto expected = xrayTexel(i) == Texture::black ? a.atari.tia.getStableBuffer().pixels.ptr[i] : xrayTexel(i);
+        if (emuTexel(i) != expected) { EXPECT(emuTexel(i) == expected); break; }
+    }
+
+    // Leave the merging to the host
+    set(Opt::XRAY_COMPOSITOR, i64(XRayCompositor::GPU));
+    a.run(1); b.run(1);
+    EXPECT(effects() > 0);
+    EXPECT(fingerprint(a.atari.tia.getStableBuffer()) == fingerprint(b.atari.tia.getStableBuffer()));
+
+    // Invalid arguments are rejected
+    for (auto opt : { Opt::XRAY_MODE, Opt::XRAY_OVERLAY_OPACITY, Opt::XRAY_CUT_LAYERS, Opt::XRAY_COMPOSITOR }) {
+
+        bool thrown = false;
+        try { set(opt, 4711); } catch (CoreError &) { thrown = true; }
+        EXPECT(thrown);
+    }
+
+    // Turning X-Ray off deletes everything
+    set(Opt::XRAY_MODE, i64(XRayMode::NONE));
+    EXPECT(effects() == 0);
+
+    // Crosshairs show where the emulator has stopped
+    Machine m;
+    auto rom = makeRom(2048);
+    auto path = folder / "xray.a26";
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), 2048);
+    m.tiara.attachCartridge(path);
+    m.tiara.set(Opt::XRAY_MODE, i64(XRayMode::CROSSHAIRS));
+    m.tiara.run();
+    EXPECT(m.waitForFrames(5));
+    m.tiara.pause();
+
+    auto info = m.tiara.getTIAInfo();
+    m.tiara.withXRayTexture([&](const Texture &texture) {
+
+        auto x = std::min(info.posx, isize(Texture::width - 1));
+        for (isize i = 0; i < Texture::width; i++) {
+            EXPECT(texture.pixels.ptr[info.posy * Texture::width + i] != Texture::black);
+        }
+        for (isize i = 0; i < Texture::height; i++) {
+            EXPECT(texture.pixels.ptr[i * Texture::width + x] != Texture::black);
+        }
+    });
+    EXPECT(m.tiara.getSignals(y).size() == Texture::width);
+
+    // The settings are part of a snapshot, the recording is not
+    auto snapshot = m.tiara.takeSnapshot(Compressor::NONE);
+    m.tiara.set(Opt::XRAY_MODE, i64(XRayMode::NONE));
+    m.tiara.loadSnapshot(*snapshot);
+    EXPECT(m.tiara.get(Opt::XRAY_MODE) == i64(XRayMode::CROSSHAIRS));
+    EXPECT(m.tiara.getSignals(y)[0].addrBus == 0);
+
+    // Run-ahead mode shows the texture of the second instance
+    m.tiara.set(Opt::ATARI_RUN_AHEAD, 1);
+    m.tiara.set(Opt::XRAY_MODE, i64(XRayMode::SIGNALS));
+    m.tiara.run();
+    EXPECT(m.waitForFrames(5));
+    EXPECT(m.wait([&]() {
+
+        isize result = 0;
+        m.tiara.withXRayTexture([&](const Texture &texture) {
+            for (isize i = 0; i < Texture::texels; i++) result += texture.pixels.ptr[i] != Texture::black;
+        });
+        return result > 0;
+    }));
+    m.tiara.pause();
+}
+
 int
 main()
 {
@@ -1183,6 +1361,7 @@ main()
     test("Frontend", testFrontend);
     test("Machine files", testMachineFiles);
     test("Test cartridge", testTestCartridge);
+    test("X-Ray", testXRay);
 
     fs::remove_all(folder);
 

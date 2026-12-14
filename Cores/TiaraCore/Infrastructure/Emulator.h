@@ -189,6 +189,7 @@ public:
     //
 
     const Texture &getTexture() const;
+    const Texture &getXRayTexture() const;
 
     void lockTexture() { textureLock.lock(); }
     void unlockTexture() { textureLock.unlock(); }

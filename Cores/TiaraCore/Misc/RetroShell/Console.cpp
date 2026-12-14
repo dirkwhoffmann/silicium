@@ -1690,6 +1690,7 @@ Console::initCommanderCommands(RSCommand &root)
 
     registerComponent(pia);
     registerComponent(tia);
+    registerComponent(tia.xray);
 
 
     //

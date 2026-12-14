@@ -99,6 +99,7 @@ TIA::poke(TIARegister reg, u8 val)
     logmsg(LOG_TIA_REG, "%s = %02X\n", TIARegisterEnum::key(reg), val);
 
     dataBus = val;
+    xray.reg = reg;
 
     switch (reg) {
 
@@ -234,6 +235,20 @@ TIA::getStableBuffer(isize offset) const
     return emuTex[(activeBuffer + offset - 1 + NUM_TEXTURES) % NUM_TEXTURES];
 }
 
+const Texture &
+TIA::getStableXRayBuffer(isize offset) const
+{
+    assert(offset <= 0 && offset > 1 - NUM_TEXTURES);
+
+    return xrayTex[(activeBuffer + offset - 1 + NUM_TEXTURES) % NUM_TEXTURES];
+}
+
+void
+TIA::clearXRayTextures()
+{
+    for (auto &tex : xrayTex) { tex.clear(Texture::black, Texture::black); tex.nr = 0; }
+}
+
 void
 TIA::execute()
 {
@@ -243,6 +258,8 @@ TIA::execute()
     strobe = TIA_VOID;
 
     executeColorClock(2);
+
+    xray.reg = TIA_VOID;
 
     audioPort.execute(audio[0].get(), audio[1].get());
 
@@ -409,10 +426,12 @@ TIA::execute(isize cycle)
     assert(y < Texture::height);
 
     auto texel = Texture::black;
+    isize index = 0;
+    auto color = TIA_COLOR_BK;
 
     if (!(vblank & 0x02)) {
 
-        isize index =
+        index =
         (pf.get() ? (1 << TIA_PF) : 0) |
         (bl.get() ? (1 << TIA_BL) : 0) |
         (m0.get() ? (1 << TIA_M0) : 0) |
@@ -427,13 +446,16 @@ TIA::execute(isize cycle)
             bool score = GET_BIT(ctrlpf, 1);
             bool pfp = GET_BIT(ctrlpf, 2);
 
-            texel = monitor.getColor(colu[colorTable[pfp][score][x >= 148][index]] >> 1);
+            color = colorTable[pfp][score][x >= 148][index];
+            texel = monitor.getColor(colu[color] >> 1);
         }
     }
 
     // Strobing RSYNC at the end of a line makes it a little longer
     if (x < Texture::width) {
+
         emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = texel;
+        if (xray.isActive()) xray.record(index, color);
     }
 
 
@@ -504,6 +526,12 @@ TIA::endFrame()
             setOption(Opt::TIA_REVISION, i64(revision));
         }
     }
+
+    // Finish the X-Ray texture
+    if (xray.isActive()) {
+        xray.endFrame(getWorkingBuffer().pixels.ptr, xrayTex[activeBuffer].pixels.ptr);
+    }
+    xrayTex[activeBuffer].nr = atari.frame;
 
     // Switch texture buffers
     videoPort.buffersWillSwap();

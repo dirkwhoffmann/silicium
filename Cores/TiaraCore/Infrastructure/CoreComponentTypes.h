@@ -34,6 +34,7 @@ enum class Class : long
     RemoteServer,
     RetroShell,
     TIA,
+    XRay,
     
     // Ports
     AudioPort,

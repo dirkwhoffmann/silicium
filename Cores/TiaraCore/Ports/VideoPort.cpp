@@ -122,6 +122,12 @@ VideoPort::getTexture(isize offset) const
     return blank;
 }
 
+const class Texture &
+VideoPort::getXRayTexture(isize offset) const
+{
+    return isPoweredOn() ? tia.getStableXRayBuffer(offset) : blank;
+}
+
 void
 VideoPort::saveTexture(const fs::path &path, isize offset) const
 {

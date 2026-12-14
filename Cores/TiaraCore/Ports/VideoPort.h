@@ -137,6 +137,7 @@ public:
 
     // Returns a pointer to the emulator texture
     const class Texture &getTexture(isize offset = 0) const;
+    const class Texture &getXRayTexture(isize offset = 0) const;
 
     /* Saves the stable emulator texture as a PNG file.
      *

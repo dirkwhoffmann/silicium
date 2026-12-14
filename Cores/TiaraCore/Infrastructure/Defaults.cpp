@@ -35,6 +35,31 @@ Defaults::Defaults()
     setFallback(Opt::TIA_AUTO_DETECT,           true);
     setFallback(Opt::TIA_COLLISIONS,            0xFFFF);
 
+    setFallback(Opt::XRAY_MODE,                 (i64)XRayMode::NONE);
+    setFallback(Opt::XRAY_OVERLAY,              false);
+    setFallback(Opt::XRAY_OVERLAY_STYLE,        (i64)XRayDisplayMode::FG_LAYER);
+    setFallback(Opt::XRAY_OVERLAY_OPACITY,      0x80);
+    setFallback(Opt::XRAY_CUT_LAYERS,           0);
+    setFallback(Opt::XRAY_CHANNEL0,             true);
+    setFallback(Opt::XRAY_CHANNEL1,             true);
+    setFallback(Opt::XRAY_CHANNEL2,             true);
+    setFallback(Opt::XRAY_CHANNEL3,             true);
+    setFallback(Opt::XRAY_CHANNEL4,             true);
+    setFallback(Opt::XRAY_CHANNEL5,             true);
+    setFallback(Opt::XRAY_CHANNEL6,             true);
+    setFallback(Opt::XRAY_CHANNEL7,             true);
+    setFallback(Opt::XRAY_CHANNEL8,             true);
+    setFallback(Opt::XRAY_COLOR0,               GpuColor<TexelFormat::ABGR>(0x40, 0x80, 0xFF).rawValue);
+    setFallback(Opt::XRAY_COLOR1,               GpuColor<TexelFormat::ABGR>(0xFF, 0x40, 0x40).rawValue);
+    setFallback(Opt::XRAY_COLOR2,               GpuColor<TexelFormat::ABGR>(0xFF, 0xC0, 0x00).rawValue);
+    setFallback(Opt::XRAY_COLOR3,               GpuColor<TexelFormat::ABGR>(0xFF, 0xFF, 0x00).rawValue);
+    setFallback(Opt::XRAY_COLOR4,               GpuColor<TexelFormat::ABGR>(0x00, 0xFF, 0x00).rawValue);
+    setFallback(Opt::XRAY_COLOR5,               GpuColor<TexelFormat::ABGR>(0xFF, 0x00, 0xFF).rawValue);
+    setFallback(Opt::XRAY_COLOR6,               GpuColor<TexelFormat::ABGR>(0x00, 0xC0, 0xC0).rawValue);
+    setFallback(Opt::XRAY_COLOR7,               GpuColor<TexelFormat::ABGR>(0xFF, 0x80, 0x00).rawValue);
+    setFallback(Opt::XRAY_COLOR8,               GpuColor<TexelFormat::ABGR>(0x60, 0x60, 0x60).rawValue);
+    setFallback(Opt::XRAY_COMPOSITOR,           (i64)XRayCompositor::CPU);
+
     setFallback(Opt::AUD_VOL0,                  100);
     setFallback(Opt::AUD_VOL1,                  100);
     setFallback(Opt::AUD_PAN0,                  0);

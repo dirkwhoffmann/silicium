@@ -21,6 +21,7 @@
 #include "PIATypes.h"
 #include "RemoteServerTypes.h"
 #include "TIATypes.h"
+#include "XRayTypes.h"
 #include "CoreError.h"
 
 namespace tiara {
@@ -51,6 +52,31 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::TIA_REVISION:              return enumParser.template operator()<TIARevisionEnum,TIARevision>();
         case Opt::TIA_AUTO_DETECT:           return boolParser();
         case Opt::TIA_COLLISIONS:            return hexParser();
+
+        case Opt::XRAY_MODE:                 return enumParser.template operator()<XRayModeEnum,XRayMode>();
+        case Opt::XRAY_OVERLAY:              return boolParser();
+        case Opt::XRAY_OVERLAY_STYLE:        return enumParser.template operator()<XRayDisplayModeEnum,XRayDisplayMode>();
+        case Opt::XRAY_OVERLAY_OPACITY:      return numParser();
+        case Opt::XRAY_CUT_LAYERS:           return hexParser();
+        case Opt::XRAY_CHANNEL0:             return boolParser();
+        case Opt::XRAY_CHANNEL1:             return boolParser();
+        case Opt::XRAY_CHANNEL2:             return boolParser();
+        case Opt::XRAY_CHANNEL3:             return boolParser();
+        case Opt::XRAY_CHANNEL4:             return boolParser();
+        case Opt::XRAY_CHANNEL5:             return boolParser();
+        case Opt::XRAY_CHANNEL6:             return boolParser();
+        case Opt::XRAY_CHANNEL7:             return boolParser();
+        case Opt::XRAY_CHANNEL8:             return boolParser();
+        case Opt::XRAY_COLOR0:               return numParser();
+        case Opt::XRAY_COLOR1:               return numParser();
+        case Opt::XRAY_COLOR2:               return numParser();
+        case Opt::XRAY_COLOR3:               return numParser();
+        case Opt::XRAY_COLOR4:               return numParser();
+        case Opt::XRAY_COLOR5:               return numParser();
+        case Opt::XRAY_COLOR6:               return numParser();
+        case Opt::XRAY_COLOR7:               return numParser();
+        case Opt::XRAY_COLOR8:               return numParser();
+        case Opt::XRAY_COMPOSITOR:           return enumParser.template operator()<XRayCompositorEnum,XRayCompositor>();
 
         case Opt::AUD_VOL0:                  return numParser("%");
         case Opt::AUD_VOL1:                  return numParser("%");

@@ -16,6 +16,13 @@
 
 namespace tiara {
 
+TIA::TIA(Atari &ref) : SubComponent(ref), xray(ref)
+{
+    subComponents = std::vector<CoreComponent *> { &xray };
+
+    clearXRayTextures();
+}
+
 void
 TIA::_initialize()
 {
@@ -89,6 +96,7 @@ TIA::_didReset(bool hard)
     strobe = TIA_VOID;
 
     for (auto &tex : emuTex) { tex.clear(Texture::black, Texture::black); tex.nr = 0; }
+    clearXRayTextures();
     activeBuffer = 0;
 
     updateInpt();

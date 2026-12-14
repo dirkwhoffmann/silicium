@@ -245,6 +245,17 @@ public:
      */
     void withTexture(const std::function<void(const Texture &)> &func) const;
 
+    /* Does the same for the X-Ray texture. The host merges it into the picture
+     * if Opt::XRAY_COMPOSITOR is set to GPU.
+     */
+    void withXRayTexture(const std::function<void(const Texture &)> &func) const;
+
+    /* Returns the signals that have been recorded by X-Ray in a line of the
+     * previous frame (one entry per color clock cycle). The result is only
+     * meaningful if X-Ray is active.
+     */
+    std::vector<RecordedSignals> getSignals(isize line) const;
+
     // Returns the properties of the TV standard that is in use
     TIATraits getVideoTraits() const;
 

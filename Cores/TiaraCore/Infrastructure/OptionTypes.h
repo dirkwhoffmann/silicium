@@ -45,6 +45,32 @@ enum class Opt : long
     TIA_AUTO_DETECT,        ///< Choose the video standard based on the picture height
     TIA_COLLISIONS,         ///< Enabled collision checks
 
+    // X-Ray
+    XRAY_MODE,              ///< X-Ray mode (off, signals, layers, crosshairs)
+    XRAY_OVERLAY,           ///< Merge the X-Ray texture into the picture
+    XRAY_OVERLAY_STYLE,     ///< How the X-Ray texture is merged
+    XRAY_OVERLAY_OPACITY,   ///< Opacity of the X-Ray texture
+    XRAY_CUT_LAYERS,        ///< Layers to cut out (one bit per XRayLayer)
+    XRAY_CHANNEL0,          ///< Show channel 0 (playfield writes)
+    XRAY_CHANNEL1,          ///< Show channel 1 (player writes)
+    XRAY_CHANNEL2,          ///< Show channel 2 (missile and ball writes)
+    XRAY_CHANNEL3,          ///< Show channel 3 (color writes)
+    XRAY_CHANNEL4,          ///< Show channel 4 (motion writes)
+    XRAY_CHANNEL5,          ///< Show channel 5 (sound writes)
+    XRAY_CHANNEL6,          ///< Show channel 6 (CPU wait cycles)
+    XRAY_CHANNEL7,          ///< Show channel 7 (HMOVE activity)
+    XRAY_CHANNEL8,          ///< Show channel 8 (blanking areas)
+    XRAY_COLOR0,            ///< Color of channel 0 and layer 0 (playfield)
+    XRAY_COLOR1,            ///< Color of channel 1 and layer 1 (ball)
+    XRAY_COLOR2,            ///< Color of channel 2 and layer 2 (missile 0)
+    XRAY_COLOR3,            ///< Color of channel 3 and layer 3 (missile 1)
+    XRAY_COLOR4,            ///< Color of channel 4 and layer 4 (player 0)
+    XRAY_COLOR5,            ///< Color of channel 5 and layer 5 (player 1)
+    XRAY_COLOR6,            ///< Color of channel 6 and layer 6 (background)
+    XRAY_COLOR7,            ///< Color of channel 7
+    XRAY_COLOR8,            ///< Color of channel 8
+    XRAY_COMPOSITOR,        ///< Who merges the X-Ray texture into the picture
+
     // Audio port
     AUD_VOL0,               ///< Volume of the first channel
     AUD_VOL1,               ///< Volume of the second channel
@@ -130,6 +156,31 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_AUTO_DETECT:          return "TIA.AUTO_DETECT";
             case Opt::TIA_COLLISIONS:           return "TIA.COLLISIONS";
 
+            case Opt::XRAY_MODE:                return "XRAY.MODE";
+            case Opt::XRAY_OVERLAY:             return "XRAY.OVERLAY";
+            case Opt::XRAY_OVERLAY_STYLE:       return "XRAY.OVERLAY_STYLE";
+            case Opt::XRAY_OVERLAY_OPACITY:     return "XRAY.OVERLAY_OPACITY";
+            case Opt::XRAY_CUT_LAYERS:          return "XRAY.CUT_LAYERS";
+            case Opt::XRAY_CHANNEL0:            return "XRAY.CHANNEL0";
+            case Opt::XRAY_CHANNEL1:            return "XRAY.CHANNEL1";
+            case Opt::XRAY_CHANNEL2:            return "XRAY.CHANNEL2";
+            case Opt::XRAY_CHANNEL3:            return "XRAY.CHANNEL3";
+            case Opt::XRAY_CHANNEL4:            return "XRAY.CHANNEL4";
+            case Opt::XRAY_CHANNEL5:            return "XRAY.CHANNEL5";
+            case Opt::XRAY_CHANNEL6:            return "XRAY.CHANNEL6";
+            case Opt::XRAY_CHANNEL7:            return "XRAY.CHANNEL7";
+            case Opt::XRAY_CHANNEL8:            return "XRAY.CHANNEL8";
+            case Opt::XRAY_COLOR0:              return "XRAY.COLOR0";
+            case Opt::XRAY_COLOR1:              return "XRAY.COLOR1";
+            case Opt::XRAY_COLOR2:              return "XRAY.COLOR2";
+            case Opt::XRAY_COLOR3:              return "XRAY.COLOR3";
+            case Opt::XRAY_COLOR4:              return "XRAY.COLOR4";
+            case Opt::XRAY_COLOR5:              return "XRAY.COLOR5";
+            case Opt::XRAY_COLOR6:              return "XRAY.COLOR6";
+            case Opt::XRAY_COLOR7:              return "XRAY.COLOR7";
+            case Opt::XRAY_COLOR8:              return "XRAY.COLOR8";
+            case Opt::XRAY_COMPOSITOR:          return "XRAY.COMPOSITOR";
+
             case Opt::AUD_VOL0:                 return "AUD.VOL0";
             case Opt::AUD_VOL1:                 return "AUD.VOL1";
             case Opt::AUD_PAN0:                 return "AUD.PAN0";
@@ -204,6 +255,31 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::TIA_REVISION:             return "Chip revision";
             case Opt::TIA_AUTO_DETECT:          return "Video standard auto detection";
             case Opt::TIA_COLLISIONS:           return "Collision checking";
+
+            case Opt::XRAY_MODE:                return "X-Ray mode";
+            case Opt::XRAY_OVERLAY:             return "Enable X-Ray overlay";
+            case Opt::XRAY_OVERLAY_STYLE:       return "Overlay style";
+            case Opt::XRAY_OVERLAY_OPACITY:     return "Overlay opacity";
+            case Opt::XRAY_CUT_LAYERS:          return "Cut out layers";
+            case Opt::XRAY_CHANNEL0:            return "Playfield writes";
+            case Opt::XRAY_CHANNEL1:            return "Player writes";
+            case Opt::XRAY_CHANNEL2:            return "Missile and ball writes";
+            case Opt::XRAY_CHANNEL3:            return "Color writes";
+            case Opt::XRAY_CHANNEL4:            return "Motion writes";
+            case Opt::XRAY_CHANNEL5:            return "Sound writes";
+            case Opt::XRAY_CHANNEL6:            return "CPU wait cycles";
+            case Opt::XRAY_CHANNEL7:            return "HMOVE activity";
+            case Opt::XRAY_CHANNEL8:            return "Blanking areas";
+            case Opt::XRAY_COLOR0:              return "Color of channel 0 and playfield layer";
+            case Opt::XRAY_COLOR1:              return "Color of channel 1 and ball layer";
+            case Opt::XRAY_COLOR2:              return "Color of channel 2 and missile 0 layer";
+            case Opt::XRAY_COLOR3:              return "Color of channel 3 and missile 1 layer";
+            case Opt::XRAY_COLOR4:              return "Color of channel 4 and player 0 layer";
+            case Opt::XRAY_COLOR5:              return "Color of channel 5 and player 1 layer";
+            case Opt::XRAY_COLOR6:              return "Color of channel 6 and background layer";
+            case Opt::XRAY_COLOR7:              return "Color of channel 7";
+            case Opt::XRAY_COLOR8:              return "Color of channel 8";
+            case Opt::XRAY_COMPOSITOR:          return "X-Ray compositor";
 
             case Opt::AUD_VOL0:                 return "Channel 1 volume";
             case Opt::AUD_VOL1:                 return "Channel 2 volume";

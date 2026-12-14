@@ -470,6 +470,26 @@ Tiara::withTexture(const std::function<void(const Texture &)> &func) const
     emu->unlockTexture();
 }
 
+void
+Tiara::withXRayTexture(const std::function<void(const Texture &)> &func) const
+{
+    emu->lockTexture();
+    try { func(emu->getXRayTexture()); } catch (...) { emu->unlockTexture(); throw; }
+    emu->unlockTexture();
+}
+
+std::vector<RecordedSignals>
+Tiara::getSignals(isize line) const
+{
+    std::vector<RecordedSignals> result;
+    inspect([&](const Atari &atari) {
+
+        auto *signals = atari.tia.xray.getSignals(line);
+        result.assign(signals, signals + Texture::width);
+    });
+    return result;
+}
+
 TIATraits
 Tiara::getVideoTraits() const
 {

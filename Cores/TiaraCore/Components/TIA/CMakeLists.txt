@@ -7,3 +7,5 @@ TIA.cpp
 TIABase.cpp
 
 )
+
+add_subdirectory(XRay)
