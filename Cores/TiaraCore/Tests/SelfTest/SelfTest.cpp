@@ -686,6 +686,20 @@ testSound()
     EXPECT(left == right);
     EXPECT(peak() > 0.05 && peak() < 0.5);
 
+    // The inspectors can look at each channel separately
+    std::vector<u32> pixels(200 * 100);
+    auto amplitude = [&](isize nr) { return m.tiara.drawWaveform(pixels.data(), 200, 100, 1.0f, 0xFFFFFFFF, nr); };
+    EXPECT(std::abs(amplitude(2) - 8.0f / 15.0f) < 0.01f);
+    EXPECT(amplitude(3) <= 0.001f);
+    EXPECT(amplitude(0) > 0.01f && amplitude(1) > 0.01f);
+    for (isize i = 0; i < 20; i++) {
+
+        // In this mode, the second shift register toggles its output
+        auto info = m.tiara.getTIAInfo();
+        EXPECT(info.poly4[0] == 0b0101 || info.poly4[0] == 0b1010);
+        EXPECT(info.poly5[0] < 32 && info.poly4[1] == 0b1111 && info.poly5[1] == 0b11111);
+    }
+
     // The number of samples matches the refresh rate, even with an unusual picture height
     auto samples = m.tiara.getAudioMetrics().producedSamples;
     auto frames = m.frame();
@@ -1694,6 +1708,16 @@ testRegisterGuards()
     for (isize i = 0; i < 20; i++) { EXPECT(m.waitForFrames(1)); changes += reg(TIA_COLUBK) != 0x42; }
     EXPECT(changes == 0);
 
+    // A value can be forced, no matter if the register is locked or not
+    set(Opt::TIA_REG_LOCK, bit(TIA_CXCLR));
+    for (u8 value : { 0x24, 0x42 }) {
+
+        t.forceRegister(TIA_COLUBK, value);
+        EXPECT(t.get(Opt::TIA_REG_LOCK) == (bit(TIA_COLUBK) | bit(TIA_CXCLR)));
+        EXPECT(m.waitForFrames(3));
+        EXPECT(reg(TIA_COLUBK) == value);
+    }
+
     // The lock belongs to the debugger. Snapshots do not influence it.
     auto snapshot = t.takeSnapshot();
     set(Opt::TIA_REG_LOCK, 0);
@@ -1726,6 +1750,22 @@ testRegisterGuards()
         EXPECT(m.waitForFrames(5));
         EXPECT(t.isRunning());
     }
+
+    // Strobes are visible in the cycle in which they have been triggered
+    for (auto r : { TIA_WSYNC, TIA_HMCLR, TIA_CXCLR }) {
+
+        t.pause();
+        EXPECT(reg(r) == 0);
+        t.call([&](Atari &a) { a.tia.poke(r, 0); });
+        EXPECT(reg(r) == 1);
+        t.call([&](Atari &a) { a.executeCycle(); });
+        EXPECT(reg(r) == 0);
+    }
+    set(Opt::TIA_REG_WATCH, bit(TIA_WSYNC));
+    t.run();
+    EXPECT(m.wait([&]() { return t.isPaused(); }));
+    EXPECT(reg(TIA_WSYNC) == 1);
+    set(Opt::TIA_REG_WATCH, 0);
 
     // Read-only registers can not be selected
     bool thrown = false;

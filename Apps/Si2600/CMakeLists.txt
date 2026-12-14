@@ -13,6 +13,8 @@ target_sources(Si2600 PRIVATE
         Si2600ActivityController.cpp
         Config/Si2600ConfigController.cpp
         Inspector/Si2600InspectorController.cpp
+        Inspector/Audio/Si2600AudioController.cpp
+        Inspector/Audio/Si2600Waveform.cpp
         Inspector/CPU/Si2600CPUController.cpp
         Inspector/CPU/Si2600InstructionModel.cpp
         Inspector/CPU/Si2600TraceModel.cpp
@@ -24,6 +26,6 @@ target_sources(Si2600 PRIVATE
         Inspector/Memory/Si2600MemDumpModel.cpp
         Inspector/PIA/Si2600PIAController.cpp
         Inspector/TIA/Si2600TIAController.cpp
-        Inspector/TIA/Si2600Waveform.cpp
+        Inspector/TIA/Si2600TIARegController.cpp
         Inspector/XRay/Si2600XRayController.h
         Inspector/XRay/Si2600XRayView.cpp)

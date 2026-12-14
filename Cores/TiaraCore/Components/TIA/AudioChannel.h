@@ -79,6 +79,10 @@ public:
     void setAUDF(u8 value) { audf = value & 0x1F; }
     void setAUDV(u8 value) { audv = value & 0x0F; }
 
+    // Returns the shift registers (new bits enter at bit 0)
+    u8 getPoly5() const { return poly5; }
+    u8 getPoly4() const { return poly4; }
+
     // Returns the current output (0 ... 15)
     u8 get() const { return (poly4 & 0x08) ? audv : 0; }
 

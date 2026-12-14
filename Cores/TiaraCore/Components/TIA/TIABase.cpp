@@ -115,6 +115,11 @@ TIA::cacheInfo() const
         for (isize i = 0; i < 64; i++) {
             result.regs[i] = spy(TIARegister(i));
         }
+        for (isize i = 0; i < 2; i++) {
+
+            result.poly4[i] = audio[i].getPoly4();
+            result.poly5[i] = audio[i].getPoly5();
+        }
     }
 
     return result;

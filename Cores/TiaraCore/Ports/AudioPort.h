@@ -98,6 +98,9 @@ class AudioPort final : public SubComponent {
     // Output buffer (shared with the audio thread)
     AudioStream stream = AudioStream(4096);
 
+    // Recent output of both channels, recorded for the inspectors
+    AudioStream channels = AudioStream(4096);
+
     // Statistics (protected by the mutex of the output buffer)
     AudioPortMetrics stats = { };
 
@@ -249,7 +252,9 @@ public:
     isize copyStereo(float *left, float *right, isize n);
     isize copyInterleaved(float *buffer, isize n);
 
-    // Plots the waveform of the left (0) or the right (1) output (see AudioStream)
+    /* Plots the waveform of the left (0) or the right (1) output, or the one of
+     * the first (2) or the second (3) sound channel (see AudioStream)
+     */
     float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
 
 private:

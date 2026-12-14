@@ -26,6 +26,7 @@ Item {
     required property var cpuInspectorRef
     required property var memoryInspectorRef
     required property var tiaInspectorRef
+    required property var audioInspectorRef
     required property var xrayInspectorRef
     required property var logicAnalyzerRef
     required property var eventsInspectorRef
@@ -53,6 +54,7 @@ Item {
     property alias openCPUInspector: openCPUInspectorAction
     property alias openMemoryInspector: openMemoryInspectorAction
     property alias openTIAInspector: openTIAInspectorAction
+    property alias openAudioInspector: openAudioInspectorAction
     property alias openXRayInspector: openXRayInspectorAction
     property alias openLogicAnalyzer: openLogicAnalyzerAction
     property alias openEventsInspector: openEventsInspectorAction
@@ -120,6 +122,18 @@ Item {
             tiaInspectorRef.show()
             tiaInspectorRef.raise()
             tiaInspectorRef.requestActivate()
+        }
+    }
+
+    Action {
+
+        id: openAudioInspectorAction
+        text: qsTr("Audio...")
+        onTriggered: {
+
+            audioInspectorRef.show()
+            audioInspectorRef.raise()
+            audioInspectorRef.requestActivate()
         }
     }
 

@@ -74,6 +74,9 @@ Item {
                     action: root.window.actions.openTIAInspector
                 }
                 SuMenuItem {
+                    action: root.window.actions.openAudioInspector
+                }
+                SuMenuItem {
                     action: root.window.actions.openEventsInspector
                 }
                 SuMenuSeparator { }

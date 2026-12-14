@@ -13,19 +13,21 @@
 
 using namespace tiara;
 
-Si2600TIAController::Si2600TIAController(AtariController *parent)
-    : Si2600InspectorController(parent)
+// Returns a TIA color (delivered by the core in the texture format ARGB)
+static QColor
+color(int nr)
 {
-
+    return QColor::fromRgb(QRgb(AtariController::core().getColor(nr)));
 }
 
 void
 Si2600TIAController::refreshData()
 {
-    m_info = AtariController::core().getTIAInfo();
-    m_audio = AtariController::core().getAudioMetrics();
-    m_lockMask = AtariController::core().get(Opt::TIA_REG_LOCK);
-    m_watchMask = AtariController::core().get(Opt::TIA_REG_WATCH);
+    Si2600TIARegController::refreshData();
+
+    QVariantList palette;
+    for (int i = 0; i < 128; i++) palette.append(color(i));
+    if (palette != m_palette) { m_palette = palette; emit paletteChanged(); }
 
     emit tiaChanged();
 }
@@ -44,12 +46,10 @@ Si2600TIAController::colors() const
 
     auto add = [&](const QString &name, long nr) {
 
-        // The colors are delivered in the texture format (ARGB)
-        auto color = QColor::fromRgb(QRgb(AtariController::core().getColor(reg(nr) >> 1)));
-        result.append(QVariantMap { { "name", name }, { "value", reg(nr) }, { "color", color } });
+        result.append(QVariantMap { { "name", name }, { "value", reg(nr) }, { "color", color(reg(nr) >> 1) } });
     };
-    add(tr("Player 1"), TIA_COLUP0);
-    add(tr("Player 2"), TIA_COLUP1);
+    add(tr("Player 0"), TIA_COLUP0);
+    add(tr("Player 1"), TIA_COLUP1);
     add(tr("Playfield"), TIA_COLUPF);
     add(tr("Background"), TIA_COLUBK);
 
@@ -152,53 +152,19 @@ Si2600TIAController::inputs() const
     return result;
 }
 
-QVariantList
-Si2600TIAController::channels() const
+int
+Si2600TIAController::cx() const
 {
-    QVariantList result;
-    for (int i = 0; i < 2; i++) {
-
-        result.append(QVariantMap {
-            { "control", reg(TIA_AUDC0 + i) },
-            { "frequency", reg(TIA_AUDF0 + i) },
-            { "volume", reg(TIA_AUDV0 + i) }
-        });
-    }
-    return result;
-}
-
-QVariantList
-Si2600TIAController::registers() const
-{
-    QVariantList result;
-    for (int i = 0; i < registerCount(); i++) {
-
-        result.append(QVariantMap {
-            { "name", TIARegisterEnum::key(TIARegister(i)) },
-            { "value", reg(i) },
-            { "locked", bool(m_lockMask >> i & 1) },
-            { "watched", bool(m_watchMask >> i & 1) }
-        });
-    }
+    int result = 0;
+    for (int i = 0; i < 8; i++) result |= (reg(TIA_CXM0P + i) >> 6) << (2 * i);
     return result;
 }
 
 void
-Si2600TIAController::toggleLock(int nr)
+Si2600TIAController::setColor(int nr, int color)
 {
-    if (nr < 0 || nr >= registerCount()) return;
+    if (nr < TIA_COLUP0 || nr > TIA_COLUBK || color < 0 || color > 127) return;
 
-    m_lockMask ^= 1LL << nr;
-    AtariController::core().setAsync(Opt::TIA_REG_LOCK, m_lockMask);
-    emit tiaChanged();
-}
-
-void
-Si2600TIAController::toggleWatch(int nr)
-{
-    if (nr < 0 || nr >= registerCount()) return;
-
-    m_watchMask ^= 1LL << nr;
-    AtariController::core().setAsync(Opt::TIA_REG_WATCH, m_watchMask);
-    emit tiaChanged();
+    AtariController::core().forceRegister(TIARegister(nr), u8(color << 1));
+    refresh();
 }

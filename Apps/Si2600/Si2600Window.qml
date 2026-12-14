@@ -146,6 +146,7 @@ VMWindow {
         memoryInspectorRef: memoryInspectorWindow
         piaInspectorRef: piaInspectorWindow
         tiaInspectorRef: tiaInspectorWindow
+        audioInspectorRef: audioInspectorWindow
         xrayInspectorRef: xrayInspectorWindow
         logicAnalyzerRef: logicAnalyzerWindow
         eventsInspectorRef: eventsInspectorWindow
@@ -242,7 +243,13 @@ VMWindow {
 
         id: tiaInspectorWindow
         actions: root.actions
-        height: 640
+        height: 524
+    }
+
+    Si2600AudioPanel {
+
+        id: audioInspectorWindow
+        actions: root.actions
     }
 
     Si2600XRayPanel {

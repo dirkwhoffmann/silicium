@@ -583,6 +583,21 @@ Tiara::getTIAInfo() const
     return result;
 }
 
+void
+Tiara::forceRegister(TIARegister reg, u8 value)
+{
+    emu->call([&] {
+
+        auto mask = emu->get(Opt::TIA_REG_LOCK);
+        auto bit = 1LL << long(reg);
+
+        emu->set(Opt::TIA_REG_LOCK, mask & ~bit);
+        emu->main.tia.poke(reg, value);
+        emu->set(Opt::TIA_REG_LOCK, mask | bit);
+        emu->markAsDirty();
+    });
+}
+
 MemInfo
 Tiara::getMemInfo() const
 {

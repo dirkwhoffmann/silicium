@@ -54,6 +54,7 @@ AtariController::AtariController()
     m_memoryController    = std::make_unique<Si2600MemoryController>(this);
     m_piaController       = std::make_unique<Si2600PIAController>(this);
     m_tiaController       = std::make_unique<Si2600TIAController>(this);
+    m_audioController     = std::make_unique<Si2600AudioController>(this);
     m_xrayController      = std::make_unique<Si2600XRayController>(this);
     m_logicAnalyzerController = std::make_unique<Si2600LogicAnalyzerController>(this);
     m_eventController = std::make_unique<Si2600EventController>(this);
@@ -1157,6 +1158,7 @@ AtariController::tick()
     m_memoryController->tick();
     m_piaController->tick();
     m_tiaController->tick();
+    m_audioController->tick();
     m_xrayController->tick();
     m_logicAnalyzerController->tick();
     m_eventController->tick();

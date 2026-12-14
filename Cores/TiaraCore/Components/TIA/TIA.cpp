@@ -21,13 +21,14 @@ TIA::spy(TIARegister reg) const
 {
     auto setCX = [&](u8 val) { return u8((val & 0xC0) | (atari.dataBus & 0x3F)); };
     auto mask = [&]() { return cx & config.collMask; };
+    auto strobed = [&]() { return u8(lastWrite == reg && lastWriteCycle == cpu.clock); };
 
     switch (reg) {
 
         case TIA_VSYNC:     return vsync ? 0x02 : 0x00;
         case TIA_VBLANK:    return vblank;
-        case TIA_WSYNC:     return strobe == reg ? 1 : 0;
-        case TIA_RSYNC:     return strobe == reg ? 1 : 0;
+        case TIA_WSYNC:     return strobed();
+        case TIA_RSYNC:     return strobed();
         case TIA_NUSIZ0:    return (u8)p0.getNUSIZ();
         case TIA_NUSIZ1:    return (u8)p1.getNUSIZ();
         case TIA_COLUP0:    return colu[TIA_COLOR_P0];
@@ -40,11 +41,11 @@ TIA::spy(TIARegister reg) const
         case TIA_PF0:       return pf.spyPF0();
         case TIA_PF1:       return pf.spyPF1();
         case TIA_PF2:       return pf.spyPF2();
-        case TIA_RESP0:     return strobe == reg ? 1 : 0;
-        case TIA_RESP1:     return strobe == reg ? 1 : 0;
-        case TIA_RESM0:     return strobe == reg ? 1 : 0;
-        case TIA_RESM1:     return strobe == reg ? 1 : 0;
-        case TIA_RESBL:     return strobe == reg ? 1 : 0;
+        case TIA_RESP0:     return strobed();
+        case TIA_RESP1:     return strobed();
+        case TIA_RESM0:     return strobed();
+        case TIA_RESM1:     return strobed();
+        case TIA_RESBL:     return strobed();
         case TIA_AUDC0:     return audio[0].getAUDC();
         case TIA_AUDC1:     return audio[1].getAUDC();
         case TIA_AUDF0:     return audio[0].getAUDF();
@@ -66,9 +67,9 @@ TIA::spy(TIARegister reg) const
         case TIA_VDELBL:    return bl.spyVDELBL();
         case TIA_RESMP0:    return m0.spyRESMP();
         case TIA_RESMP1:    return m1.spyRESMP();
-        case TIA_HMOVE:     return strobe == reg ? 1 : 0;
-        case TIA_HMCLR:     return strobe == reg ? 1 : 0;
-        case TIA_CXCLR:     return strobe == reg ? 1 : 0;
+        case TIA_HMOVE:     return strobed();
+        case TIA_HMCLR:     return strobed();
+        case TIA_CXCLR:     return strobed();
 
         case TIA_CXM0P:     return setCX(u8(mask() << 6));
         case TIA_CXM1P:     return setCX(u8(mask() << 4));
@@ -102,6 +103,8 @@ TIA::poke(TIARegister reg, u8 val)
 
     dataBus = val;
     xray.reg = reg;
+    lastWrite = reg;
+    lastWriteCycle = cpu.clock;
 
     switch (reg) {
 

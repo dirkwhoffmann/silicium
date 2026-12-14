@@ -288,7 +288,8 @@ public:
     AudioPortMetrics getAudioMetrics() const;
 
     /* Plots the waveform of the left (channel = 0) or the right (channel = 1)
-     * output into a pixel buffer. Returns the highest amplitude, which is meant
+     * output, or the one of the first (channel = 2) or the second (channel = 3)
+     * sound channel of the TIA into a pixel buffer. Returns the highest amplitude, which is meant
      * to be passed in as 'highest' in the next call to scale the picture.
      */
     float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
@@ -302,6 +303,9 @@ public:
     CPUInfo getCPUInfo() const;
     PIAInfo getPIAInfo() const;
     TIAInfo getTIAInfo() const;
+
+    // Writes a TIA register and locks it, so that the program can't overwrite it
+    void forceRegister(TIARegister reg, u8 value);
     MemInfo getMemInfo() const;
 
     // Returns the number of the selected cartridge bank

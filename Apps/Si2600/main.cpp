@@ -18,7 +18,7 @@
 #include "Si2600InfoController.h"
 #include "Inspector/Si2600InspectorController.h"
 #include "Inspector/LogicAnalyzer/Si2600LogicView.h"
-#include "Inspector/TIA/Si2600Waveform.h"
+#include "Inspector/Audio/Si2600Waveform.h"
 #include "Inspector/XRay/Si2600XRayView.h"
 #include "Si2600ActivityController.h"
 #include "SulfurBridge.h"

@@ -13,7 +13,7 @@
 #include <cstdint>
 #include <vector>
 
-/* Live view of the sound output. The item follows the frames of its window, so
+/* Live view of the sound output or a sound channel. The item follows the frames of its window, so
  * it is idle while the window is hidden.
  */
 class Si2600Waveform : public QQuickItem {
@@ -27,7 +27,7 @@ class Si2600Waveform : public QQuickItem {
     // The highest amplitude of the previous plot, used to scale the next one
     float maxAmp = 0.001f;
 
-    // 0 = left output, 1 = right output
+    // 0 = left output, 1 = right output, 2 = first channel, 3 = second channel
     int m_channel = 0;
 
     QMetaObject::Connection m_frameConnection;

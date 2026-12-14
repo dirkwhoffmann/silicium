@@ -19,6 +19,7 @@
 #include "Si2600Renderer.h"
 #include "Inspector/CPU/Si2600CPUController.h"
 #include "Inspector/Memory/Si2600MemoryController.h"
+#include "Inspector/Audio/Si2600AudioController.h"
 #include "Inspector/Events/Si2600EventController.h"
 #include "Inspector/LogicAnalyzer/Si2600LogicAnalyzerController.h"
 #include "Inspector/PIA/Si2600PIAController.h"
@@ -71,6 +72,7 @@ class AtariController : public Controller {
     std::unique_ptr<Si2600MemoryController> m_memoryController;
     std::unique_ptr<Si2600PIAController> m_piaController;
     std::unique_ptr<Si2600TIAController> m_tiaController;
+    std::unique_ptr<Si2600AudioController> m_audioController;
     std::unique_ptr<Si2600XRayController> m_xrayController;
     std::unique_ptr<Si2600LogicAnalyzerController> m_logicAnalyzerController;
     std::unique_ptr<Si2600EventController> m_eventController;
@@ -286,6 +288,7 @@ public:
     Q_PROPERTY(Si2600MemoryController *memoryController READ getMemoryController CONSTANT)
     Q_PROPERTY(Si2600PIAController *piaController READ getPIAController CONSTANT)
     Q_PROPERTY(Si2600TIAController *tiaController READ getTIAController CONSTANT)
+    Q_PROPERTY(Si2600AudioController *audioController READ getAudioController CONSTANT)
     Q_PROPERTY(Si2600XRayController *xrayController READ getXRayController CONSTANT)
     Q_PROPERTY(Si2600LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(Si2600EventController *eventController READ getEventController CONSTANT)
@@ -299,6 +302,7 @@ public:
     Si2600MemoryController *getMemoryController() const { return m_memoryController.get(); }
     Si2600PIAController *getPIAController() const { return m_piaController.get(); }
     Si2600TIAController *getTIAController() const { return m_tiaController.get(); }
+    Si2600AudioController *getAudioController() const { return m_audioController.get(); }
     Si2600XRayController *getXRayController() const { return m_xrayController.get(); }
     Si2600LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     Si2600EventController *getEventController() const { return m_eventController.get(); }

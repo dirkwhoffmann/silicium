@@ -222,6 +222,11 @@ private:
     // The register strobed in the current CPU cycle
     TIARegister strobe = TIA_VOID;
 
+    // The register written last and the CPU cycle of this access. The inspectors use
+    // this information to show the strobes (not part of the emulation state).
+    TIARegister lastWrite = TIA_VOID;
+    i64 lastWriteCycle = -1;
+
     // The value written into this register
     u8 dataBus = 0;
 

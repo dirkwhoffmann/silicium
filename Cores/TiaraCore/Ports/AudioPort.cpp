@@ -340,6 +340,12 @@ AudioPort::generateSamples()
     auto muted = isMuted();
     if (muted != wasMuted) msgQueue.put(Msg::MUTE, wasMuted = muted);
 
+    // Record the output of both channels for the inspectors
+    {   utl::AutoMutex lock(channels.mutex);
+
+        for (auto &sample : collected) channels.put(sample);
+    }
+
     utl::AutoMutex lock(stream.mutex);
 
     auto count = isize(collected.size());
@@ -426,9 +432,11 @@ AudioPort::copyInterleaved(float *buffer, isize n)
 float
 AudioPort::drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const
 {
-    return channel == 0 ?
-    stream.drawL(buffer, width, height, highest, color) :
-    stream.drawR(buffer, width, height, highest, color);
+    auto &source = channel < 2 ? stream : channels;
+
+    return channel % 2 == 0 ?
+    source.drawL(buffer, width, height, highest, color) :
+    source.drawR(buffer, width, height, highest, color);
 }
 
 isize

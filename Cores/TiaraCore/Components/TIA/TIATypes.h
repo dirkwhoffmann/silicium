@@ -359,6 +359,8 @@ typedef struct
     isize posx;                             ///< Horizontal beam position
     isize posy;                             ///< Vertical beam position
     u8 regs[64];                            ///< Register contents
+    u8 poly4[2];                            ///< 4-bit shift registers of the sound channels
+    u8 poly5[2];                            ///< 5-bit shift registers of the sound channels
 }
 TIAInfo;
 
