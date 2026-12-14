@@ -28,14 +28,14 @@ XRay::getSignals(isize line) const
     return stable.data() + line * Texture::width;
 }
 
-void
-XRay::record(isize objects, TIAColor color)
+RecordedSignals
+XRay::capture(isize objects, TIAColor color) const
 {
     static_assert(sizeof(RecordedSignals) == 8);
 
     auto flag = [](bool value, XRaySignal signal) { return value ? signal : 0; };
 
-    working[tia.y * Texture::width + tia.x] = RecordedSignals {
+    return RecordedSignals {
 
         .addrBus    = atari.addrBus,
         .dataBus    = atari.dataBus,
@@ -52,6 +52,12 @@ XRay::record(isize objects, TIAColor color)
                          flag(tia.vblank & 0x02, XRAY_VBLANK) |
                          flag(!tia.hb.get(), XRAY_HBLANK))
     };
+}
+
+void
+XRay::record(const RecordedSignals &signals)
+{
+    working[tia.y * Texture::width + tia.x] = signals;
 }
 
 void

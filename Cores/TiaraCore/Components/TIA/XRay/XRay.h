@@ -163,8 +163,11 @@ public:
 
 private:
 
+    // Reads all signals in the current color clock cycle
+    RecordedSignals capture(isize objects, TIAColor color) const;
+
     // Records the current color clock cycle
-    void record(isize objects, TIAColor color);
+    void record(const RecordedSignals &signals);
 
     // Deletes everything that has been recorded
     void clear();

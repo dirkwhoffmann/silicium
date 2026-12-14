@@ -17,6 +17,7 @@
 #include "Si2600ConfigController.h"
 #include "Si2600InfoController.h"
 #include "Inspector/Si2600InspectorController.h"
+#include "Inspector/LogicAnalyzer/Si2600LogicView.h"
 #include "Inspector/TIA/Si2600Waveform.h"
 #include "Inspector/XRay/Si2600XRayView.h"
 #include "Si2600ActivityController.h"
@@ -68,6 +69,7 @@ main(int argc, char *argv[])
     qmlRegisterType<Si2600InfoController>("Silicium.Controllers", 1, 0, "Si2600InfoController");
     qmlRegisterType<Si2600ActivityController>("Silicium.Controllers", 1, 0, "Si2600ActivityController");
     qmlRegisterType<Si2600Renderer>("Silicium.Components", 1, 0, "Si2600Renderer");
+    qmlRegisterType<Si2600LogicView>("Silicium.Components", 1, 0, "Si2600LogicView");
     qmlRegisterType<Si2600Waveform>("Silicium.Components", 1, 0, "Si2600Waveform");
     qmlRegisterType<Si2600XRayView>("Silicium.Components", 1, 0, "Si2600XRayView");
 

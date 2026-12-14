@@ -122,6 +122,17 @@ enum class Opt : long
     AUTOFIRE_BULLETS,       ///< Number of bullets per burst
     AUTOFIRE_DELAY,         ///< Delay between two shots [frames]
 
+    // Logic analyzer
+    LA_CONNECT,             ///< Record signals
+    LA_PROBE0,              ///< Signal of the first channel
+    LA_PROBE1,              ///< Signal of the second channel
+    LA_PROBE2,              ///< Signal of the third channel
+    LA_PROBE3,              ///< Signal of the fourth channel
+    LA_ADDR0,               ///< Probed address of the first channel
+    LA_ADDR1,               ///< Probed address of the second channel
+    LA_ADDR2,               ///< Probed address of the third channel
+    LA_ADDR3,               ///< Probed address of the fourth channel
+
     // Remote server
     SRV_ENABLE,             ///< Server enable status
     SRV_TRANSPORT,          ///< Server transport protocol
@@ -226,6 +237,16 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUTOFIRE_BULLETS:         return "AUTOFIRE.BULLETS";
             case Opt::AUTOFIRE_DELAY:           return "AUTOFIRE.DELAY";
 
+            case Opt::LA_CONNECT:              return "LA.CONNECT";
+            case Opt::LA_PROBE0:               return "LA.PROBE0";
+            case Opt::LA_PROBE1:               return "LA.PROBE1";
+            case Opt::LA_PROBE2:               return "LA.PROBE2";
+            case Opt::LA_PROBE3:               return "LA.PROBE3";
+            case Opt::LA_ADDR0:                return "LA.ADDR0";
+            case Opt::LA_ADDR1:                return "LA.ADDR1";
+            case Opt::LA_ADDR2:                return "LA.ADDR2";
+            case Opt::LA_ADDR3:                return "LA.ADDR3";
+
             case Opt::SRV_ENABLE:               return "SRV.ENABLE";
             case Opt::SRV_TRANSPORT:            return "SRV.TRANSPORT";
             case Opt::SRV_VERBOSE:              return "SRV.VERBOSE";
@@ -325,6 +346,16 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUTOFIRE_BURSTS:          return "Burst mode";
             case Opt::AUTOFIRE_BULLETS:         return "Number of bullets per burst";
             case Opt::AUTOFIRE_DELAY:           return "Autofire delay in frames";
+
+            case Opt::LA_CONNECT:              return "Connect the logic analyzer";
+            case Opt::LA_PROBE0:               return "Probe 0";
+            case Opt::LA_PROBE1:               return "Probe 1";
+            case Opt::LA_PROBE2:               return "Probe 2";
+            case Opt::LA_PROBE3:               return "Probe 3";
+            case Opt::LA_ADDR0:                return "Address of probe 0";
+            case Opt::LA_ADDR1:                return "Address of probe 1";
+            case Opt::LA_ADDR2:                return "Address of probe 2";
+            case Opt::LA_ADDR3:                return "Address of probe 3";
 
             case Opt::SRV_ENABLE:               return "Server enable status";
             case Opt::SRV_TRANSPORT:            return "Server transport protocol";

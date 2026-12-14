@@ -259,6 +259,18 @@ class Si2600ConfigController : public Controller {
 
 
     //
+    // Logic analyzer (see Si2600LogicAnalyzerController for the probes)
+    //
+
+  public:
+
+    Q_PROPERTY(bool LA_CONNECT READ laConnect WRITE setLaConnect NOTIFY configChanged)
+
+    bool laConnect() const { return (bool)get(tiara::Opt::LA_CONNECT); }
+    void setLaConnect(bool value) { set(tiara::Opt::LA_CONNECT, (i64)value); }
+
+
+    //
     // Helpers
     //
 

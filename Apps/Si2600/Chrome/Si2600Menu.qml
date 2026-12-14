@@ -49,6 +49,7 @@ SuMenuBar {
             SuMenuItem { action: window.actions.openPIAInspector }
             SuMenuItem { action: window.actions.openTIAInspector }
             SuMenuSeparator { }
+            SuMenuItem { action: window.actions.openLogicAnalyzer }
             SuMenuItem { action: window.actions.openXRayInspector }
         }
 

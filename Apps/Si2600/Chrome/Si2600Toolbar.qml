@@ -75,6 +75,9 @@ Item {
                 }
                 SuMenuSeparator { }
                 SuMenuItem {
+                    action: root.window.actions.openLogicAnalyzer
+                }
+                SuMenuItem {
                     action: root.window.actions.openXRayInspector
                 }
             }

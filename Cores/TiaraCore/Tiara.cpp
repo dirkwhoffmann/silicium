@@ -490,6 +490,24 @@ Tiara::getSignals(isize line) const
     return result;
 }
 
+std::optional<XRayChannel>
+Tiara::getXRayChannel(TIARegister reg)
+{
+    return XRay::channelOf(reg);
+}
+
+std::vector<LogicAnalyzerSample>
+Tiara::getLogicTrace() const
+{
+    return emu->main.logicAnalyzer.getTrace();
+}
+
+string
+Tiara::symbolize(u16 addr, bool read)
+{
+    return MemoryDebugger::symbolize(addr, read);
+}
+
 TIATraits
 Tiara::getVideoTraits() const
 {

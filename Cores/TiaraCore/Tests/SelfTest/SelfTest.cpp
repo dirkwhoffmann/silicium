@@ -1329,6 +1329,128 @@ testXRay()
     m.tiara.pause();
 }
 
+void
+testLogicAnalyzer()
+{
+    Bench a, b;
+    auto &analyzer = b.atari.logicAnalyzer;
+
+    auto set = [&](Opt opt, i64 value) { analyzer.setOption(opt, value); };
+
+    // Nothing is recorded by default
+    a.run(5); b.run(5);
+    EXPECT(analyzer.getTrace().empty());
+
+    // The analyzer does not influence the machine
+    b.atari.tia.xray.setOption(Opt::XRAY_MODE, i64(XRayMode::SIGNALS));
+    set(Opt::LA_CONNECT, true);
+    set(Opt::LA_PROBE0, i64(Probe::MEMORY));
+    set(Opt::LA_ADDR0, 0x284);
+    set(Opt::LA_PROBE1, i64(Probe::HBLANK));
+    a.run(3); b.run(3);
+    EXPECT(a.atari.cpu.clock == b.atari.cpu.clock);
+    EXPECT(a.atari.cpu.CoreComponent::checksum(true) == b.atari.cpu.CoreComponent::checksum(true));
+    EXPECT(a.atari.mem.checksum(true) == b.atari.mem.checksum(true));
+    EXPECT(a.atari.pia.checksum(true) == b.atari.pia.checksum(true));
+    EXPECT(a.atari.tia.checksum(false) == b.atari.tia.checksum(false));
+    EXPECT(fingerprint(a.atari.tia.getStableBuffer()) == fingerprint(b.atari.tia.getStableBuffer()));
+
+    // The trace has no gaps
+    auto trace = analyzer.getTrace();
+    EXPECT(trace.size() == 511);
+    bool gaps = false, cycles = true;
+    for (usize i = 1; i < trace.size(); i++) {
+
+        auto &prev = trace[i - 1], &curr = trace[i];
+        bool sameLine = curr.frame == prev.frame && curr.vpos == prev.vpos && curr.hpos == prev.hpos + 1;
+        if (!sameLine && curr.hpos != 0 && curr.frame == prev.frame) gaps = true;
+        if (i >= 3) cycles &= curr.cycle == trace[i - 3].cycle + 1;
+    }
+    EXPECT(!gaps);
+    EXPECT(cycles);
+
+    // X-Ray has recorded the same signals
+    bool equal = true;
+    for (auto &it : trace) {
+
+        auto &signals = b.atari.tia.xray.getSignals(it.vpos)[it.hpos];
+        equal &= signals.addrBus == it.state.addrBus && signals.dataBus == it.state.dataBus;
+        equal &= signals.reg == it.state.reg && signals.flags == it.state.flags;
+
+        // Probes
+        equal &= it.values[0] == it.state.intim;
+        equal &= it.values[1] == (it.hpos < 68);
+        equal &= it.values[2] == -1 && it.values[3] == -1;
+
+        // Only write accesses reach a TIA register
+        if (it.state.reg != TIA_VOID) equal &= !it.read;
+    }
+    EXPECT(equal);
+
+    // The signals of the TIA are available in retrospect, the memory is not
+    set(Opt::LA_PROBE0, i64(Probe::RDY));
+    set(Opt::LA_PROBE1, i64(Probe::MEMORY));
+    set(Opt::LA_PROBE2, i64(Probe::PHI1));
+    set(Opt::LA_PROBE3, i64(Probe::PHI2));
+    trace = analyzer.getTrace();
+    EXPECT(trace.size() == 511);
+    isize waiting = 0, phi1 = 0, phi2 = 0;
+    for (auto &it : trace) {
+
+        waiting += it.values[0] == 0;
+        phi1 += it.values[2]; phi2 += it.values[3];
+        EXPECT(it.values[1] == -1);
+    }
+    EXPECT(waiting > 0 && waiting < 511);
+    EXPECT(std::abs(phi1 - 511 / 4) <= 1 && std::abs(phi2 - 511 / 4) <= 1);
+
+    // Invalid arguments are rejected
+    for (auto opt : { Opt::LA_PROBE0, Opt::LA_PROBE3, Opt::LA_ADDR0 }) {
+
+        bool thrown = false;
+        try { set(opt, 0x10000); } catch (CoreError &) { thrown = true; }
+        EXPECT(thrown);
+    }
+
+    // Disconnecting deletes the trace
+    set(Opt::LA_CONNECT, false);
+    EXPECT(analyzer.getTrace().empty());
+
+    // Names
+    EXPECT(Tiara::symbolize(0x0009, false) == "COLUBK");
+    EXPECT(Tiara::symbolize(0x0007, true) == "CXPPMM");
+    EXPECT(Tiara::symbolize(0x0080, true) == "RAM" && Tiara::symbolize(0x01FF, false) == "RAM");
+    EXPECT(Tiara::symbolize(0x0284, true) == "INTIM" && Tiara::symbolize(0x0294, true) == "INTIM");
+    EXPECT(Tiara::symbolize(0x0296, false) == "TIM64T" && Tiara::symbolize(0x0284, false) == "EDGE");
+    EXPECT(Tiara::symbolize(0x0282, true) == "SWCHB");
+    EXPECT(Tiara::symbolize(0xFFFC, true) == "ROM");
+
+    // A paused machine shows the cycle it has stopped at
+    Machine m;
+    auto rom = makeRom(2048);
+    auto path = folder / "analyzer.a26";
+    std::ofstream(path, std::ios::binary).write((const char *)rom.data(), 2048);
+    m.tiara.attachCartridge(path);
+    m.tiara.set(Opt::LA_CONNECT, true);
+    m.tiara.run();
+    EXPECT(m.waitForFrames(5));
+    m.tiara.pause();
+    auto cycle = m.tiara.getCPUInfo().cycle;
+    m.tiara.stepCycleAsync();
+    EXPECT(m.wait([&]() { return m.tiara.getCPUInfo().cycle == cycle + 1 && m.tiara.isPaused(); }));
+
+    auto info = m.tiara.getTIAInfo();
+    trace = m.tiara.getLogicTrace();
+    EXPECT(trace.size() == 511);
+    if (!trace.empty()) EXPECT(trace.back().vpos == info.posy && trace.back().hpos == info.posx - 1);
+
+    // The settings survive loading a snapshot, the trace does not
+    auto snapshot = m.tiara.takeSnapshot(Compressor::NONE);
+    m.tiara.loadSnapshot(*snapshot);
+    EXPECT(m.tiara.get(Opt::LA_CONNECT) == 1);
+    EXPECT(m.tiara.getLogicTrace().empty());
+}
+
 int
 main()
 {
@@ -1362,6 +1484,7 @@ main()
     test("Machine files", testMachineFiles);
     test("Test cartridge", testTestCartridge);
     test("X-Ray", testXRay);
+    test("Logic analyzer", testLogicAnalyzer);
 
     fs::remove_all(folder);
 

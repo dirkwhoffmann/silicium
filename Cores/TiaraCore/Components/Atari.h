@@ -37,6 +37,7 @@
 
 // Misc
 #include "Host.h"
+#include "LogicAnalyzer.h"
 #include "RetroShell.h"
 #include "RpcServer.h"
 #include "utl/types/UUID.h"
@@ -115,6 +116,7 @@ public:
     MsgQueue msgQueue = MsgQueue();
 
     // Misc
+    LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
     RetroShell retroShell = RetroShell(*this, 0);
     RetroShell rpcShell = RetroShell(*this, 2);
     RpcServer rpcServer = RpcServer(*this);

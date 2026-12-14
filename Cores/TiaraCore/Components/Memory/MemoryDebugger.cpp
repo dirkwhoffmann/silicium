@@ -300,4 +300,30 @@ MemoryDebugger::convertNumeric(std::ostream &os, string s) const
     convertNumeric(os, u32(HI_HI_LO_LO(bytes[0], bytes[1], bytes[2], bytes[3])));
 }
 
+string
+MemoryDebugger::symbolize(u16 addr, bool read)
+{
+    switch (Memory::decode(addr)) {
+
+        case MemType::TIA:
+
+            // A read accesses other registers than a write
+            return TIARegisterEnum::key(TIARegister(read ? (addr & 0x0F) | 0x30 : addr & 0x3F));
+
+        case MemType::PIA:
+
+            // The registers show up multiple times (see PIA::spyReg and PIA::pokeReg)
+            if (!(addr & 0x04)) return PIARegisterEnum::key(PIARegister(addr & 0x03));
+            if (read) return PIARegisterEnum::key(PIARegister(addr & 0x05));
+            return addr & 0x10 ? PIARegisterEnum::key(PIARegister(addr & 0x17)) : "EDGE";
+
+        case MemType::RAM:
+
+            return "RAM";
+
+        default:
+            return "ROM";
+    }
+}
+
 }

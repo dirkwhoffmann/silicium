@@ -32,7 +32,7 @@ Si2600InspectorController::setActive(bool value)
 void
 Si2600InspectorController::tick()
 {
-    if (m_active && (utl::Time::now() - lastRefresh).asSeconds() >= 0.25) refresh();
+    if (m_active && utl::Time::now() - lastRefresh >= refreshInterval()) refresh();
 }
 
 void

@@ -14,6 +14,7 @@
 #include "Option.h"
 #include <sstream>
 #include "HostTypes.h"
+#include "LogicAnalyzerTypes.h"
 #include "AtariTypes.h"
 #include "ControlPortTypes.h"
 #include "CPUTypes.h"
@@ -122,6 +123,16 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::AUTOFIRE_BURSTS:           return boolParser();
         case Opt::AUTOFIRE_BULLETS:          return numParser(" bullets");
         case Opt::AUTOFIRE_DELAY:            return numParser(" frames");
+
+        case Opt::LA_CONNECT:                return boolParser();
+        case Opt::LA_PROBE0:                 return enumParser.template operator()<ProbeEnum,Probe>();
+        case Opt::LA_PROBE1:                 return enumParser.template operator()<ProbeEnum,Probe>();
+        case Opt::LA_PROBE2:                 return enumParser.template operator()<ProbeEnum,Probe>();
+        case Opt::LA_PROBE3:                 return enumParser.template operator()<ProbeEnum,Probe>();
+        case Opt::LA_ADDR0:                  return hexParser();
+        case Opt::LA_ADDR1:                  return hexParser();
+        case Opt::LA_ADDR2:                  return hexParser();
+        case Opt::LA_ADDR3:                  return hexParser();
 
         case Opt::SRV_ENABLE:                return boolParser();
         case Opt::SRV_TRANSPORT:             return enumParser.template operator()<TransportProtocolEnum,TransportProtocol>();

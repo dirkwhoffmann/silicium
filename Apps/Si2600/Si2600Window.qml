@@ -147,6 +147,7 @@ VMWindow {
         piaInspectorRef: piaInspectorWindow
         tiaInspectorRef: tiaInspectorWindow
         xrayInspectorRef: xrayInspectorWindow
+        logicAnalyzerRef: logicAnalyzerWindow
         chromeRef: chrome
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
@@ -248,5 +249,11 @@ VMWindow {
         id: xrayInspectorWindow
         actions: root.actions
         height: 640
+    }
+
+    Si2600LogicAnalyzerPanel {
+
+        id: logicAnalyzerWindow
+        actions: root.actions
     }
 }

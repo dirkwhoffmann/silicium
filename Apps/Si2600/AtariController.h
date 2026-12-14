@@ -19,6 +19,7 @@
 #include "Si2600Renderer.h"
 #include "Inspector/CPU/Si2600CPUController.h"
 #include "Inspector/Memory/Si2600MemoryController.h"
+#include "Inspector/LogicAnalyzer/Si2600LogicAnalyzerController.h"
 #include "Inspector/PIA/Si2600PIAController.h"
 #include "Inspector/TIA/Si2600TIAController.h"
 #include "Inspector/XRay/Si2600XRayController.h"
@@ -70,6 +71,7 @@ class AtariController : public Controller {
     std::unique_ptr<Si2600PIAController> m_piaController;
     std::unique_ptr<Si2600TIAController> m_tiaController;
     std::unique_ptr<Si2600XRayController> m_xrayController;
+    std::unique_ptr<Si2600LogicAnalyzerController> m_logicAnalyzerController;
     std::unique_ptr<AtariMediaController> m_mediaController;
 
 
@@ -283,6 +285,7 @@ public:
     Q_PROPERTY(Si2600PIAController *piaController READ getPIAController CONSTANT)
     Q_PROPERTY(Si2600TIAController *tiaController READ getTIAController CONSTANT)
     Q_PROPERTY(Si2600XRayController *xrayController READ getXRayController CONSTANT)
+    Q_PROPERTY(Si2600LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(AtariMediaController *media READ media CONSTANT)
     Q_PROPERTY(Si2600Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
 
@@ -294,6 +297,7 @@ public:
     Si2600PIAController *getPIAController() const { return m_piaController.get(); }
     Si2600TIAController *getTIAController() const { return m_tiaController.get(); }
     Si2600XRayController *getXRayController() const { return m_xrayController.get(); }
+    Si2600LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     AtariMediaController *media() const { return m_mediaController.get(); }
 
     Si2600Renderer *getRenderer() const { return m_renderer; }

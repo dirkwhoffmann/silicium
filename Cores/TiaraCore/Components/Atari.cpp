@@ -733,6 +733,7 @@ Atari::endFrame()
     audioPort.endFrame();
     videoPort.endFrame();
     tia.endFrame();
+    logicAnalyzer.endFrame();
     port1.endFrame();
     port2.endFrame();
     retroShell.endFrame();

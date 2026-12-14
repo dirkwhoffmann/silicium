@@ -27,6 +27,7 @@ public:
     class ControlPort &port2;
     class CPU &cpu;
     class Host &host;
+    class LogicAnalyzer &logicAnalyzer;
     class Memory &mem;
     class Monitor &monitor;
     class MsgQueue &msgQueue;

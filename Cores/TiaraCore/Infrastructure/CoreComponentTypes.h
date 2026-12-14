@@ -29,6 +29,7 @@ enum class Class : long
     CPU,
     Emulator,
     Host,
+    LogicAnalyzer,
     Memory,
     PIA,
     RemoteServer,

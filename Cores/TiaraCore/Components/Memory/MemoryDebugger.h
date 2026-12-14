@@ -116,6 +116,10 @@ public:
 
     // Saves the BASIC program in memory as a cartridge that starts it
 
+    // Returns the name of the register or the component an address belongs to
+    static string symbolize(u16 addr, bool read);
+
+
     //
     // Displaying expressions
     //

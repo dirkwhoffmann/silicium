@@ -46,4 +46,5 @@
 #include "Media/MediaFileTypes.h"
 
 // Miscellaneous
+#include "Misc/LogicAnalyzer/LogicAnalyzerTypes.h"
 #include "Misc/RetroShell/RetroShellTypes.h"

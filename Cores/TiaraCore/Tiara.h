@@ -256,6 +256,15 @@ public:
      */
     std::vector<RecordedSignals> getSignals(isize line) const;
 
+    // Returns the X-Ray channel a register belongs to (if any)
+    static std::optional<XRayChannel> getXRayChannel(TIARegister reg);
+
+    // Returns the samples recorded by the logic analyzer (oldest first)
+    std::vector<LogicAnalyzerSample> getLogicTrace() const;
+
+    // Returns the name of the register or the component an address belongs to
+    static string symbolize(u16 addr, bool read);
+
     // Returns the properties of the TV standard that is in use
     TIATraits getVideoTraits() const;
 

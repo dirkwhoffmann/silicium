@@ -27,6 +27,7 @@ Item {
     required property var memoryInspectorRef
     required property var tiaInspectorRef
     required property var xrayInspectorRef
+    required property var logicAnalyzerRef
     required property var chromeRef
     required property var canvasOverlayRef
     required property var aboutWindowRef
@@ -52,6 +53,7 @@ Item {
     property alias openMemoryInspector: openMemoryInspectorAction
     property alias openTIAInspector: openTIAInspectorAction
     property alias openXRayInspector: openXRayInspectorAction
+    property alias openLogicAnalyzer: openLogicAnalyzerAction
     property alias retroShell: retroShellAction
     property alias logger: loggerAction
     property alias pause: pauseAction
@@ -128,6 +130,18 @@ Item {
             xrayInspectorRef.show()
             xrayInspectorRef.raise()
             xrayInspectorRef.requestActivate()
+        }
+    }
+
+    Action {
+
+        id: openLogicAnalyzerAction
+        text: qsTr("Logic Analyzer...")
+        onTriggered: {
+
+            logicAnalyzerRef.show()
+            logicAnalyzerRef.raise()
+            logicAnalyzerRef.requestActivate()
         }
     }
 

@@ -18,8 +18,8 @@ class AtariController;
 /* Base class of the inspector controllers.
  *
  * An inspector window sets the active flag as long as it is open. While the
- * flag is set, the data is refreshed four times per second. Derived classes
- * override refreshData() to read what they show.
+ * flag is set, the data is refreshed periodically. Derived classes override
+ * refreshData() to read what they show.
  */
 class Si2600InspectorController : public Controller {
 
@@ -61,6 +61,9 @@ class Si2600InspectorController : public Controller {
     QString beamPosition() const { return m_beamPosition; }
 
   protected:
+
+    // Time between two refreshes
+    virtual utl::Time refreshInterval() const { return utl::Time::milliseconds(250); }
 
     virtual void refreshData() { };
 

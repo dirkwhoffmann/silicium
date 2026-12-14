@@ -455,8 +455,9 @@ TIA::execute(isize cycle)
     if (x < Texture::width) {
 
         emuTex[activeBuffer].pixels.ptr[y * Texture::width + x] = texel;
-        if (xray.isActive()) xray.record(index, color);
+        if (xray.isActive()) xray.record(xray.capture(index, color));
     }
+    if (logicAnalyzer.isConnected()) logicAnalyzer.record(xray.capture(index, color));
 
 
     //
