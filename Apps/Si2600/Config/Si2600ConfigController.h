@@ -15,6 +15,7 @@
 #include <QList>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantList>
 
 class AtariController;
 
@@ -86,6 +87,21 @@ class Si2600ConfigController : public Controller {
     void setTiaAutoDetect(bool value) { set(tiara::Opt::TIA_AUTO_DETECT, (i64)value); }
     int ramPattern() const { return (int)get(tiara::Opt::MEM_INIT_PATTERN); }
     void setRamPattern(int value) { set(tiara::Opt::MEM_INIT_PATTERN, (i64)value); }
+
+    // The colors of the current palette (128 entries, laid out in 16 rows of 8)
+    Q_PROPERTY(QVariantList colorPalette READ colorPalette NOTIFY configChanged)
+
+    // Properties of the selected TV standard
+    Q_PROPERTY(int fps READ fps NOTIFY configChanged)
+    Q_PROPERTY(double cpuFrequency READ cpuFrequency NOTIFY configChanged)
+    Q_PROPERTY(int scanlines READ scanlines NOTIFY configChanged)
+    Q_PROPERTY(int uniqueColors READ uniqueColors NOTIFY configChanged)
+
+    QVariantList colorPalette() const;
+    int fps() const;
+    double cpuFrequency() const;
+    int scanlines() const;
+    int uniqueColors() const;
 
     Q_INVOKABLE void restoreHardwareDefaults();
 

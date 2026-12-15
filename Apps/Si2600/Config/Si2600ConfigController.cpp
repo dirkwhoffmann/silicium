@@ -231,6 +231,46 @@ Si2600ConfigController::restoreDefaults(std::initializer_list<Opt> options)
     for (auto opt : options) AtariController::core().setAsync(opt, Tiara::getDefault(opt));
 }
 
+QVariantList
+Si2600ConfigController::colorPalette() const
+{
+    // The core delivers the colors in the texture format (ARGB)
+    QVariantList result;
+    for (int i = 0; i < 128; i++) {
+        result.append(QColor::fromRgb(QRgb(AtariController::core().getColor(i))));
+    }
+    return result;
+}
+
+int
+Si2600ConfigController::fps() const
+{
+    return (int)AtariController::core().getVideoTraits().fps;
+}
+
+double
+Si2600ConfigController::cpuFrequency() const
+{
+    return double(AtariController::core().getVideoTraits().cpuFrequency);
+}
+
+int
+Si2600ConfigController::scanlines() const
+{
+    return (int)AtariController::core().getVideoTraits().height;
+}
+
+int
+Si2600ConfigController::uniqueColors() const
+{
+    switch (AtariController::core().getVideoTraits().palette) {
+
+        case TIAPalette::NTSC:  return 128;
+        case TIAPalette::PAL:   return 104;
+        default:                return 8;
+    }
+}
+
 void
 Si2600ConfigController::restoreHardwareDefaults()
 {
