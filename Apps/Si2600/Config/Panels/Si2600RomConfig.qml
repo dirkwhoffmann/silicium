@@ -68,8 +68,9 @@ Item {
                 Layout.preferredHeight: 260
 
                 source: Assets.iconUrl(cc.hasCartridge ? Assets.Cart2600 : Assets.CartEmpty)
-                dragSource: Assets.iconUrl(Assets.CartDrop)
-                imageRadius: 3
+                // source: Assets.iconUrl(cc.hasCartridge ? Assets.Cart2600 : Assets.CartEmpty)
+                // dragSource: Assets.iconUrl(Assets.CartDrop)
+                imageRadius: 7
 
                 acceptUrls: (urls) => cc.isCartridge(urls[0])
                 onUrlsDropped: (urls) => cc.loadCartridge(urls[0])

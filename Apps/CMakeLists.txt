@@ -193,7 +193,7 @@ if(APPLE)
     set_target_properties(silicium PROPERTIES OUTPUT_NAME "Silicium")
 endif()
 
-si_app_icon(silicium SiIcon)
+si_app_icon(silicium Si)
 
 # The binary dir carries the generated version.h, which config.h includes.
 target_include_directories(silicium PUBLIC
@@ -312,7 +312,7 @@ set_target_properties(SiC64 PROPERTIES
         MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
         MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
 
-si_app_icon(SiC64 SiC64Icon)
+si_app_icon(SiC64 SiC64)
 
 # The binary dir carries the generated version.h, which config.h includes.
 target_include_directories(SiC64 PUBLIC
@@ -383,7 +383,7 @@ set_target_properties(SiAmiga PROPERTIES
         MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
         MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
 
-si_app_icon(SiAmiga SiAmIcon)
+si_app_icon(SiAmiga SiAm)
 
 # The binary dir carries the generated version.h, which config.h includes.
 target_include_directories(SiAmiga PUBLIC
@@ -472,7 +472,7 @@ set_target_properties(Si2600 PROPERTIES
         MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
         MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
 
-si_app_icon(Si2600 Si2600Icon)
+si_app_icon(Si2600 Si2600)
 
 # The binary dir carries the generated version.h, which config.h includes.
 target_include_directories(Si2600 PUBLIC
