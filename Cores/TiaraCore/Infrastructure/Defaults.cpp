@@ -117,9 +117,25 @@ Defaults::Defaults()
     setFallback(Opt::LA_ADDR2,                  0);
     setFallback(Opt::LA_ADDR3,                  0);
 
-    setFallback(Opt::SRV_ENABLE,                false);
-    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::STDIO);
-    setFallback(Opt::SRV_VERBOSE,               false);
+    setFallback(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::RSH });
+    setFallback(Opt::SRV_PORT,                  8081,                   { (i64)ServerType::RSH });
+    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::TCP, { (i64)ServerType::RSH });
+    setFallback(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::RSH });
+
+    setFallback(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::RPC });
+    setFallback(Opt::SRV_PORT,                  8082,                   { (i64)ServerType::RPC });
+    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::TCP, { (i64)ServerType::RPC });
+    setFallback(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::RPC });
+
+    setFallback(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::PROM });
+    setFallback(Opt::SRV_PORT,                  8084,                   { (i64)ServerType::PROM });
+    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::HTTP, { (i64)ServerType::PROM });
+    setFallback(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::PROM });
+
+    setFallback(Opt::SRV_ENABLE,                false,                  { (i64)ServerType::MCP });
+    setFallback(Opt::SRV_PORT,                  8085,                   { (i64)ServerType::MCP });
+    setFallback(Opt::SRV_TRANSPORT,             (i64)TransportProtocol::HTTP, { (i64)ServerType::MCP });
+    setFallback(Opt::SRV_VERBOSE,               false,                  { (i64)ServerType::MCP });
 }
 
 void

@@ -31,8 +31,9 @@ monitor(ref.monitor),
 msgQueue(ref.msgQueue),
 pia(ref.pia),
 retroShell(ref.retroShell),
+rshShell(ref.rshShell),
 rpcShell(ref.rpcShell),
-rpcServer(ref.rpcServer),
+remoteManager(ref.remoteManager),
 tia(ref.tia),
 videoPort(ref.videoPort)
 {

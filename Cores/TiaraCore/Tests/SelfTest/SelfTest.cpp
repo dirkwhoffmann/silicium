@@ -1102,10 +1102,11 @@ testMachineFiles()
     {   Machine m;
         auto &t = m.tiara;
 
-        // Loading replaces the configuration, but not the one of the server
+        // Loading replaces the configuration, but not the one of the servers
         t.set(Opt::AUD_VOL0, 7);
         t.setSwitchAsync(PanelSwitch::COLOR, true);
-        t.set(Opt::SRV_VERBOSE, true);
+        t.set(Opt::SRV_VERBOSE, true, isize(ServerType::RPC));
+        t.set(Opt::SRV_PORT, 7000, isize(ServerType::MCP));
 
         t.loadVm(path);
         EXPECT(m.wait([&]() { return t.isRunning(); }));
@@ -1117,7 +1118,8 @@ testMachineFiles()
         EXPECT(t.get(Opt::PORT_DEVICE, 1) == i64(ControlPortDevice::PADDLES));
         EXPECT(t.get(Opt::ATARI_SPEED_BOOST) == 130);
         EXPECT(t.get(Opt::AUD_VOL0) == 100);
-        EXPECT(t.get(Opt::SRV_VERBOSE) == 1);
+        EXPECT(t.get(Opt::SRV_VERBOSE, isize(ServerType::RPC)) == 1);
+        EXPECT(t.get(Opt::SRV_PORT, isize(ServerType::MCP)) == 7000);
         EXPECT(t.getSwitch(PanelSwitch::DIFF_B));
         EXPECT(!t.getSwitch(PanelSwitch::COLOR));
         EXPECT(m.waitForFrames(5));

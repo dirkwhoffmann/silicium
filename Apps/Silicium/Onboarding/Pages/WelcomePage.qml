@@ -32,6 +32,13 @@ Item {
             spacing: 20
 
             OnboardingOption {
+                icon.source: Assets.iconUrl(Assets.AtariLogo)
+                text: "Atari 2600"
+                checked: controller.platform == "atari"
+                onClicked: controller.platform = "atari"
+            }
+
+            OnboardingOption {
                 icon.source: Assets.iconUrl(Assets.C64Logo)
                 text: "C64"
                 checked: controller.platform == "c64"
@@ -43,13 +50,6 @@ Item {
                 text: "Amiga"
                 checked: controller.platform == "amiga"
                 onClicked: controller.platform = "amiga"
-            }
-
-            OnboardingOption {
-                icon.source: Assets.iconUrl(Assets.AtariLogo)
-                text: "Atari 2600"
-                checked: controller.platform == "atari"
-                onClicked: controller.platform = "atari"
             }
         }
 

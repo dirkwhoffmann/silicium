@@ -32,7 +32,7 @@ enum class Class : long
     LogicAnalyzer,
     Memory,
     PIA,
-    RemoteServer,
+    RemoteManager,
     RetroShell,
     TIA,
     XRay,

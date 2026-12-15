@@ -14,110 +14,203 @@
 #include "RpcServer.h"
 #include "Emulator.h"
 #include "json.h"
+#include "httplib.h"
 #include "utl/support.h"
+#include <thread>
 
 namespace tiara {
 
 using nlohmann::json;
 
 void
+RpcServer::_initialize()
+{
+    rpcShell.console.delegates.push_back(this);
+}
+
+void
 RpcServer::_dump(Category category, std::ostream &os) const
 {
-    using namespace utl;
-
-    if (category == Category::Config) {
-
-        dumpConfig(os);
-    }
-
-    if (category == Category::State) {
-
-        os << tab("State");
-        os << SrvStateEnum::key(getState()) << std::endl;
-    }
+    RemoteServer::_dump(category, os);
 }
 
-i64
-RpcServer::getOption(Opt opt) const
+Transport &
+RpcServer::transport()
 {
-    switch (opt) {
+    switch (config.transport) {
 
-        case Opt::SRV_ENABLE:       return (i64)config.enable;
-        case Opt::SRV_TRANSPORT:    return (i64)config.transport;
-        case Opt::SRV_VERBOSE:      return (i64)config.verbose;
+        case TransportProtocol::STDIO: return stdio;
+        case TransportProtocol::TCP:   return tcp;
+        case TransportProtocol::HTTP:  return http;
 
         default:
             fatalError;
     }
 }
 
-void
-RpcServer::checkOption(Opt opt, i64 value)
+const Transport &
+RpcServer::transport() const
 {
-    switch (opt) {
+    return const_cast<RpcServer *>(this)->transport();
+}
 
-        case Opt::SRV_ENABLE:
-        case Opt::SRV_VERBOSE:
+bool
+RpcServer::isSupported(TransportProtocol protocol) const
+{
+    switch (protocol) {
 
-            return;
+        case TransportProtocol::STDIO:  return true;
+        case TransportProtocol::TCP:    return true;
+        case TransportProtocol::HTTP:   return true;
 
-        case Opt::SRV_TRANSPORT:
+        default:
+            return false;
+    }
+}
 
-            if (!TransportProtocolEnum::isValid(value)) {
-                throw CoreError(CoreError::OPT_INV_ARG, TransportProtocolEnum::keyList());
+void
+RpcServer::didStart()
+{
+    if (config.verbose) {
+
+        *this << "Remote server is listening at port " << config.port << "\n";
+    }
+}
+
+void
+RpcServer::didConnect()
+{
+    // Announce the state the client may have missed
+    reportState();
+}
+
+void
+RpcServer::send(const string &payload)
+{
+    transport().send(payload);
+
+    if (config.verbose) {
+
+        fprintf(stderr, "T: %s\n", utl::makePrintable(payload).c_str());
+    }
+}
+
+void
+RpcServer::didReceive(const string &payload)
+{
+    // Remove LF and CR (if present)
+    auto trimmed = utl::rtrim(payload, "\n\r");
+
+    // Ignore blank packets (e.g., stray newlines on the stdio transport)
+    if (trimmed.find_first_not_of(" \t") == string::npos) return;
+
+    if (config.verbose) {
+
+        retroShell << "R: " << utl::makePrintable(trimmed) << "\n";
+        fprintf(stderr, "R: %s\n", utl::makePrintable(trimmed).c_str());
+    }
+
+    if (auto response = process(trimmed, false); response) {
+
+        // The newline allows clients to process the stream line by line
+        send(*response + "\n");
+    }
+}
+
+void
+RpcServer::didReceive(const struct httplib::Request &req, struct httplib::Response &res)
+{
+    if (auto response = process(req.body, true); response) {
+        res.set_content(*response, "text/plain");
+    }
+}
+
+optional<string>
+RpcServer::process(const string &payload, bool blocking)
+{
+    try {
+
+        json request = json::parse(payload);
+
+        // Check the envelope
+        if (!request.contains("method")) {
+            throw utl::Error(RPC::INVALID_REQUEST, "Missing 'method'");
+        }
+        if (!request["method"].is_string()) {
+            throw utl::Error(RPC::INVALID_PARAMS, "'method' must be a string");
+        }
+        if (request["method"] == "retroshell") {
+
+            if (!request.contains("params")) {
+                throw utl::Error(RPC::INVALID_REQUEST, "Missing 'params'");
             }
-            return;
+            if (!request["params"].is_string()) {
+                throw utl::Error(RPC::INVALID_PARAMS, "'params' must be a string");
+            }
 
-        default:
-            throw CoreError(CoreError::OPT_UNSUPPORTED);
+            auto id = request.value("id", 0);
+
+            if (blocking) {
+                return execBlocking(request["params"], id);
+            } else {
+                return execNonBlocking(request["params"], id);
+            }
+        }
+
+        // Notifications from the client (requests without an id)
+        if (!request.contains("id")) {
+
+            processNotification(request["method"], request.value("params", json()));
+        }
+
+        // Any other method is not handled by the core
+        return { };
+
+    } catch (const json::parse_error &) {
+
+        json response = {
+
+            {"jsonrpc", "2.0"},
+            {"error", {{"code", RPC::PARSE_ERROR}, {"message", "Parse error: " + payload}}},
+            {"id", nullptr}
+        };
+        return response.dump();
+
+    } catch (const utl::Error &e) {
+
+        json response = {
+
+            {"jsonrpc", "2.0"},
+            {"error", {{"code", e.payload}, {"message", e.what()}}},
+            {"id", nullptr}
+        };
+        return response.dump();
     }
 }
 
-void
-RpcServer::setOption(Opt opt, i64 value)
+bool
+RpcServer::processNotification(const string &method, const json &params)
 {
-    checkOption(opt, value);
+    if (method == "loadSnapshot") {
 
-    switch (opt) {
+        // Notifications are never answered. A malformed one is ignored.
+        try {
 
-        case Opt::SRV_ENABLE:
+            auto uuid = utl::UUID::fromString(params.get<string>());
+            emulator.callAsync([this, uuid]{ atari.loadSnapshot(uuid); });
 
-            // Takes effect in update()
-            config.enable = bool(value);
-            return;
+        } catch (const std::exception &) { }
 
-        case Opt::SRV_TRANSPORT:
-
-            config.transport = TransportProtocol(value);
-            return;
-
-        case Opt::SRV_VERBOSE:
-
-            config.verbose = bool(value);
-            return;
-
-        default:
-            fatalError;
+        return true;
     }
-}
 
-void
-RpcServer::update()
-{
-    /* A broken connection is left alone. It means that the process on the other
-     * side is gone, and there is nobody else to talk to on the stdio transport.
-     */
-    if (config.enable) {
-        if (getState() == SrvState::OFF) transport.start();
-    } else {
-        if (getState() != SrvState::OFF) transport.stop();
+    if (method == "rvmChanged") {
+
+        emulator.callAsync([this]{ atari.reloadManifest(); });
+        return true;
     }
-}
 
-void
-RpcServer::send(const string &packet)
-{
-    if (transport.send(packet)) msgQueue.put(Msg::SRV_SEND, packet);
+    return false;
 }
 
 void
@@ -171,101 +264,111 @@ RpcServer::notify(const string &method, const json &params)
     try { send(packet.dump() + "\n"); } catch (const std::exception &) { }
 }
 
-void
-RpcServer::didSwitch(SrvState state)
+optional<string>
+RpcServer::execNonBlocking(const string &command, isize id)
 {
-    msgQueue.put(Msg::SRV_STATE, i64(state));
+    // Feed the command into the command queue and return a nullopt
+    rpcShell.asyncExec(InputLine {
 
-    // Announce the state the client may have missed
-    if (state == SrvState::CONNECTED) reportState();
+        .id = id,
+        .type = InputLine::Source::RPC,
+        .input = command
+    });
+
+    return {};
 }
 
-void
-RpcServer::didReceive(const string &packet)
+optional<string>
+RpcServer::execBlocking(const string &command, isize id)
 {
-    if (config.verbose) retroShell << "R: " << utl::makePrintable(packet) << "\n";
+    // To block the thread, we attach a completion handler fulfilling a promise
+    auto promise = std::make_shared<std::promise<std::string>>();
+    auto future = promise->get_future();
 
-    msgQueue.put(Msg::SRV_RECEIVE, packet);
-    process(packet);
-}
+    // Feed the command, with the handler attached, into the command queue
+    rpcShell.asyncExec(InputLine {
 
-void
-RpcServer::process(const string &packet)
-{
-    json request;
+        .id = id,
+        .type = InputLine::Source::RPC,
+        .input = command,
+        .completion = [this, promise, id](const string &output, std::exception_ptr error) {
 
-    try { request = json::parse(packet); } catch (const json::exception &) {
-
-        sendError(nullptr, RPC::PARSE_ERROR, "Parse error: " + packet);
-        return;
-    }
-
-    if (!request.is_object() || !request.contains("method") || !request["method"].is_string()) {
-
-        sendError(nullptr, RPC::INVALID_REQUEST, "Missing 'method'");
-        return;
-    }
-
-    const string method = request["method"];
-    const json params = request.value("params", json());
-    const json id = request.value("id", json());
-
-    if (method == "retroshell") {
-
-        if (!params.is_string()) {
-
-            sendError(id, RPC::INVALID_PARAMS, "'params' must be a string");
-            return;
+            promise->set_value(error ? makeError(id, error) : makeResult(id, output));
         }
+    });
 
-        // The handler is called once the command has been carried out
-        rpcShell.asyncExec(InputLine {
-
-            .id = 0,
-            .type = InputLine::Source::RPC,
-            .input = params.get<string>(),
-            .completion = [this, id](const string &output, std::exception_ptr error) {
-
-                try {
-
-                    if (error) std::rethrow_exception(error);
-                    send(json { {"jsonrpc", "2.0"}, {"result", output}, {"id", id} }.dump() + "\n");
-
-                } catch (const std::exception &e) {
-
-                    sendError(id, RPC::INTERNAL_ERROR, e.what());
-                }
-            }
-        });
-
-    } else if (method == "loadSnapshot") {
-
-        // Notifications are never answered. A malformed one is ignored.
-        try {
-
-            auto uuid = utl::UUID::fromString(params.get<string>());
-            emulator.callAsync([this, uuid]{ atari.loadSnapshot(uuid); });
-
-        } catch (const std::exception &) { }
-
-    } else if (method == "rvmChanged") {
-
-        emulator.callAsync([this]{ atari.reloadManifest(); });
+    // Wait until the promise gets fulfilled (blocking requests arrive via HTTP)
+    try {
+        return waitFor(future, http);
+    } catch (...) {
+        return makeError(id, std::current_exception());
     }
 }
 
-void
-RpcServer::sendError(const json &id, long code, const string &message)
+string
+RpcServer::makeResult(isize id, const string &output)
 {
     json response = {
 
         {"jsonrpc", "2.0"},
-        {"error", {{"code", code}, {"message", message}}},
+        {"result", output},
         {"id", id}
     };
 
-    // The message may contain anything the client has sent
-    try { send(response.dump(-1, ' ', false, json::error_handler_t::replace) + "\n"); } catch (const std::exception &) { }
+    return response.dump();
+}
+
+string
+RpcServer::makeError(isize id, std::exception_ptr error)
+{
+    // By default, signal an internal error
+    i64 code = RPC::INTERNAL_ERROR;
+    string message = "Unknown error";
+
+    try { std::rethrow_exception(error); } catch (std::exception &exc) {
+
+        message = exc.what();
+
+        // For parse errors, use a value from the server-defined error range
+        if (dynamic_cast<const utl::ParseError *>(&exc)) {
+            code = RPC::SERVER_ERROR;
+        }
+
+        // For application errors, use the fault identifier
+        if (const auto *e = dynamic_cast<const CoreError *>(&exc)) {
+            code = i64(e->fault());
+        }
+
+    } catch (...) { }
+
+    json response = {
+
+        {"jsonrpc", "2.0"},
+        {"error", {
+            {"code", code},
+            {"message", message}
+        }},
+        {"id", id}
+    };
+
+    return response.dump();
+}
+
+void
+RpcServer::didExecute(const InputLine& input, std::stringstream &ss)
+{
+    if (!input.isRpcCommand()) return;
+
+    send(makeResult(input.id, ss.str()) + "\n");
+}
+
+void
+RpcServer::didExecute(const InputLine& input, std::stringstream &ss, std::exception &exc)
+{
+    if (!input.isRpcCommand()) return;
+
+    // Called from within the catch block of the failed command
+    send(makeError(input.id, std::current_exception()) + "\n");
 }
 
 }

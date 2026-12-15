@@ -271,6 +271,54 @@ class Si2600ConfigController : public Controller {
 
 
     //
+    // Servers
+    //
+
+  public:
+
+    Q_PROPERTY(bool SRV_RSH_ENABLE READ rshServerEnable WRITE setRshServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_RSH_TRANSPORT READ rshServerTransport WRITE setRshServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_RSH_PORT READ rshServerPort WRITE setRshServerPort NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_RPC_ENABLE READ rpcServerEnable WRITE setRpcServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_RPC_TRANSPORT READ rpcServerTransport WRITE setRpcServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_RPC_PORT READ rpcServerPort WRITE setRpcServerPort NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_PROM_ENABLE READ promServerEnable WRITE setPromServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_PROM_TRANSPORT READ promServerTransport WRITE setPromServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_PROM_PORT READ promServerPort WRITE setPromServerPort NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_MCP_ENABLE READ mcpServerEnable WRITE setMcpServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_TRANSPORT READ mcpServerTransport WRITE setMcpServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_PORT READ mcpServerPort WRITE setMcpServerPort NOTIFY configChanged)
+
+    bool rshServerEnable() const { return (bool)get(tiara::Opt::SRV_ENABLE, isize(tiara::ServerType::RSH)); }
+    void setRshServerEnable(bool value) { set(tiara::Opt::SRV_ENABLE, (i64)value, isize(tiara::ServerType::RSH)); }
+    int rshServerTransport() const { return (int)get(tiara::Opt::SRV_TRANSPORT, isize(tiara::ServerType::RSH)); }
+    void setRshServerTransport(int value) { set(tiara::Opt::SRV_TRANSPORT, (i64)value, isize(tiara::ServerType::RSH)); }
+    int rshServerPort() const { return (int)get(tiara::Opt::SRV_PORT, isize(tiara::ServerType::RSH)); }
+    void setRshServerPort(int value) { set(tiara::Opt::SRV_PORT, (i64)value, isize(tiara::ServerType::RSH)); }
+    bool rpcServerEnable() const { return (bool)get(tiara::Opt::SRV_ENABLE, isize(tiara::ServerType::RPC)); }
+    void setRpcServerEnable(bool value) { set(tiara::Opt::SRV_ENABLE, (i64)value, isize(tiara::ServerType::RPC)); }
+    int rpcServerTransport() const { return (int)get(tiara::Opt::SRV_TRANSPORT, isize(tiara::ServerType::RPC)); }
+    void setRpcServerTransport(int value) { set(tiara::Opt::SRV_TRANSPORT, (i64)value, isize(tiara::ServerType::RPC)); }
+    int rpcServerPort() const { return (int)get(tiara::Opt::SRV_PORT, isize(tiara::ServerType::RPC)); }
+    void setRpcServerPort(int value) { set(tiara::Opt::SRV_PORT, (i64)value, isize(tiara::ServerType::RPC)); }
+    bool promServerEnable() const { return (bool)get(tiara::Opt::SRV_ENABLE, isize(tiara::ServerType::PROM)); }
+    void setPromServerEnable(bool value) { set(tiara::Opt::SRV_ENABLE, (i64)value, isize(tiara::ServerType::PROM)); }
+    int promServerTransport() const { return (int)get(tiara::Opt::SRV_TRANSPORT, isize(tiara::ServerType::PROM)); }
+    void setPromServerTransport(int value) { set(tiara::Opt::SRV_TRANSPORT, (i64)value, isize(tiara::ServerType::PROM)); }
+    int promServerPort() const { return (int)get(tiara::Opt::SRV_PORT, isize(tiara::ServerType::PROM)); }
+    void setPromServerPort(int value) { set(tiara::Opt::SRV_PORT, (i64)value, isize(tiara::ServerType::PROM)); }
+    bool mcpServerEnable() const { return (bool)get(tiara::Opt::SRV_ENABLE, isize(tiara::ServerType::MCP)); }
+    void setMcpServerEnable(bool value) { set(tiara::Opt::SRV_ENABLE, (i64)value, isize(tiara::ServerType::MCP)); }
+    int mcpServerTransport() const { return (int)get(tiara::Opt::SRV_TRANSPORT, isize(tiara::ServerType::MCP)); }
+    void setMcpServerTransport(int value) { set(tiara::Opt::SRV_TRANSPORT, (i64)value, isize(tiara::ServerType::MCP)); }
+    int mcpServerPort() const { return (int)get(tiara::Opt::SRV_PORT, isize(tiara::ServerType::MCP)); }
+    void setMcpServerPort(int value) { set(tiara::Opt::SRV_PORT, (i64)value, isize(tiara::ServerType::MCP)); }
+
+    // Restores the factory settings of all options the Server panel shows
+    Q_INVOKABLE void restoreServerDefaults();
+
+
+    //
     // Helpers
     //
 

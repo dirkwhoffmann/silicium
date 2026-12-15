@@ -25,7 +25,8 @@ SiWindow {
         Controllers,
         Performance,
         Audio,
-        Video
+        Video,
+        Server
     }
 
     readonly property AtariController controller: AtariController
@@ -103,7 +104,8 @@ SiWindow {
                     {name: "Controllers", symbol: "joystick"},
                     {name: "Performance", symbol: "sprint"},
                     {name: "Audio", symbol: "music_note_2"},
-                    {name: "Video", symbol: "monitor"}
+                    {name: "Video", symbol: "monitor"},
+                    {name: "Server", symbol: "nest_remote_comfort_sensor"}
                 ]
 
                 delegate: ItemDelegate {
@@ -174,6 +176,9 @@ SiWindow {
             }
 
             Si2600VideoConfig {
+            }
+
+            Si2600ServerConfig {
             }
         }
     }

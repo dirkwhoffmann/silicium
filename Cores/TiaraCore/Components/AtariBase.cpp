@@ -39,8 +39,9 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &monitor,
         &logicAnalyzer,
         &retroShell,
+        &rshShell,
         &rpcShell,
-        &rpcServer
+        &remoteManager
     };
 }
 

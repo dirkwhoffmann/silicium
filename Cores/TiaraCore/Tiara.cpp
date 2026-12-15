@@ -295,6 +295,12 @@ Tiara::getCartridgeInfo() const
     return emu->main.cartPort.info.current();
 }
 
+RemoteManagerInfo
+Tiara::getServerInfo() const
+{
+    return emu->main.remoteManager.info.current();
+}
+
 bool
 Tiara::getSwitch(PanelSwitch s) const
 {
@@ -459,7 +465,7 @@ Tiara::setSnapshotLimit(isize limit)
 void
 Tiara::sendRpc(const string &packet)
 {
-    emu->main.rpcServer.send(packet);
+    emu->main.remoteManager.rpcServer.send(packet);
 }
 
 void

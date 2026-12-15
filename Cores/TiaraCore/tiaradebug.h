@@ -112,7 +112,9 @@ using utl::FlagInfo;
     E(LOG_PRT,          LOG_OFF,  "Ports")                                    \
                                                                               \
     /* Misc */                                                                \
-    E(LOG_RSH,          LOG_OFF,  "RetroShell")
+    E(LOG_RSH,          LOG_OFF,  "RetroShell")                               \
+    E(LOG_SCK,          LOG_OFF,  "Sockets")                                  \
+    E(LOG_SRV,          LOG_OFF,  "Servers")
 
 
 //

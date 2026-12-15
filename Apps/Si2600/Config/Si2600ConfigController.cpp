@@ -295,6 +295,20 @@ Si2600ConfigController::restoreVideoDefaults()
     });
 }
 
+void
+Si2600ConfigController::restoreServerDefaults()
+{
+    auto &core = AtariController::core();
+
+    for (auto server : { ServerType::RSH, ServerType::RPC, ServerType::PROM, ServerType::MCP }) {
+
+        // ENABLE comes last, so the server restarts with the right settings
+        for (auto opt : { Opt::SRV_TRANSPORT, Opt::SRV_PORT, Opt::SRV_ENABLE }) {
+            core.setAsync(opt, Tiara::getDefault(opt, isize(server)), isize(server));
+        }
+    }
+}
+
 QList<bool>
 Si2600ConfigController::xrayChannels() const
 {

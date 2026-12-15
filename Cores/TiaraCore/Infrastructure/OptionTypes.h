@@ -137,6 +137,7 @@ enum class Opt : long
 
     // Remote server
     SRV_ENABLE,             ///< Server enable status
+    SRV_PORT,               ///< Server port
     SRV_TRANSPORT,          ///< Server transport protocol
     SRV_VERBOSE,            ///< Verbose mode
 
@@ -252,6 +253,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::LA_ADDR3:                return "LA.ADDR3";
 
             case Opt::SRV_ENABLE:               return "SRV.ENABLE";
+            case Opt::SRV_PORT:                 return "SRV.PORT";
             case Opt::SRV_TRANSPORT:            return "SRV.TRANSPORT";
             case Opt::SRV_VERBOSE:              return "SRV.VERBOSE";
 
@@ -364,6 +366,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::LA_ADDR3:                return "Address of probe 3";
 
             case Opt::SRV_ENABLE:               return "Server enable status";
+            case Opt::SRV_PORT:                 return "Server port";
             case Opt::SRV_TRANSPORT:            return "Server transport protocol";
             case Opt::SRV_VERBOSE:              return "Show received packets";
 

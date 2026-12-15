@@ -491,6 +491,7 @@ Atari::update(CmdQueue &queue)
                 case Cmd::RSH_EXECUTE:
 
                     retroShell.exec();
+                    rshShell.exec();
                     rpcShell.exec();
                     break;
 
@@ -533,10 +534,11 @@ Atari::update(CmdQueue &queue)
 
     // Inform the GUI about new RetroShell content
     if (retroShell.isDirty) { retroShell.isDirty = false; msgQueue.put(Msg::RSH_UPDATE, 0); }
+    if (rshShell.isDirty)   { rshShell.isDirty = false;   msgQueue.put(Msg::RSH_UPDATE, 1); }
     if (rpcShell.isDirty)   { rpcShell.isDirty = false;   msgQueue.put(Msg::RSH_UPDATE, 2); }
 
-    // Start or stop the remote server
-    rpcServer.update();
+    // Start or stop the remote servers
+    remoteManager.update();
 }
 
 void
@@ -717,7 +719,7 @@ Atari::_powerOn()
 
     hardReset();
     msgQueue.put(Msg::POWER, 1);
-    rpcServer.reportState();
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -726,7 +728,7 @@ Atari::_powerOff()
     logmsg(LOG_RUN, "_powerOff\n");
 
     msgQueue.put(Msg::POWER, 0);
-    rpcServer.reportState();
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -735,7 +737,7 @@ Atari::_run()
     logmsg(LOG_RUN, "_run\n");
 
     msgQueue.put(Msg::RUN);
-    rpcServer.reportState();
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -747,7 +749,7 @@ Atari::_pause()
     flags = 0;
 
     msgQueue.put(Msg::PAUSE);
-    rpcServer.reportState();
+    remoteManager.rpcServer.reportState();
 }
 
 void
@@ -844,6 +846,7 @@ Atari::endFrame()
     port1.endFrame();
     port2.endFrame();
     retroShell.endFrame();
+    rshShell.endFrame();
     rpcShell.endFrame();
 }
 
@@ -864,7 +867,8 @@ Atari::inspect()
     if (wants(Class::Paddle))       { port1.paddle.info.record(); port2.paddle.info.record(); }
     if (wants(Class::Keypad))       { port1.keypad.info.record(); port2.keypad.info.record(); }
     if (wants(Class::Emulator))     { emulator.info.record(); emulator.metrics.record(); }
-    if (wants(Class::RetroShell))   { retroShell.info.record(); }
+    if (wants(Class::RetroShell))   { retroShell.info.record(); rshShell.info.record(); rpcShell.info.record(); }
+    if (wants(Class::RemoteManager)) { remoteManager.info.record(); }
 }
 
 void
@@ -1117,7 +1121,7 @@ Atari::adoptRVM(std::unique_ptr<retro::vault::RVMFile> newRVM, const string &rea
     rvm = std::move(newRVM);
 
     // Inform the Hub
-    rpcServer.reportRVMSwitch(rvm->root(), rvm->getManifest().uuid.toString(), reason);
+    remoteManager.rpcServer.reportRVMSwitch(rvm->root(), rvm->getManifest().uuid.toString(), reason);
 
     // Inform the GUI
     msgQueue.put(Msg::RVM_CHANGED);
@@ -1363,7 +1367,7 @@ Atari::reportRVMChange(const retro::vault::RVMFile &changed,
                          const string &kind, const utl::UUID &uuid)
 {
     if (&changed == rvm.get()) {
-        rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
+        remoteManager.rpcServer.reportRVMChange(kind, uuid ? uuid.toString() : "");
         msgQueue.put(Msg::RVM_UPDATED);
     }
 }
@@ -1486,6 +1490,16 @@ Atari::saveSnapshot(const fs::path &path, Compressor compressor)
 void
 Atari::savePicture(const fs::path &path) const
 {
+    auto png = encodePicture();
+
+    std::ofstream file(path, std::ios::binary);
+    file.write(reinterpret_cast<const char *>(png.data()), std::streamsize(png.size()));
+    if (!file) throw IOError(IOError::FILE_CANT_WRITE, path);
+}
+
+std::vector<u8>
+Atari::encodePicture() const
+{
     auto &traits = tia.getTraits();
     auto &texture = videoPort.getTexture();
 
@@ -1507,11 +1521,7 @@ Atari::savePicture(const fs::path &path) const
     }
 
     auto format = static_cast<utl::TexelFormat>(host.getConfig().texFormat);
-    auto png = utl::encodePNG(picture.data(), width, height, width, sy, format);
-
-    std::ofstream file(path, std::ios::binary);
-    file.write(reinterpret_cast<const char *>(png.data()), std::streamsize(png.size()));
-    if (!file) throw IOError(IOError::FILE_CANT_WRITE, path);
+    return utl::encodePNG(picture.data(), width, height, width, sy, format);
 }
 
 u32

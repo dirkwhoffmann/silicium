@@ -12,14 +12,11 @@
 
 #pragma once
 
-#include "RemoteServerTypes.h"
-#include <atomic>
+#include "Transport.h"
 #include <mutex>
-#include <thread>
 
 namespace tiara {
 
-// Interruptible access to the standard input and the standard output
 class Stdio {
 
 #ifdef _WIN32
@@ -50,52 +47,53 @@ public:
     Stdio& operator>>(std::string &s) { s = get(); return *this; }
 };
 
-/* Exchanges packets with the process that has launched the emulator. A packet
- * is a single line of text.
- *
- * The transport runs a thread of its own, which waits for input. The delegate
- * is called from this thread.
- */
-class StdioTransport {
+class StdioTransport : public Transport {
 
     Stdio stdio;
-
-    // Receives the packets
-    TransportDelegate &delegate;
-
-    // The server thread
-    std::thread thread;
-
-    // Current state
-    std::atomic<SrvState> state { SrvState::OFF };
-
-    // Asks the server thread to terminate
-    std::atomic<bool> stopRequested { false };
 
     // Keeps the packets of concurrent senders apart
     std::mutex sendMutex;
 
+    using Transport::Transport;
+
+    StdioTransport& operator=(const StdioTransport &other) {
+
+        Transport::operator=(other);
+        return *this;
+    }
+
+
+    //
+    // Methods from Transport
+    //
+
 public:
 
-    StdioTransport(TransportDelegate &delegate) : delegate(delegate) { }
-    ~StdioTransport() { stop(); }
+    // Stops the server thread before this object's members (in particular
+    // stdio, whose pipe the thread may still be blocked on) are torn down.
+    // Without this, the implicitly-generated destructor would destroy those
+    // members -- and Transport's serverThread -- while the thread could
+    // still be running, which makes serverThread's destructor call
+    // std::terminate() on a still-joinable thread.
+    ~StdioTransport();
 
-    SrvState getState() const { return state; }
-    bool isConnected() const { return state == SrvState::CONNECTED; }
-
-    // Launches or terminates the server thread. Must not be called by this thread
-    void start();
-    void stop();
-
-    // Sends a packet. Returns false if there is no connection
-    bool send(const string &packet);
+    virtual void disconnect() override;
+    void main(u16 port = 0, const string &endpoint = "") override;
 
 private:
 
-    void switchState(SrvState newState);
+    // Inner loop (called from main)
+    void sessionLoop();
 
-    // Entry point of the server thread
-    void main();
+
+    //
+    // Sending
+    //
+
+public:
+
+    // Sends a packet
+    void send(const string &payload) override;
 };
 
 }

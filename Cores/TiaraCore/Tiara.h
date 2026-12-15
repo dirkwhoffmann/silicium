@@ -159,6 +159,9 @@ public:
     void detachCartridge();
     CartPortInfo getCartridgeInfo() const;
 
+    // Returns the state of the remote servers
+    RemoteManagerInfo getServerInfo() const;
+
     // Returns the position of a switch on the front panel, or operates it
     bool getSwitch(PanelSwitch s) const;
     void setSwitchAsync(PanelSwitch s, bool value);

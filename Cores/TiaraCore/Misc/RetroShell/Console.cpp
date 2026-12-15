@@ -16,7 +16,7 @@
 #include "RSError.h"
 #include "Emulator.h"
 #include "Option.h"
-#include "RpcServer.h"
+#include "RemoteManager.h"
 #include "RVMFile.h"
 #include "utl/io/Parser.h"
 #include "utl/chrono.h"
@@ -2074,11 +2074,14 @@ Console::initCommanderCommands(RSCommand &root)
         .chelp  = { "Displays a server status summary" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            dump(os, rpcServer, Category::State);
+            dump(os, remoteManager, Category::State);
         }
     });
 
-    registerComponent(rpcServer);
+    registerComponent(remoteManager.rshServer);
+    registerComponent(remoteManager.rpcServer);
+    registerComponent(remoteManager.promServer);
+    registerComponent(remoteManager.mcpServer);
 }
 
 void

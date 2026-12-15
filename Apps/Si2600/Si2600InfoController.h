@@ -37,6 +37,7 @@ class Si2600InfoController : public Controller {
     tiara::TIARevision m_revision { };
     bool m_switches[5] = { };
     bool m_mute = false;
+    tiara::RemoteManagerInfo m_srvInfo { };
 
     // Time of the latest update
     utl::Time m_lastUpdate = 0;
@@ -109,6 +110,31 @@ class Si2600InfoController : public Controller {
     bool tracking() const { return m_emuInfo.tracking; }
     bool mute() const { return m_mute; }
     QString videoStandard() const { return QString::fromUtf8(tiara::TIARevisionEnum::key(m_revision)); }
+
+
+    //
+    // Remote servers
+    //
+
+    // State of the worst-off server (SrvState), which colors the statusbar icon
+    Q_PROPERTY(int serverState READ serverState NOTIFY infoChanged)
+
+    // State of the individual servers (SrvState)
+    Q_PROPERTY(int rshServerState READ rshServerState NOTIFY infoChanged)
+    Q_PROPERTY(int rpcServerState READ rpcServerState NOTIFY infoChanged)
+    Q_PROPERTY(int promServerState READ promServerState NOTIFY infoChanged)
+    Q_PROPERTY(int mcpServerState READ mcpServerState NOTIFY infoChanged)
+
+    int serverState() const;
+    int rshServerState() const { return int(m_srvInfo.rshInfo.state); }
+    int rpcServerState() const { return int(m_srvInfo.rpcInfo.state); }
+    int promServerState() const { return int(m_srvInfo.promInfo.state); }
+    int mcpServerState() const { return int(m_srvInfo.mcpInfo.state); }
+
+    // How a server state reads in the UI (LED, Phosphor icon, name)
+    Q_INVOKABLE QUrl serverStateLed(int state) const;
+    Q_INVOKABLE QString serverStateIcon(int state) const;
+    Q_INVOKABLE QString serverStateName(int state) const;
 
 
     //

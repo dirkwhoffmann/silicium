@@ -12,12 +12,17 @@
 
 #include "tiaraconfig.h"
 #include "StdioTransport.h"
-#include <algorithm>
+
 #include <array>
+#include <algorithm>
 #include <iostream>
 #include <stdexcept>
 
 namespace tiara {
+
+//
+// Platform-independent transport logic
+//
 
 void
 Stdio::put(const string &str)
@@ -26,78 +31,82 @@ Stdio::put(const string &str)
     std::cout << str << std::flush;
 }
 
-void
-StdioTransport::start()
+StdioTransport::~StdioTransport()
 {
-    // Get rid of a thread that has terminated on its own
-    if (thread.joinable()) stop();
-
-    stopRequested = false;
-    thread = std::thread(&StdioTransport::main, this);
+    stop();
 }
 
 void
-StdioTransport::stop()
+StdioTransport::disconnect()
 {
-    if (!thread.joinable()) return;
+    logmsg(LOG_SRV, "Disconnecting stdio transport...\n");
 
-    // Both are needed: the thread might not be waiting for input yet
-    stopRequested = true;
-    (void)stdio.terminate();
-    thread.join();
+    switchState(SrvState::STOPPING);
+
+    if (!stdio.terminate()) {
+        logmsg(LOG_WARN, "Failed to interrupt the stdio reader\n");
+    }
+}
+
+void
+StdioTransport::main(u16 port, const string &endpoint)
+{
+    try {
+
+        sessionLoop();
+
+    } catch (std::exception &err) {
+
+        logmsg(LOG_SRV, "Stdio server thread interrupted\n");
+        delegate.didTerminate(err.what());
+    }
 
     switchState(SrvState::OFF);
 }
 
-bool
-StdioTransport::send(const string &packet)
-{
-    if (!isConnected()) return false;
-
-    std::lock_guard<std::mutex> guard(sendMutex);
-    stdio << packet;
-    return true;
-}
-
 void
-StdioTransport::switchState(SrvState newState)
-{
-    if (state.exchange(newState) != newState) delegate.didSwitch(newState);
-}
-
-void
-StdioTransport::main()
+StdioTransport::sessionLoop()
 {
     switchState(SrvState::CONNECTED);
 
-    // A single read may return a part of a packet, or several packets
+    // The stdio reader hands out whatever a single read() returned, which
+    // can be a fraction of a packet or several packets glued together.
+
     string chunk, pending;
 
-    try {
+    while (!terminating()) {
 
-        while (!stopRequested) {
+        stdio >> chunk;
+        pending += chunk;
 
-            stdio >> chunk;
-            pending += chunk;
+        for (auto pos = pending.find('\n'); pos != string::npos; pos = pending.find('\n')) {
 
-            for (auto pos = pending.find('\n'); pos != string::npos; pos = pending.find('\n')) {
+            auto line = pending.substr(0, pos);
+            pending.erase(0, pos + 1);
 
-                auto line = pending.substr(0, pos);
-                pending.erase(0, pos + 1);
-
-                if (line.ends_with('\r')) line.pop_back();
-                if (line.find_first_not_of(" \t") != string::npos) delegate.didReceive(line);
-            }
+            if (!line.empty()) deliver(line);
         }
+    }
+}
 
-    } catch (std::exception &) {
+void
+StdioTransport::send(const string &payload)
+{
+    if (isConnected()) {
 
-        // The other side has closed the connection
-        switchState(SrvState::INVALID);
+        {   std::lock_guard<std::mutex> guard(sendMutex);
+
+            stdio << payload;
+        }
+        record(TrafficDirection::SENT, payload);
     }
 }
 
 }
+
+//
+// Platform-specific stdin primitives
+//
 
 #ifdef _WIN32
 

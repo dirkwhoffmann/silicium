@@ -39,7 +39,7 @@
 #include "Host.h"
 #include "LogicAnalyzer.h"
 #include "RetroShell.h"
-#include "RpcServer.h"
+#include "RemoteManager.h"
 #include "utl/types/UUID.h"
 
 namespace retro::vault { class RVMFile; }
@@ -118,8 +118,9 @@ public:
     // Misc
     LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
     RetroShell retroShell = RetroShell(*this, 0);
+    RetroShell rshShell = RetroShell(*this, 1);
     RetroShell rpcShell = RetroShell(*this, 2);
-    RpcServer rpcServer = RpcServer(*this);
+    RemoteManager remoteManager = RemoteManager(*this);
 
 
     //
@@ -630,7 +631,7 @@ public:
      * leave them out (see writeWorkspace), and loading a workspace leaves
      * them alone (see initWorkspace).
      */
-    inline static const std::vector<Class> workspaceExclusions = { Class::Host, Class::RemoteServer };
+    inline static const std::vector<Class> workspaceExclusions = { Class::Host, Class::RemoteManager };
 
     // Called by (hidden) RetroShell 'workspace' commands
     void initWorkspace();
@@ -665,6 +666,13 @@ public:
      */
     isize getSnapshotLimit() const { return snapshotLimit; }
     void setSnapshotLimit(isize limit);
+
+public:
+
+    /* Encodes the visible part of the picture as PNG data. The picture is
+     * enlarged to about the right proportions for square pixels.
+     */
+    std::vector<u8> encodePicture() const;
 
 private:
 

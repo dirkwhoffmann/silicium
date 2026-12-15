@@ -1060,14 +1060,21 @@ AtariController::process(const Message &msg, const std::string &attachment, std:
             refreshRVM();
             break;
 
+        case Msg::SRV_STATE:
+
+            // Refreshes the server states of the statusbar and the config panel
+            m_infoIsDirty = true;
+            break;
+
         case Msg::SRV_RECEIVE:
 
-            rpcReceive(attachment);
+            // Only the RPC server talks to the Hub. The others serve their own clients.
+            if (msg.value == i64(ServerType::RPC)) rpcReceive(attachment);
             break;
 
         case Msg::SRV_SEND:
 
-            qCDebug(siLog).noquote() << "RPC: Sent" << attachment;
+            if (msg.value == i64(ServerType::RPC)) qCDebug(siLog).noquote() << "RPC: Sent" << attachment;
             break;
 
         case Msg::SNAPSHOT_RESTORED:

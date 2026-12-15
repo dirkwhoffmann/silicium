@@ -20,7 +20,7 @@
 #include "CPUTypes.h"
 #include "MonitorTypes.h"
 #include "PIATypes.h"
-#include "RemoteServerTypes.h"
+#include "RemoteManagerTypes.h"
 #include "TIATypes.h"
 #include "XRayTypes.h"
 #include "CoreError.h"
@@ -137,6 +137,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::LA_ADDR3:                  return hexParser();
 
         case Opt::SRV_ENABLE:                return boolParser();
+        case Opt::SRV_PORT:                  return numParser();
         case Opt::SRV_TRANSPORT:             return enumParser.template operator()<TransportProtocolEnum,TransportProtocol>();
         case Opt::SRV_VERBOSE:               return boolParser();
 

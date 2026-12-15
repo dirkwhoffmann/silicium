@@ -35,6 +35,7 @@ Si2600InfoController::refresh()
     m_cpuInfo = core.getCPUInfo();
     m_revision = TIARevision(core.get(Opt::TIA_REVISION));
     for (long i = 0; i < 5; i++) m_switches[i] = core.getSwitch(PanelSwitch(i));
+    m_srvInfo = core.getServerInfo();
 
     emit infoChanged();
 }
@@ -46,5 +47,90 @@ Si2600InfoController::setMute(bool value)
 
         m_mute = value;
         emit infoChanged();
+    }
+}
+
+int
+Si2600InfoController::serverState() const
+{
+    // Red beats yellow beats green beats gray (see serverStateLed)
+    auto rank = [](SrvState s) {
+
+        switch (s) {
+
+            case SrvState::STOPPING:
+            case SrvState::INVALID:   return 3;
+            case SrvState::STARTING:
+            case SrvState::LISTENING: return 2;
+            case SrvState::CONNECTED: return 1;
+            default:                  return 0;
+        }
+    };
+
+    auto worst = SrvState::OFF;
+
+    for (auto s : { m_srvInfo.rshInfo.state, m_srvInfo.rpcInfo.state,
+                    m_srvInfo.promInfo.state, m_srvInfo.mcpInfo.state }) {
+
+        if (rank(s) > rank(worst)) worst = s;
+    }
+
+    return int(worst);
+}
+
+QUrl
+Si2600InfoController::serverStateLed(int state) const
+{
+    switch (SrvState(state)) {
+
+        case SrvState::CONNECTED:
+            return QUrl("qrc:/images/led-round-green.png");
+
+        case SrvState::STARTING:
+        case SrvState::LISTENING:
+            return QUrl("qrc:/images/led-round-yellow.png");
+
+        case SrvState::STOPPING:
+        case SrvState::INVALID:
+            return QUrl("qrc:/images/led-round-red.png");
+
+        default:
+            return QUrl("qrc:/images/led-round-gray.png");
+    }
+}
+
+QString
+Si2600InfoController::serverStateIcon(int state) const
+{
+    switch (SrvState(state)) {
+
+        case SrvState::CONNECTED:
+            return "wifi-high";
+
+        case SrvState::STARTING:
+        case SrvState::LISTENING:
+            return "wifi-medium";
+
+        case SrvState::STOPPING:
+        case SrvState::INVALID:
+            return "wifi-x";
+
+        default:
+            return "wifi-slash";
+    }
+}
+
+QString
+Si2600InfoController::serverStateName(int state) const
+{
+    switch (SrvState(state)) {
+
+        case SrvState::WAITING:   return "Waiting";
+        case SrvState::STARTING:  return "Starting";
+        case SrvState::LISTENING: return "Listening";
+        case SrvState::CONNECTED: return "Connected";
+        case SrvState::STOPPING:  return "Stopping";
+        case SrvState::INVALID:   return "Halted";
+        default:                  return "Off";
     }
 }
