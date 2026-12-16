@@ -82,6 +82,7 @@ enum class Opt : long
     AUD_VOL_R,              ///< Master volume (right)
     AUD_BUFFER_SIZE,        ///< Capacity of the output buffer
     AUD_ASR,                ///< Adaptive sample rate
+    AUD_SAMPLING,           ///< Sampling method
 
     // Video port
     VID_WHITE_NOISE,        ///< Generate white-noise when switched off
@@ -205,6 +206,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUD_VOL_R:                return "AUD.VOL_R";
             case Opt::AUD_BUFFER_SIZE:          return "AUD.BUFFER_SIZE";
             case Opt::AUD_ASR:                  return "AUD.ASR";
+            case Opt::AUD_SAMPLING:             return "AUD.SAMPLING";
 
             case Opt::VID_WHITE_NOISE:          return "VID.WHITE_NOISE";
 
@@ -318,6 +320,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::AUD_VOL_R:                return "Right master volume";
             case Opt::AUD_BUFFER_SIZE:          return "Audio buffer capacity";
             case Opt::AUD_ASR:                  return "Adaptive sample rate";
+            case Opt::AUD_SAMPLING:             return "Sampling method";
 
             case Opt::VID_WHITE_NOISE:          return "White noise";
     

@@ -301,8 +301,16 @@ Si2600ConfigController::restorePerformanceDefaults()
         Opt::ATARI_WARP_MODE,
         Opt::ATARI_VSYNC,
         Opt::ATARI_SPEED_BOOST,
-        Opt::ATARI_RUN_AHEAD
+        Opt::ATARI_RUN_AHEAD,
+        Opt::TIA_COLLISIONS
     });
+}
+
+void
+Si2600ConfigController::setCollision(int bit, bool value)
+{
+    auto mask = collisions();
+    set(Opt::TIA_COLLISIONS, i64(value ? mask | (1 << bit) : mask & ~(1 << bit)));
 }
 
 void
@@ -315,7 +323,8 @@ Si2600ConfigController::restoreAudioDefaults()
         Opt::AUD_PAN1,
         Opt::AUD_VOL_L,
         Opt::AUD_VOL_R,
-        Opt::AUD_ASR
+        Opt::AUD_ASR,
+        Opt::AUD_SAMPLING
     });
 }
 

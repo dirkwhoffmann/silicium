@@ -48,7 +48,8 @@ class AudioPort final : public SubComponent {
         Opt::AUD_VOL_L,
         Opt::AUD_VOL_R,
         Opt::AUD_BUFFER_SIZE,
-        Opt::AUD_ASR
+        Opt::AUD_ASR,
+        Opt::AUD_SAMPLING
     };
 
     // Current configuration
@@ -67,7 +68,17 @@ class AudioPort final : public SubComponent {
     double position = 0.0;
     double step = 0.0;
 
-    // Samples of the current frame (average levels of both channels)
+    /* All methods except AVERAGE: The number of CPU cycles, the levels of the
+     * latest audio clock and the cycle it was seen in. NEAREST and LINEAR
+     * can't compute a sample before the next audio clock is known. Until then,
+     * the point in time of the sample is kept in 'pending'.
+     */
+    i64 now = 0;
+    i64 lastTick = 0;
+    u8 level[2] = { };
+    std::vector<double> pending;
+
+    // Samples of the current frame (levels of both channels, 0 ... 1)
     std::vector<SamplePair> collected;
 
     // Average number of CPU cycles per frame and the start of the current frame
@@ -193,11 +204,29 @@ public:
     // Takes over the levels of both channels (called in each CPU cycle)
     void execute(u8 channel0, u8 channel1)
     {
-        sum[0] += channel0;
-        sum[1] += channel1;
-        cycles++;
+        if (config.sampling == SamplingMethod::AVERAGE) {
 
-        if ((position += step) >= 1.0) collect();
+            sum[0] += channel0;
+            sum[1] += channel1;
+            cycles++;
+
+            if ((position += step) >= 1.0) collect();
+
+        } else {
+
+            now++;
+            if ((position += step) >= 1.0) request();
+        }
+    }
+
+    // Takes over the levels of both channels (called after each audio clock)
+    void tick(u8 channel0, u8 channel1)
+    {
+        if (!pending.empty()) resolve(channel0, channel1);
+
+        level[0] = channel0;
+        level[1] = channel1;
+        lastTick = now;
     }
 
     // Invoked at the end of each frame
@@ -210,6 +239,15 @@ private:
 
     // Stores the average of the recent levels as a new sample
     void collect();
+
+    // Requests a sample (all methods except AVERAGE)
+    void request();
+
+    // Computes the pending samples (NEAREST and LINEAR)
+    void resolve(u8 channel0, u8 channel1);
+
+    // Discards all partially collected samples
+    void resetCollector();
 
     // Computes the distance between two samples
     void updateStep();

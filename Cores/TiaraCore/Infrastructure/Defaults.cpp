@@ -70,6 +70,7 @@ Defaults::Defaults()
     setFallback(Opt::AUD_VOL_R,                 50);
     setFallback(Opt::AUD_BUFFER_SIZE,           4096);
     setFallback(Opt::AUD_ASR,                   true);
+    setFallback(Opt::AUD_SAMPLING,              (i64)SamplingMethod::AVERAGE);
 
     setFallback(Opt::VID_WHITE_NOISE,           true);
 

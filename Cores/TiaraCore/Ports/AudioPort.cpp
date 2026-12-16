@@ -141,6 +141,7 @@ AudioPort::getOption(Opt option) const
         case Opt::AUD_VOL_R:        return config.volR;
         case Opt::AUD_BUFFER_SIZE:  return i64(config.bufferSize);
         case Opt::AUD_ASR:          return i64(config.asr);
+        case Opt::AUD_SAMPLING:     return i64(config.sampling);
 
         default:
             fatalError;
@@ -179,6 +180,13 @@ AudioPort::checkOption(Opt opt, i64 value)
 
         case Opt::AUD_ASR:
 
+            return;
+
+        case Opt::AUD_SAMPLING:
+
+            if (!SamplingMethodEnum::isValid(value)) {
+                throw CoreError(CoreError::OPT_INV_ARG, SamplingMethodEnum::keyList());
+            }
             return;
 
         default:
@@ -251,6 +259,12 @@ AudioPort::setOption(Opt opt, i64 value)
             config.asr = bool(value);
             return;
 
+        case Opt::AUD_SAMPLING:
+
+            config.sampling = SamplingMethod(value);
+            resetCollector();
+            return;
+
         default:
             fatalError;
     }
@@ -272,7 +286,7 @@ AudioPort::updateGain()
 void
 AudioPort::restart()
 {
-    sum[0] = sum[1] = cycles = 0;
+    resetCollector();
     position = 0.0;
     collected.clear();
 
@@ -290,6 +304,47 @@ AudioPort::collect()
 
     sum[0] = sum[1] = cycles = 0;
     position -= 1.0;
+}
+
+void
+AudioPort::request()
+{
+    position -= 1.0;
+
+    if (config.sampling == SamplingMethod::NONE) {
+
+        collected.push_back(SamplePair { level[0] / 15.0f, level[1] / 15.0f });
+
+    } else {
+
+        // The sample is due a little earlier than the current cycle
+        pending.push_back(double(now) - position / step);
+    }
+}
+
+void
+AudioPort::resolve(u8 channel0, u8 channel1)
+{
+    auto distance = double(now - lastTick);
+
+    for (auto &time : pending) {
+
+        auto w = distance > 0 ? std::clamp((time - double(lastTick)) / distance, 0.0, 1.0) : 1.0;
+        if (config.sampling == SamplingMethod::NEAREST) w = w < 0.5 ? 0.0 : 1.0;
+
+        auto mix = [&](double a, double b) { return float((a + w * (b - a)) / 15.0); };
+
+        collected.push_back(SamplePair { mix(level[0], channel0), mix(level[1], channel1) });
+    }
+    pending.clear();
+}
+
+void
+AudioPort::resetCollector()
+{
+    sum[0] = sum[1] = cycles = 0;
+    pending.clear();
+    lastTick = now;
 }
 
 void

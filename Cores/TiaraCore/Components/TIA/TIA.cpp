@@ -401,6 +401,7 @@ TIA::execute(isize cycle)
 
             audio[0].execute();
             audio[1].execute();
+            audioPort.tick(audio[0].get(), audio[1].get());
         }
     }
 

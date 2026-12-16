@@ -20,6 +20,7 @@
 #include "CPUTypes.h"
 #include "MonitorTypes.h"
 #include "PIATypes.h"
+#include "AudioPortTypes.h"
 #include "RemoteManagerTypes.h"
 #include "TIATypes.h"
 #include "XRayTypes.h"
@@ -89,6 +90,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::AUD_VOL_R:                 return numParser("%");
         case Opt::AUD_BUFFER_SIZE:           return numParser(" samples");
         case Opt::AUD_ASR:                   return boolParser();
+        case Opt::AUD_SAMPLING:              return enumParser.template operator()<SamplingMethodEnum,SamplingMethod>();
 
         case Opt::VID_WHITE_NOISE:           return boolParser();
             

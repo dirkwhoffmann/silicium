@@ -165,6 +165,12 @@ class Si2600ConfigController : public Controller {
     int maxRunAhead() const;
     int maxRunBehind() const;
 
+    // Enabled collision checks (one bit per pair, see TIA::collisionTable)
+    Q_PROPERTY(int TIA_COLLISIONS READ collisions NOTIFY configChanged)
+
+    int collisions() const { return (int)get(tiara::Opt::TIA_COLLISIONS); }
+    Q_INVOKABLE void setCollision(int bit, bool value);
+
     Q_INVOKABLE void restorePerformanceDefaults();
 
 
@@ -196,6 +202,11 @@ class Si2600ConfigController : public Controller {
     void setVolR(int value) { set(tiara::Opt::AUD_VOL_R, (i64)value); }
     bool asr() const { return (bool)get(tiara::Opt::AUD_ASR); }
     void setAsr(bool value) { set(tiara::Opt::AUD_ASR, (i64)value); }
+
+    Q_PROPERTY(int AUD_SAMPLING READ sampling WRITE setSampling NOTIFY configChanged)
+
+    int sampling() const { return (int)get(tiara::Opt::AUD_SAMPLING); }
+    void setSampling(int value) { set(tiara::Opt::AUD_SAMPLING, (i64)value); }
 
     Q_INVOKABLE void restoreAudioDefaults();
 

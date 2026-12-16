@@ -18,6 +18,41 @@
 namespace tiara {
 
 //
+// Enumerations
+//
+
+/// How the samples of the sound card are derived from the channel outputs
+enum class SamplingMethod : long
+{
+    NONE,       ///< Holds the output of the latest audio clock
+    NEAREST,    ///< Takes the output of the nearest audio clock
+    LINEAR,     ///< Interpolates between the outputs of two audio clocks
+    AVERAGE     ///< Averages the output over the duration of a sample
+};
+
+struct SamplingMethodEnum : utl::Reflectable<SamplingMethodEnum, SamplingMethod>
+{
+    static constexpr long minVal = 0;
+    static constexpr long maxVal = long(SamplingMethod::AVERAGE);
+
+    static const char *_key(SamplingMethod value)
+    {
+        switch (value) {
+
+            case SamplingMethod::NONE:      return "NONE";
+            case SamplingMethod::NEAREST:   return "NEAREST";
+            case SamplingMethod::LINEAR:    return "LINEAR";
+            case SamplingMethod::AVERAGE:   return "AVERAGE";
+        }
+        return "???";
+    }
+    static const char *help(SamplingMethod value)
+    {
+        return "";
+    }
+};
+
+//
 // Structures
 //
 
@@ -30,6 +65,7 @@ typedef struct
     i64 volR;                               ///< Master volume (right)
     isize bufferSize;                       ///< Capacity of the output buffer
     bool asr;                               ///< Adaptive sample rate
+    SamplingMethod sampling;                ///< Sampling method
 }
 AudioPortConfig;
 

@@ -130,6 +130,27 @@ SettingsPage {
         }
 
         //
+        // Sampling
+        //
+
+        ConfigSection {
+
+            header: "SAMPLING"
+            size: root.sectionWidth
+
+            SuLabeledComboBox {
+
+                l: "Method:"
+                controlWidth: 160
+                model: ["Averaging", "Hold", "Nearest", "Linear"]
+
+                tags: [3, 0, 1, 2]
+                currentIndex: config.AUD_SAMPLING
+                onActivated: (index) => config.AUD_SAMPLING = index
+            }
+        }
+
+        //
         // Synchronization
         //
 

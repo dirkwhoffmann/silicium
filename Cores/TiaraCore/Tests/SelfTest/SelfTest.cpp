@@ -686,6 +686,25 @@ testSound()
     EXPECT(left == right);
     EXPECT(peak() > 0.05 && peak() < 0.5);
 
+    // All sampling methods play the same tone
+    for (auto method : { SamplingMethod::NONE, SamplingMethod::NEAREST,
+                         SamplingMethod::LINEAR, SamplingMethod::AVERAGE }) {
+
+        m.tiara.set(Opt::AUD_SAMPLING, i64(method));
+        play(30);
+        play(50);
+
+        std::vector<isize> gaps;
+        for (isize i = 1, last = 0; i < isize(left.size()); i++) {
+            if (left[i - 1] < 0 && left[i] >= 0) { gaps.push_back(i - last); last = i; }
+        }
+        std::sort(gaps.begin(), gaps.end());
+
+        EXPECT(gaps.size() > 50);
+        EXPECT(!gaps.empty() && std::abs(double(gaps[gaps.size() / 2]) - expected) <= 2.0);
+        EXPECT(peak() > 0.05 && peak() < 0.5);
+    }
+
     // The inspectors can look at each channel separately
     std::vector<u32> pixels(200 * 100);
     auto amplitude = [&](isize nr) { return m.tiara.drawWaveform(pixels.data(), 200, 100, 1.0f, 0xFFFFFFFF, nr); };
