@@ -14,9 +14,6 @@ import Silicium.Assets
 import Silicium.Controllers
 import Sulfur
 
-// The counterpart of SiC64SummaryConfig. Describes the current configuration.
-// The toolbar menu sets up the console's TV standard, the monitor and the usage
-// profile.
 SettingsPage {
 
     id: root
@@ -120,28 +117,8 @@ SettingsPage {
         property string title: ""
         property var items: []
 
-        // An optional item at the right end of the headline
-        property alias accessory: headline.data
-
         spacing: 2
         Layout.alignment: Qt.AlignTop
-
-        RowLayout {
-
-            Layout.fillWidth: true
-            Layout.bottomMargin: Style.smallSpacing
-
-            SuText {
-                Layout.fillWidth: true
-                text: features.title
-                font.bold: true
-                font.pixelSize: 18
-                color: Palette.primary
-            }
-            Row {
-                id: headline
-            }
-        }
 
         Repeater {
 
@@ -184,15 +161,6 @@ SettingsPage {
             anchors.right: parent.right
             spacing: Style.largeSpacing
 
-            SuText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: "Choose a console, a monitor, and a profile from the preset menu.\n"
-                    + "Customize the configuration in the sub panels."
-                color: Palette.secondary
-            }
-
             GridLayout {
 
                 Layout.fillWidth: true
@@ -201,50 +169,56 @@ SettingsPage {
                 rowSpacing: Style.largeSpacing
                 uniformCellWidths: true
 
-                Image {
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.preferredWidth: 280
-                    Layout.preferredHeight: 180
-                    source: Assets.iconUrl(Assets.AtariConsole)
-                    fillMode: Image.PreserveAspectFit
-                    mipmap: true
-                }
+                ColumnLayout {
 
-                FeatureList {
-                    Layout.fillWidth: true
-                    title: "Atari 2600"
-                    items: root.summary.features ?? []
-
-                    // Video format
-                    accessory: Image {
-                        source: Assets.iconUrl(root.summary.pal ? Assets.FlagEU : Assets.FlagUSA)
-                        sourceSize: Qt.size(56, 56)
-                        width: 28
-                        height: 28
-                        opacity: root.locked ? 0.4 : 1.0
-
-                        HoverHandler {
-                            id: flagHover
-                        }
-                        TapHandler {
-                            enabled: !root.locked
-                            onTapped: config.toggleVideoFormat()
-                        }
-                        ToolTip.visible: flagHover.hovered
-                        ToolTip.text: root.summary.pal ? "50 Hz (PAL)" : "60 Hz (NTSC)"
+                    SuText {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: "Choose a console, a monitor, and a profile from the preset menu.\n"
+                            + "Customize the configuration in the sub panels."
+                        color: Palette.secondary
                     }
+
+                    Image {
+                        Layout.alignment: Qt.AlignCenter
+                        Layout.preferredWidth: 280
+                        Layout.preferredHeight: 180
+                        source: Assets.iconUrl(Assets.AtariConsole)
+                        fillMode: Image.PreserveAspectFit
+                        mipmap: true
+                    }
+
+                    VSpacer { }
                 }
 
-                FeatureList {
-                    Layout.fillWidth: true
-                    title: "Monitor"
-                    items: root.summary.monitor ?? []
-                }
+                ColumnLayout {
 
-                FeatureList {
                     Layout.fillWidth: true
-                    title: "Profile"
-                    items: root.summary.profile ?? []
+
+                    ConfigSection {
+
+                        header: "ATARI 2600"
+                        // size: root.sectionWidth
+
+                        FeatureList {
+                            Layout.fillWidth: true
+                            title: "Atari 2600"
+                            items: root.summary.features ?? []
+                        }
+                    }
+
+                    FeatureList {
+                        Layout.fillWidth: true
+                        title: "Monitor"
+                        items: root.summary.monitor ?? []
+                    }
+
+                    FeatureList {
+                        Layout.fillWidth: true
+                        title: "Profile"
+                        items: root.summary.profile ?? []
+                    }
                 }
             }
         }
