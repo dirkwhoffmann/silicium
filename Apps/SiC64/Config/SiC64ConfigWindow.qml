@@ -20,6 +20,7 @@ SiWindow {
     // Page indices. Must match the order of the sidebar model and the
     // StackLayout children below.
     enum Page {
+        Summary,
         Roms,
         Hardware,
         Devices,
@@ -100,6 +101,7 @@ SiWindow {
 
                 model: [
 
+                    {name: "Summary", symbol: "auto_fix_high"},
                     {name: "Roms", symbol: "memory_alt"},
                     {name: "Hardware", symbol: "developer_board"},
                     {name: "Devices", symbol: "flowchart"},
@@ -164,6 +166,9 @@ SiWindow {
             Layout.topMargin: 0 // Style.mediumSpacing
             Layout.bottomMargin: 0 // Style.mediumSpacing
             currentIndex: root.currentIndex
+
+            SiC64SummaryConfig {
+            }
 
             SiC64RomConfig {
             }

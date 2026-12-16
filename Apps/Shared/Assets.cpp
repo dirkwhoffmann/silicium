@@ -65,6 +65,11 @@ Assets::getIconUrl(Icon icon)
         case Icon::C64Icon:             return QUrl("qrc:/images/c64-icon.png");
         case Icon::C64Logo:             return QUrl("qrc:/images/c64-logo.png");
         case Icon::C64Monitor:          return QUrl("qrc:/images/c64-monitor.png");
+        case Icon::C64Model1:            return QUrl("qrc:/images/c64-model-1.png");
+        case Icon::C64Model2:            return QUrl("qrc:/images/c64-model-2.png");
+        case Icon::C64Model3:            return QUrl("qrc:/images/c64-model-3.png");
+        case Icon::FlagEU:               return QUrl("qrc:/images/flag-eu.png");
+        case Icon::FlagUSA:              return QUrl("qrc:/images/flag-us.png");
         case Icon::Cart2600:            return QUrl("qrc:/images/cart-2600.jpg");
         case Icon::CartDrop:            return QUrl("qrc:/images/cart-drop.jpg");
         case Icon::CartEmpty:           return QUrl("qrc:/images/cart-empty.jpg");

@@ -14,6 +14,7 @@
 #include <QColor>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 
 //
 // Port of Silicium's C64ConfigController, retyped for SiC64's own core
@@ -46,6 +47,44 @@ class SiC64ConfigController : public Controller {
 
     explicit SiC64ConfigController(C64Controller *parent = nullptr);
     ~SiC64ConfigController();
+
+
+    //
+    // Summary
+    //
+
+public:
+
+    /* Describes the current configuration for the Summary panel:
+     *
+     *         title : Name of the matching C64 model
+     *         model : Matching model (0 = Early C64, 1 = C64, 2 = C64 II) or -1
+     *           pal : True for PAL machines
+     *      features : Machine properties, each a map of 'text' and 'warning'
+     *       monitor : Monitor settings
+     *       profile : Profile settings
+     * monitorPreset : Matching MonitorPreset or -1
+     * profilePreset : Matching ProfilePreset or -1
+     */
+    Q_PROPERTY(QVariantMap summary READ summary NOTIFY summaryChanged)
+
+    QVariantMap summary() const;
+
+    // Configures the machine as the given model, keeping the video format
+    Q_INVOKABLE void setupModel(int model);
+
+    // Switches between PAL and NTSC
+    Q_INVOKABLE void toggleVideoFormat();
+
+    Q_INVOKABLE void setupMonitor(int monitor);
+    Q_INVOKABLE void setupProfile(int profile);
+
+    // Sets up a PAL C64 with the default monitor and profile
+    Q_INVOKABLE void setupStandardConfig();
+
+signals:
+
+    void summaryChanged();
 
 
     //

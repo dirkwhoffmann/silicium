@@ -46,7 +46,10 @@ romName(RomType type)
 SiC64ConfigController::SiC64ConfigController(C64Controller *parent)
     : Controller(parent), parent(parent)
 {
-
+    connect(this, &SiC64ConfigController::configChanged,
+            this, &SiC64ConfigController::summaryChanged);
+    connect(this, &SiC64ConfigController::romConfigChanged,
+            this, &SiC64ConfigController::summaryChanged);
 }
 
 SiC64ConfigController::~SiC64ConfigController()
@@ -472,4 +475,345 @@ void
 SiC64ConfigController::setDmaColor(Opt opt, const QColor &c)
 {
     set(opt, (i64(0xFF) << 24) | (i64(c.blue()) << 16) | (i64(c.green()) << 8) | i64(c.red()));
+}
+
+//
+// Summary
+//
+
+namespace {
+
+// The models offered on the Summary panel, as PAL and NTSC presets
+constexpr ModelPreset models[3][2] = {
+
+    { ModelPreset::PAL_OLD, ModelPreset::NTSC_OLD },
+    { ModelPreset::PAL,     ModelPreset::NTSC     },
+    { ModelPreset::PAL_II,  ModelPreset::NTSC_II  }
+};
+
+// Checks whether the machine is configured with the given preset options
+bool matches(VirtualC64 &core, const OptionList &options)
+{
+    for (auto &[option, value, id] : options) {
+
+        // Options for all components are checked for the first component
+        if (core.get(option, std::max(id, isize(0))) != value) return false;
+    }
+    return true;
+}
+
+// Returns the preset that fits the current configuration, or -1
+template <class Preset> int currentPreset(VirtualC64 &core, Preset last)
+{
+    for (long i = 0; i <= long(last); i++) {
+
+        if (matches(core, VirtualC64::presetOptions(Preset(i)))) return int(i);
+    }
+    return -1;
+}
+
+// Returns the model that fits the current configuration, or -1
+int currentModel(VirtualC64 &core)
+{
+    for (int i = 0; i < 3; i++) {
+
+        for (auto preset : models[i]) {
+
+            if (matches(core, VirtualC64::presetOptions(preset))) return i;
+        }
+    }
+    return -1;
+}
+
+// The video format is determined by the VICII revision
+bool isPal(VirtualC64 &core)
+{
+    auto rev = VICIIRev(core.get(Opt::VICII_REVISION));
+    return rev == VICIIRev::PAL_6569_R1 || rev == VICIIRev::PAL_6569_R3 || rev == VICIIRev::PAL_8565;
+}
+
+QString spelledOut(int number)
+{
+    static const char *words[] = { "Zero", "One", "Two", "Three", "Four" };
+    return number >= 0 && number <= 4 ? words[number] : QString::number(number);
+}
+
+QString list(QStringList items)
+{
+    if (items.size() < 2) return items.join("");
+
+    auto last = items.takeLast();
+    return items.join(", ") + " and " + last;
+}
+
+}
+
+QVariantMap
+SiC64ConfigController::summary() const
+{
+    QVariantMap result;
+
+    try {
+
+        auto &core = C64Controller::core();
+        auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
+        bool pal = isPal(core);
+        auto model = currentModel(core);
+
+        static const char *titles[] = { "Early C64", "C64", "C64 II" };
+
+        result["title"]         = model < 0 ? "Custom C64" : titles[model];
+        result["model"]         = model;
+        result["pal"]           = pal;
+        result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
+        result["profilePreset"] = currentPreset(core, ProfilePreset::ACCELERATED);
+
+        //
+        // Chips
+        //
+
+        QVariantList features;
+        auto add = [&](const QString &text, bool warning = false) {
+            features.append(QVariantMap { { "text", text }, { "warning", warning } });
+        };
+
+        add(pal ? "MOS 6510 CPU at 0.985 MHz" : "MOS 6510 CPU at 1.023 MHz");
+
+        switch (VICIIRev(value(Opt::VICII_REVISION))) {
+
+            case VICIIRev::PAL_6569_R1:     add("MOS 6569 R1 VICII"); break;
+            case VICIIRev::PAL_8565:        add("MOS 8565 VICII"); break;
+            case VICIIRev::NTSC_6567:       add("MOS 6567 R8 VICII"); break;
+            case VICIIRev::NTSC_6567_R56A:  add("MOS 6567 R56A VICII"); break;
+            case VICIIRev::NTSC_8562:       add("MOS 8562 VICII"); break;
+            default:                        add("MOS 6569 R3 VICII"); break;
+        }
+
+        int sids = 0;
+        for (isize i = 0; i < 4; i++) if (value(Opt::SID_ENABLE, i)) sids++;
+
+        QString sid = SIDRevision(value(Opt::SID_REV)) == SIDRevision::MOS_8580 ? "MOS 8580" : "MOS 6581";
+        add(sids > 1 ? QString("%1 SID (%2 SIDs)").arg(sid, spelledOut(sids).toLower()) : sid + " SID");
+
+        add(CIARev(value(Opt::CIA_REVISION)) == CIARev::MOS_8521 ? "MOS 8521 CIAs" : "MOS 6526 CIAs");
+
+        //
+        // Roms
+        //
+
+        auto kernal = core.c64.getRomTraits(RomType::C64_KERNAL);
+        if (kernal.crc != 0) {
+            add(QString::fromUtf8(kernal.title), kernal.vendor != RomVendor::COMMODORE);
+        }
+
+        QStringList missing;
+        if (core.c64.getRomTraits(RomType::C64_BASIC).crc == 0) missing.append("Basic");
+        if (core.c64.getRomTraits(RomType::C64_CHAR).crc == 0) missing.append("Character");
+        if (kernal.crc == 0) missing.append("Kernal");
+        if (core.c64.getRomTraits(RomType::C64_VC1541).crc == 0) missing.append("Drive");
+
+        if (!missing.isEmpty()) {
+            add("No " + list(missing) + (missing.size() == 1 ? " Rom" : " Roms") + " installed", true);
+        }
+
+        //
+        // Peripherals
+        //
+
+        QStringList types;
+        QMap<QString, int> drives;
+
+        for (isize i = 0; i < 2; i++) {
+
+            if (!value(Opt::DRV_CONNECT, i)) continue;
+
+            auto type = DriveType(value(Opt::DRV_TYPE, i));
+            QString name = type == DriveType::VC1541 ? "VC1541" :
+            type == DriveType::VC1541C ? "VC1541C" : "VC1541 II";
+
+            if (!drives.contains(name)) types.append(name);
+            drives[name]++;
+        }
+        for (auto &type : types) {
+
+            auto count = drives[type];
+            add(QString("%1 %2 floppy drive%3").arg(spelledOut(count), type, count == 1 ? "" : "s"));
+        }
+        if (value(Opt::DAT_CONNECT)) add("Datasette");
+
+        add(pal ? "PAL video (50 Hz)" : "NTSC video (60 Hz)");
+        result["features"] = features;
+
+        //
+        // Monitor
+        //
+
+        QStringList monitor, effects;
+
+        if (value(Opt::MON_SCANLINES)) effects.append("scanlines");
+        if (value(Opt::MON_DOTMASK)) effects.append("dot mask");
+        if (value(Opt::MON_BLOOM)) effects.append("bloom");
+        monitor.append(effects.isEmpty() ? QString("Flat-panel picture") : "CRT look with " + list(effects));
+
+        switch (vc64::Palette(value(Opt::MON_PALETTE))) {
+
+            case vc64::Palette::BLACK_WHITE:  monitor.append("Black-and-white picture"); break;
+            case vc64::Palette::PAPER_WHITE:  monitor.append("Paper-white picture"); break;
+            case vc64::Palette::GREEN:        monitor.append("Green monochrome picture"); break;
+            case vc64::Palette::AMBER:        monitor.append("Amber monochrome picture"); break;
+            case vc64::Palette::SEPIA:        monitor.append("Sepia picture"); break;
+            default:                          monitor.append("Color picture"); break;
+        }
+
+        switch (Upscaler(value(Opt::MON_UPSCALER))) {
+
+            case Upscaler::EPX_2X:  monitor.append(QString::fromUtf8("EPX upscaler (2×)")); break;
+            case Upscaler::XBR_4X:  monitor.append(QString::fromUtf8("xBR upscaler (4×)")); break;
+
+            default:
+
+                monitor.append(value(Opt::MON_BLUR) && value(Opt::MON_BLUR_RADIUS) > 0 ?
+                               "Soft pixels" : "Sharp pixels");
+        }
+        result["monitor"] = monitor;
+
+        //
+        // Profile
+        //
+
+        QStringList profile, warp, timing, fastPaths;
+
+        // Speed
+        if (auto boot = value(Opt::C64_WARP_BOOT); boot > 0) {
+            warp.append(QString("%1-second warp boot").arg(boot));
+        }
+        switch (Warp(value(Opt::C64_WARP_MODE))) {
+
+            case Warp::AUTO:    warp.append("warp during disk access"); break;
+            case Warp::ALWAYS:  warp.append("permanent warp"); break;
+            default:            break;
+        }
+        auto speed = warp.isEmpty() ? QString("No warp mode") : list(warp);
+        profile.append(speed.left(1).toUpper() + speed.mid(1));
+
+        // Responsiveness
+        if (auto frames = value(Opt::C64_RUN_AHEAD); frames > 0) {
+            timing.append(QString("%1-frame run-ahead").arg(frames));
+        }
+        if (value(Opt::C64_VSYNC)) timing.append("VSYNC");
+        profile.append(timing.isEmpty() ? QString("No run-ahead") : list(timing));
+
+        // Accuracy
+        if (value(Opt::VICII_POWER_SAVE)) fastPaths.append("VICII");
+        for (isize i = 0; i < 4; i++) {
+            if (value(Opt::SID_POWER_SAVE, i)) { fastPaths.append("SID"); break; }
+        }
+        if (value(Opt::DRV_POWER_SAVE, 0) || value(Opt::DRV_POWER_SAVE, 1)) fastPaths.append("drives");
+        profile.append(fastPaths.isEmpty() ? QString("No fast paths") : "Fast paths for " + list(fastPaths));
+
+        int collisions = (value(Opt::VICII_SS_COLLISIONS) ? 1 : 0) + (value(Opt::VICII_SB_COLLISIONS) ? 1 : 0);
+        profile.append(collisions == 0 ? "No sprite collision checks" :
+                       collisions == 1 ? "Partial sprite collision checks" : "Sprite collision checks");
+
+        result["profile"] = profile;
+
+    } catch (...) { }
+
+    return result;
+}
+
+void
+SiC64ConfigController::setupModel(int model)
+{
+    if (model < 0 || model > 2) return;
+
+    try {
+
+        auto &core = C64Controller::core();
+        core.set(models[model][isPal(core) ? 0 : 1]);
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the machine.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiC64ConfigController::toggleVideoFormat()
+{
+    try {
+
+        auto &core = C64Controller::core();
+        bool toNtsc = isPal(core);
+        auto model = currentModel(core);
+
+        if (model >= 0) {
+
+            // Switch to the other version of the same model
+            core.set(models[model][toNtsc ? 1 : 0]);
+
+        } else {
+
+            // Switch to the VICII revision of the same generation
+            auto rev = VICIIRev(core.get(Opt::VICII_REVISION));
+            auto other =
+            rev == VICIIRev::PAL_6569_R1    ? VICIIRev::NTSC_6567_R56A :
+            rev == VICIIRev::PAL_8565       ? VICIIRev::NTSC_8562 :
+            rev == VICIIRev::NTSC_6567_R56A ? VICIIRev::PAL_6569_R1 :
+            rev == VICIIRev::NTSC_8562      ? VICIIRev::PAL_8565 :
+            rev == VICIIRev::NTSC_6567      ? VICIIRev::PAL_6569_R3 : VICIIRev::NTSC_6567;
+
+            core.set(Opt::VICII_REVISION, i64(other));
+            core.set(Opt::POWER_GRID, i64(toNtsc ? PowerGrid::STABLE_60HZ : PowerGrid::STABLE_50HZ));
+        }
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to change the video format.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiC64ConfigController::setupMonitor(int monitor)
+{
+    try {
+
+        C64Controller::core().set(MonitorPreset(monitor));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the monitor.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiC64ConfigController::setupProfile(int profile)
+{
+    try {
+
+        C64Controller::core().set(ProfilePreset(profile));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to apply the profile.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiC64ConfigController::setupStandardConfig()
+{
+    try {
+
+        C64Controller::core().set(ModelPreset::PAL);
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the machine.", e.what());
+    }
+    setupMonitor(int(MonitorPreset::TFT));
+    setupProfile(int(ProfilePreset::DEFAULT));
 }
