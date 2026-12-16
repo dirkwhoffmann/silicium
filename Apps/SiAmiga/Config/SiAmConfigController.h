@@ -246,6 +246,7 @@ class SiAmConfigController : public Controller {
     // aren't on that panel and are left untouched, same rationale as
     // SiC64ConfigController's VICII cutout options.
     Q_INVOKABLE void restoreHardwareDefaults();
+    Q_INVOKABLE void restoreMemoryDefaults();
 
     // Configures the machine as one of the core's Amiga models (the raw value of
     // a ModelPreset), keeping the video format. Like the core's preset, this

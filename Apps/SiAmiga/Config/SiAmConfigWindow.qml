@@ -21,11 +21,12 @@ SiWindow {
     // StackLayout children below. SiC64ConfigWindow has no Compatibility
     // page (the C64 core has no counterpart), so this has one more than
     // that -- otherwise the same, and in the same order as vAmiga's own
-    // SidebarViewController.swift (Roms/Hardware/Peripherals/Performance/
-    // Compatibility/Audio/Video/Server).
+    // SidebarViewController.swift (Roms/Hardware/Memory/Peripherals/
+    // Performance/Compatibility/Audio/Video/Server).
     enum Page {
         Roms,
         Hardware,
+        Memory,
         Devices,
         Performance,
         Compatibility,
@@ -107,6 +108,7 @@ SiWindow {
 
                     {name: "Roms", symbol: "memory_alt"},
                     {name: "Hardware", symbol: "developer_board"},
+                    {name: "Memory", symbol: "stacks"},
                     {name: "Devices", symbol: "flowchart"},
                     {name: "Peformance", symbol: "sprint"},
                     {name: "Compatibility", symbol: "tune"},
@@ -175,6 +177,9 @@ SiWindow {
             }
 
             SiAmHardwareConfig {
+            }
+
+            SiAmMemoryConfig {
             }
 
             SiAmDevicesConfig {

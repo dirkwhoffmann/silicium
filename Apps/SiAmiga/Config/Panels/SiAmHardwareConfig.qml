@@ -30,20 +30,12 @@ SettingsPage {
     readonly property int labelWidth: 70
     readonly property int sectionWidth: 320
 
-    // Agnus revision, Chip/Slow/Fast Ram and the RTC model can only be
-    // changed while the machine is off (see Agnus/Memory/RTC::checkOption's
-    // isPoweredOff() guards in VACore) -- the core silently refuses the
+    // Agnus revision and RTC model can only be changed while the machine is
+    // off (see Agnus/RTC::checkOption's isPoweredOff() guards in VACore) -- the core silently refuses the
     // change otherwise, which used to go unnoticed because nothing ever
     // re-read the rejected value back into the combo box. Gate those rows
     // on this so the panel can't misrepresent a change that never took.
     readonly property bool locked: controller.isPoweredOn
-
-    // Chip Ram address ceiling per Agnus revision (in KB) -- matches
-    // HardwareSettingsViewController's 'badAgnus' warning, which compares
-    // the selected Chip Ram against AgnusTraits.chipRamLimit for the
-    // selected revision.
-    readonly property var chipRamLimits: [512, 512, 1024, 2048, 2048]
-    readonly property bool badAgnus: chipRamLimits[config.AGNUS_REVISION] < config.MEM_CHIP_RAM
 
     function cpuInfo(rev) {
         switch (rev) {
@@ -176,59 +168,6 @@ SettingsPage {
         }
     }
 
-    component InfoBox: RowLayout {
-
-        property string title: ""
-        property string subtitle: ""
-
-        Layout.leftMargin: root.labelWidth + Style.smallSpacing
-        spacing: Style.smallSpacing
-        visible: title !== ""
-
-        Image {
-            source: Assets.iconUrl(Assets.RomPlain)
-            Layout.preferredWidth: 36
-            Layout.preferredHeight: 36
-            fillMode: Image.PreserveAspectFit
-        }
-
-        ColumnLayout {
-            spacing: 0
-            SuLabel { text: title; color: Palette.primary; size: Size.regular; font.bold: false }
-            SuLabel { text: subtitle; color: Palette.secondary; size: Size.small; visible: subtitle !== "" }
-        }
-    }
-
-    // A label+combo(s) row (the row's own contents go in via the default
-    // property) paired with the InfoBox describing the current selection.
-    component ConfigBox: ColumnLayout {
-
-        id: box
-
-        property string title: ""
-        property string subtitle: ""
-
-        // Lets a caller hide the InfoBox on its own (e.g. Slow/Fast Ram,
-        // whose row stays visible at 0 KB but whose info line shouldn't).
-        property bool showInfo: title !== ""
-
-        default property alias content: row.data
-
-        spacing: Style.mediumSpacing
-        opacity: enabled ? 1.0 : 0.4
-
-        RowLayout {
-            id: row
-            spacing: Style.smallSpacing
-        }
-
-        InfoBox {
-            title: box.title
-            subtitle: box.subtitle
-            visible: box.showInfo
-        }
-    }
-
     ConfigGrid {
 
         id: grid
@@ -243,9 +182,7 @@ SettingsPage {
             size: root.sectionWidth
             rowSpacing: Style.largeSpacing
 
-            Layout.rowSpan: 2
-
-            ConfigBox {
+            SiAmConfigBox {
 
                 title: root.cpuInfo(config.CPU_REVISION)[0]
                 subtitle: root.cpuInfo(config.CPU_REVISION)[1]
@@ -277,7 +214,7 @@ SettingsPage {
                 }
             }
 
-            ConfigBox {
+            SiAmConfigBox {
 
                 title: root.fpuInfo(config.CPU_COPROCESSOR)[0]
                 subtitle: root.fpuInfo(config.CPU_COPROCESSOR)[1]
@@ -292,7 +229,7 @@ SettingsPage {
                 }
             }
 
-            ConfigBox {
+            SiAmConfigBox {
 
                 title: root.agnusInfo(config.AGNUS_REVISION, config.AMIGA_VIDEO_FORMAT === 0)[0]
                 subtitle: root.agnusInfo(config.AGNUS_REVISION, config.AMIGA_VIDEO_FORMAT === 0)[1]
@@ -316,7 +253,7 @@ SettingsPage {
                 }
             }
 
-            ConfigBox {
+            SiAmConfigBox {
 
                 title: root.deniseInfo(config.DENISE_REVISION)[0]
                 subtitle: root.deniseInfo(config.DENISE_REVISION)[1]
@@ -331,7 +268,7 @@ SettingsPage {
                 }
             }
 
-            ConfigBox {
+            SiAmConfigBox {
 
                 title: root.ciaInfo(config.CIA_A_REVISION)[0]
                 subtitle: root.ciaInfo(config.CIA_A_REVISION)[1]
@@ -346,7 +283,7 @@ SettingsPage {
                 }
             }
 
-            ConfigBox {
+            SiAmConfigBox {
 
                 enabled: !root.locked
                 title: root.rtcInfo(config.RTC_MODEL)[0]
@@ -364,133 +301,21 @@ SettingsPage {
         }
 
         //
-        // Memory
+        // Motherboard
         //
 
         ConfigSection {
 
-            header: "MEMORY"
+            header: "MOTHERBOARD"
             size: root.sectionWidth
-            rowSpacing: Style.largeSpacing
-
-            // Chipset spans both grid rows on the left, which is taller than
-            // this card's own content -- GridLayout then stretches this
-            // row to match, and without this the Pane's default fillHeight
-            // would stretch into that extra space (via its trailing
-            // VSpacer), showing up as a gap below the last row here that
-            // grows or shrinks with whatever collapses (e.g. Fast Ram's
-            // info line at 0 KB). Size to content instead.
             Layout.fillHeight: false
-
-            ConfigBox {
-
-                enabled: !root.locked
-                title: "DRAM"
-                subtitle: "%1 - %2".arg(formatAddr(0)).arg(formatAddr(config.MEM_CHIP_RAM * 1024 - 1))
-
-                SuSymbol {
-                    visible: root.badAgnus
-                    symbol: "warning"
-                    color: Palette.statusWarning
-                    ToolTip.visible: badAgnusHover.hovered
-                    ToolTip.text: "Chip Ram is not fully usable. The selected Agnus revision is limited to address %1 KB.".arg(root.chipRamLimits[config.AGNUS_REVISION])
-                    HoverHandler {
-                        id: badAgnusHover
-                    }
-                }
-
-                SuLabeledComboBox {
-
-                    l: "Chip RAM:"
-                    lwidth: root.labelWidth
-                    model: ["256 KB", "512 KB", "1024 KB", "2048 KB"]
-                    currentIndex: [256, 512, 1024, 2048].indexOf(config.MEM_CHIP_RAM)
-                    onCurrentIndexChanged: config.MEM_CHIP_RAM = [256, 512, 1024, 2048][currentIndex]
-                }
-            }
-
-            ConfigBox {
-
-                enabled: !root.locked
-                title: "DRAM"
-                subtitle: "%1 - %2".arg(formatAddr(0xC00000)).arg(formatAddr(0xC00000 + config.MEM_SLOW_RAM * 1024 - 1))
-                showInfo: config.MEM_SLOW_RAM > 0
-
-                SuLabeledComboBox {
-
-                    l: "Slow RAM:"
-                    lwidth: root.labelWidth
-                    model: ["None", "256 KB", "512 KB", "768 KB", "1024 KB", "1280 KB", "1536 KB"]
-                    currentIndex: config.MEM_SLOW_RAM / 256
-                    onCurrentIndexChanged: config.MEM_SLOW_RAM = currentIndex * 256
-                }
-            }
-
-            ConfigBox {
-
-                enabled: !root.locked
-                title: "DRAM"
-                subtitle: "%1 - %2".arg(formatAddr(0x200000)).arg(formatAddr(0x200000 + config.MEM_FAST_RAM * 1024 - 1))
-                showInfo: config.MEM_FAST_RAM > 0
-
-                SuLabeledComboBox {
-
-                    l: "Fast RAM:"
-                    lwidth: root.labelWidth
-                    model: ["None", "64 KB", "128 KB", "256 KB", "512 KB", "1024 KB", "2048 KB", "4096 KB", "8192 KB"]
-                    currentIndex: [0, 64, 128, 256, 512, 1024, 2048, 4096, 8192].indexOf(config.MEM_FAST_RAM)
-                    onCurrentIndexChanged: config.MEM_FAST_RAM = [0, 64, 128, 256, 512, 1024, 2048, 4096, 8192][currentIndex]
-                }
-            }
-
-            ConfigBox {
-
-                // Ramsey maps the motherboard Ram downwards from $08000000
-                enabled: !root.locked
-                title: root.ram32Info(0x08000000 - config.MEM_MOBO_RAM * 1024, config.MEM_MOBO_RAM)[0]
-                subtitle: root.ram32Info(0x08000000 - config.MEM_MOBO_RAM * 1024, config.MEM_MOBO_RAM)[1]
-                showInfo: config.MEM_MOBO_RAM > 0
-
-                SuLabeledComboBox {
-
-                    l: "Mobo RAM:"
-                    lwidth: root.labelWidth
-                    model: ["None", "1 MB", "2 MB", "4 MB", "8 MB", "16 MB"]
-                    currentIndex: [0, 1024, 2048, 4096, 8192, 16384].indexOf(config.MEM_MOBO_RAM)
-                    onCurrentIndexChanged: config.MEM_MOBO_RAM = [0, 1024, 2048, 4096, 8192, 16384][currentIndex]
-                }
-            }
-
-            ConfigBox {
-
-                // Kickstart usually maps the Zorro III board at $40000000
-                enabled: !root.locked
-                title: root.ram32Info(0x40000000, config.MEM_Z3_RAM)[0]
-                subtitle: root.ram32Info(0x40000000, config.MEM_Z3_RAM)[1]
-                showInfo: config.MEM_Z3_RAM > 0
-
-                SuLabeledComboBox {
-
-                    l: "Z3 RAM:"
-                    lwidth: root.labelWidth
-                    model: ["None", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB"]
-                    currentIndex: [0, 16384, 32768, 65536, 131072, 262144].indexOf(config.MEM_Z3_RAM)
-                    onCurrentIndexChanged: config.MEM_Z3_RAM = [0, 16384, 32768, 65536, 131072, 262144][currentIndex]
-                }
-            }
-        }
-
-        ConfigSection {
-
-            header: "MEMORY PROPERTIES"
-            size: root.sectionWidth
-            Layout.fillHeight: true
+            Layout.alignment: Qt.AlignTop
 
             SuLabeledComboBox {
 
                 // The motherboard determines the bus width and the memory map
                 // (raw values of the core's MotherboardModel enum)
-                l: "Motherboard:"
+                l: "Model:"
                 lwidth: root.labelWidth
                 model: ["Amiga 500", "Amiga 500+", "Amiga 600", "Amiga 1000",
                         "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200",
@@ -498,45 +323,6 @@ SettingsPage {
                 currentIndex: config.MOBO_MODEL
                 onCurrentIndexChanged: config.MOBO_MODEL = currentIndex
             }
-
-            SuLabeledComboBox {
-
-                l: "Init Pattern:"
-                lwidth: root.labelWidth
-                model: ["All zeroes", "All ones", "Randomized"]
-                currentIndex: config.MEM_RAM_INIT_PATTERN
-                onCurrentIndexChanged: config.MEM_RAM_INIT_PATTERN = currentIndex
-            }
-
-            SuLabeledComboBox {
-
-                l: "Unmapped:"
-                lwidth: root.labelWidth
-                model: ["Floating", "All zeroes", "All ones"]
-                currentIndex: config.MEM_UNMAPPING_TYPE
-                onCurrentIndexChanged: config.MEM_UNMAPPING_TYPE = currentIndex
-            }
-
-            VSpacer {}
         }
-    }
-
-    function formatAddr(addr) {
-        return "0x" + addr.toString(16).toUpperCase().padStart(6, "0")
-    }
-
-    function formatAddr32(addr) {
-        return "0x" + addr.toString(16).toUpperCase().padStart(8, "0")
-    }
-
-    // Motherboard Ram and Zorro III Ram are only accessible on an A3000 or
-    // A4000 motherboard with a 32-bit CPU (as in vAmiga's Memory panel)
-    readonly property bool ramsey: config.MOBO_MODEL === 7 || config.MOBO_MODEL === 8
-    readonly property bool cpu24: config.CPU_REVISION <= 2
-
-    function ram32Info(start, size) {
-        if (!ramsey) return ["Not accessible", "Requires an A3000 or A4000"]
-        if (cpu24) return ["Not accessible", "Requires a 32-bit CPU"]
-        return ["DRAM", "%1 - %2".arg(formatAddr32(start)).arg(formatAddr32(start + size * 1024 - 1))]
     }
 }

@@ -311,6 +311,15 @@ SiAmConfigController::restoreHardwareDefaults()
     restoreDefaults(Opt::CPU_RESET_VAL);
     restoreDefaults(Opt::RTC_MODEL);
     restoreDefaults(Opt::MOBO_MODEL);
+    restoreDefaults(Opt::CIA_REVISION, { CiaA, CiaB });
+    restoreDefaults(Opt::DIAG_BOARD);
+
+    emit configChanged();
+}
+
+void
+SiAmConfigController::restoreMemoryDefaults()
+{
     restoreDefaults(Opt::MEM_CHIP_RAM);
     restoreDefaults(Opt::MEM_SLOW_RAM);
     restoreDefaults(Opt::MEM_FAST_RAM);
@@ -320,8 +329,6 @@ SiAmConfigController::restoreHardwareDefaults()
     restoreDefaults(Opt::MEM_UNMAPPING_TYPE);
     restoreDefaults(Opt::MEM_RAM_INIT_PATTERN);
     restoreDefaults(Opt::MEM_SAVE_ROMS);
-    restoreDefaults(Opt::CIA_REVISION, { CiaA, CiaB });
-    restoreDefaults(Opt::DIAG_BOARD);
 
     emit configChanged();
 }
