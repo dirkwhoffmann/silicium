@@ -70,6 +70,7 @@ Assets::getIconUrl(Icon icon)
         case Icon::C64Model3:            return QUrl("qrc:/images/c64-model-3.png");
         case Icon::FlagEU:               return QUrl("qrc:/images/flag-eu.png");
         case Icon::FlagUSA:              return QUrl("qrc:/images/flag-us.png");
+        case Icon::AtariConsole:         return QUrl("qrc:/images/atari-console.png");
         case Icon::Cart2600:            return QUrl("qrc:/images/cart-2600.jpg");
         case Icon::CartDrop:            return QUrl("qrc:/images/cart-drop.jpg");
         case Icon::CartEmpty:           return QUrl("qrc:/images/cart-empty.jpg");

@@ -15,6 +15,7 @@
 #include <QList>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 #include <QVariantList>
 
 class AtariController;
@@ -35,6 +36,41 @@ class Si2600ConfigController : public Controller {
 
     //
     // Roms
+    //
+    // Summary
+    //
+
+public:
+
+    /* Describes the current configuration for the Summary panel:
+     *
+     *      features : Machine properties, each a map of 'text' and 'warning'
+     *       monitor : Monitor settings
+     *       profile : Profile settings
+     *      revision : TIA revision
+     *           pal : True if the machine runs at 50 Hz
+     * monitorPreset : Matching MonitorPreset or -1
+     * profilePreset : Matching ProfilePreset or -1
+     */
+    Q_PROPERTY(QVariantMap summary READ summary NOTIFY summaryChanged)
+
+    QVariantMap summary() const;
+
+    // Switches between NTSC (60 Hz) and PAL (50 Hz)
+    Q_INVOKABLE void toggleVideoFormat();
+
+    Q_INVOKABLE void setupConsole(int revision);
+    Q_INVOKABLE void setupMonitor(int monitor);
+    Q_INVOKABLE void setupProfile(int profile);
+
+    // Sets up an NTSC console with the default monitor and profile
+    Q_INVOKABLE void setupStandardConfig();
+
+signals:
+
+    void summaryChanged();
+
+
     //
 
   public:

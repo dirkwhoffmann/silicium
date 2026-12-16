@@ -247,6 +247,18 @@ Tiara::set(ProfilePreset profile)
     emu->call([&] { emu->set(profile); });
 }
 
+OptionList
+Tiara::presetOptions(MonitorPreset monitor)
+{
+    return Atari::presetOptions(monitor);
+}
+
+OptionList
+Tiara::presetOptions(ProfilePreset profile)
+{
+    return Atari::presetOptions(profile);
+}
+
 i64
 Tiara::getDefault(Opt opt, isize objid)
 {

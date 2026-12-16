@@ -136,6 +136,10 @@ public:
     void set(MonitorPreset monitor);
     void set(ProfilePreset profile);
 
+    // Returns the options which are set by a preset
+    static OptionList presetOptions(MonitorPreset monitor);
+    static OptionList presetOptions(ProfilePreset profile);
+
     // Returns the value an option has by default
     static i64 getDefault(Opt opt, isize objid = 0);
 

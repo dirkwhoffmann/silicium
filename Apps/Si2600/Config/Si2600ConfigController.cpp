@@ -67,7 +67,10 @@ splitName(const CartPortInfo &info)
 Si2600ConfigController::Si2600ConfigController(AtariController *parent)
     : Controller(parent), parent(parent)
 {
-
+    connect(this, &Si2600ConfigController::configChanged,
+            this, &Si2600ConfigController::summaryChanged);
+    connect(this, &Si2600ConfigController::romConfigChanged,
+            this, &Si2600ConfigController::summaryChanged);
 }
 
 int
@@ -405,4 +408,225 @@ Si2600ConfigController::setXrayColor(int nr, const QColor &color)
 
     set(Opt(long(Opt::XRAY_COLOR0) + nr),
         (i64(0xFF) << 24) | (i64(color.blue()) << 16) | (i64(color.green()) << 8) | i64(color.red()));
+}
+
+//
+// Summary
+//
+
+namespace {
+
+// Returns the preset that fits the current configuration, or -1
+template <class Preset> int currentPreset(Tiara &core, Preset last)
+{
+    for (long i = 0; i <= long(last); i++) {
+
+        bool matches = true;
+        for (auto &[option, value, id] : Tiara::presetOptions(Preset(i))) {
+
+            // Options for all components are checked for the first component
+            matches &= core.get(option, std::max(id, isize(0))) == value;
+        }
+        if (matches) return int(i);
+    }
+    return -1;
+}
+
+bool is50Hz(TIARevision revision)
+{
+    return
+    revision == TIARevision::PAL ||
+    revision == TIARevision::SECAM ||
+    revision == TIARevision::NTSC50;
+}
+
+QString deviceName(ControlPortDevice device)
+{
+    switch (device) {
+
+        case ControlPortDevice::JOYSTICK:   return "Joystick";
+        case ControlPortDevice::PADDLES:    return "Paddles";
+        case ControlPortDevice::KEYPAD:     return "Keypad";
+        default:                            return "Nothing";
+    }
+}
+
+}
+
+QVariantMap
+Si2600ConfigController::summary() const
+{
+    QVariantMap result;
+
+    try {
+
+        auto &core = AtariController::core();
+        auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
+        auto revision = TIARevision(value(Opt::TIA_REVISION));
+        bool pal = is50Hz(revision);
+
+        result["revision"]      = int(revision);
+        result["pal"]           = pal;
+        result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
+        result["profilePreset"] = currentPreset(core, ProfilePreset::GAMING);
+
+        //
+        // Machine
+        //
+
+        QVariantList features;
+        auto add = [&](const QString &text, bool warning = false) {
+            features.append(QVariantMap { { "text", text }, { "warning", warning } });
+        };
+
+        static const char *tia[] = {
+            "NTSC", "PAL", "SECAM", "NTSC colors, 50 Hz", "PAL colors, 60 Hz", "SECAM colors, 60 Hz"
+        };
+
+        add(QString("MOS 6507 CPU at %1 MHz").arg(cpuFrequency() / 1000000.0, 0, 'f', 2));
+        add(QString("TIA (%1)").arg(int(revision) >= 0 && int(revision) < 6 ? tia[int(revision)] : "?"));
+        add("MOS 6532 PIA with 128 bytes RAM");
+
+        if (hasCartridge()) {
+
+            auto title = cartTitle();
+            auto type = cartType();
+            if (title.isEmpty()) title = "Unknown cartridge";
+            add(title);
+            if (!type.isEmpty()) add("Cartridge type: " + type);
+
+        } else {
+
+            add("No cartridge inserted", true);
+        }
+
+        add("Left port: " + deviceName(ControlPortDevice(value(Opt::PORT_DEVICE, 0))));
+        add("Right port: " + deviceName(ControlPortDevice(value(Opt::PORT_DEVICE, 1))));
+        add(pal ? "50 Hz video" : "60 Hz video");
+        result["features"] = features;
+
+        //
+        // Monitor
+        //
+
+        QStringList monitor, effects;
+
+        if (value(Opt::MON_SCANLINES)) effects.append("scanlines");
+        if (value(Opt::MON_DOTMASK)) effects.append("dot mask");
+        if (value(Opt::MON_BLOOM)) effects.append("bloom");
+
+        if (effects.isEmpty()) {
+            monitor.append("Flat-panel picture");
+        } else {
+            auto last = effects.takeLast();
+            monitor.append("CRT look with " +
+                           (effects.isEmpty() ? last : effects.join(", ") + " and " + last));
+        }
+
+        switch (tiara::Palette(value(Opt::MON_PALETTE))) {
+
+            case tiara::Palette::BLACK_WHITE:  monitor.append("Black-and-white picture"); break;
+            case tiara::Palette::PAPER_WHITE:  monitor.append("Paper-white picture"); break;
+            case tiara::Palette::GREEN:        monitor.append("Green monochrome picture"); break;
+            case tiara::Palette::AMBER:        monitor.append("Amber monochrome picture"); break;
+            case tiara::Palette::SEPIA:        monitor.append("Sepia picture"); break;
+            default:                           monitor.append("Color picture"); break;
+        }
+
+        switch (Upscaler(value(Opt::MON_UPSCALER))) {
+
+            case Upscaler::EPX_2X:  monitor.append(QString::fromUtf8("EPX upscaler (2×)")); break;
+            case Upscaler::XBR_4X:  monitor.append(QString::fromUtf8("xBR upscaler (4×)")); break;
+
+            default:
+
+                monitor.append(value(Opt::MON_BLUR) && value(Opt::MON_BLUR_RADIUS) > 0 ?
+                               "Soft pixels" : "Sharp pixels");
+        }
+        result["monitor"] = monitor;
+
+        //
+        // Profile
+        //
+
+        QStringList profile, timing;
+
+        // Speed
+        profile.append(Warp(value(Opt::ATARI_WARP_MODE)) == Warp::ALWAYS ? "Permanent warp" : "No warp mode");
+
+        // Responsiveness
+        if (auto frames = value(Opt::ATARI_RUN_AHEAD); frames > 0) {
+            timing.append(QString("%1-frame run-ahead").arg(frames));
+        }
+        if (value(Opt::ATARI_VSYNC)) timing.append("VSYNC");
+        profile.append(timing.isEmpty() ? QString("No run-ahead") : timing.join(" and "));
+
+        // Accuracy (the bits of the collision pairs offered on the Performance panel)
+        constexpr i64 pairs = 0xEFFF;
+        auto enabled = value(Opt::TIA_COLLISIONS) & pairs;
+        profile.append(enabled == pairs ? "All collision checks" :
+                       enabled == 0 ? "No collision checks" : "Some collision checks");
+
+        result["profile"] = profile;
+
+    } catch (...) { }
+
+    return result;
+}
+
+void
+Si2600ConfigController::toggleVideoFormat()
+{
+    auto revision = TIARevision(get(Opt::TIA_REVISION));
+    setupConsole(int(is50Hz(revision) ? TIARevision::NTSC : TIARevision::PAL));
+}
+
+void
+Si2600ConfigController::setupConsole(int revision)
+{
+    try {
+
+        AtariController::core().set(Opt::TIA_REVISION, i64(revision));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the console.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+Si2600ConfigController::setupMonitor(int monitor)
+{
+    try {
+
+        AtariController::core().set(MonitorPreset(monitor));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the monitor.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+Si2600ConfigController::setupProfile(int profile)
+{
+    try {
+
+        AtariController::core().set(ProfilePreset(profile));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to apply the profile.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+Si2600ConfigController::setupStandardConfig()
+{
+    setupConsole(int(TIARevision::NTSC));
+    setupMonitor(int(MonitorPreset::TFT));
+    setupProfile(int(ProfilePreset::DEFAULT));
 }

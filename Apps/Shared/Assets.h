@@ -89,6 +89,7 @@ public:
         C64Model3,
         FlagEU,
         FlagUSA,
+        AtariConsole,
         Cart2600,
         CartDrop,
         CartEmpty,
