@@ -208,6 +208,11 @@ class Si2600ConfigController : public Controller {
     int sampling() const { return (int)get(tiara::Opt::AUD_SAMPLING); }
     void setSampling(int value) { set(tiara::Opt::AUD_SAMPLING, (i64)value); }
 
+    Q_PROPERTY(int AUD_BUFFER_SIZE READ audioBufferSize WRITE setAudioBufferSize NOTIFY configChanged)
+
+    int audioBufferSize() const { return (int)get(tiara::Opt::AUD_BUFFER_SIZE); }
+    void setAudioBufferSize(int value) { set(tiara::Opt::AUD_BUFFER_SIZE, (i64)value); }
+
     Q_INVOKABLE void restoreAudioDefaults();
 
 

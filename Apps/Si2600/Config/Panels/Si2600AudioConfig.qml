@@ -130,17 +130,18 @@ SettingsPage {
         }
 
         //
-        // Sampling
+        // Audio Synthesis
         //
 
         ConfigSection {
 
-            header: "SAMPLING"
+            header: "AUDIO SYNTHESIS"
             size: root.sectionWidth
 
             SuLabeledComboBox {
 
-                l: "Method:"
+                l: "Sampling:"
+                lwidth: 100
                 controlWidth: 160
                 model: ["Averaging", "Hold", "Nearest", "Linear"]
 
@@ -148,23 +149,37 @@ SettingsPage {
                 currentIndex: config.AUD_SAMPLING
                 onActivated: (index) => config.AUD_SAMPLING = index
             }
-        }
 
-        //
-        // Synchronization
-        //
+            SuLabeledComboBox {
 
-        ConfigSection {
+                l: "Sample rate:"
+                lwidth: 100
+                controlWidth: 160
+                model: ["Constant", "Adaptive (ASR)"]
+                currentIndex: config.AUD_ASR ? 1 : 0
+                onActivated: (index) => config.AUD_ASR = index === 1
 
-            header: "SYNCHRONIZATION"
-            size: root.sectionWidth
+                HoverHandler {
+                    id: asrHover
+                }
+                ToolTip.visible: asrHover.hovered
+                ToolTip.delay: 500
+                ToolTip.text: config.AUD_ASR
+                    ? "ASR (Adaptive Sample Rate) dynamically adjusts the sampling rate to maintain audio sync, preventing buffer underflows and overflows caused by drift between emulated and real-time playback rates."
+                    : "Synthesizes audio at a constant sampling rate, ignoring drift between emulated and real-time playback rates. This may cause buffer underflows and overflows over time, leading to audio stutter or glitches."
+            }
 
-            SuLabeledCheckBox {
+            SuLabeledSlider {
 
-                r: "Adapt the sample rate to the speed of the host"
-
-                checked: config.AUD_ASR
-                onClicked: config.AUD_ASR = checked
+                l: "Capacity:"
+                lwidth: 100
+                r: "%1 samples".arg(config.AUD_BUFFER_SIZE)
+                rwidth: 100
+                Layout.fillWidth: true
+                from: 4096
+                to: 65536
+                value: config.AUD_BUFFER_SIZE
+                onMoved: (value) => config.AUD_BUFFER_SIZE = Math.round(value)
             }
         }
     }

@@ -417,6 +417,8 @@ SiC64ConfigController::restoreAudioDefaults()
     restoreDefaults(Opt::AUD_PAN3);
     restoreDefaults(Opt::AUD_VOL_L);
     restoreDefaults(Opt::AUD_VOL_R);
+    restoreDefaults(Opt::AUD_ASR);
+    restoreDefaults(Opt::AUD_BUFFER_SIZE);
     restoreDefaults(Opt::DRV_STEP_VOL,   { Drive8, Drive9 });
     restoreDefaults(Opt::DRV_INSERT_VOL, { Drive8, Drive9 });
     restoreDefaults(Opt::DRV_EJECT_VOL,  { Drive8, Drive9 });
@@ -452,6 +454,7 @@ SiC64ConfigController::restoreVideoDefaults()
     restoreDefaults(Opt::MON_VCENTER);
     restoreDefaults(Opt::MON_HZOOM);
     restoreDefaults(Opt::MON_VZOOM);
+    restoreDefaults(Opt::VID_WHITE_NOISE);
 
     emit configChanged();
 }

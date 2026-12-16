@@ -312,12 +312,12 @@ SettingsPage {
             }
 
             //
-            // Sampler
+            // Audio Synthesis
             //
 
             ConfigSection {
 
-                header: "SAMPLING"
+                header: "AUDIO SYNTHESIS"
                 size: root.sectionWidth
 
                 SuLabeledComboBox {

@@ -507,6 +507,7 @@ class SiC64ConfigController : public Controller {
     Q_PROPERTY(int MON_VCENTER READ vCenter WRITE setVCenter NOTIFY configChanged)
     Q_PROPERTY(int MON_HZOOM READ hZoom WRITE setHZoom NOTIFY configChanged)
     Q_PROPERTY(int MON_VZOOM READ vZoom WRITE setVZoom NOTIFY configChanged)
+    Q_PROPERTY(bool VID_WHITE_NOISE READ whiteNoise WRITE setWhiteNoise NOTIFY configChanged)
 
     int palette() const { return (int)get(vc64::Opt::MON_PALETTE); }
     void setPalette(int value) { set(vc64::Opt::MON_PALETTE, (i64)value); }
@@ -524,6 +525,8 @@ class SiC64ConfigController : public Controller {
     void setHZoom(int value) { set(vc64::Opt::MON_HZOOM, (i64)value); }
     int vZoom() const { return (int)get(vc64::Opt::MON_VZOOM); }
     void setVZoom(int value) { set(vc64::Opt::MON_VZOOM, (i64)value); }
+    bool whiteNoise() const { return (bool)get(vc64::Opt::VID_WHITE_NOISE); }
+    void setWhiteNoise(bool value) { set(vc64::Opt::VID_WHITE_NOISE, (i64)value); }
 
     // Restores the factory settings for every option the Video panel exposes
     // (SiC64VideoConfig.qml) -- the panel covers the geometry and color

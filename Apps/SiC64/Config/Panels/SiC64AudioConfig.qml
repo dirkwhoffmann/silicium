@@ -264,6 +264,38 @@ SettingsPage {
                 currentIndex: config.SID_SAMPLING
                 onCurrentIndexChanged: config.SID_SAMPLING = currentIndex
             }
+
+            SuLabeledComboBox {
+
+                l: "Sample rate:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+                model: ["Constant", "Adaptive (ASR)"]
+                currentIndex: config.AUD_ASR ? 1 : 0
+                onActivated: (index) => config.AUD_ASR = index === 1
+
+                HoverHandler {
+                    id: asrHover
+                }
+                ToolTip.visible: asrHover.hovered
+                ToolTip.delay: 500
+                ToolTip.text: config.AUD_ASR
+                    ? "ASR (Adaptive Sample Rate) dynamically adjusts the sampling rate to maintain audio sync, preventing buffer underflows and overflows caused by drift between emulated and real-time playback rates."
+                    : "Synthesizes audio at a constant sampling rate, ignoring drift between emulated and real-time playback rates. This may cause buffer underflows and overflows over time, leading to audio stutter or glitches."
+            }
+
+            SuLabeledSlider {
+
+                l: "Capacity:"
+                lwidth: root.labelWidth
+                r: "%1 samples".arg(config.AUD_BUFFER_SIZE)
+                rwidth: 100
+                Layout.fillWidth: true
+                from: 4096
+                to: 65536
+                value: config.AUD_BUFFER_SIZE
+                onMoved: (value) => config.AUD_BUFFER_SIZE = Math.round(value)
+            }
         }
     }
 }

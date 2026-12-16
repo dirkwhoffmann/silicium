@@ -324,7 +324,8 @@ Si2600ConfigController::restoreAudioDefaults()
         Opt::AUD_VOL_L,
         Opt::AUD_VOL_R,
         Opt::AUD_ASR,
-        Opt::AUD_SAMPLING
+        Opt::AUD_SAMPLING,
+        Opt::AUD_BUFFER_SIZE
     });
 }
 

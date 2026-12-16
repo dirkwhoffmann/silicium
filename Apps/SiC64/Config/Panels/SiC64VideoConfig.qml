@@ -199,5 +199,26 @@ SettingsPage {
 
             Item { }
         }
+
+        //
+        // Effects
+        //
+
+        ConfigSection {
+
+            header: "EFFECTS"
+            size: 2 * root.sectionWidth
+
+            SuLabeledComboBox {
+
+                l: "Off state:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+
+                model: ["Black", "White noise"]
+                currentIndex: config.VID_WHITE_NOISE ? 1 : 0
+                onCurrentIndexChanged: config.VID_WHITE_NOISE = currentIndex === 1
+            }
+        }
     }
 }

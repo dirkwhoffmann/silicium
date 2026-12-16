@@ -183,20 +183,23 @@ SettingsPage {
         }
 
         //
-        // Signal
+        // Effects
         //
 
         ConfigSection {
 
-            header: "SIGNAL"
+            header: "EFFECTS"
+            size: 2 * root.sectionWidth
 
-            SuLabeledCheckBox {
+            SuLabeledComboBox {
 
+                l: "Off state:"
                 lwidth: root.labelWidth
-                r: "Show white noise if the console is switched off"
+                controlWidth: root.comboWidth
 
-                checked: config.VID_WHITE_NOISE
-                onClicked: config.VID_WHITE_NOISE = checked
+                model: ["Black", "White noise"]
+                currentIndex: config.VID_WHITE_NOISE ? 1 : 0
+                onCurrentIndexChanged: config.VID_WHITE_NOISE = currentIndex === 1
             }
         }
     }
