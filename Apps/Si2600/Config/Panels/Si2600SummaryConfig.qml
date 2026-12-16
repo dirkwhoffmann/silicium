@@ -114,7 +114,7 @@ SettingsPage {
 
         id: features
 
-        property string title: ""
+        // property string title: ""
         property var items: []
 
         spacing: 2
@@ -149,76 +149,73 @@ SettingsPage {
         }
     }
 
-    Item {
-
-        Layout.fillWidth: true
-        implicitHeight: content.implicitHeight
+    ConfigGrid {
 
         ColumnLayout {
 
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            spacing: Style.largeSpacing
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
 
-            GridLayout {
+            ConfigSection {
 
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Style.largeSpacing
-                rowSpacing: Style.largeSpacing
-                uniformCellWidths: true
+                header: "ATARI 2600"
 
-                ColumnLayout {
-
-                    SuText {
-                        Layout.fillWidth: true
-                        horizontalAlignment: Text.AlignHCenter
-                        wrapMode: Text.WordWrap
-                        text: "Choose a console, a monitor, and a profile from the preset menu.\n"
-                            + "Customize the configuration in the sub panels."
-                        color: Palette.secondary
-                    }
-
-                    Image {
-                        Layout.alignment: Qt.AlignCenter
-                        Layout.preferredWidth: 280
-                        Layout.preferredHeight: 180
-                        source: Assets.iconUrl(Assets.AtariConsole)
-                        fillMode: Image.PreserveAspectFit
-                        mipmap: true
-                    }
-
-                    VSpacer { }
+                SuText {
+                    Layout.fillWidth: true
+                    horizontalAlignment: Text.AlignHCenter
+                    wrapMode: Text.WordWrap
+                    text: "Choose a console, a monitor, and a profile from the preset menu.\n"
+                        + "Customize the configuration in the sub panels."
+                    color: Palette.secondary
                 }
 
-                ColumnLayout {
+                Image {
+                    Layout.alignment: Qt.AlignCenter
+                    Layout.preferredWidth: 280
+                    Layout.preferredHeight: 180
+                    source: Assets.iconUrl(Assets.AtariConsole)
+                    fillMode: Image.PreserveAspectFit
+                    mipmap: true
+                }
+            }
+        }
 
+        ColumnLayout {
+
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            spacing: Style.largeSpacing
+
+            ConfigSection {
+
+                header: "FEATURES"
+
+                FeatureList {
                     Layout.fillWidth: true
+                    // title: "Atari 2600"
+                    items: root.summary.features ?? []
+                }
+            }
 
-                    ConfigSection {
+            ConfigSection {
 
-                        header: "ATARI 2600"
-                        // size: root.sectionWidth
+                header: "MONITOR"
 
-                        FeatureList {
-                            Layout.fillWidth: true
-                            title: "Atari 2600"
-                            items: root.summary.features ?? []
-                        }
-                    }
+                FeatureList {
+                    Layout.fillWidth: true
+                    // title: "Monitor"
+                    items: root.summary.monitor ?? []
+                }
+            }
 
-                    FeatureList {
-                        Layout.fillWidth: true
-                        title: "Monitor"
-                        items: root.summary.monitor ?? []
-                    }
+            ConfigSection {
 
-                    FeatureList {
-                        Layout.fillWidth: true
-                        title: "Profile"
-                        items: root.summary.profile ?? []
-                    }
+                header: "PROFILE"
+
+                FeatureList {
+                    Layout.fillWidth: true
+                    // title: "Profile"
+                    items: root.summary.profile ?? []
                 }
             }
         }

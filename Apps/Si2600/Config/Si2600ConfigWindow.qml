@@ -35,7 +35,7 @@ SiWindow {
     property int currentIndex: 0
 
     titleText: "Configurator"
-    visible: false
+    visible: true
     width: 860
     height: 440 + titleBarInset
 
