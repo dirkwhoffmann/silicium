@@ -14,6 +14,7 @@
 #include <QColor>
 #include <QStringList>
 #include <QUrl>
+#include <QVariantMap>
 
 //
 // Port of Silicium's C64ConfigController (as adapted for SiC64 -- see
@@ -245,6 +246,42 @@ class SiAmConfigController : public Controller {
     // exposes (SiAmHardwareConfig.qml) -- the Denise debug cutouts above
     // aren't on that panel and are left untouched, same rationale as
     // SiC64ConfigController's VICII cutout options.
+    //
+    // Summary
+    //
+
+public:
+
+    /* Describes the current configuration for the Summary panel:
+     *
+     *         title : Name of the matching Amiga model
+     *      features : Machine properties, each a map of 'text' and 'warning'
+     *       monitor : Monitor settings
+     *       profile : Profile settings
+     *   modelPreset : Matching ModelPreset or -1
+     * monitorPreset : Matching MonitorPreset or -1
+     * profilePreset : Matching ProfilePreset or -1
+     */
+    Q_PROPERTY(QVariantMap summary READ summary NOTIFY summaryChanged)
+
+    QVariantMap summary() const;
+
+    // Configures the machine as the given model, keeping the video format.
+    // Installs AROS if none of the model's original Roms is available.
+    Q_INVOKABLE void setupModel(int model);
+
+    Q_INVOKABLE void setupMonitor(int monitor);
+    Q_INVOKABLE void setupProfile(int profile);
+
+    // Sets up a PAL Amiga 2000 with the default monitor and profile
+    Q_INVOKABLE void setupStandardConfig();
+
+signals:
+
+    void summaryChanged();
+
+public:
+
     Q_INVOKABLE void restoreHardwareDefaults();
     Q_INVOKABLE void restoreMemoryDefaults();
 

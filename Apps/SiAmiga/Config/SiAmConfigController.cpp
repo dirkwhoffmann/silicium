@@ -11,6 +11,7 @@
 #include "vaconfig.h"
 #include "Assets.h"
 #include "SiAmController.h"
+#include "SiAmMediaController.h"
 #include "RomFile.h"
 #include "Roms/RomManager.h"
 #include <QFileInfo>
@@ -20,7 +21,10 @@ using namespace vamiga;
 SiAmConfigController::SiAmConfigController(SiAmController *parent)
     : Controller(parent), parent(parent)
 {
-
+    connect(this, &SiAmConfigController::configChanged,
+            this, &SiAmConfigController::summaryChanged);
+    connect(this, &SiAmConfigController::romConfigChanged,
+            this, &SiAmConfigController::summaryChanged);
 }
 
 int
@@ -496,4 +500,292 @@ void
 SiAmConfigController::setDmaColor(Opt opt, const QColor &c)
 {
     set(opt, (i64(c.red()) << 24) | (i64(c.green()) << 16) | (i64(c.blue()) << 8));
+}
+
+//
+// Summary
+//
+
+namespace {
+
+// Checks whether the machine is configured with the given preset options
+bool matches(VAmiga &core, const OptionList &options, Opt ignore = Opt(-1))
+{
+    for (auto &[option, value, id] : options) {
+
+        // Options for all components are checked for the first component
+        if (option != ignore && core.get(option, std::max(id, isize(0))) != value) return false;
+    }
+    return true;
+}
+
+// Returns the preset that fits the current configuration, or -1
+template <class Preset> int currentPreset(VAmiga &core, Preset last, Opt ignore = Opt(-1))
+{
+    for (long i = 0; i <= long(last); i++) {
+
+        if (matches(core, VAmiga::presetOptions(Preset(i)), ignore)) return int(i);
+    }
+    return -1;
+}
+
+QString memorySize(i64 kb)
+{
+    return kb >= 1024 && kb % 1024 == 0 ?
+    QString("%1 MB").arg(kb / 1024) : QString("%1 KB").arg(kb);
+}
+
+QString spelledOut(int number)
+{
+    static const char *words[] = { "Zero", "One", "Two", "Three", "Four" };
+    return number >= 0 && number <= 4 ? words[number] : QString::number(number);
+}
+
+QString list(QStringList items)
+{
+    if (items.size() < 2) return items.join("");
+
+    auto last = items.takeLast();
+    return items.join(", ") + " and " + last;
+}
+
+}
+
+QVariantMap
+SiAmConfigController::summary() const
+{
+    QVariantMap result;
+
+    try {
+
+        auto &core = SiAmController::core();
+        auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
+        bool pal = value(Opt::AMIGA_VIDEO_FORMAT) == i64(TV::PAL);
+
+        // The video format is not part of the model (see setupModel)
+        auto model = currentPreset(core, ModelPreset::A4000, Opt::AMIGA_VIDEO_FORMAT);
+
+        result["modelPreset"]   = model;
+        result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
+        result["profilePreset"] = currentPreset(core, ProfilePreset::PRODUCTIVITY);
+        result["title"]         = model < 0 ? QString("Custom Amiga") :
+        QString::fromUtf8(ModelPresetEnum::help(ModelPreset(model)));
+
+        //
+        // Machine
+        //
+
+        QVariantList features;
+        auto add = [&](const QString &text, bool warning = false) {
+            features.append(QVariantMap { { "text", text }, { "warning", warning } });
+        };
+
+        static const char *cpus[] = {
+            "68000", "68010", "68EC020", "68020", "68EC030", "68030", "68EC040", "68LC040", "68040"
+        };
+        auto cpu = value(Opt::CPU_REVISION);
+        auto mhz = (pal ? 7.09379 : 7.15909) * double(std::max(i64(1), value(Opt::CPU_OVERCLOCKING)));
+        add(QString("Motorola %1 CPU at %2 MHz")
+            .arg(cpu >= 0 && cpu < 9 ? cpus[cpu] : "680x0")
+            .arg(std::lround(mhz)));
+
+        auto rom = core.mem.getRomTraits();
+        if (rom.crc != 0) {
+
+            // Highlight a Rom that none of the models shipped with
+            bool original = false;
+            for (long i = 0; i <= long(ModelPreset::A4000); i++) {
+                for (auto crc : VAmiga::shippedRoms(ModelPreset(i))) original |= crc == rom.crc;
+            }
+            add(QString::fromUtf8(rom.title), !original);
+
+        } else {
+
+            add("No Kickstart Rom installed", true);
+        }
+
+        auto agnus = AgnusRevision(value(Opt::AGNUS_REVISION));
+        auto denise = DeniseRev(value(Opt::DENISE_REVISION));
+        bool ecs = agnus == AgnusRevision::ECS_1MB || agnus == AgnusRevision::ECS_2MB;
+
+        if (agnus == AgnusRevision::AGA || denise == DeniseRev::AGA) add("AGA Chip Set");
+        else if (ecs && denise == DeniseRev::ECS) add("ECS Agnus with ECS Denise");
+        else if (ecs) add("ECS Agnus with OCS Denise");
+        else add("OCS Agnus with OCS Denise");
+
+        add(memorySize(value(Opt::MEM_CHIP_RAM)) + " Chip RAM");
+
+        auto addRam = [&](Opt opt, const char *name) {
+            if (auto kb = value(opt); kb > 0) add(memorySize(kb) + " " + name);
+        };
+        addRam(Opt::MEM_SLOW_RAM, "Slow RAM");
+        addRam(Opt::MEM_FAST_RAM, "Fast RAM");
+        addRam(Opt::MEM_MOBO_RAM, "Motherboard RAM");
+        addRam(Opt::MEM_Z3_RAM, "Zorro III RAM");
+
+        QStringList types;
+        QMap<QString, int> drives;
+        int hds = 0;
+
+        for (isize i = 0; i < 4; i++) {
+
+            if (value(Opt::HDC_CONNECT, i)) hds++;
+            if (!value(Opt::DRIVE_CONNECT, i)) continue;
+
+            auto type = FloppyDriveType(value(Opt::DRIVE_TYPE, i));
+            QString name = type == FloppyDriveType::HD_35 ? QString::fromUtf8("3.5\u2033 HD") :
+            type == FloppyDriveType::DD_525 ? QString::fromUtf8("5.25\u2033") : QString::fromUtf8("3.5\u2033");
+
+            if (!drives.contains(name)) types.append(name);
+            drives[name]++;
+        }
+        for (auto &type : types) {
+
+            auto count = drives[type];
+            add(QString("%1 %2 floppy drive%3").arg(spelledOut(count), type, count == 1 ? "" : "s"));
+        }
+        if (hds > 0) add(QString("%1 hard drive%2").arg(spelledOut(hds), hds == 1 ? "" : "s"));
+
+        add(pal ? "PAL video (50 Hz)" : "NTSC video (60 Hz)");
+        if (value(Opt::MON_FLICKER_FIXER)) add("Flicker fixer");
+
+        result["features"] = features;
+
+        //
+        // Monitor
+        //
+
+        QStringList monitor, effects;
+
+        if (value(Opt::MON_SCANLINES)) effects.append("scanlines");
+        if (value(Opt::MON_DOTMASK)) effects.append("dot mask");
+        if (value(Opt::MON_BLOOM)) effects.append("bloom");
+        monitor.append(effects.isEmpty() ? QString("Flat-panel picture") : "CRT look with " + list(effects));
+
+        switch (vamiga::Palette(value(Opt::MON_PALETTE))) {
+
+            case vamiga::Palette::RGB:          monitor.append("RGB colors"); break;
+            case vamiga::Palette::BLACK_WHITE:  monitor.append("Black-and-white picture"); break;
+            case vamiga::Palette::PAPER_WHITE:  monitor.append("Paper-white picture"); break;
+            case vamiga::Palette::GREEN:        monitor.append("Green monochrome picture"); break;
+            case vamiga::Palette::AMBER:        monitor.append("Amber monochrome picture"); break;
+            case vamiga::Palette::SEPIA:        monitor.append("Sepia picture"); break;
+            default:                            monitor.append("Composite colors"); break;
+        }
+
+        switch (value(Opt::MON_UPSCALER)) {
+
+            case 1:     monitor.append(QString::fromUtf8("EPX upscaler (2\u00d7)")); break;
+            case 2:     monitor.append(QString::fromUtf8("xBR upscaler (4\u00d7)")); break;
+
+            default:
+
+                monitor.append(value(Opt::MON_BLUR) && value(Opt::MON_BLUR_RADIUS) > 0 ?
+                               "Soft pixels" : "Sharp pixels");
+        }
+        result["monitor"] = monitor;
+
+        //
+        // Profile
+        //
+
+        QStringList profile, warp, timing, accuracy;
+
+        // Speed
+        if (auto boot = value(Opt::AMIGA_WARP_BOOT); boot > 0) {
+            warp.append(QString("%1-second warp boot").arg(boot));
+        }
+        switch (Warp(value(Opt::AMIGA_WARP_MODE))) {
+
+            case Warp::AUTO:    warp.append("warp during disk access"); break;
+            case Warp::ALWAYS:  warp.append("permanent warp"); break;
+            default:            break;
+        }
+        auto speed = warp.isEmpty() ? QString("No warp mode") : list(warp);
+        profile.append(speed.left(1).toUpper() + speed.mid(1));
+
+        // Responsiveness
+        if (auto frames = value(Opt::AMIGA_RUN_AHEAD); frames > 0) {
+            timing.append(QString("%1-frame run-ahead").arg(frames));
+        }
+        if (value(Opt::AMIGA_VSYNC)) timing.append("VSYNC");
+        profile.append(timing.isEmpty() ? QString("No run-ahead") : list(timing));
+
+        // Accuracy
+        accuracy.append(value(Opt::BLITTER_ACCURACY) >= 2 ? "Accurate blitter" : "Fast blitter");
+        switch (auto dc = value(Opt::DC_SPEED)) {
+
+            case -1:    accuracy.append("turbo floppy drives"); break;
+            case 1:     accuracy.append(value(Opt::DRIVE_MECHANICS) ?
+                                        "authentic drive mechanics" : "original floppy speed"); break;
+            default:    accuracy.append(QString::fromUtf8("%1\u00d7 floppy speed").arg(dc)); break;
+        }
+        profile.append(accuracy.join(", "));
+        result["profile"] = profile;
+
+    } catch (...) { }
+
+    return result;
+}
+
+void
+SiAmConfigController::setupModel(int model)
+{
+    try {
+
+        auto &core = SiAmController::core();
+        auto format = core.get(Opt::AMIGA_VIDEO_FORMAT);
+
+        // The core installs the Rom the model shipped with, or removes the
+        // installed Rom if none is available
+        core.set(ModelPreset(model));
+
+        if (core.mem.getRomTraits().crc == 0) parent->media()->installAros();
+
+        core.set(Opt::AMIGA_VIDEO_FORMAT, format);
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the machine.", e.what());
+    }
+
+    queryRoms();
+    emit configChanged();
+}
+
+void
+SiAmConfigController::setupMonitor(int monitor)
+{
+    try {
+
+        SiAmController::core().set(MonitorPreset(monitor));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to set up the monitor.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiAmConfigController::setupProfile(int profile)
+{
+    try {
+
+        SiAmController::core().set(ProfilePreset(profile));
+
+    } catch (const std::exception &e) {
+
+        emit showError("Failed to apply the profile.", e.what());
+    }
+    emit configChanged();
+}
+
+void
+SiAmConfigController::setupStandardConfig()
+{
+    set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
+    setupModel((int)ModelPreset::A2000);
+    setupMonitor((int)MonitorPreset::TFT);
+    setupProfile((int)ProfilePreset::DEFAULT);
 }
