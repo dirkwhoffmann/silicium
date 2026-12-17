@@ -89,8 +89,10 @@ SettingsPage {
                     l: "Revision:"
                     lwidth: root.labelWidth
                     controlWidth: root.comboWidth
-                    enabled: false
+                    // enabled: true
                     model: ["MOS 6532"]
+
+                    currentIndex: 0
                 }
             }
 
@@ -111,23 +113,6 @@ SettingsPage {
                 }
             }
 
-            ConfigSection {
-
-                header: "YOUR ATARI"
-                size: root.sectionWidth
-
-                GridLayout {
-
-                    columns: 2
-                    columnSpacing: Style.largeSpacing
-
-                    SuText { text: "- " + config.fps + " frames per second" }
-                    SuText { text: "- " + config.scanlines + " scanlines per frame" }
-                    SuText { text: "- " + (config.cpuFrequency / 1000000).toFixed(2) + " MHz CPU" }
-                    SuText { text: "- " + config.uniqueColors + " unique colors" }
-                }
-            }
-
         }
 
         //
@@ -139,15 +124,24 @@ SettingsPage {
             header: "COLOR PALETTE"
             size: root.sectionWidth
 
-            // 16 rows (hues) of 8 columns (luminances)
-            Grid {
+            // Stretch to the height of the page's row, without a trailing spacer
+            spacerHeight: 0
+            Layout.fillHeight: true
+
+            // 16 rows (hues) of 8 columns (luminances). The rows share the
+            // available height.
+            GridLayout {
 
                 id: swatches
 
                 readonly property int cell: 32
 
+                Layout.fillHeight: true
+                Layout.fillWidth: true
                 columns: 8
-                spacing: 0
+                columnSpacing: 0
+                rowSpacing: 0
+                uniformCellHeights: true
 
                 Repeater {
 
@@ -157,8 +151,10 @@ SettingsPage {
 
                         required property color modelData
 
-                        width: swatches.cell
-                        height: swatches.cell / 2
+                        // Layout.preferredWidth: swatches.cell
+                        Layout.fillWidth: true
+                        Layout.preferredHeight: swatches.cell / 2
+                        Layout.fillHeight: true
                         color: modelData
                     }
                 }

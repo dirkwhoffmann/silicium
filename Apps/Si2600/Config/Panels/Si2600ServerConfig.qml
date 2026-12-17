@@ -44,8 +44,6 @@ SettingsPage {
 
         required property string name
         required property string description
-        // SrvState of this server (see Si2600InfoController), drives row 2's
-        // icon and label.
         required property int serverState
         property string endPoint
 

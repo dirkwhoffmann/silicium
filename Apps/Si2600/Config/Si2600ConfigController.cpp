@@ -487,6 +487,7 @@ Si2600ConfigController::summary() const
         add(QString("TIA (%1)").arg(int(revision) >= 0 && int(revision) < 6 ? tia[int(revision)] : "?"));
         add("MOS 6532 PIA with 128 bytes RAM");
 
+        /*
         if (hasCartridge()) {
 
             auto title = cartTitle();
@@ -499,10 +500,13 @@ Si2600ConfigController::summary() const
 
             add("No cartridge inserted", true);
         }
+        */
 
         add("Left port: " + deviceName(ControlPortDevice(value(Opt::PORT_DEVICE, 0))));
         add("Right port: " + deviceName(ControlPortDevice(value(Opt::PORT_DEVICE, 1))));
-        add(pal ? "50 Hz video" : "60 Hz video");
+        add(QString("%1 frames per second").arg(fps()));
+        add(QString("%1 scanlines per frame").arg(scanlines()));
+        add(QString("%1 unique colors").arg(uniqueColors()));
         result["features"] = features;
 
         //

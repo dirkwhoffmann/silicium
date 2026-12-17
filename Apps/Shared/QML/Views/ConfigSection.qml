@@ -20,6 +20,11 @@ Pane {
     property bool debug: Preferences.qtDebug
     property alias header: category.text
     property int size: 0
+
+    // Height of the spacer below the content. With the default value of -1, the
+    // section and the spacer take up all the remaining vertical space. With 0,
+    // the spacer is hidden, which also removes the layout spacing before it.
+    property int spacerHeight: -1
     property bool checkable: false
     property alias checked: checkbox.checked
     property alias layout: mainLayout
@@ -31,7 +36,7 @@ Pane {
     Layout.preferredWidth: root.implicitWidth
     Layout.preferredHeight: root.implicitHeight
     Layout.fillWidth: true
-    Layout.fillHeight: true
+    Layout.fillHeight: root.spacerHeight < 0
     Layout.alignment: Qt.AlignTop
 
     clip: true
@@ -94,6 +99,9 @@ Pane {
             spacing: Style.smallSpacing
         }
 
-        VSpacer {}
+        VSpacer {
+            size: root.spacerHeight
+            visible: root.spacerHeight !== 0
+        }
     }
 }

@@ -114,10 +114,9 @@ SettingsPage {
 
         id: features
 
-        // property string title: ""
         property var items: []
 
-        spacing: 2
+        spacing: Style.mediumSpacing
         Layout.alignment: Qt.AlignTop
 
         Repeater {
@@ -134,12 +133,12 @@ SettingsPage {
                 spacing: Style.smallSpacing
                 Layout.fillWidth: true
 
-                SuText {
+                SuLabel {
                     Layout.alignment: Qt.AlignTop
                     text: "\u2022"
                     color: entry.color
                 }
-                SuText {
+                SuLabel {
                     Layout.fillWidth: true
                     text: typeof entry.modelData === "string" ? entry.modelData : entry.modelData.text
                     color: entry.color
@@ -149,34 +148,36 @@ SettingsPage {
         }
     }
 
+    SuText {
+        Layout.fillWidth: true
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        text: "Choose a console, a monitor, and a profile from the preset menu.\n"
+            + "Customize the configuration in the sub panels."
+        color: Palette.secondary
+    }
+
     ConfigGrid {
 
-        ColumnLayout {
+        ConfigSection {
 
-            Layout.alignment: Qt.AlignTop
-            Layout.fillWidth: true
+            header: "ATARI 2600"
+            spacerHeight: 0
 
-            ConfigSection {
+            Image {
 
-                header: "ATARI 2600"
-
-                SuText {
-                    Layout.fillWidth: true
-                    horizontalAlignment: Text.AlignHCenter
-                    wrapMode: Text.WordWrap
-                    text: "Choose a console, a monitor, and a profile from the preset menu.\n"
-                        + "Customize the configuration in the sub panels."
-                    color: Palette.secondary
-                }
-
-                Image {
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.preferredWidth: 280
-                    Layout.preferredHeight: 180
-                    source: Assets.iconUrl(Assets.AtariConsole)
-                    fillMode: Image.PreserveAspectFit
-                    mipmap: true
-                }
+                // Fill the section's width and keep the aspect ratio. The
+                // preferred width is zero so that the size of the source image
+                // doesn't widen the column.
+                Layout.fillWidth: true
+                Layout.leftMargin: Style.largeSpacing
+                Layout.rightMargin: Style.largeSpacing
+                Layout.bottomMargin: 0
+                Layout.preferredWidth: 0
+                Layout.preferredHeight: sourceSize.width > 0 ? width * sourceSize.height / sourceSize.width : 0
+                source: Assets.iconUrl(Assets.AtariConsole)
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
             }
         }
 
@@ -184,37 +185,46 @@ SettingsPage {
 
             Layout.alignment: Qt.AlignTop
             Layout.fillWidth: true
-            spacing: Style.largeSpacing
+            spacing: 0
 
             ConfigSection {
 
                 header: "FEATURES"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    // title: "Atari 2600"
                     items: root.summary.features ?? []
                 }
             }
+        }
+
+
+
+        ColumnLayout {
 
             ConfigSection {
 
                 header: "MONITOR"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    // title: "Monitor"
                     items: root.summary.monitor ?? []
                 }
             }
+        }
+
+        ColumnLayout {
 
             ConfigSection {
 
                 header: "PROFILE"
+                bottomPadding: 0
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    // title: "Profile"
                     items: root.summary.profile ?? []
                 }
             }
