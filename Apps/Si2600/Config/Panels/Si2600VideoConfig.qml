@@ -121,12 +121,19 @@ SettingsPage {
             // Row 2: Zoom
             //
 
-            SuLabel {
+            SuLabeledComboBox {
 
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: root.labelWidth
-                horizontalAlignment: Text.AlignRight
-                text: "Zoom:"
+
+                l: "Zoom:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+
+                model: [
+                    "Custom"
+                ]
+
+                currentIndex: 0
             }
 
             VideoKnob {
@@ -147,18 +154,26 @@ SettingsPage {
                 onMoved: (value) => config.MON_VZOOM = value
             }
 
-            Item { }
+            Item {
+            }
 
             //
             // Row 3: Center
             //
 
-            SuLabel {
+            SuLabeledComboBox {
 
                 Layout.alignment: Qt.AlignVCenter
-                Layout.preferredWidth: root.labelWidth
-                horizontalAlignment: Text.AlignRight
-                text: "Center:"
+
+                l: "Center:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+
+                model: [
+                    "Custom"
+                ]
+
+                currentIndex: 0
             }
 
             VideoKnob {
@@ -179,28 +194,29 @@ SettingsPage {
                 onMoved: (value) => config.MON_VCENTER = value
             }
 
-            Item { }
-        }
-
-        //
-        // Effects
-        //
-
-        ConfigSection {
-
-            header: "EFFECTS"
-            size: 2 * root.sectionWidth
-
-            SuLabeledComboBox {
-
-                l: "Off state:"
-                lwidth: root.labelWidth
-                controlWidth: root.comboWidth
-
-                model: ["Black", "White noise"]
-                currentIndex: config.VID_WHITE_NOISE ? 1 : 0
-                onCurrentIndexChanged: config.VID_WHITE_NOISE = currentIndex === 1
+            Item {
             }
+        }
+    }
+
+    //
+    // Effects
+    //
+
+    ConfigSection {
+
+        header: "EFFECTS"
+        // size: 2 * root.sectionWidth
+
+        SuLabeledComboBox {
+
+            l: "Off state:"
+            lwidth: root.labelWidth
+            controlWidth: root.comboWidth
+
+            model: ["Black", "White noise"]
+            currentIndex: config.VID_WHITE_NOISE ? 1 : 0
+            onCurrentIndexChanged: config.VID_WHITE_NOISE = currentIndex === 1
         }
     }
 }

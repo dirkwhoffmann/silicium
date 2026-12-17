@@ -171,6 +171,8 @@ SettingsPage {
 
             SuLabeledSlider {
 
+                id: capacity
+
                 l: "Capacity:"
                 lwidth: root.labelWidth
                 controlWidth: 160
@@ -181,12 +183,15 @@ SettingsPage {
                 onMoved: (value) => config.AUD_BUFFER_SIZE = Math.round(value)
             }
 
-            // The slider starts right after the left label, so indenting by
-            // its width puts the text exactly beneath the slider
+            // The slider starts right after the left label and is controlWidth
+            // wide. A label of the same width and offset, right-aligned, ends
+            // exactly where the slider ends.
             SuLabel {
 
                 text: "%1 samples".arg(config.AUD_BUFFER_SIZE)
-                Layout.leftMargin: root.labelWidth
+                horizontalAlignment: Text.AlignRight
+                Layout.leftMargin: capacity.lwidth
+                Layout.preferredWidth: capacity.controlWidth
             }
         }
     }

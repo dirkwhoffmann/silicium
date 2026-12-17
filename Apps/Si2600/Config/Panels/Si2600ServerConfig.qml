@@ -143,6 +143,7 @@ SettingsPage {
             readOnly: true
             background: null
             text: description
+            color: Palette.secondary
             wrapMode: TextEdit.Wrap
         }
     }
