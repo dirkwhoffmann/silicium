@@ -90,6 +90,7 @@ public:
         FlagEU,
         FlagUSA,
         AtariConsole,
+        AtariJoystick,
         Cart2600,
         CartDrop,
         CartEmpty,

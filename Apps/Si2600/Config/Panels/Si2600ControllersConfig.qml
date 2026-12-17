@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Silicium.Assets
 import Silicium.Controllers
 import Sulfur
 
@@ -42,127 +43,152 @@ SettingsPage {
     ConfigGrid {
 
         //
-        // Control ports
+        // Control ports and joystick (left column)
         //
 
-        ConfigSection {
+        ColumnLayout {
 
-            header: "CONTROL PORT 1"
-            size: root.sectionWidth
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            spacing: Style.largeSpacing
 
-            SuLabeledComboBox {
+            ConfigSection {
 
-                l: "Device:"
-                lwidth: root.labelWidth
-                controlWidth: root.comboWidth
-                enabled: !config.PORT_AUTO_DETECT0
-                model: ["None", "Joystick", "Paddles", "Keypad"]
+                header: "CONTROL PORT 1"
+                size: root.sectionWidth
 
-                currentIndex: config.PORT_DEVICE0
-                onCurrentIndexChanged: config.PORT_DEVICE0 = currentIndex
-            }
+                SuLabeledComboBox {
 
-            SuLabeledCheckBox {
+                    l: "Device:"
+                    lwidth: root.labelWidth
+                    controlWidth: root.comboWidth
+                    enabled: !config.PORT_AUTO_DETECT0
+                    model: ["None", "Joystick", "Paddles", "Keypad"]
 
-                lwidth: root.labelWidth
-                r: "Choose automatically"
+                    currentIndex: config.PORT_DEVICE0
+                    onCurrentIndexChanged: config.PORT_DEVICE0 = currentIndex
+                }
 
-                checked: config.PORT_AUTO_DETECT0
-                onClicked: config.PORT_AUTO_DETECT0 = checked
-            }
-        }
+                SuLabeledCheckBox {
 
-        ConfigSection {
+                    lwidth: root.labelWidth
+                    r: "Choose automatically"
 
-            header: "CONTROL PORT 2"
-            size: root.sectionWidth
-
-            SuLabeledComboBox {
-
-                l: "Device:"
-                lwidth: root.labelWidth
-                controlWidth: root.comboWidth
-                enabled: !config.PORT_AUTO_DETECT1
-                model: ["None", "Joystick", "Paddles", "Keypad"]
-
-                currentIndex: config.PORT_DEVICE1
-                onCurrentIndexChanged: config.PORT_DEVICE1 = currentIndex
-            }
-
-            SuLabeledCheckBox {
-
-                lwidth: root.labelWidth
-                r: "Choose automatically"
-
-                checked: config.PORT_AUTO_DETECT1
-                onClicked: config.PORT_AUTO_DETECT1 = checked
-            }
-        }
-
-        //
-        // Joystick
-        //
-
-        ConfigSection {
-
-            header: "JOYSTICK"
-            size: root.sectionWidth
-
-            SuLabeledCheckBox {
-
-                l: "Auto-fire:"
-                lwidth: root.labelWidth
-                Layout.fillWidth: true
-
-                checked: config.AUTOFIRE
-                onClicked: config.AUTOFIRE = checked
-
-                SuLabeledSlider {
-
-                    l: "Fast"
-                    r: "Slow"
-                    from: 1
-                    to: 25
-
-                    value: config.AUTOFIRE_DELAY
-                    onMoved: (value) => config.AUTOFIRE_DELAY = value
+                    checked: config.PORT_AUTO_DETECT0
+                    onClicked: config.PORT_AUTO_DETECT0 = checked
                 }
             }
 
-            SuLabeledCheckBox {
+            ConfigSection {
 
-                l: "Burst mode:"
-                lwidth: root.labelWidth
+                header: "CONTROL PORT 2"
+                size: root.sectionWidth
 
-                checked: config.AUTOFIRE_BURSTS
-                onClicked: config.AUTOFIRE_BURSTS = checked
+                SuLabeledComboBox {
 
-                SuLabeledNumberInput {
+                    l: "Device:"
+                    lwidth: root.labelWidth
+                    controlWidth: root.comboWidth
+                    enabled: !config.PORT_AUTO_DETECT1
+                    model: ["None", "Joystick", "Paddles", "Keypad"]
 
-                    l: "Fire"
-                    r: "bullets per burst"
-                    controlWidth: 48
-                    minValue: 1
+                    currentIndex: config.PORT_DEVICE1
+                    onCurrentIndexChanged: config.PORT_DEVICE1 = currentIndex
+                }
 
-                    intValue: config.AUTOFIRE_BULLETS
-                    onValueEdited: (value) => config.AUTOFIRE_BULLETS = value
+                SuLabeledCheckBox {
+
+                    lwidth: root.labelWidth
+                    r: "Choose automatically"
+
+                    checked: config.PORT_AUTO_DETECT1
+                    onClicked: config.PORT_AUTO_DETECT1 = checked
+                }
+            }
+
+            ConfigSection {
+
+                header: "JOYSTICK"
+                size: root.sectionWidth
+
+                SuLabeledCheckBox {
+
+                    l: "Auto-fire:"
+                    lwidth: root.labelWidth
+                    Layout.fillWidth: true
+
+                    checked: config.AUTOFIRE
+                    onClicked: config.AUTOFIRE = checked
+
+                    SuLabeledSlider {
+
+                        l: "Fast"
+                        r: "Slow"
+                        from: 1
+                        to: 25
+
+                        value: config.AUTOFIRE_DELAY
+                        onMoved: (value) => config.AUTOFIRE_DELAY = value
+                    }
+                }
+
+                SuLabeledCheckBox {
+
+                    l: "Burst mode:"
+                    lwidth: root.labelWidth
+
+                    checked: config.AUTOFIRE_BURSTS
+                    onClicked: config.AUTOFIRE_BURSTS = checked
+
+                    SuLabeledNumberInput {
+
+                        l: "Fire"
+                        r: "bullets per burst"
+                        controlWidth: 48
+                        minValue: 1
+
+                        intValue: config.AUTOFIRE_BULLETS
+                        onValueEdited: (value) => config.AUTOFIRE_BULLETS = value
+                    }
                 }
             }
         }
 
         //
-        // Keys
+        // Keys (right column), printed on top of the joystick image
         //
 
-        ConfigSection {
+        Item {
 
-            header: "KEYS"
-            size: root.sectionWidth
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            Layout.fillHeight: true
 
-            SuLabel { text: "Console: F1 = Select, F2 = Reset, F3 = Color / B&W"; size: Size.small }
-            SuLabel { text: "F4 = Difficulty (left), F5 = Difficulty (right)"; size: Size.small }
-            SuLabel { text: "Left keypad: 123 QWE ASD ZXC"; size: Size.small }
-            SuLabel { text: "Right keypad: number pad (0 = *, . = 0, Enter = #)"; size: Size.small }
+            Image {
+
+                anchors.fill: parent
+                anchors.topMargin: 120
+                source: Assets.iconUrl(Assets.AtariJoystick)
+                fillMode: Image.PreserveAspectFit
+                horizontalAlignment: Image.AlignCenter
+                verticalAlignment: Image.AlignBottom
+                mipmap: true
+            }
+
+            ConfigSection {
+
+                anchors.left: parent.left
+                anchors.right: parent.right
+
+                header: "KEYS"
+                size: root.sectionWidth
+                spacerHeight: 0
+
+                SuLabel { text: "Console: F1 = Select, F2 = Reset, F3 = Color / B&W"; size: Size.small }
+                SuLabel { text: "F4 = Difficulty (left), F5 = Difficulty (right)"; size: Size.small }
+                SuLabel { text: "Left keypad: 123 QWE ASD ZXC"; size: Size.small }
+                SuLabel { text: "Right keypad: number pad (0 = *, . = 0, Enter = #)"; size: Size.small }
+            }
         }
     }
 }
