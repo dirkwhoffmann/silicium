@@ -128,84 +128,96 @@ SettingsPage {
 
             header: "COLLISION DETECTION"
             size: root.sectionWidth
+            
+            // The section's content column is only as wide as its widest child
+            // unless a child fills the width. This item does, and the grid is
+            // centered inside of it.
+            Item {
 
-            GridLayout {
+                Layout.fillWidth: true
+                implicitWidth: matrix.implicitWidth
+                implicitHeight: matrix.implicitHeight
 
-                id: matrix
+                GridLayout {
 
-                readonly property var columnNames: ["P1", "M0", "M1", "BL", "PF"]
+                    id: matrix
 
-                /* The collision bit of each pair, row by row. A negative value
-                 * marks a pair that doesn't exist.
-                 */
-                readonly property var pairs: [
-                    { name: "P0", bits: [15, 0, 3, 4, 5] },
-                    { name: "P1", bits: [-1, 1, 2, 6, 7] },
-                    { name: "M0", bits: [-1, -1, 14, 8, 9] },
-                    { name: "M1", bits: [-1, -1, -1, 10, 11] },
-                    { name: "BL", bits: [-1, -1, -1, -1, 13] }
-                ]
+                    readonly property var columnNames: ["P1", "M0", "M1", "BL", "PF"]
 
-                columns: 6
-                columnSpacing: Style.smallSpacing
-                rowSpacing: Style.smallSpacing
+                    /* The collision bit of each pair, row by row. A negative value
+                     * marks a pair that doesn't exist.
+                     */
+                    readonly property var pairs: [
+                        { name: "P0", bits: [15, 0, 3, 4, 5] },
+                        { name: "P1", bits: [-1, 1, 2, 6, 7] },
+                        { name: "M0", bits: [-1, -1, 14, 8, 9] },
+                        { name: "M1", bits: [-1, -1, -1, 10, 11] },
+                        { name: "BL", bits: [-1, -1, -1, -1, 13] }
+                    ]
 
-                // Header
-                Item { Layout.row: 0; Layout.column: 0 }
+                    anchors.horizontalCenter: parent.horizontalCenter
 
-                Repeater {
+                    columns: 6
+                    columnSpacing: Style.largeSpacing
+                    rowSpacing: Style.largeSpacing
 
-                    model: matrix.columnNames
+                    // Header
+                    Item { Layout.row: 0; Layout.column: 0 }
 
-                    SuText {
+                    Repeater {
 
-                        required property string modelData
-                        required property int index
+                        model: matrix.columnNames
 
-                        Layout.row: 0
-                        Layout.column: index + 1
-                        Layout.alignment: Qt.AlignHCenter
-                        text: modelData
+                        SuText {
+
+                            required property string modelData
+                            required property int index
+
+                            Layout.row: 0
+                            Layout.column: index + 1
+                            Layout.alignment: Qt.AlignHCenter
+                            text: modelData
+                        }
                     }
-                }
 
-                // Row names
-                Repeater {
+                    // Row names
+                    Repeater {
 
-                    model: matrix.pairs
+                        model: matrix.pairs
 
-                    SuText {
+                        SuText {
 
-                        required property var modelData
-                        required property int index
+                            required property var modelData
+                            required property int index
 
-                        Layout.row: index + 1
-                        Layout.column: 0
-                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
-                        text: modelData.name
+                            Layout.row: index + 1
+                            Layout.column: 0
+                            Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                            text: modelData.name
+                        }
                     }
-                }
 
-                // Check boxes
-                Repeater {
+                    // Check boxes
+                    Repeater {
 
-                    model: 25
+                        model: 25
 
-                    SuCheckBox {
+                        SuCheckBox {
 
-                        required property int index
+                            required property int index
 
-                        readonly property int matrixRow: Math.floor(index / 5)
-                        readonly property int matrixColumn: index % 5
-                        readonly property int bit: matrix.pairs[matrixRow].bits[matrixColumn]
+                            readonly property int matrixRow: Math.floor(index / 5)
+                            readonly property int matrixColumn: index % 5
+                            readonly property int bit: matrix.pairs[matrixRow].bits[matrixColumn]
 
-                        Layout.row: matrixRow + 1
-                        Layout.column: matrixColumn + 1
-                        Layout.alignment: Qt.AlignCenter
+                            Layout.row: matrixRow + 1
+                            Layout.column: matrixColumn + 1
+                            Layout.alignment: Qt.AlignCenter
 
-                        visible: bit >= 0
-                        checked: bit >= 0 && (config.TIA_COLLISIONS & (1 << bit)) !== 0
-                        onClicked: config.setCollision(bit, checked)
+                            visible: bit >= 0
+                            checked: bit >= 0 && (config.TIA_COLLISIONS & (1 << bit)) !== 0
+                            onClicked: config.setCollision(bit, checked)
+                        }
                     }
                 }
             }

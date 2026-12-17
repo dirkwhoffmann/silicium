@@ -172,14 +172,21 @@ SettingsPage {
             SuLabeledSlider {
 
                 l: "Capacity:"
-                lwidth: 100
-                r: "%1 samples".arg(config.AUD_BUFFER_SIZE)
-                rwidth: 100
+                lwidth: root.labelWidth
+                controlWidth: 160
                 Layout.fillWidth: true
                 from: 4096
                 to: 65536
                 value: config.AUD_BUFFER_SIZE
                 onMoved: (value) => config.AUD_BUFFER_SIZE = Math.round(value)
+            }
+
+            // The slider starts right after the left label, so indenting by
+            // its width puts the text exactly beneath the slider
+            SuLabel {
+
+                text: "%1 samples".arg(config.AUD_BUFFER_SIZE)
+                Layout.leftMargin: root.labelWidth
             }
         }
     }

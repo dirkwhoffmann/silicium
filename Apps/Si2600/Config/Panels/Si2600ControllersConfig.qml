@@ -184,10 +184,16 @@ SettingsPage {
                 size: root.sectionWidth
                 spacerHeight: 0
 
+                SuLabel { text: "F1 = Select"; size: Size.small }
+                SuLabel { text: "F2 = Reset"; size: Size.small }
+                SuLabel { text: "F3 = Color / B&W"; size: Size.small }
+
+                /*
                 SuLabel { text: "Console: F1 = Select, F2 = Reset, F3 = Color / B&W"; size: Size.small }
                 SuLabel { text: "F4 = Difficulty (left), F5 = Difficulty (right)"; size: Size.small }
                 SuLabel { text: "Left keypad: 123 QWE ASD ZXC"; size: Size.small }
                 SuLabel { text: "Right keypad: number pad (0 = *, . = 0, Enter = #)"; size: Size.small }
+                */
             }
         }
     }
