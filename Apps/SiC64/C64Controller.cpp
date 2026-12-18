@@ -12,6 +12,7 @@
 #include "Logger.h"
 #include "OpenRoms.h"
 #include "AppController.h"
+#include "MachineFactory.h"
 #include "Preferences.h"
 #include "SleepGuard.h"
 #include "Images/ImageError.h"
@@ -191,7 +192,8 @@ C64Controller::parseArguments(const QCoreApplication &app)
     /* SiC64 [options] [RVM]
      *
      * Positional arguments:
-     *   RVM            RVM to load.
+     *   RVM            RVM to load. Without one, a new machine is created
+     *                  (see MachineFactory::createUntitled).
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -258,16 +260,15 @@ C64Controller::parseArguments(const QCoreApplication &app)
 
     printf("RVM: %s\n", rvmPath.toStdString().c_str());
 
-    if (rvmPath.isEmpty()) {
-        errorMessage = "No virtual machine specified";
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
     try {
 
+        // Without a machine, run a new one with the free Roms
+        auto path = rvmPath.isEmpty()
+        ? MachineFactory::createUntitled({ .platform = Platform::C64, .model = "c64", .rom = "mega" })
+        : fs::path(rvmPath.toStdWString());
+
         // Opened here to check it. The core opens it again (see windowDidOpen).
-        RVMFile file(rvmPath.toStdString());
+        RVMFile file(path);
         rvm = vc64::RVMInfo { file.root(), file.getManifest() };
         return true;
 

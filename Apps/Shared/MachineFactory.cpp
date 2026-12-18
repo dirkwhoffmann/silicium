@@ -22,6 +22,8 @@
 #include <QDir>
 #include <algorithm>
 #include <QFile>
+#include <QRegularExpression>
+#include <QStandardPaths>
 #include <format>
 #include <fstream>
 #include <iterator>
@@ -69,6 +71,53 @@ MachineFactory::create(const fs::path &path, const Spec &spec)
     rvm.persist();
 
     return rvmPath;
+}
+
+fs::path
+MachineFactory::createUntitled(const Spec &spec)
+{
+    const auto path = fs::path(defaultPath("Untitled").toStdWString());
+
+    // Replace the machine of the previous start
+    if (fs::exists(path) && !RVMFile::about(path)) {
+        throw IOError(IOError::FILE_CANT_CREATE, path);
+    }
+    fs::remove_all(path);
+
+    return create(path, spec);
+}
+
+QString
+MachineFactory::defaultFolder()
+{
+    // The app's data folder (e.g., ~/Library/Application Support/dirkwhoffmann/Silicium)
+    auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return QDir(appData).filePath("Machines");
+}
+
+QString
+MachineFactory::stripIllegalCharacters(QString name)
+{
+    static const QRegularExpression illegal(R"([/\\:*?"<>|])");
+    return name.remove(illegal).simplified();
+}
+
+QString
+MachineFactory::defaultPath(const QString &name)
+{
+    const auto folder = defaultFolder();
+    if (!QDir().mkpath(folder)) {
+        throw std::runtime_error("Can't create folder " + folder.toStdString() + ".");
+    }
+
+    auto fileName = stripIllegalCharacters(name);
+
+    // Don't create hidden files
+    while (fileName.startsWith('.')) fileName.remove(0, 1);
+    if (fileName.isEmpty()) fileName = "Untitled";
+
+    // Add the suffix here to preserve names with a dot, such as "Kick 1.3"
+    return QDir(folder).filePath(fileName + ".rvm");
 }
 
 /* Cartridges of the Atari 2600 carry no signature. Files with the official suffix

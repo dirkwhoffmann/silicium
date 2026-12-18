@@ -11,6 +11,7 @@
 
 #include "RVMFile.h"
 
+#include <QString>
 #include <optional>
 #include <string>
 #include <vector>
@@ -22,6 +23,8 @@ using retro::vault::RVMFile;
  *
  * Shared by the setup assistant and the quick start (dropping a disk or
  * program onto the Hub), so that a model means the same machine either way.
+ * The emulator apps use it to create a machine when they are started without
+ * one (see createUntitled()).
  */
 class MachineFactory {
 
@@ -72,6 +75,24 @@ public:
      * error.
      */
     static utl::fs::path create(const utl::fs::path &path, const Spec &spec);
+
+    /* Creates the machine an emulator app runs when it is started without one.
+     * It is called "Untitled" and replaces the one from the previous start, so
+     * the user has to save it under another name to keep it. Returns the path
+     * of the machine. Throws on error.
+     */
+    static utl::fs::path createUntitled(const Spec &spec);
+
+    // Returns the folder new machines are created in (the app's data folder)
+    static QString defaultFolder();
+
+    /* Returns the location for a new machine of the given name in the default
+     * folder, which is created if necessary. Throws if that fails.
+     */
+    static QString defaultPath(const QString &name);
+
+    // Removes the characters a file name can't hold
+    static QString stripIllegalCharacters(QString name);
 
     // Determines what kind of medium a file is
     static MediaKind classify(const utl::fs::path &path);

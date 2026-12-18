@@ -130,7 +130,7 @@ OnboardingController::suggestedName() const
             const auto other = QString::fromStdString(vm->getManifest().name);
             if (name.compare(other, Qt::CaseInsensitive) == 0) return true;
         }
-        return QDir(QuickStart::defaultFolder()).exists(name + ".rvm");
+        return QDir(MachineFactory::defaultFolder()).exists(name + ".rvm");
     };
 
     const auto base = modelName();
@@ -318,7 +318,7 @@ OnboardingController::create()
             spec.rom      = romC64().toStdString();
         }
 
-        auto rvmPath = MachineFactory::create(QuickStart::defaultPath(newName).toStdString(), spec);
+        auto rvmPath = MachineFactory::create(MachineFactory::defaultPath(newName).toStdString(), spec);
 
         return QUrl::fromLocalFile(QString::fromStdString(rvmPath.string()));
 

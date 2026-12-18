@@ -9,6 +9,7 @@
 
 #include "AtariController.h"
 #include "AppController.h"
+#include "MachineFactory.h"
 #include "Logger.h"
 #include "Preferences.h"
 #include "SleepGuard.h"
@@ -102,7 +103,10 @@ AtariController::parseArguments(const QCoreApplication &app)
     /* Si2600 [options] [file]
      *
      * Positional arguments:
-     *   file           RVM, cartridge, or snapshot to load.
+     *   file           RVM, cartridge, or snapshot to load. Without an RVM,
+     *                  a new machine is created (see
+     *                  MachineFactory::createUntitled) and the cartridge or
+     *                  snapshot is opened in it.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -162,10 +166,20 @@ AtariController::parseArguments(const QCoreApplication &app)
     path = parser.positionalArguments().value(0);
     for (const QString &command : parser.values(execOption)) execCommands.push_back(command.toStdString());
 
-    const std::filesystem::path file = path.toStdWString();
-    if (!RVMFile::about(file)) return true;
+    std::filesystem::path file = path.toStdWString();
 
     try {
+
+        if (RVMFile::about(file)) {
+
+            // Nothing left to open after loading the machine
+            path.clear();
+
+        } else {
+
+            // Run a new machine. The cartridge or snapshot is opened in it (see windowDidOpen)
+            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600, .model = "auto" });
+        }
 
         // Opened here to check it. The core opens it again (see windowDidOpen)
         RVMFile machine(file);
@@ -240,9 +254,10 @@ AtariController::windowDidOpen()
 
             emit showError(tr("Failed to load the virtual machine."), e.what());
         }
+    }
 
-    // Without a cartridge, the console stays off until one is attached
-    } else if (!path.isEmpty()) m_mediaController->open(QUrl::fromLocalFile(path));
+    // Open the cartridge or snapshot given instead of an RVM
+    if (!path.isEmpty()) m_mediaController->open(QUrl::fromLocalFile(path));
 
     for (const auto &command : execCommands) core().execScriptAsync(command);
 

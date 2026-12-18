@@ -11,6 +11,7 @@
 #include "SiAmRenderer.h"
 #include "Logger.h"
 #include "AppController.h"
+#include "MachineFactory.h"
 #include "Preferences.h"
 #include "SleepGuard.h"
 #include "Images/ImageError.h"
@@ -231,15 +232,14 @@ SiAmController::parseArguments(const QCoreApplication &app)
         execCommands.push_back(command.toStdString());
     }
 
-    if (rvmPath.isEmpty()) {
-        errorMessage = "No virtual machine specified";
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
     try {
+        // Without a machine, run a new one with the free Roms
+        auto path = rvmPath.isEmpty()
+        ? MachineFactory::createUntitled({ .platform = Platform::AMIGA, .model = "a500", .rom = "aros" })
+        : fs::path(rvmPath.toStdWString());
+
         // Opened here to check it. The core opens it again (see windowDidOpen).
-        RVMFile file(rvmPath.toStdString());
+        RVMFile file(path);
         rvm = vamiga::RVMInfo { file.root(), file.getManifest() };
         return true;
     } catch (std::exception &e) {

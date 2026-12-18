@@ -46,14 +46,8 @@ public:
      */
     Q_INVOKABLE QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model);
 
-    // Returns the folder new machines are created in
-    static QString defaultFolder();
+    // Returns the folder new machines are created in, for display
     QString displayFolder() const;
-
-    /* Returns the location for a new machine of the given name in the default
-     * folder, which is created if necessary. Throws if that fails.
-     */
-    static QString defaultPath(const QString &name);
 
     // Derives a machine name from a file name ("Batman_Rises_disk1.adf"
     // becomes "Batman Rises")

@@ -20,6 +20,12 @@ target_sources(Si2600 PRIVATE
 )
 
 # SleepGuard.cpp talks to IOKit on macOS
+# MachineFactory uses a header that doesn't depend on the rest of VCCore
+# (VCCore/Media/ProgramCartridge.h)
+target_include_directories(SiC64 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Cores")
+target_include_directories(SiAmiga PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Cores")
+target_include_directories(Si2600 PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}/../../Cores")
+
 if (APPLE)
     target_link_libraries(silicium PRIVATE "-framework IOKit")
     target_link_libraries(SiC64 PRIVATE "-framework IOKit")

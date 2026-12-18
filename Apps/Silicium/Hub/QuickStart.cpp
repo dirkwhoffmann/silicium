@@ -116,7 +116,7 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
         spec.name = name.toStdString();
 
         // Create the machine in the default folder
-        auto path = MachineFactory::create(defaultPath(name).toStdString(), spec);
+        auto path = MachineFactory::create(MachineFactory::defaultPath(name).toStdString(), spec);
 
         return QUrl::fromLocalFile(QString::fromStdString(path.string()));
 
@@ -128,47 +128,13 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 }
 
 QString
-QuickStart::defaultFolder()
-{
-    // The app's data folder (e.g., ~/Library/Application Support/dirkwhoffmann/Silicium)
-    auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
-    return QDir(appData).filePath("Machines");
-}
-
-QString
 QuickStart::displayFolder() const
 {
-    auto folder = defaultFolder();
+    auto folder = MachineFactory::defaultFolder();
     auto home = QDir::homePath();
 
     if (folder.startsWith(home)) folder.replace(0, home.size(), "~");
     return QDir::toNativeSeparators(folder);
-}
-
-// Strips characters a file name can't hold
-static QString
-stripIllegalCharacters(QString name)
-{
-    static const QRegularExpression illegal(R"([/\\:*?"<>|])");
-    return name.remove(illegal).simplified();
-}
-
-QString
-QuickStart::defaultPath(const QString &name)
-{
-    const auto folder = defaultFolder();
-    if (!QDir().mkpath(folder)) {
-        throw std::runtime_error("Can't create folder " + folder.toStdString() + ".");
-    }
-
-    auto fileName = stripIllegalCharacters(name);
-
-    // Don't create hidden files
-    while (fileName.startsWith('.')) fileName.remove(0, 1);
-    if (fileName.isEmpty()) fileName = "Untitled";
-
-    // Add the suffix here to preserve names with a dot, such as "Kick 1.3"
-    return QDir(folder).filePath(fileName + ".rvm");
 }
 
 QString
@@ -185,6 +151,6 @@ QuickStart::machineName(const QString &fileName)
         QRegularExpression::CaseInsensitiveOption);
     name.remove(disk);
 
-    name = stripIllegalCharacters(name);
+    name = MachineFactory::stripIllegalCharacters(name);
     return name.isEmpty() ? "Untitled" : name;
 }
