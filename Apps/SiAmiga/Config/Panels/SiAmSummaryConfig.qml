@@ -112,25 +112,16 @@ SettingsPage {
         }
     }
 
-    // A headline followed by a bulleted list. Entries are either strings or
-    // maps with a 'text' and a 'warning' flag.
+    // A bulleted list. Entries are either strings or maps with a 'text' and a
+    // 'warning' flag.
     component FeatureList: ColumnLayout {
 
         id: features
 
-        property string title: ""
         property var items: []
 
-        spacing: 2
+        spacing: Style.mediumSpacing
         Layout.alignment: Qt.AlignTop
-
-        SuText {
-            Layout.bottomMargin: Style.smallSpacing
-            text: features.title
-            font.bold: true
-            font.pixelSize: 18
-            color: Palette.primary
-        }
 
         Repeater {
 
@@ -146,12 +137,12 @@ SettingsPage {
                 spacing: Style.smallSpacing
                 Layout.fillWidth: true
 
-                SuText {
+                SuLabel {
                     Layout.alignment: Qt.AlignTop
                     text: "\u2022"
                     color: entry.color
                 }
-                SuText {
+                SuLabel {
                     Layout.fillWidth: true
                     text: typeof entry.modelData === "string" ? entry.modelData : entry.modelData.text
                     color: entry.color
@@ -161,67 +152,84 @@ SettingsPage {
         }
     }
 
-    Item {
-
+    SuText {
         Layout.fillWidth: true
-        implicitHeight: content.implicitHeight
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        text: "Choose a computer, a monitor, and a profile from the preset menu.\n"
+            + "Customize the configuration in the sub panels."
+        color: Palette.secondary
+    }
 
-        // Watermark
-        Image {
-            anchors.fill: parent
-            source: Assets.iconUrl(Assets.AmigaLogo)
-            fillMode: Image.PreserveAspectFit
-            opacity: 0.1
+    ConfigGrid {
+
+        ConfigSection {
+
+            header: (root.summary.title ?? "").toUpperCase()
+            spacerHeight: 0
+
+            Image {
+
+                // Fill the section's width and keep the aspect ratio. The
+                // preferred width is zero so that the size of the source image
+                // doesn't widen the column.
+                Layout.fillWidth: true
+                Layout.leftMargin: Style.largeSpacing
+                Layout.rightMargin: Style.largeSpacing
+                Layout.preferredWidth: 0
+                Layout.preferredHeight: sourceSize.width > 0 ? width * sourceSize.height / sourceSize.width : 0
+                source: Assets.iconUrl(Assets.AmigaMonitor)
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+            }
         }
 
         ColumnLayout {
 
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            spacing: Style.largeSpacing
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            spacing: 0
 
-            SuText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: "Choose a computer, a monitor, and a profile from the preset menu.\n"
-                    + "Customize the configuration in the sub panels."
-                color: Palette.secondary
-            }
+            ConfigSection {
 
-            GridLayout {
-
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Style.largeSpacing
-                rowSpacing: Style.largeSpacing
-                uniformCellWidths: true
-
-                Image {
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.preferredWidth: 220
-                    Layout.preferredHeight: 220
-                    source: Assets.iconUrl(Assets.AmigaMonitor)
-                    fillMode: Image.PreserveAspectFit
-                    mipmap: true
-                }
+                header: "FEATURES"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: root.summary.title ?? ""
                     items: root.summary.features ?? []
                 }
+            }
+        }
+
+        ColumnLayout {
+
+            Layout.alignment: Qt.AlignTop
+
+            ConfigSection {
+
+                header: "MONITOR"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: "Monitor"
                     items: root.summary.monitor ?? []
                 }
+            }
+        }
+
+        ColumnLayout {
+
+            Layout.alignment: Qt.AlignTop
+
+            ConfigSection {
+
+                header: "PROFILE"
+                bottomPadding: 0
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: "Profile"
                     items: root.summary.profile ?? []
                 }
             }

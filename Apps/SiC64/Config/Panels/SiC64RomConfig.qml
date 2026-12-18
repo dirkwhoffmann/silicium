@@ -16,7 +16,7 @@ import Silicium.Controllers
 import Silicium.Preferences
 import Sulfur
 
-Item {
+SettingsPage {
 
     id: root
     readonly property C64Controller controller: C64Controller
@@ -74,168 +74,145 @@ Item {
         }
     }
 
-    Pane {
+    toolbar: ConfigToolbar {
 
-        anchors.fill: parent
-        padding: Style.mediumSpacing
-
-        background: Rectangle {
-            color: "transparent"
-            radius: Style.borderRadius
-        }
-
-        ColumnLayout {
-
-            anchors.fill: parent
-
-            ConfigToolbar {
-
-                heading: "ROM Settings"
-                menuContent: [
-                    SuMenuItem {
-                        text: "Install OpenROMs"
-                        enabled: !root.locked
-                        onTriggered: cc.installOpenRoms()
-                    },
-                    SuMenuItem {
-                        text: "Load most recently used custom ROMs"
-                        enabled: !root.locked && root.hasRecentRoms
-                        onTriggered: cc.loadMostRecentRoms()
-                    }
-                ]
-
-                HSpacer { }
-
-                ConfigLock {
-
-                    lockText: root.locked
-                    onClicked: controller.powerOnOrOff()
-                }
+        heading: "ROM Settings"
+        menuContent: [
+            SuMenuItem {
+                text: "Install OpenROMs"
+                enabled: !root.locked
+                onTriggered: cc.installOpenRoms()
+            },
+            SuMenuItem {
+                text: "Load most recently used custom ROMs"
+                enabled: !root.locked && root.hasRecentRoms
+                onTriggered: cc.loadMostRecentRoms()
             }
+        ]
 
-            VSpacer { }
+        HSpacer { }
 
-            GridLayout {
+        ConfigLock {
 
-                Layout.fillWidth: true
-                columns: 2
-                rowSpacing: Style.mediumSpacing
-                columnSpacing: Style.mediumSpacing
-
-                //
-                // BASIC ROM
-                //
-
-                SiRomDropView {
-
-                    Layout.fillWidth: true
-                    enabled: !root.locked
-                    orientation: Qt.RightToLeft
-                    title: basicRomTitle
-                    subtitle: basicRomSubtitle
-                    details: basicRomRevision
-                    imageSource: basicRomIcon
-                    libraryRoms: cc ? cc.availableBasicRoms : []
-
-                    acceptUrls: function (urls) { return cc.isBasicRom(urls[0]) }
-                    onUrlsDropped: (urls) => { cc.loadBasicRom(urls[0]) }
-                    onDeleteRom: cc.deleteBasicRom()
-                    onInstallRom: (index) => cc.installBasicRom(index)
-                    onClicked: { romFileDialog.romType = "basic"; romFileDialog.open() }
-                }
-
-                //
-                // KERNAL ROM
-                //
-
-                SiRomDropView {
-
-                    Layout.fillWidth: true
-                    enabled: !root.locked
-                    orientation: Qt.LeftToRight
-                    title: kernalRomTitle
-                    subtitle: kernalRomSubtitle
-                    details: kernalRomRevision
-                    imageSource: kernalRomIcon
-                    libraryRoms: cc ? cc.availableKernalRoms : []
-
-                    acceptUrls: function (urls) { return cc.isKernalRom(urls[0]) }
-                    onUrlsDropped: (urls) => { cc.loadKernalRom(urls[0]) }
-                    onDeleteRom: cc.deleteKernalRom()
-                    onInstallRom: (index) => cc.installKernalRom(index)
-                    onClicked: { romFileDialog.romType = "kernal"; romFileDialog.open() }
-                }
-
-                //
-                // CHAR ROM
-                //
-
-                SiRomDropView {
-
-                    Layout.fillWidth: true
-                    enabled: !root.locked
-                    orientation: Qt.RightToLeft
-                    title: charRomTitle
-                    subtitle: charRomSubtitle
-                    details: charRomRevision
-                    imageSource: charRomIcon
-                    libraryRoms: cc ? cc.availableCharRoms : []
-
-                    acceptUrls: function (urls) { return cc.isCharRom(urls[0]) }
-                    onUrlsDropped: (urls) => { cc.loadCharRom(urls[0]) }
-                    onDeleteRom: cc.deleteCharRom()
-                    onInstallRom: (index) => cc.installCharRom(index)
-                    onClicked: { romFileDialog.romType = "char"; romFileDialog.open() }
-                }
-
-                //
-                // VC1541 ROM
-                //
-
-                SiRomDropView {
-
-                    Layout.fillWidth: true
-                    enabled: !root.locked
-                    orientation: Qt.LeftToRight
-                    title: vc1541RomTitle
-                    subtitle: vc1541RomSubtitle
-                    details: vc1541RomRevision
-                    imageSource: vc1541RomIcon
-                    libraryRoms: cc ? cc.availableVC1541Roms : []
-
-                    acceptUrls: function (urls) { return cc.isVC1541Rom(urls[0]) }
-                    onUrlsDropped: (urls) => { cc.loadVC1541Rom(urls[0]) }
-                    onDeleteRom: cc.deleteVC1541Rom()
-                    onInstallRom: (index) => cc.installVC1541Rom(index)
-                    onClicked: { romFileDialog.romType = "vc1541"; romFileDialog.open() }
-                }
-            }
-
-            VSpacer {
-                size: Style.largeSpacing
-            }
-
-            ColumnLayout {
-
-                Layout.alignment: Qt.AlignHCenter
-                spacing: 0
-
-                SuText {
-                    text: "To add a Rom, drag a Rom image file onto one of the four chip icons, or click an icon to select a file."
-                    Layout.alignment: Qt.AlignHCenter
-                    font.bold: true
-                    color: Palette.primary
-                }
-                SuText {
-                    text: "Original Roms are protected by copyright. Please obey legal regulations."
-                    Layout.alignment: Qt.AlignHCenter
-                    font.bold: false
-                    color: Palette.secondary
-                }
-            }
-
-            VSpacer {
-            }
+            lockText: root.locked
+            onClicked: controller.powerOnOrOff()
         }
     }
+
+    ColumnLayout {
+
+        Layout.alignment: Qt.AlignHCenter
+        spacing: 0
+
+        SuText {
+            text: "To add a Rom, drag a Rom image file onto one of the four chip icons, or click an icon to select a file."
+            Layout.alignment: Qt.AlignHCenter
+            color: Palette.secondary
+        }
+        SuText {
+            text: "Original Roms are protected by copyright. Please obey legal regulations."
+            Layout.alignment: Qt.AlignHCenter
+            color: Palette.secondary
+        }
+    }
+
+    VSpacer { size: Style.largeSpacing }
+
+    GridLayout {
+
+        Layout.fillWidth: true
+        columns: 2
+        rowSpacing: Style.mediumSpacing
+        columnSpacing: Style.mediumSpacing
+
+        //
+        // BASIC ROM
+        //
+
+        SiRomDropView {
+
+            Layout.fillWidth: true
+            enabled: !root.locked
+            orientation: Qt.RightToLeft
+            title: basicRomTitle
+            subtitle: basicRomSubtitle
+            details: basicRomRevision
+            imageSource: basicRomIcon
+            libraryRoms: cc ? cc.availableBasicRoms : []
+
+            acceptUrls: function (urls) { return cc.isBasicRom(urls[0]) }
+            onUrlsDropped: (urls) => { cc.loadBasicRom(urls[0]) }
+            onDeleteRom: cc.deleteBasicRom()
+            onInstallRom: (index) => cc.installBasicRom(index)
+            onClicked: { romFileDialog.romType = "basic"; romFileDialog.open() }
+        }
+
+        //
+        // KERNAL ROM
+        //
+
+        SiRomDropView {
+
+            Layout.fillWidth: true
+            enabled: !root.locked
+            orientation: Qt.LeftToRight
+            title: kernalRomTitle
+            subtitle: kernalRomSubtitle
+            details: kernalRomRevision
+            imageSource: kernalRomIcon
+            libraryRoms: cc ? cc.availableKernalRoms : []
+
+            acceptUrls: function (urls) { return cc.isKernalRom(urls[0]) }
+            onUrlsDropped: (urls) => { cc.loadKernalRom(urls[0]) }
+            onDeleteRom: cc.deleteKernalRom()
+            onInstallRom: (index) => cc.installKernalRom(index)
+            onClicked: { romFileDialog.romType = "kernal"; romFileDialog.open() }
+        }
+
+        //
+        // CHAR ROM
+        //
+
+        SiRomDropView {
+
+            Layout.fillWidth: true
+            enabled: !root.locked
+            orientation: Qt.RightToLeft
+            title: charRomTitle
+            subtitle: charRomSubtitle
+            details: charRomRevision
+            imageSource: charRomIcon
+            libraryRoms: cc ? cc.availableCharRoms : []
+
+            acceptUrls: function (urls) { return cc.isCharRom(urls[0]) }
+            onUrlsDropped: (urls) => { cc.loadCharRom(urls[0]) }
+            onDeleteRom: cc.deleteCharRom()
+            onInstallRom: (index) => cc.installCharRom(index)
+            onClicked: { romFileDialog.romType = "char"; romFileDialog.open() }
+        }
+
+        //
+        // VC1541 ROM
+        //
+
+        SiRomDropView {
+
+            Layout.fillWidth: true
+            enabled: !root.locked
+            orientation: Qt.LeftToRight
+            title: vc1541RomTitle
+            subtitle: vc1541RomSubtitle
+            details: vc1541RomRevision
+            imageSource: vc1541RomIcon
+            libraryRoms: cc ? cc.availableVC1541Roms : []
+
+            acceptUrls: function (urls) { return cc.isVC1541Rom(urls[0]) }
+            onUrlsDropped: (urls) => { cc.loadVC1541Rom(urls[0]) }
+            onDeleteRom: cc.deleteVC1541Rom()
+            onInstallRom: (index) => cc.installVC1541Rom(index)
+            onClicked: { romFileDialog.romType = "vc1541"; romFileDialog.open() }
+        }
+    }
+
+    VSpacer { }
 }
