@@ -47,5 +47,5 @@
 
 // Miscellaneous
 #include "Misc/LogicAnalyzer/LogicAnalyzerTypes.h"
-#include "Misc/RemoteServers/RemoteManagerTypes.h"
-#include "Misc/RetroShell/RetroShellTypes.h"
+#include "RemoteServers/RemoteManagerTypes.h"
+#include "RetroShell/RetroShellTypes.h"

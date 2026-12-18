@@ -65,6 +65,8 @@ add_subdirectory(Ports)
 add_subdirectory(Media)
 add_subdirectory(Misc)
 add_subdirectory(Peripherals)
+add_subdirectory(RemoteServers)
+add_subdirectory(RetroShell)
 
 # Threads
 set(THREADS_PREFER_PTHREAD_FLAG ON)
