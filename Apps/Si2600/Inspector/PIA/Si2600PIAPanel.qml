@@ -32,7 +32,7 @@ Si2600InspectorWindow {
 
         size: Size.small
         font.weight: 500
-        controlWidth: 66
+        controlWidth: 80
         bits: 8
         base: 2
         padded: true
@@ -42,7 +42,7 @@ Si2600InspectorWindow {
 
         size: Size.small
         font.weight: 500
-        controlWidth: 32
+        controlWidth: 40
         bits: 8
         base: root.numBase
         padded: root.numPadded
@@ -56,56 +56,138 @@ Si2600InspectorWindow {
         spacing: Style.smallSpacing
     }
 
+    // A register, shown in the number format of choice and in binary
+    component Register: RowLayout {
+
+        id: register
+
+        property string name: ""
+        property int value: 0
+
+        Layout.alignment: Qt.AlignHCenter
+        spacing: Style.mediumSpacing
+
+        Byte { l: register.name; lwidth: 60; value: register.value }
+        Binary { value: register.value }
+    }
+
+    // A data port: its registers, followed by a table with one row per bit
     component Port: Box {
 
         id: port
 
+        property string name: ""
         property int reg: 0
         property int dir: 0
         property int ext: 0
         property int value: 0
         property var labels: []
 
-        readonly property int lwidth: 60
+        Register { name: "PR" + port.name; value: port.reg }
+        Register { name: "DDR" + port.name; value: port.dir }
+        Register { name: qsTr("External"); value: port.ext }
 
-        RowLayout {
+        GridLayout {
 
-            spacing: Style.largeSpacing
+            Layout.alignment: Qt.AlignHCenter
+            Layout.topMargin: Style.mediumSpacing
+            columns: 4
+            columnSpacing: Style.largeSpacing
+            rowSpacing: Style.tinySpacing
 
-            ColumnLayout {
+            SuLabel { Layout.row: 0; Layout.column: 0; size: Size.small; text: qsTr("Register") }
+            SuLabel { Layout.row: 0; Layout.column: 1; size: Size.small; text: qsTr("Port") }
+            SuLabel { Layout.row: 0; Layout.column: 3; size: Size.small; text: qsTr("External") }
 
-                Layout.alignment: Qt.AlignTop
+            Repeater {
 
-                Byte { l: qsTr("Register:"); lwidth: port.lwidth; value: port.reg }
-                Binary { indent: port.lwidth; value: port.reg }
-                Byte { l: qsTr("Direction:"); lwidth: port.lwidth; value: port.dir }
-                Binary { indent: port.lwidth; value: port.dir }
-                Byte { l: qsTr("Devices:"); lwidth: port.lwidth; value: port.ext }
-                Binary { indent: port.lwidth; value: port.ext }
+                model: 8
+
+                delegate: SuLabeledBitView {
+
+                    required property int index
+
+                    Layout.row: index + 1
+                    Layout.column: 0
+                    Layout.alignment: Qt.AlignRight
+
+                    l: "PR" + port.name + (7 - index)
+                    checked: (port.reg & (1 << (7 - index))) !== 0
+                }
             }
 
-            ColumnLayout {
+            Repeater {
 
-                Layout.alignment: Qt.AlignTop
-                spacing: Style.tinySpacing
+                model: 8
 
-                Repeater {
+                delegate: SuLabeledBitView {
 
-                    model: 8
+                    required property int index
 
-                    delegate: SuLabeledBitView {
+                    Layout.row: index + 1
+                    Layout.column: 1
+                    Layout.alignment: Qt.AlignHCenter
 
-                        required property int index
-                        readonly property int bitNr: 7 - index
+                    checked: (port.value & (1 << (7 - index))) !== 0
+                }
+            }
 
-                        checked: (port.value & (1 << bitNr)) !== 0
-                        r: port.labels[bitNr]
-                    }
+            Repeater {
+
+                model: 8
+
+                delegate: SuLabel {
+
+                    required property int index
+
+                    Layout.row: index + 1
+                    Layout.column: 2
+
+                    size: Size.small
+                    text: "\u2194"
+                }
+            }
+
+            Repeater {
+
+                model: 8
+
+                delegate: SuLabeledBitView {
+
+                    required property int index
+
+                    Layout.row: index + 1
+                    Layout.column: 3
+
+                    checked: (port.ext & (1 << (7 - index))) !== 0
+                    r: port.labels[7 - index]
                 }
             }
         }
 
         VSpacer { }
+    }
+
+    // One of the two interrupt registers with its two flags
+    component IrqRegister: RowLayout {
+
+        id: irq
+
+        property string name: ""
+        property int value: 0
+
+        Layout.alignment: Qt.AlignHCenter
+        spacing: Style.largeSpacing
+
+        Byte { Layout.alignment: Qt.AlignTop; l: irq.name; lwidth: 60; value: irq.value }
+
+        ColumnLayout {
+
+            spacing: Style.tinySpacing
+
+            SuLabeledBitView { checked: (irq.value & 0x80) !== 0; r: qsTr("Timer IRQ") }
+            SuLabeledBitView { checked: (irq.value & 0x40) !== 0; r: qsTr("PA7 IRQ") }
+        }
     }
 
     ScrollView {
@@ -127,7 +209,8 @@ Si2600InspectorWindow {
 
             Port {
 
-                title: qsTr("Port A (Controllers)")
+                title: qsTr("Data port A")
+                name: "A"
                 reg: pia.portAReg
                 dir: pia.portADir
                 ext: pia.portAExt
@@ -137,7 +220,8 @@ Si2600InspectorWindow {
 
             Port {
 
-                title: qsTr("Port B (Console)")
+                title: qsTr("Data port B")
+                name: "B"
                 reg: pia.portBReg
                 dir: pia.portBDir
                 ext: pia.portBExt
@@ -147,15 +231,47 @@ Si2600InspectorWindow {
 
             ColumnLayout {
 
+                Layout.fillHeight: true
                 spacing: Style.largeSpacing
 
                 Box {
 
-                    title: qsTr("Timer")
+                    title: qsTr("Timers")
 
-                    Byte { l: qsTr("Value:"); lwidth: 60; value: pia.intim }
-                    Byte { l: qsTr("Prescaler:"); lwidth: 60; bits: 12; controlWidth: 48; value: pia.counter }
-                    Byte { l: qsTr("Interval:"); lwidth: 60; bits: 12; controlWidth: 48; value: pia.interval }
+                    RowLayout {
+
+                        Layout.alignment: Qt.AlignHCenter
+                        spacing: Style.largeSpacing
+
+                        Byte {
+
+                            Layout.alignment: Qt.AlignTop
+                            l: qsTr("Clock counter")
+                            lwidth: 90
+                            bits: 12
+                            controlWidth: 48
+                            value: pia.counter
+                        }
+
+                        ColumnLayout {
+
+                            spacing: Style.tinySpacing
+
+                            SuLabeledBitView { checked: pia.interval === 1; r: "TIM1T" }
+                            SuLabeledBitView { checked: pia.interval === 8; r: "TIM8T" }
+                            SuLabeledBitView { checked: pia.interval === 64; r: "TIM64T" }
+                            SuLabeledBitView { checked: pia.interval === 1024; r: "T1024T" }
+                        }
+                    }
+
+                    Byte {
+
+                        Layout.alignment: Qt.AlignHCenter
+                        l: "INTIM"
+                        lwidth: 90
+                        value: pia.intim
+                    }
+
                     VSpacer { }
                 }
 
@@ -163,27 +279,9 @@ Si2600InspectorWindow {
 
                     title: qsTr("Interrupts")
 
-                    RowLayout {
+                    IrqRegister { name: "INTENA"; value: pia.intena }
+                    IrqRegister { name: "INSTAT"; value: pia.instat; Layout.topMargin: Style.largeSpacing }
 
-                        spacing: Style.largeSpacing
-
-                        SuLabeledBitView { checked: pia.timerIrqEnabled; r: qsTr("Timer enabled") }
-                        SuLabeledBitView { checked: pia.timerIrqPending; r: qsTr("Timer pending") }
-                    }
-
-                    RowLayout {
-
-                        spacing: Style.largeSpacing
-
-                        SuLabeledBitView { checked: pia.edgeIrqEnabled; r: qsTr("Edge enabled") }
-                        SuLabeledBitView { checked: pia.edgeIrqPending; r: qsTr("Edge pending") }
-                    }
-
-                    SuLabel {
-
-                        size: Size.small
-                        text: pia.posEdgeDetect ? qsTr("PA7 triggers on the rising edge.") : qsTr("PA7 triggers on the falling edge.")
-                    }
                     VSpacer { }
                 }
             }

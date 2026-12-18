@@ -27,8 +27,8 @@ QStringList
 Si2600PIAController::portALabels() const
 {
     return {
-        "PA0: Up (2)", "PA1: Down (2)", "PA2: Left (2)", "PA3: Right (2)",
-        "PA4: Up (1)", "PA5: Down (1)", "PA6: Left (1)", "PA7: Right (1)"
+        "Up", "Down", "Left", "Right",
+        "Up", "Down", "Left", "Right"
     };
 }
 
@@ -36,7 +36,7 @@ QStringList
 Si2600PIAController::portBLabels() const
 {
     return {
-        "PB0: Reset", "PB1: Select", "PB2", "PB3: Color",
-        "PB4", "PB5", "PB6: Difficulty (1)", "PB7: Difficulty (2)"
+        "Reset Button", "Select Button", "Unused", "Color Switch",
+        "Unused", "Unused", "P0 Difficulty", "P1 Difficulty"
     };
 }

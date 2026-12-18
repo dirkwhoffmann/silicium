@@ -41,6 +41,9 @@ class Si2600PIAController : public Si2600InspectorController {
     Q_PROPERTY(int counter READ counter NOTIFY piaChanged)
     Q_PROPERTY(int interval READ interval NOTIFY piaChanged)
 
+    Q_PROPERTY(int intena READ intena NOTIFY piaChanged)
+    Q_PROPERTY(int instat READ instat NOTIFY piaChanged)
+
     Q_PROPERTY(bool timerIrqEnabled READ timerIrqEnabled NOTIFY piaChanged)
     Q_PROPERTY(bool timerIrqPending READ timerIrqPending NOTIFY piaChanged)
     Q_PROPERTY(bool edgeIrqEnabled READ edgeIrqEnabled NOTIFY piaChanged)
@@ -69,6 +72,9 @@ class Si2600PIAController : public Si2600InspectorController {
     // The core counts up to 1024 in all modes. Only the lower bits matter.
     int counter() const { return int(m_info.timer.counter & (m_info.timer.interval - 1)); }
     int interval() const { return int(m_info.timer.interval); }
+
+    int intena() const { return m_info.irq.intena; }
+    int instat() const { return m_info.irq.instat; }
 
     bool timerIrqEnabled() const { return m_info.irq.intena & 0x80; }
     bool timerIrqPending() const { return m_info.irq.instat & 0x80; }
