@@ -1169,12 +1169,6 @@ SiAmController::joystickMotion(int port, u64 timestamp, bool state[5], bool prev
                      { prev[0], prev[1], prev[2], prev[3], prev[4] });
 }
 
-bool
-SiAmController::detectShakeDxDy(float dx, float dy)
-{
-    return core().controlPort1.mouse.detectShakeDxDy(dx, dy);
-}
-
 void
 SiAmController::shakeDetected()
 {

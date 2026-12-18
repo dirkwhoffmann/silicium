@@ -372,8 +372,6 @@ public:
     Q_PROPERTY(bool KBD_ACCURACY READ kbdAccuracy WRITE setKbdAccuracy NOTIFY configChanged)
     Q_PROPERTY(bool MOUSE1_PULLUP_RESISTORS READ mouse1PullupResistors WRITE setMouse1PullupResistors NOTIFY configChanged)
     Q_PROPERTY(bool MOUSE2_PULLUP_RESISTORS READ mouse2PullupResistors WRITE setMouse2PullupResistors NOTIFY configChanged)
-    Q_PROPERTY(bool MOUSE1_SHAKE_DETECTION READ mouse1ShakeDetection WRITE setMouse1ShakeDetection NOTIFY configChanged)
-    Q_PROPERTY(bool MOUSE2_SHAKE_DETECTION READ mouse2ShakeDetection WRITE setMouse2ShakeDetection NOTIFY configChanged)
     Q_PROPERTY(int MOUSE1_VELOCITY READ mouse1Velocity WRITE setMouse1Velocity NOTIFY configChanged)
     Q_PROPERTY(int MOUSE2_VELOCITY READ mouse2Velocity WRITE setMouse2Velocity NOTIFY configChanged)
     Q_PROPERTY(bool JOY1_AUTOFIRE READ joy1Autofire WRITE setJoy1Autofire NOTIFY configChanged)
@@ -518,10 +516,6 @@ public:
     void setMouse1PullupResistors(bool value) { set(vamiga::Opt::MOUSE_PULLUP_RESISTORS, (i64)value, Port1); }
     bool mouse2PullupResistors() const { return (bool)get(vamiga::Opt::MOUSE_PULLUP_RESISTORS, Port2); }
     void setMouse2PullupResistors(bool value) { set(vamiga::Opt::MOUSE_PULLUP_RESISTORS, (i64)value, Port2); }
-    bool mouse1ShakeDetection() const { return (bool)get(vamiga::Opt::MOUSE_SHAKE_DETECTION, Port1); }
-    void setMouse1ShakeDetection(bool value) { set(vamiga::Opt::MOUSE_SHAKE_DETECTION, (i64)value, Port1); }
-    bool mouse2ShakeDetection() const { return (bool)get(vamiga::Opt::MOUSE_SHAKE_DETECTION, Port2); }
-    void setMouse2ShakeDetection(bool value) { set(vamiga::Opt::MOUSE_SHAKE_DETECTION, (i64)value, Port2); }
     int mouse1Velocity() const { return (int)get(vamiga::Opt::MOUSE_VELOCITY, Port1); }
     void setMouse1Velocity(int value) { set(vamiga::Opt::MOUSE_VELOCITY, (i64)value, Port1); }
     int mouse2Velocity() const { return (int)get(vamiga::Opt::MOUSE_VELOCITY, Port2); }

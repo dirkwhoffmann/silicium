@@ -10,6 +10,7 @@
 #pragma once
 
 #include "SDLManager.h"
+#include "ShakeDetector.h"
 #include "SiObject.h"
 #include "utl/chrono.h"
 #include <QList>
@@ -100,7 +101,6 @@ class InputManagerDelegate {
 
     // Requests
     virtual void warpToCenter() { }
-    virtual bool detectShakeDxDy(float dx, float dy) { return false; }
 };
 
 class InputManager : public QObject, SiObject, SDLManagerDelegate {
@@ -341,6 +341,9 @@ private:
     //
 
 private:
+
+    // Detects a shaking host mouse (see recordMouseMotion)
+    ShakeDetector shakeDetector;
 
     void recordMouseMotion(u64 timestamp, float x, float y, float dx, float dy);
     void recordMouseButtonEvent(int port, u64 timestamp, int button, bool down);

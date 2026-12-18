@@ -921,6 +921,14 @@ AtariController::mouseDxDy(int port, u64 timestamp, float dx, float dy)
 }
 
 void
+AtariController::shakeDetected()
+{
+    if (preferences().getReleaseMouseByShaking()) {
+        inputManager.setCaptureMouse(false);
+    }
+}
+
+void
 AtariController::mouseButton(int port, u64 timestamp, int button, bool down)
 {
     switch (connectedDevice(port)) {

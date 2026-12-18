@@ -945,7 +945,7 @@ InputManager::rememberEvent(QKeyEvent *event)
 void
 InputManager::recordMouseMotion(u64 timestamp, float x, float y, float dx, float dy)
 {
-    if (m_delegate && m_delegate->detectShakeDxDy(dx, dy)) {
+    if (shakeDetector.isShaking(dx) && m_delegate) {
         m_delegate->shakeDetected();
     }
 

@@ -376,6 +376,7 @@ public:
     void capsLock(bool state) override;
     void mouseDxDy(int port, u64 timestamp, float dx, float dy) override;
     void mouseButton(int port, u64 timestamp, int button, bool down) override;
+    void shakeDetected() override;
     void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) override;
     void warpToCenter() override;
 

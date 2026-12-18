@@ -371,7 +371,6 @@ SiAmConfigController::restoreDevicesDefaults()
     restoreDefaults(Opt::MIDI_DEVICE_OUT);
     restoreDefaults(Opt::MIDI_DEVICE_IN);
     restoreDefaults(Opt::MOUSE_PULLUP_RESISTORS, ports);
-    restoreDefaults(Opt::MOUSE_SHAKE_DETECTION, ports);
     restoreDefaults(Opt::MOUSE_VELOCITY, ports);
     restoreDefaults(Opt::JOY_AUTOFIRE, ports);
     restoreDefaults(Opt::JOY_AUTOFIRE_BURSTS, ports);

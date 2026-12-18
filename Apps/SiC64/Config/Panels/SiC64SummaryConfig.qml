@@ -111,46 +111,6 @@ SettingsPage {
         }
     }
 
-    // A bulleted list. Entries are either strings or maps with a 'text' and a
-    // 'warning' flag.
-    component FeatureList: ColumnLayout {
-
-        id: features
-
-        property var items: []
-
-        spacing: Style.mediumSpacing
-        Layout.alignment: Qt.AlignTop
-
-        Repeater {
-
-            model: features.items
-
-            RowLayout {
-
-                id: entry
-
-                required property var modelData
-                readonly property color color: modelData.warning ? Palette.statusWarning : Palette.primary
-
-                spacing: Style.smallSpacing
-                Layout.fillWidth: true
-
-                SuLabel {
-                    Layout.alignment: Qt.AlignTop
-                    text: "\u2022"
-                    color: entry.color
-                }
-                SuLabel {
-                    Layout.fillWidth: true
-                    text: typeof entry.modelData === "string" ? entry.modelData : entry.modelData.text
-                    color: entry.color
-                    wrapMode: Text.WordWrap
-                }
-            }
-        }
-    }
-
     SuText {
         Layout.fillWidth: true
         horizontalAlignment: Text.AlignHCenter

@@ -409,7 +409,6 @@ public:
     void mouseXY(int port, u64 timestamp, float x, float y) override {}
     void mouseDxDy(int port, u64 timestamp, float dx, float dy) override;
     void mouseButton(int port, u64 timestamp, int button, bool down) override;
-    bool detectShakeDxDy(float dx, float dy) override;
 
     void shakeDetected() override;
 

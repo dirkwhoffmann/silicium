@@ -551,12 +551,6 @@ C64Controller::stopRenderer()
     if (m_renderer) m_renderer->stop();
 }
 
-bool
-C64Controller::detectShakeDxDy(float dx, float dy)
-{
-    return core().controlPort1.mouse.detectShakeDxDy(dx, dy);
-}
-
 void
 C64Controller::shakeDetected()
 {
@@ -1356,11 +1350,6 @@ C64Controller::process(const Message &msg, const string &attachment, std::except
         case Msg::KB_UNLOCK: {
 
             m_infoIsDirty = true;
-            break;
-        }
-
-        case Msg::SHAKING: {
-
             break;
         }
 
