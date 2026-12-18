@@ -108,8 +108,6 @@ SettingsPage {
         }
     }
 
-    // A headline followed by a bulleted list. Entries are either strings or
-    // maps with a 'text' and a 'warning' flag.
     component FeatureList: ColumnLayout {
 
         id: features

@@ -14,9 +14,6 @@ import Silicium.Assets
 import Silicium.Controllers
 import Sulfur
 
-// Port of vAmiga's own GUI/Settings/ViewControllers/SummarySettings.swift.
-// Describes the current configuration. The toolbar menu sets up the computer,
-// the monitor and the usage profile from the core's presets.
 SettingsPage {
 
     id: root
@@ -112,8 +109,6 @@ SettingsPage {
         }
     }
 
-    // A bulleted list. Entries are either strings or maps with a 'text' and a
-    // 'warning' flag.
     component FeatureList: ColumnLayout {
 
         id: features
@@ -176,6 +171,7 @@ SettingsPage {
                 Layout.fillWidth: true
                 Layout.leftMargin: Style.largeSpacing
                 Layout.rightMargin: Style.largeSpacing
+                Layout.bottomMargin: 0
                 Layout.preferredWidth: 0
                 Layout.preferredHeight: sourceSize.width > 0 ? width * sourceSize.height / sourceSize.width : 0
                 source: Assets.iconUrl(Assets.AmigaMonitor)
