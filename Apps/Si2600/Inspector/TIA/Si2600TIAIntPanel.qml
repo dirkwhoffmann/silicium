@@ -24,7 +24,7 @@ ScrollView {
     required property int numBase
     required property bool numPadded
 
-    readonly property int lwidth: 60
+    readonly property int lwidth: 56
 
     // Shared width for every SiBox
     readonly property real columnWidth: Math.max(260,
@@ -37,7 +37,7 @@ ScrollView {
 
         size: Size.small
         font.weight: 500
-        controlWidth: 66
+        controlWidth: 60
         bits: 8
         base: 2
         padded: true
@@ -59,6 +59,19 @@ ScrollView {
         Layout.fillHeight: true
         Layout.preferredWidth: root.columnWidth
         spacing: Style.smallSpacing
+    }
+
+    // The values of an object on the left, its flags in a column on the right
+    component Values: ColumnLayout {
+
+        Layout.alignment: Qt.AlignTop
+        spacing: Style.smallSpacing
+    }
+
+    component Flags: ColumnLayout {
+
+        Layout.alignment: Qt.AlignTop
+        spacing: Style.tinySpacing
     }
 
     // A number that may be negative
@@ -83,19 +96,24 @@ ScrollView {
 
         RowLayout {
 
-            Byte { l: qsTr("Graphics:"); lwidth: root.lwidth; value: player.modelData.graphics }
-            Binary { value: player.modelData.graphics }
-        }
-        Motion { value: player.modelData.motion }
-        SuLabeledText { size: Size.small; l: qsTr("Copies:"); lwidth: root.lwidth; text: player.modelData.copies }
+            Values {
 
-        RowLayout {
+                RowLayout {
 
-            Layout.leftMargin: root.lwidth
-            spacing: Style.mediumSpacing
+                    Byte { l: qsTr("Graphics:"); lwidth: root.lwidth; value: player.modelData.graphics }
+                    Binary { value: player.modelData.graphics }
+                }
+                Motion { value: player.modelData.motion }
+                SuLabeledText { size: Size.small; l: qsTr("Copies:"); lwidth: root.lwidth; text: player.modelData.copies }
+            }
 
-            SuLabeledBitView { checked: player.modelData.reflect; r: qsTr("Reflected") }
-            SuLabeledBitView { checked: player.modelData.delay; r: qsTr("Delayed") }
+            HSpacer { }
+
+            Flags {
+
+                SuLabeledBitView { checked: player.modelData.reflect; r: qsTr("Reflected") }
+                SuLabeledBitView { checked: player.modelData.delay; r: qsTr("Delayed") }
+            }
         }
         VSpacer { }
     }
@@ -109,16 +127,21 @@ ScrollView {
         property bool flag: false
         property string flagName: ""
 
-        SuLabeledText { size: Size.small; l: qsTr("Size:"); lwidth: root.lwidth; text: qsTr("%1 px").arg(dot.v.size) }
-        Motion { value: dot.v.motion }
-
         RowLayout {
 
-            Layout.leftMargin: root.lwidth
-            spacing: Style.mediumSpacing
+            Values {
 
-            SuLabeledBitView { checked: dot.v.enabled; r: qsTr("Enabled") }
-            SuLabeledBitView { checked: dot.flag; r: dot.flagName }
+                SuLabeledText { size: Size.small; l: qsTr("Size:"); lwidth: root.lwidth; text: qsTr("%1 px").arg(dot.v.size) }
+                Motion { value: dot.v.motion }
+            }
+
+            HSpacer { }
+
+            Flags {
+
+                SuLabeledBitView { checked: dot.v.enabled; r: qsTr("Enabled") }
+                SuLabeledBitView { checked: dot.flag; r: dot.flagName }
+            }
         }
         VSpacer { }
     }
@@ -145,18 +168,23 @@ ScrollView {
 
             title: qsTr("Playfield")
 
-            RowLayout { Byte { l: "PF0:"; lwidth: root.lwidth; value: tia.playfield.pf0 } Binary { value: tia.playfield.pf0 } }
-            RowLayout { Byte { l: "PF1:"; lwidth: root.lwidth; value: tia.playfield.pf1 } Binary { value: tia.playfield.pf1 } }
-            RowLayout { Byte { l: "PF2:"; lwidth: root.lwidth; value: tia.playfield.pf2 } Binary { value: tia.playfield.pf2 } }
-
             RowLayout {
 
-                Layout.leftMargin: root.lwidth
-                spacing: Style.mediumSpacing
+                Values {
 
-                SuLabeledBitView { checked: tia.playfield.reflect; r: qsTr("Reflected") }
-                SuLabeledBitView { checked: tia.playfield.score; r: qsTr("Score") }
-                SuLabeledBitView { checked: tia.playfield.priority; r: qsTr("Priority") }
+                    RowLayout { Byte { l: "PF0:"; lwidth: root.lwidth; value: tia.playfield.pf0 } Binary { value: tia.playfield.pf0 } }
+                    RowLayout { Byte { l: "PF1:"; lwidth: root.lwidth; value: tia.playfield.pf1 } Binary { value: tia.playfield.pf1 } }
+                    RowLayout { Byte { l: "PF2:"; lwidth: root.lwidth; value: tia.playfield.pf2 } Binary { value: tia.playfield.pf2 } }
+                }
+
+                HSpacer { }
+
+                Flags {
+
+                    SuLabeledBitView { checked: tia.playfield.reflect; r: qsTr("Reflected") }
+                    SuLabeledBitView { checked: tia.playfield.score; r: qsTr("Score") }
+                    SuLabeledBitView { checked: tia.playfield.priority; r: qsTr("Priority") }
+                }
             }
             VSpacer { }
         }
@@ -205,21 +233,85 @@ ScrollView {
 
             title: qsTr("Collisions")
 
+            // The same matrix as on the Performance panel of the configurator
             GridLayout {
 
-                columns: 3
+                id: matrix
+
+                readonly property var rowNames: ["P0", "P1", "M0", "M1", "BL"]
+                readonly property var columnNames: ["P1", "M0", "M1", "BL", "PF"]
+
+                // The state of all pairs, stored under both orders of the names
+                readonly property var states: {
+                    const result = {}
+                    for (const c of root.tia.collisions) {
+                        const [first, second] = c.name.split(" - ")
+                        result[first + second] = result[second + first] = c.state
+                    }
+                    return result
+                }
+
+                Layout.alignment: Qt.AlignHCenter
+                columns: 6
+                columnSpacing: Style.largeSpacing
                 rowSpacing: Style.tinySpacing
-                columnSpacing: Style.mediumSpacing
+
+                // Header
+                Item { Layout.row: 0; Layout.column: 0 }
 
                 Repeater {
 
-                    model: tia.collisions
+                    model: matrix.columnNames
 
-                    delegate: SuLabeledBitView {
+                    SuLabel {
 
-                        required property var modelData
-                        checked: modelData.state
-                        r: modelData.name
+                        required property string modelData
+                        required property int index
+
+                        Layout.row: 0
+                        Layout.column: index + 1
+                        Layout.alignment: Qt.AlignHCenter
+                        size: Size.small
+                        text: modelData
+                    }
+                }
+
+                // Row names
+                Repeater {
+
+                    model: matrix.rowNames
+
+                    SuLabel {
+
+                        required property string modelData
+                        required property int index
+
+                        Layout.row: index + 1
+                        Layout.column: 0
+                        Layout.alignment: Qt.AlignRight | Qt.AlignVCenter
+                        size: Size.small
+                        text: modelData
+                    }
+                }
+
+                // Flags. The pairs below the diagonal don't exist
+                Repeater {
+
+                    model: 25
+
+                    SuLabeledBitView {
+
+                        required property int index
+
+                        readonly property int matrixRow: Math.floor(index / 5)
+                        readonly property int matrixColumn: index % 5
+
+                        Layout.row: matrixRow + 1
+                        Layout.column: matrixColumn + 1
+                        Layout.alignment: Qt.AlignCenter
+
+                        visible: matrixColumn >= matrixRow
+                        checked: matrix.states[matrix.rowNames[matrixRow] + matrix.columnNames[matrixColumn]] === true
                     }
                 }
             }
