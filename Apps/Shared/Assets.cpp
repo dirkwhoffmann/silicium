@@ -52,7 +52,6 @@ Assets::getIconUrl(Icon icon)
 
         case Icon::AmigaBg:             return QUrl("qrc:/images/amiga-bg.png");
         case Icon::AmigaCore:           return QUrl("qrc:/images/amiga-core.png");
-        case Icon::AmigaIcon:           return QUrl("qrc:/images/amiga-icon.png");
         case Icon::AmigaLogo:           return QUrl("qrc:/images/amiga-logo.png");
         case Icon::AmigaMonitor:        return QUrl("qrc:/images/amiga-monitor.png");
         case Icon::Biohazard:           return QUrl("qrc:/images/biohazard.png");
@@ -62,7 +61,6 @@ Assets::getIconUrl(Icon icon)
         case Icon::AtariMonitor:        return QUrl("qrc:/images/atari-monitor.png");
         case Icon::C64Bg:               return QUrl("qrc:/images/c64-bg.png");
         case Icon::C64Core:             return QUrl("qrc:/images/c64-core.png");
-        case Icon::C64Icon:             return QUrl("qrc:/images/c64-icon.png");
         case Icon::C64Logo:             return QUrl("qrc:/images/c64-logo.png");
         case Icon::C64Monitor:          return QUrl("qrc:/images/c64-monitor.png");
         case Icon::C64Model1:            return QUrl("qrc:/images/c64-model-1.png");

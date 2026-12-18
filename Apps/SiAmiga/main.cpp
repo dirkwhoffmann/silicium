@@ -58,7 +58,7 @@ main(int argc, char *argv[])
     QQuickStyle::setStyle("Fusion");
 #ifndef Q_OS_MACOS
     // On macOS, this call would replace the bundle icon in the Dock
-    app.setWindowIcon(QIcon(":/images/amiga-icon.png"));
+    app.setWindowIcon(QIcon(":/icons/app-va.png"));
 #endif
 
     // Register types
@@ -71,7 +71,7 @@ main(int argc, char *argv[])
     qmlRegisterType<SiAmDmaView>("Silicium.Components", 1, 0, "SiAmDmaView");
 
     // Tell the UI toolkit what the user has set up
-    SulfurBridge::install(Assets::Icon::AmigaIcon);
+    SulfurBridge::install(Assets::Icon::AppVa);
 
     // Register singletons
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
@@ -145,7 +145,7 @@ main(int argc, char *argv[])
     if (!ok) {
         engine.setInitialProperties({
             { "appName", "SiAmiga" },
-            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AmigaIcon) },
+            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppVa) },
             { "tagline", QObject::tr("Amiga Virtual Machine") },
             { "errorMessage", SiAmController::instance().getErrorMessage() }
         });

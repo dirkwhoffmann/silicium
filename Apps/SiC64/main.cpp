@@ -63,7 +63,7 @@ main(int argc, char *argv[])
     QQuickStyle::setStyle("Fusion");
 #ifndef Q_OS_MACOS
     // On macOS, this call would replace the bundle icon in the Dock
-    app.setWindowIcon(QIcon(":/images/c64-icon.png"));
+    app.setWindowIcon(QIcon(":/icons/app-vc.png"));
 #endif
 
     // Register types
@@ -77,7 +77,7 @@ main(int argc, char *argv[])
     qmlRegisterType<SiC64Waveform>("Silicium.Components", 1, 0, "SiC64Waveform");
 
     // Tell the UI toolkit what the user has set up
-    SulfurBridge::install(Assets::Icon::C64Icon);
+    SulfurBridge::install(Assets::Icon::AppVc);
 
     // Register singletons
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
@@ -151,7 +151,7 @@ main(int argc, char *argv[])
     if (!ok) {
         engine.setInitialProperties({
             { "appName", "SiC64" },
-            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::C64Icon) },
+            { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppVc) },
             { "tagline", QObject::tr("C64 Virtual Machine") },
             { "errorMessage", C64Controller::instance().getErrorMessage() }
         });

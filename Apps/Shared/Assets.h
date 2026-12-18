@@ -71,7 +71,6 @@ public:
         // Images
         AmigaBg,
         AmigaCore,
-        AmigaIcon,
         AmigaLogo,
         AmigaMonitor,
         AtariCore,
@@ -81,7 +80,6 @@ public:
         Bomb,
         C64Bg,
         C64Core,
-        C64Icon,
         C64Logo,
         C64Monitor,
         C64Model1,
