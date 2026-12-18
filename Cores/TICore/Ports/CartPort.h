@@ -154,7 +154,7 @@ public:
 
     u8 peek(u16 addr);
     u8 spy(u16 addr) const;
-    void poke(u16 addr, u8 value) { if (cartridge) cartridge->poke(addr, value); }
+    void poke(u16 addr, u8 value);
 
     // Lets the cartridge see all accesses, including the ones it is not part of
     void snoop(u16 addr, u8 value, bool write) { if (cartridge) cartridge->snoop(addr, value, write); }

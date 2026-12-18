@@ -219,7 +219,19 @@ CartPort::peek(u16 addr)
     /* The value is undefined if no cartridge is present. 0 lets the CPU run in
      * circles (BRK), whereas a random value could jam it.
      */
-    return cartridge ? cartridge->peek(addr, atari.dataBus) : 0;
+    if (!cartridge) return 0;
+
+    cartridge->setClock(cpu.clock, tia.getTraits().cpuFrequency);
+    return cartridge->peek(addr, atari.dataBus);
+}
+
+void
+CartPort::poke(u16 addr, u8 value)
+{
+    if (!cartridge) return;
+
+    cartridge->setClock(cpu.clock, tia.getTraits().cpuFrequency);
+    cartridge->poke(addr, value);
 }
 
 u8

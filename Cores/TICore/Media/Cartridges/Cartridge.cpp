@@ -15,6 +15,7 @@
 #include "ActivisionCartridge.h"
 #include "AtariCartridge.h"
 #include "CommaVidCartridge.h"
+#include "DPCCartridge.h"
 #include "MegaboyCartridge.h"
 #include "MNetworkCartridge.h"
 #include "MultiCartridge.h"
@@ -40,6 +41,7 @@ Cartridge::make(CartType type)
         case CartType::A26_4K:    return std::make_unique<PlainCartridge<0x1000>>();
         case CartType::A26_4KSC:  return std::make_unique<AtariCartridge<1, 0xFF8, 128>>();
         case CartType::A26_CV:    return std::make_unique<CommaVidCartridge>();
+        case CartType::A26_DPC:   return std::make_unique<DPCCartridge>();
         case CartType::A26_F8:    return std::make_unique<AtariCartridge<2, 0xFF8>>();
         case CartType::A26_F8SC:  return std::make_unique<AtariCartridge<2, 0xFF8, 128>>();
         case CartType::A26_F6:    return std::make_unique<AtariCartridge<4, 0xFF6>>();

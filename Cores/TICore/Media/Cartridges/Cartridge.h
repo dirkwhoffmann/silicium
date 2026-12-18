@@ -48,6 +48,12 @@ protected:
     // Selected banks (the meaning depends on the cartridge type)
     isize bank[3] = { };
 
+    /* Current CPU cycle and CPU frequency in Hz. Most cartridges don't care.
+     * Those with a clock of their own use them to catch up (see setClock).
+     */
+    i64 cycle = 0;
+    isize cpuFrequency = 1;
+
 
     //
     // Creating
@@ -146,6 +152,9 @@ public:
 
     // Returns the number of the selected bank (the first one if there are several)
     isize getBank() const { return bank[0]; }
+
+    // Informs the cartridge about the current CPU cycle (called before each access)
+    void setClock(i64 cycle, isize frequency) { this->cycle = cycle; cpuFrequency = frequency; }
 
     // Reads a byte. The second argument is the current value on the data bus
     virtual u8 peek(u16 addr, u8 bus) { return spy(addr); }
