@@ -106,7 +106,8 @@ AtariController::parseArguments(const QCoreApplication &app)
      *   file           RVM, cartridge, or snapshot to load. Without an RVM,
      *                  a new machine is created (see
      *                  MachineFactory::createUntitled) and the cartridge or
-     *                  snapshot is opened in it.
+     *                  snapshot is opened in it. Without a file, the new
+     *                  machine runs the built-in test cartridge.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -177,8 +178,12 @@ AtariController::parseArguments(const QCoreApplication &app)
 
         } else {
 
-            // Run a new machine. The cartridge or snapshot is opened in it (see windowDidOpen)
-            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600, .model = "auto" });
+            /* Run a new machine. The cartridge or snapshot is opened in it (see
+             * windowDidOpen). Without one, the machine runs the test cartridge.
+             */
+            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600,
+                                                    .model = "auto",
+                                                    .testCartridge = path.isEmpty() });
         }
 
         // Opened here to check it. The core opens it again (see windowDidOpen)

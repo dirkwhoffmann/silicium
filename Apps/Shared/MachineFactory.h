@@ -61,6 +61,9 @@ public:
 
         // Media to copy into the machine and insert
         std::vector<utl::fs::path> media;
+
+        // Atari: attaches the built-in test cartridge if the media hold no cartridge
+        bool testCartridge = false;
     };
 
 

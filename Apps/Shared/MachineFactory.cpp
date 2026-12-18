@@ -744,6 +744,8 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
         if (!std::exchange(attached, true)) os << "cartridge attach \"" << file << "\"" << std::endl;
     }
 
+    if (!attached && spec.testCartridge) os << "cartridge testcart" << std::endl;
+
     //
     // Model
     //
