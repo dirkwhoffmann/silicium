@@ -16,7 +16,7 @@ import Sulfur
 
 // "Internals" page of the TIA inspector. It shows the decoded state of the
 // graphics objects, the collisions, and the inputs.
-ScrollView {
+SiScrollBox {
 
     id: root
 
@@ -28,10 +28,11 @@ ScrollView {
 
     // Shared width for every SiBox
     readonly property real columnWidth: Math.max(260,
-        (root.availableWidth - Style.largeSpacing * 2) / 3)
+        (root.width - Style.largeSpacing * 2) / 3)
 
-    clip: true
-    contentWidth: content.implicitWidth
+    color: "transparent"
+    borderColor: "transparent"
+    padding: 0
 
     component Binary: SuLabeledNumberView {
 
@@ -150,6 +151,8 @@ ScrollView {
 
         id: content
 
+        Layout.fillWidth: true
+        Layout.fillHeight: true
         columns: 3
         columnSpacing: Style.largeSpacing
         rowSpacing: Style.largeSpacing

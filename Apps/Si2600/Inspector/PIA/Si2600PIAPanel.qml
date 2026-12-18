@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Silicium.Components
 import Silicium.Controllers
 import Sulfur
 
@@ -26,7 +27,7 @@ Si2600InspectorWindow {
 
     // Shared width for every SiBox
     readonly property real columnWidth: Math.max(260,
-        (scrollView.availableWidth - Style.largeSpacing * 2) / 3)
+        (scrollBox.width - Style.largeSpacing * 2) / 3)
 
     component Binary: SuLabeledNumberView {
 
@@ -190,19 +191,22 @@ Si2600InspectorWindow {
         }
     }
 
-    ScrollView {
+    SiScrollBox {
 
-        id: scrollView
+        id: scrollBox
 
         anchors.fill: parent
         anchors.margins: Style.mediumSpacing
-        clip: true
-        contentWidth: content.implicitWidth
+        color: "transparent"
+        borderColor: "transparent"
+        padding: 0
 
         GridLayout {
 
             id: content
 
+            Layout.fillWidth: true
+            Layout.fillHeight: true
             columns: 3
             columnSpacing: Style.largeSpacing
             rowSpacing: Style.largeSpacing
