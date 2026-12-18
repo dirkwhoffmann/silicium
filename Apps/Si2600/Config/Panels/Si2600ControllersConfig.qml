@@ -170,7 +170,7 @@ SettingsPage {
                 anchors.topMargin: 120
                 source: Assets.iconUrl(Assets.AtariJoystick)
                 fillMode: Image.PreserveAspectFit
-                horizontalAlignment: Image.AlignCenter
+                horizontalAlignment: Image.AlignHCenter
                 verticalAlignment: Image.AlignBottom
                 mipmap: true
             }

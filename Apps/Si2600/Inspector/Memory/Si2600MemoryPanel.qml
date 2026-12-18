@@ -10,6 +10,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Silicium.Components
 import Silicium.Controllers
 import Sulfur
 
@@ -22,6 +23,18 @@ Si2600InspectorWindow {
 
     readonly property var mem: controller.memoryController
     readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+
+    // All blocks, fetched once per update
+    readonly property var blocks: mem.blocks
+
+    // The position of the dump list within the address space, measured in
+    // blocks: the displayed block plus the scrolled fraction of it
+    readonly property real position: {
+        const range = dumpList.contentHeight - dumpList.height
+        const scrolled = range > 0 ? (dumpList.contentY - dumpList.originY) / range : 0
+        return mem.displayedBlock + Math.max(0, Math.min(1, scrolled))
+    }
+    onPositionChanged: navSlider.value = position
 
     component HeaderLabel: SuLabel {
 
@@ -106,6 +119,55 @@ Si2600InspectorWindow {
         }
     }
 
+    // One box per block, split into pieces if the block is shared
+    component MemLayoutStrip: RowLayout {
+
+        Layout.preferredHeight: 22
+        Layout.fillHeight: false
+        spacing: 0
+
+        Repeater {
+
+            model: 16
+
+            delegate: RowLayout {
+
+                id: box
+
+                required property int index
+
+                readonly property var colors: root.blocks[index].colors
+
+                Layout.fillWidth: true
+                Layout.fillHeight: true
+                Layout.preferredWidth: 1
+                spacing: 0
+
+                Repeater {
+
+                    model: 4
+
+                    delegate: Rectangle {
+
+                        required property int index
+                        readonly property color light: box.colors[index]
+
+                        Layout.fillWidth: true
+                        Layout.fillHeight: true
+                        Layout.preferredWidth: 1
+
+                        gradient: Gradient {
+
+                            orientation: Gradient.Vertical
+                            GradientStop { position: 0.0; color: Qt.lighter(light, 1.1) }
+                            GradientStop { position: 1.0; color: Qt.darker(light, 1.5) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     ColumnLayout {
 
         anchors.fill: parent
@@ -113,7 +175,7 @@ Si2600InspectorWindow {
         spacing: Style.mediumSpacing
 
         //
-        // Selected bank, color legend, search field
+        // Selected bank and search field
         //
 
         RowLayout {
@@ -122,20 +184,6 @@ Si2600InspectorWindow {
             spacing: Style.smallSpacing
 
             SuLabel { text: qsTr("Cartridge bank: %1").arg(root.mem.bank) }
-
-            HSpacer { }
-
-            Repeater {
-
-                // The values of MemType
-                model: [1, 3, 2, 4]
-
-                delegate: TypeInfo {
-
-                    required property int modelData
-                    memType: modelData
-                }
-            }
 
             HSpacer { }
 
@@ -149,6 +197,65 @@ Si2600InspectorWindow {
                     if (!isNaN(value)) root.mem.jumpToAddress(value)
                     text = ""
                 }
+            }
+        }
+
+        //
+        // Navigation: memory layout, address slider, color legend
+        //
+
+        SiBox {
+
+            Layout.fillWidth: true
+            spacing: Style.mediumSpacing
+
+            MemLayoutStrip {
+
+                Layout.fillWidth: true
+                Layout.leftMargin: 7
+                Layout.rightMargin: 7
+            }
+
+            SuSlider {
+
+                id: navSlider
+
+                // Spans the whole address space. Not bound to root.position,
+                // because dragging assigns 'value' and would break a binding
+                Layout.fillWidth: true
+                from: 0; to: 16
+                unicolor: true
+
+                onMoved: {
+
+                    const target = value
+                    const block = Math.min(Math.floor(target), 15)
+
+                    root.mem.displayedBlock = block
+                    const range = Math.max(0, dumpList.contentHeight - dumpList.height)
+                    dumpList.contentY = dumpList.originY + (target - block) * range
+                }
+            }
+
+            RowLayout {
+
+                spacing: Style.smallSpacing
+
+                HSpacer { }
+
+                Repeater {
+
+                    // The values of MemType
+                    model: [1, 3, 2, 4]
+
+                    delegate: TypeInfo {
+
+                        required property int modelData
+                        memType: modelData
+                    }
+                }
+
+                HSpacer { }
             }
         }
 
@@ -205,7 +312,7 @@ Si2600InspectorWindow {
 
                             required property int index
 
-                            readonly property var block: root.mem.blocks[index]
+                            readonly property var block: root.blocks[index]
                             readonly property bool selected: index === root.mem.displayedBlock
 
                             width: ListView.view.width
