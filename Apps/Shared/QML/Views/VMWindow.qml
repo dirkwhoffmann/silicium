@@ -10,6 +10,14 @@ ApplicationWindow {
 
     id: root
 
+    /* The default size, the same in all apps. It leaves room for a 4:3 canvas
+     * of 800 x 600 below the command bar and above the status bar.
+     */
+    width: 800
+    height: 652
+    minimumWidth: 400
+    minimumHeight: 300
+
     // The window's chrome (set by the concrete window)
     property SiChrome chromeRef: null
 

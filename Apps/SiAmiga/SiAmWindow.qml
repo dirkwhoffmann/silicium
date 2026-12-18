@@ -20,13 +20,10 @@ VMWindow {
     id: root
 
     property SiAmController amiga: SiAmController
+    // The canvas is the screen of a TV (the zoom settings stretch the picture)
     property real aspectRatio: 4.0 / 3.0
     property alias actions: siActions
 
-    width: 800
-    height: 600
-    minimumWidth: 400
-    minimumHeight: 300
     topPadding: 0
 
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint

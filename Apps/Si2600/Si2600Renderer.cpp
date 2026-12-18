@@ -41,7 +41,6 @@ Si2600Renderer::setController(AtariController *ptr)
         }
 
         emit controllerChanged();
-        emit videoFormatChanged();
     }
 }
 
@@ -231,28 +230,10 @@ Si2600Renderer::geometryChange(const QRectF &newGeometry, const QRectF &oldGeome
     }
 }
 
-qreal
-Si2600Renderer::aspectRatio() const
-{
-    if (!controller) return 4.0 / 3.0;
-
-    /* A TV draws square pixels if the pixel clock is 6.1363 MHz (60 Hz, 525
-     * lines) or 7.375 MHz (50 Hz, 625 lines). The TIA draws a pixel in each
-     * color clock cycle, that is, three per CPU cycle.
-     */
-    auto traits = controller->core().getVideoTraits();
-    auto squareClock = traits.fps == 50 ? 7375000.0 : 6136364.0;
-    auto pixelRatio = squareClock / (3.0 * double(traits.cpuFrequency));
-    auto rect = largestVisible();
-
-    return rect.w * pixelRatio / rect.h;
-}
-
 void
 Si2600Renderer::updateVideoFormat()
 {
     updateTextureCutout();
-    emit videoFormatChanged();
 }
 
 TexRect

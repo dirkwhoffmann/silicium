@@ -41,9 +41,6 @@ class Si2600Renderer : public Renderer {
 
     Q_PROPERTY(AtariController *controller READ getController WRITE setController NOTIFY controllerChanged)
 
-    // Aspect ratio of the visible area on a TV
-    Q_PROPERTY(qreal aspectRatio READ aspectRatio NOTIFY videoFormatChanged)
-
   public:
 
     Si2600Renderer(QQuickItem *parent = nullptr);
@@ -53,8 +50,6 @@ class Si2600Renderer : public Renderer {
 
     void start() override;
     void stop() override;
-
-    qreal aspectRatio() const;
 
     // Adapts the picture to the TV standard
     void updateVideoFormat();
@@ -110,5 +105,4 @@ class Si2600Renderer : public Renderer {
   signals:
 
     void controllerChanged();
-    void videoFormatChanged();
 };

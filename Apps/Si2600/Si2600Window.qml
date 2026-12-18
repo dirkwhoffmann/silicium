@@ -20,12 +20,11 @@ VMWindow {
     id: root
 
     property AtariController atari: AtariController
+
+    // The canvas is the screen of a TV (the zoom settings stretch the picture)
+    property real aspectRatio: 4.0 / 3.0
     property alias actions: siActions
 
-    width: 782
-    height: 652
-    minimumWidth: 400
-    minimumHeight: 200
     topPadding: 0
 
     flags: Qt.Window | Qt.ExpandedClientAreaHint | Qt.NoTitleBarBackgroundHint
@@ -71,7 +70,7 @@ VMWindow {
         anchors.fill: parent
         anchors.topMargin: chrome.canvasStart
         anchors.bottomMargin: parent.height - chrome.canvasEnd
-        aspectRatio: root.atari.renderer ? root.atari.renderer.aspectRatio : 4.0 / 3.0
+        aspectRatio: root.aspectRatio
         resizeMode: Preferences.resizeMode
         fadeIn: true
         poweredBySource: Assets.iconUrl(Assets.PoweredByTiara)
