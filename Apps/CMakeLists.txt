@@ -484,7 +484,7 @@ target_link_libraries(Si2600 PRIVATE
         Sulfurplugin
         utlib
         rvlib
-        TiaraCore
+        TICore
         Qt6::Core
         Qt6::Concurrent
         Qt6::Gui

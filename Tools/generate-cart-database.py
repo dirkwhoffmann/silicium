@@ -34,7 +34,7 @@ VENDORS = {"Commavid": "CommaVid", "20th Century Fox": "20th Century Fox Video G
 # Cartridges that are missing in the list
 ADDITIONS = {
 
-    # The test cartridge of TiaraCore (github.com/giacomeli/AtariTestCartridgeBR)
+    # The test cartridge of TICore (github.com/giacomeli/AtariTestCartridgeBR)
     "72253f0527156608a6468ebd95e71f7c6d3f37b0": (
         "TESTBR Test Cartridge (2026) (Juliano Giacomeli)",
         "TESTBR Test Cartridge", "Juliano Giacomeli", 2026, "A26_4K", "NTSC", "JOYSTICK"),
