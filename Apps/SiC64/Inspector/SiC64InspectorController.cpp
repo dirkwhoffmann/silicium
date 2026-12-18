@@ -29,6 +29,10 @@ SiC64InspectorController::setActive(bool value)
         m_active = value;
         emit activeChanged();
 
+        // Turn auto inspection on with the first panel and off with the last
+        numActive += value ? 1 : -1;
+        if (numActive == (value ? 1 : 0)) C64Controller::core().c64.setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
+
         // Show up-to-date data the instant the window opens, rather than
         // waiting for the next throttled tick()
         if (m_active) refresh();

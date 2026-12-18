@@ -726,6 +726,12 @@ Tiara::trackOffAsync(isize source)
     emu->put(Cmd::TRACK_OFF, i64(source));
 }
 
+void
+Tiara::setAutoInspectionMaskAsync(u64 mask)
+{
+    emu->put(Cmd::INSPECTION_TARGET, i64(mask));
+}
+
 std::vector<DasmLine>
 Tiara::getTrace() const
 {

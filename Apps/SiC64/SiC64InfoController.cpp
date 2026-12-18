@@ -62,46 +62,56 @@ SiC64InfoController::grab(Component component)
 {
     auto &core = C64Controller::core();
 
+    /* Snapshots while the machine runs, live values while it is paused, as in
+     * VirtualC64's and vAmiga's panels. Snapshots are recorded by the emulator
+     * thread between two cycles while an inspector is open. A paused machine
+     * changes nothing, so there the live value is safe and fresher.
+     */
+    const bool live = core.isPaused();
+
     switch (component) {
 
         case CPU:
 
-            m_cpuInfo = core.cpu.getInfo();
+            m_cpuInfo = live ? core.cpu.getInfo() : core.cpu.getCachedInfo();
+
+            // Needed by the status bar, which is also visible without an inspector
+            m_jammed = core.cpu.getInfo().jammed;
             break;
 
         case CIA:
 
-            m_ciaInfo[0] = core.cia1.getInfo();
-            m_ciaInfo[1] = core.cia2.getInfo();
-            m_ciaStats[0] = core.cia1.getMetrics();
-            m_ciaStats[1] = core.cia2.getMetrics();
+            m_ciaInfo[0] = live ? core.cia1.getInfo() : core.cia1.getCachedInfo();
+            m_ciaInfo[1] = live ? core.cia2.getInfo() : core.cia2.getCachedInfo();
+            m_ciaStats[0] = live ? core.cia1.getMetrics() : core.cia1.getCachedMetrics();
+            m_ciaStats[1] = live ? core.cia2.getMetrics() : core.cia2.getCachedMetrics();
             break;
 
         case SID:
 
-            for (int i = 0; i < 4; i++) m_sidInfo[i] = core.sid.getInfo(i);
+            for (int i = 0; i < 4; i++) m_sidInfo[i] = live ? core.sid.getInfo(i) : core.sid.getCachedInfo(i);
             break;
 
         case AUDIO:
 
-            m_audioStats = core.audioPort.getMetrics();
+            m_audioStats = live ? core.audioPort.getMetrics() : core.audioPort.getCachedMetrics();
             break;
 
         case C64:
 
-            m_c64Info = core.c64.getInfo();
+            m_c64Info = live ? core.c64.getInfo() : core.c64.getCachedInfo();
             break;
 
         case VIC:
 
-            m_vicInfo = core.vicii.getInfo();
+            m_vicInfo = live ? core.vicii.getInfo() : core.vicii.getCachedInfo();
             for (int i = 0; i < 8; i++) m_spriteInfo[i] = core.vicii.getSpriteInfo(i);
             for (int i = 0; i < 16; i++) m_vicColor[i] = core.vicii.getColor(i);
             break;
 
         case MEM:
 
-            m_memInfo = core.mem.getInfo();
+            m_memInfo = live ? core.mem.getInfo() : core.mem.getCachedInfo();
             break;
 
         case DRIVE:

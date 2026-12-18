@@ -121,18 +121,18 @@ SiAmInfoController::grab(Component component)
             m_memConfig = core.mem.getConfig();
             break;
 
+        /* The status bar needs the drives at all times, and snapshots are only
+         * recorded while an inspector is open. Like vAmiga's status bar, the
+         * drives are read directly. Their info only copies plain fields.
+         */
         case DRIVE:
 
-            for (int i = 0; i < 4; i++) {
-                m_driveInfo[i] = live ? core.df[i]->getInfo() : core.df[i]->getCachedInfo();
-            }
+            for (int i = 0; i < 4; i++) m_driveInfo[i] = core.df[i]->getInfo();
             break;
 
         case HD:
 
-            for (int i = 0; i < 4; i++) {
-                m_hdInfo[i] = live ? core.hd[i]->getInfo() : core.hd[i]->getCachedInfo();
-            }
+            for (int i = 0; i < 4; i++) m_hdInfo[i] = core.hd[i]->getInfo();
             break;
 
         case AMIGA:

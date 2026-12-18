@@ -145,17 +145,6 @@ SiAmController::initialize()
     } else {
         qCWarning(siLog) << "Failed to locate the bundled AROS Kickstart extension.";
     }
-
-    /* Ask the emulator thread to snapshot every component as it runs.
-     *
-     * Without this nothing ever calls Backed::record(), and the cached values
-     * SiAmInfoController reads would be frozen at whatever they were the
-     * first time somebody asked. vAmiga sets the same mask (Inspector.swift),
-     * but only while a debug panel is open; here the status bar wants this
-     * information continuously, so it stays on. The cost is one snapshot pass
-     * per inspection interval, off the GUI thread.
-     */
-    core().amiga.setAutoInspectionMask(u64(-1));
 }
 
 QString

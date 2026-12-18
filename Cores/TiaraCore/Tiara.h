@@ -352,6 +352,12 @@ public:
     void trackOnAsync(isize source = 0);
     void trackOffAsync(isize source = 0);
 
+    /* Auto inspection makes the emulator thread call inspect() periodically,
+     * which shows up as an event in slot SLOT_INS. It is on while the mask is
+     * nonzero.
+     */
+    void setAutoInspectionMaskAsync(u64 mask);
+
     // Returns the recorded instructions (the oldest one first), or forgets them
     std::vector<DasmLine> getTrace() const;
     void clearTrace();

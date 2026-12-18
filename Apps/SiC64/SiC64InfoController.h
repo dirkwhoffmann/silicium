@@ -39,6 +39,7 @@ class SiC64InfoController : public Controller {
     // (all four) are indexed; the panels pick the one their selector points
     // at. Stats live alongside the info they belong with.
     vc64::CPUInfo m_cpuInfo = { };
+    bool m_jammed = false;
     vc64::CIAInfo m_ciaInfo[2] = { };
     vc64::CIAMetrics m_ciaStats[2] = { };
     vc64::SIDInfo m_sidInfo[4] = { };
@@ -241,7 +242,7 @@ class SiC64InfoController : public Controller {
     bool nmiKBD() const { return m_cpuInfo.nmi & vc64::INTSRC_KBD; }
     bool nmiEXP() const { return m_cpuInfo.nmi & vc64::INTSRC_EXP; }
     bool rdy() const { return m_cpuInfo.rdy; }
-    bool jammed() const { return m_cpuInfo.jammed; }
+    bool jammed() const { return m_jammed; }
 
     // Machine status. These read live core state (remote servers, track mode,
     // volumes), so they aren't inline. All change on info-dirty events, which

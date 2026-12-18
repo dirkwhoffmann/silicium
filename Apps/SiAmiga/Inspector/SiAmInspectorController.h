@@ -49,6 +49,11 @@ class SiAmInspectorController : public Controller {
 
     bool m_active = false;
 
+    /* Number of inspector panels on screen. Like vAmiga, the emulator records
+     * snapshots of all components (auto inspection) as long as one is open.
+     */
+    static inline int numActive = 0;
+
     // Number format shown by every panel, toggled from SiAmInspectorToolbar's
     // format menu. Unlike SiC64 (which routes this through a shared
     // C64Actions object), SiAmiga's toolbars call controllers directly (see

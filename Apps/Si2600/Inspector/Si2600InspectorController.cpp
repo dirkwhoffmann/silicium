@@ -24,6 +24,10 @@ Si2600InspectorController::setActive(bool value)
         m_active = value;
         emit activeChanged();
 
+        // Turn auto inspection on with the first panel and off with the last
+        numActive += value ? 1 : -1;
+        if (numActive == (value ? 1 : 0)) AtariController::core().setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
+
         // Show the latest data as soon as the window opens
         if (m_active) refresh();
     }

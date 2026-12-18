@@ -36,6 +36,11 @@ class Si2600InspectorController : public Controller {
 
     bool m_active = false;
 
+    /* Number of inspector panels on screen. Like vAmiga, the emulator records
+     * snapshots of all components (auto inspection) as long as one is open.
+     */
+    static inline int numActive = 0;
+
     // Current frame, line, and cycle (frame:vpos:hpos)
     QString m_beamPosition;
 

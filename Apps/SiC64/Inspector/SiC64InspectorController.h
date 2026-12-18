@@ -52,6 +52,11 @@ class SiC64InspectorController : public Controller {
 
     bool m_active = false;
 
+    /* Number of inspector panels on screen. Like vAmiga, the emulator records
+     * snapshots of all components (auto inspection) as long as one is open.
+     */
+    static inline int numActive = 0;
+
     // frame:vpos:hpos readout, formatted per C64Controller::format
     QString m_beamPosition;
 
