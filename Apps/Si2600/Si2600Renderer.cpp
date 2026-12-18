@@ -14,9 +14,16 @@
 #include "Logger.h"
 #include <QQuickWindow>
 #include <QScreen>
+#include <cstring>
 
 using tiara::Opt;
 using tiara::Texture;
+
+/* Width of the copied textures. A line of the TIA ends with the last visible
+ * texel, but a TV shows more than that. The copies get black texels on the
+ * right, so the picture can be centered (see visible()).
+ */
+static constexpr double texWidth = Texture::width + 32;
 
 Si2600Renderer::Si2600Renderer(QQuickItem *parent) : Renderer(parent)
 {
@@ -140,10 +147,19 @@ Si2600Renderer::grab()
 {
     auto &core = controller->core();
 
+    // Copies a texture and adds black texels on the right (see texWidth)
     auto toImage = [](const Texture &texture) {
 
-        return QImage(reinterpret_cast<const uchar *>(texture.pixels.ptr),
-                      int(Texture::width), int(Texture::height), QImage::Format_ARGB32).copy();
+        QImage image(int(texWidth), int(Texture::height), QImage::Format_ARGB32);
+        image.fill(Qt::black);
+
+        for (isize y = 0; y < Texture::height; y++) {
+
+            std::memcpy(image.scanLine(int(y)),
+                        texture.pixels.ptr + y * Texture::width,
+                        Texture::width * sizeof(*texture.pixels.ptr));
+        }
+        return image;
     };
 
     auto grabPicture = [&]() {
@@ -209,8 +225,8 @@ Si2600Renderer::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
 
     // Set the texture cutout
     mergeNode->updateGeometry(boundingRect(),
-                              QRectF(x.current / Texture::width, y.current / Texture::height,
-                                     w.current / Texture::width, h.current / Texture::height));
+                              QRectF(x.current / texWidth, y.current / Texture::height,
+                                     w.current / texWidth, h.current / Texture::height));
     mergeNode->markDirty(QSGNode::DirtyMaterial);
 
     return mergeNode;
@@ -263,11 +279,19 @@ Si2600Renderer::visible() const
     auto vCenter = double(config->vCenter()) / 1000.0;
     auto hZoom = double(config->hZoom()) / 1000.0;
     auto vZoom = double(config->vZoom()) / 1000.0;
-    auto width = (1.0 - hZoom) * max.w;
+
+    /* The TIA draws a texel in each color clock cycle, that is, three per CPU
+     * cycle. A TV shows more than the 160 texels of a line, so the picture
+     * gets black borders on both sides (see texWidth).
+     */
+    auto traits = controller->core().getVideoTraits();
+    auto ratio = pixelRatio(3.0 * double(traits.cpuFrequency), traits.fps == 50);
+
+    auto width = (1.0 - hZoom) * tvWidth(max.h, ratio);
     auto height = (1.0 - vZoom) * max.h;
 
-    return TexRect { .x = max.x + hCenter * (max.w - width),
-                     .y = max.y + vCenter * (max.h - height),
+    return TexRect { .x = place(max.x, max.w, width, hCenter),
+                     .y = place(max.y, max.h, height, vCenter),
                      .w = width,
                      .h = height };
 }
@@ -310,8 +334,8 @@ Si2600Renderer::computeTextureCutout()
 TexRect
 Si2600Renderer::normalize(TexRect rect) const
 {
-    return { .x = rect.x / double(Texture::width),
+    return { .x = rect.x / double(texWidth),
              .y = rect.y / double(Texture::height),
-             .w = rect.w / double(Texture::width),
+             .w = rect.w / double(texWidth),
              .h = rect.h / double(Texture::height) };
 }
