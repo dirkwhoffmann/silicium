@@ -66,9 +66,9 @@ class Renderer : public QQuickItem {
     virtual TexRect visibleNormalized() const = 0;
 
     /* The canvas is the screen of a TV (4:3), and the zoom settings decide how
-     * much of the picture it shows, like the size knobs of a monitor. The area
-     * they scale has the width a TV shows the visible lines with. Hence, with
-     * equal zoom values, the pixels have the same shape as on a TV.
+     * much of the largest visible area it shows, like the size knobs of a
+     * monitor. Zoom values of 0 show the entire area. The default values give
+     * the pixels the same shape as on a TV.
      */
 
     /* Returns the width of a texel relative to its height on a TV, for texels

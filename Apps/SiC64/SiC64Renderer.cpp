@@ -248,12 +248,7 @@ SiC64Renderer::visible() const {
     auto vCenter = double(config->vCenter()) / 1000.0;
     auto hZoom = double(config->hZoom()) / 1000.0;
     auto vZoom = double(config->vZoom()) / 1000.0;
-
-    // The VICII draws a texel in each dot clock cycle, that is, eight per CPU cycle
-    auto traits = controller->core().vicii.getTraits();
-    auto ratio = pixelRatio(8.0 * double(traits.frequency), traits.pal);
-
-    auto width = (1.0 - hZoom) * tvWidth(max.h, ratio);
+    auto width = (1.0 - hZoom) * max.w;
     auto height = (1.0 - vZoom) * max.h;
 
     return TexRect { .x = place(max.x, max.w, width, hCenter),

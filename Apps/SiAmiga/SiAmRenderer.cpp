@@ -16,6 +16,7 @@
 
 #include <QQuickWindow>
 #include <QSGTexture>
+#include <algorithm>
 
 static constexpr isize texWidth  = vamiga::Tex::width;
 static constexpr isize texHeight = vamiga::Tex::height;
@@ -370,26 +371,30 @@ SiAmRenderer::visible() const
 
     /* MON_ZOOM overrides the H/V Zoom knobs with a fixed preset -- SiAmVideoConfig.qml
      * disables those knobs whenever this isn't 0 (Custom), same as
-     * VideoSettings.swift's zoomAction/refresh. The presets keep vAmiga's
-     * vertical zoom. Their horizontal zoom is the same, so the pixels keep
-     * their shape (vAmiga: Narrow 1.0, Wide 0.747).
+     * VideoSettings.swift's zoomAction/refresh. Narrow and Wide keep vAmiga's
+     * vertical zoom and show as many texels as a TV shows next to these lines,
+     * so the pixels have the same shape as on a TV. Extreme shows everything.
      */
-    switch (config->zoom()) {
-        case 1: hZoom = vZoom = 0.27;  break; // Narrow
-        case 2: hZoom = vZoom = 0.032; break; // Wide
-        case 3: hZoom = vZoom = 0.0;   break; // Extreme
+    auto preset = config->zoom();
+    switch (preset) {
+        case 1: vZoom = 0.27;  break;           // Narrow
+        case 2: vZoom = 0.032; break;           // Wide
+        case 3: hZoom = vZoom = 0.0; break;     // Extreme
         default: break;
     }
 
-    // The texture holds a texel per cycle of the master clock (super hires)
-    bool pal = controller->core().agnus.getTraits().isPAL;
-    auto clock = double(pal ? vamiga::PAL::CLK_FREQUENCY : vamiga::NTSC::CLK_FREQUENCY);
-    auto ratio = pixelRatio(clock, pal);
-
     auto hscale = 1.0 - 0.2 * hZoom;
     auto vscale = 1.0 - 0.2 * vZoom;
-    auto width = hscale * tvWidth(max.h, ratio);
+    auto width = hscale * max.w;
     auto height = vscale * max.h;
+
+    if (preset == 1 || preset == 2) {
+
+        // The texture holds a texel per cycle of the master clock (super hires)
+        bool pal = controller->core().agnus.getTraits().isPAL;
+        auto clock = double(pal ? vamiga::PAL::CLK_FREQUENCY : vamiga::NTSC::CLK_FREQUENCY);
+        width = std::min(max.w, tvWidth(height, pixelRatio(clock, pal)));
+    }
 
     double bw, bh;
 

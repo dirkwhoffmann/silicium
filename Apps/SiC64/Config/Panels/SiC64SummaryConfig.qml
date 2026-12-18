@@ -111,37 +111,16 @@ SettingsPage {
         }
     }
 
-    // A headline followed by a bulleted list. Entries are either strings or
-    // maps with a 'text' and a 'warning' flag.
+    // A bulleted list. Entries are either strings or maps with a 'text' and a
+    // 'warning' flag.
     component FeatureList: ColumnLayout {
 
         id: features
 
-        property string title: ""
         property var items: []
 
-        // An optional item at the right end of the headline
-        property alias accessory: headline.data
-
-        spacing: 2
+        spacing: Style.mediumSpacing
         Layout.alignment: Qt.AlignTop
-
-        RowLayout {
-
-            Layout.fillWidth: true
-            Layout.bottomMargin: Style.smallSpacing
-
-            SuText {
-                Layout.fillWidth: true
-                text: features.title
-                font.bold: true
-                font.pixelSize: 18
-                color: Palette.primary
-            }
-            Row {
-                id: headline
-            }
-        }
 
         Repeater {
 
@@ -157,12 +136,12 @@ SettingsPage {
                 spacing: Style.smallSpacing
                 Layout.fillWidth: true
 
-                SuText {
+                SuLabel {
                     Layout.alignment: Qt.AlignTop
                     text: "\u2022"
                     color: entry.color
                 }
-                SuText {
+                SuLabel {
                     Layout.fillWidth: true
                     text: typeof entry.modelData === "string" ? entry.modelData : entry.modelData.text
                     color: entry.color
@@ -172,79 +151,85 @@ SettingsPage {
         }
     }
 
-    Item {
-
+    SuText {
         Layout.fillWidth: true
-        implicitHeight: content.implicitHeight
+        horizontalAlignment: Text.AlignHCenter
+        wrapMode: Text.WordWrap
+        text: "Choose a computer, a monitor, and a profile from the preset menu.\n"
+            + "Customize the configuration in the sub panels."
+        color: Palette.secondary
+    }
+
+    ConfigGrid {
+
+        ConfigSection {
+
+            header: (root.summary.title ?? "").toUpperCase()
+            spacerHeight: 0
+
+            Image {
+
+                // Fill the section's width and keep the aspect ratio. The
+                // preferred width is zero so that the size of the source image
+                // doesn't widen the column.
+                Layout.fillWidth: true
+                Layout.leftMargin: Style.largeSpacing
+                Layout.rightMargin: Style.largeSpacing
+                Layout.preferredWidth: 0
+                Layout.preferredHeight: sourceSize.width > 0 ? width * sourceSize.height / sourceSize.width : 0
+                source: Assets.iconUrl(root.summary.model === 0 ? Assets.C64Model1 :
+                                       root.summary.model === 2 ? Assets.C64Model3 : Assets.C64Model2)
+                fillMode: Image.PreserveAspectFit
+                mipmap: true
+            }
+        }
 
         ColumnLayout {
 
-            id: content
-            anchors.left: parent.left
-            anchors.right: parent.right
-            spacing: Style.largeSpacing
+            Layout.alignment: Qt.AlignTop
+            Layout.fillWidth: true
+            spacing: 0
 
-            SuText {
-                Layout.fillWidth: true
-                horizontalAlignment: Text.AlignHCenter
-                wrapMode: Text.WordWrap
-                text: "Choose a computer, a monitor, and a profile from the preset menu.\n"
-                    + "Customize the configuration in the sub panels."
-                color: Palette.secondary
-            }
+            ConfigSection {
 
-            GridLayout {
-
-                Layout.fillWidth: true
-                columns: 2
-                columnSpacing: Style.largeSpacing
-                rowSpacing: Style.largeSpacing
-                uniformCellWidths: true
-
-                Image {
-                    Layout.alignment: Qt.AlignCenter
-                    Layout.preferredWidth: 280
-                    Layout.preferredHeight: 180
-                    source: Assets.iconUrl(root.summary.model === 0 ? Assets.C64Model1 :
-                                           root.summary.model === 2 ? Assets.C64Model3 : Assets.C64Model2)
-                    fillMode: Image.PreserveAspectFit
-                    mipmap: true
-                }
+                header: "FEATURES"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: root.summary.title ?? ""
                     items: root.summary.features ?? []
-
-                    // Video format
-                    accessory: Image {
-                        source: Assets.iconUrl(root.summary.pal ? Assets.FlagEU : Assets.FlagUSA)
-                        sourceSize: Qt.size(56, 56)
-                        width: 28
-                        height: 28
-                        opacity: root.locked ? 0.4 : 1.0
-
-                        HoverHandler {
-                            id: flagHover
-                        }
-                        TapHandler {
-                            enabled: !root.locked
-                            onTapped: config.toggleVideoFormat()
-                        }
-                        ToolTip.visible: flagHover.hovered
-                        ToolTip.text: root.summary.pal ? "PAL" : "NTSC"
-                    }
                 }
+            }
+        }
+
+        ColumnLayout {
+
+            Layout.alignment: Qt.AlignTop
+
+            ConfigSection {
+
+                header: "MONITOR"
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: "Monitor"
                     items: root.summary.monitor ?? []
                 }
+            }
+        }
+
+        ColumnLayout {
+
+            Layout.alignment: Qt.AlignTop
+
+            ConfigSection {
+
+                header: "PROFILE"
+                bottomPadding: 0
+                spacerHeight: 0
 
                 FeatureList {
                     Layout.fillWidth: true
-                    title: "Profile"
                     items: root.summary.profile ?? []
                 }
             }

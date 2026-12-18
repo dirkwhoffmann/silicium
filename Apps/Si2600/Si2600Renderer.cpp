@@ -14,16 +14,20 @@
 #include "Logger.h"
 #include <QQuickWindow>
 #include <QScreen>
+#include <algorithm>
 #include <cstring>
 
 using tiara::Opt;
 using tiara::Texture;
 
-/* Width of the copied textures. A line of the TIA ends with the last visible
- * texel, but a TV shows more than that. The copies get black texels on the
- * right, so the picture can be centered (see visible()).
+/* A line of the TIA starts with 68 texels of horizontal blank and ends with
+ * the last visible texel. On a TV, the black border on the right is the
+ * horizontal blank of the next line. Hence, the copied textures start each
+ * line 34 texels late and end it with the first 34 texels of the next line.
+ * This puts the 160 visible texels in the middle of the line.
  */
-static constexpr double texWidth = Texture::width + 32;
+static constexpr isize texOffset = 34;
+static constexpr double texWidth = Texture::width;
 
 Si2600Renderer::Si2600Renderer(QQuickItem *parent) : Renderer(parent)
 {
@@ -147,18 +151,19 @@ Si2600Renderer::grab()
 {
     auto &core = controller->core();
 
-    // Copies a texture and adds black texels on the right (see texWidth)
+    // Copies a texture with its lines shifted to the left (see texOffset)
     auto toImage = [](const Texture &texture) {
 
-        QImage image(int(texWidth), int(Texture::height), QImage::Format_ARGB32);
-        image.fill(Qt::black);
+        QImage image(int(Texture::width), int(Texture::height), QImage::Format_ARGB32);
 
-        for (isize y = 0; y < Texture::height; y++) {
+        // All lines but the last one continue with the next line
+        auto *src = texture.pixels.ptr + texOffset;
+        std::memcpy(image.bits(), src, (Texture::width * Texture::height - texOffset) * sizeof(*src));
 
-            std::memcpy(image.scanLine(int(y)),
-                        texture.pixels.ptr + y * Texture::width,
-                        Texture::width * sizeof(*texture.pixels.ptr));
-        }
+        // The last line continues with black texels
+        auto *last = reinterpret_cast<tiara::Texel *>(image.scanLine(int(Texture::height - 1)));
+        std::fill(last + Texture::width - texOffset, last + Texture::width, Texture::black);
+
         return image;
     };
 
@@ -263,8 +268,10 @@ Si2600Renderer::largestVisible() const
 {
     auto traits = controller->core().getVideoTraits();
 
-    // The first 68 color clock cycles of each line are blank
-    return { .x = 68, .y = double(traits.firstVisibleLine), .w = 160, .h = double(traits.visibleHeight) };
+    /* The 160 visible texels and 16 texels of horizontal blank on each side.
+     * The latter are black, but a TV shows some of them (see visible()).
+     */
+    return { .x = 68 - texOffset - 16, .y = double(traits.firstVisibleLine), .w = 192, .h = double(traits.visibleHeight) };
 }
 
 TexRect
@@ -279,15 +286,7 @@ Si2600Renderer::visible() const
     auto vCenter = double(config->vCenter()) / 1000.0;
     auto hZoom = double(config->hZoom()) / 1000.0;
     auto vZoom = double(config->vZoom()) / 1000.0;
-
-    /* The TIA draws a texel in each color clock cycle, that is, three per CPU
-     * cycle. A TV shows more than the 160 texels of a line, so the picture
-     * gets black borders on both sides (see texWidth).
-     */
-    auto traits = controller->core().getVideoTraits();
-    auto ratio = pixelRatio(3.0 * double(traits.cpuFrequency), traits.fps == 50);
-
-    auto width = (1.0 - hZoom) * tvWidth(max.h, ratio);
+    auto width = (1.0 - hZoom) * max.w;
     auto height = (1.0 - vZoom) * max.h;
 
     return TexRect { .x = place(max.x, max.w, width, hCenter),

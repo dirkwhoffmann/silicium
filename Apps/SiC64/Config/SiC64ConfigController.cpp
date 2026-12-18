@@ -564,7 +564,6 @@ SiC64ConfigController::summary() const
 
         result["title"]         = model < 0 ? "Custom C64" : titles[model];
         result["model"]         = model;
-        result["pal"]           = pal;
         result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
         result["profilePreset"] = currentPreset(core, ProfilePreset::ACCELERATED);
 
@@ -735,42 +734,6 @@ SiC64ConfigController::setupModel(int model)
     } catch (const std::exception &e) {
 
         emit showError("Failed to set up the machine.", e.what());
-    }
-    emit configChanged();
-}
-
-void
-SiC64ConfigController::toggleVideoFormat()
-{
-    try {
-
-        auto &core = C64Controller::core();
-        bool toNtsc = isPal(core);
-        auto model = currentModel(core);
-
-        if (model >= 0) {
-
-            // Switch to the other version of the same model
-            core.set(models[model][toNtsc ? 1 : 0]);
-
-        } else {
-
-            // Switch to the VICII revision of the same generation
-            auto rev = VICIIRev(core.get(Opt::VICII_REVISION));
-            auto other =
-            rev == VICIIRev::PAL_6569_R1    ? VICIIRev::NTSC_6567_R56A :
-            rev == VICIIRev::PAL_8565       ? VICIIRev::NTSC_8562 :
-            rev == VICIIRev::NTSC_6567_R56A ? VICIIRev::PAL_6569_R1 :
-            rev == VICIIRev::NTSC_8562      ? VICIIRev::PAL_8565 :
-            rev == VICIIRev::NTSC_6567      ? VICIIRev::PAL_6569_R3 : VICIIRev::NTSC_6567;
-
-            core.set(Opt::VICII_REVISION, i64(other));
-            core.set(Opt::POWER_GRID, i64(toNtsc ? PowerGrid::STABLE_60HZ : PowerGrid::STABLE_50HZ));
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError("Failed to change the video format.", e.what());
     }
     emit configChanged();
 }
