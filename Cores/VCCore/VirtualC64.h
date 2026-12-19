@@ -834,6 +834,28 @@ public:
 };
 
 
+/** Logic Analyzer Public API
+ */
+class LogicAnalyzerAPI : public API {
+
+    friend class VirtualC64;
+
+    class LogicAnalyzer *logicAnalyzer = nullptr;
+
+public:
+
+    /** @brief  Returns the component's current configuration
+     */
+    const LogicAnalyzerConfig &getConfig() const;
+
+    /** @brief  Returns the recorded cycles (oldest first)
+     *  @note   The samples are updated at the end of each frame, when the
+     *          emulator pauses, and when the configuration changes.
+     */
+    std::vector<LogicAnalyzerSample> getTrace() const;
+};
+
+
 /** Keyboard Public API
  */
 class KeyboardAPI : public API {
@@ -2205,6 +2227,8 @@ public:
     // Misc
     /// X-Ray visualizer
     XRayAPI xray;
+    /// Logic analyzer
+    LogicAnalyzerAPI logicAnalyzer;
     /// Remote servers
     RemoteManagerAPI remoteManager;
     /// RetroShell

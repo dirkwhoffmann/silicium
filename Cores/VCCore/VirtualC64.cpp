@@ -124,6 +124,9 @@ VirtualC64::VirtualC64() {
     xray.emu = emu;
     xray.xray = &emu->main.vic.xray;
 
+    logicAnalyzer.emu = emu;
+    logicAnalyzer.logicAnalyzer = &emu->main.logicAnalyzer;
+
     keyboard.emu =emu;
     keyboard.keyboard = &emu->main.keyboard;
 
@@ -1829,6 +1832,25 @@ XRayAPI::getConfig() const
 {
     VC64_PUBLIC
     return xray->getConfig();
+}
+
+
+//
+// Logic Analyzer
+//
+
+const LogicAnalyzerConfig &
+LogicAnalyzerAPI::getConfig() const
+{
+    VC64_PUBLIC
+    return logicAnalyzer->getConfig();
+}
+
+std::vector<LogicAnalyzerSample>
+LogicAnalyzerAPI::getTrace() const
+{
+    VC64_PUBLIC
+    return logicAnalyzer->getTrace();
 }
 
 
