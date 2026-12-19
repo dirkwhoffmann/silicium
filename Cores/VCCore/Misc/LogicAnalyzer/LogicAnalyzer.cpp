@@ -40,6 +40,7 @@ LogicAnalyzer::record()
         sample.dataPhi1 = vic.dataBusPhi1;
         sample.ownerPhi1 = BusOwner::VICII;
         sample.accessPhi1 = vic.accessPhi1;
+        sample.typePhi1 = vic.memSrc[vic.addrBusPhi1 >> 12];
     }
 
     // Phase 2: VICII has priority, as it has taken the bus away from the CPU
@@ -49,6 +50,7 @@ LogicAnalyzer::record()
         sample.dataPhi2 = vic.dataLatchPhi2;
         sample.owner = BusOwner::VICII;
         sample.accessPhi2 = vic.accessPhi2;
+        sample.typePhi2 = vic.memSrc[vic.addrBusPhi2 >> 12];
 
     } else if (cpu.busCycle == cpu.clock) {
 
@@ -56,6 +58,7 @@ LogicAnalyzer::record()
         sample.dataPhi2 = cpu.busData;
         sample.read = cpu.busRead;
         sample.owner = BusOwner::CPU;
+        sample.typePhi2 = (cpu.busRead ? mem.peekSrc : mem.pokeTarget)[cpu.busAddr >> 12];
     }
 
     // Control lines
@@ -70,6 +73,77 @@ LogicAnalyzer::record()
     }
 
     trace.put(sample);
+}
+
+string
+LogicAnalyzer::symbolize(u16 addr, MemType type)
+{
+    static constexpr const char *vicii[0x40] = {
+
+        "M0X", "M0Y", "M1X", "M1Y", "M2X", "M2Y", "M3X", "M3Y",
+        "M4X", "M4Y", "M5X", "M5Y", "M6X", "M6Y", "M7X", "M7Y",
+        "MSBX", "CTRL1", "RASTER", "LPX", "LPY", "SPREN", "CTRL2", "SPRYEX",
+        "MEMPTR", "IRQFLG", "IRQEN", "SPRPRI", "SPRMC", "SPRXEX", "SPRSPR", "SPRBG",
+        "BORDER", "BG0", "BG1", "BG2", "BG3", "SPRMC0", "SPRMC1", "SPR0C",
+        "SPR1C", "SPR2C", "SPR3C", "SPR4C", "SPR5C", "SPR6C", "SPR7C"
+    };
+    static constexpr const char *sid[0x20] = {
+
+        "FREQLO1", "FREQHI1", "PWLO1", "PWHI1", "CTRL1", "AD1", "SR1",
+        "FREQLO2", "FREQHI2", "PWLO2", "PWHI2", "CTRL2", "AD2", "SR2",
+        "FREQLO3", "FREQHI3", "PWLO3", "PWHI3", "CTRL3", "AD3", "SR3",
+        "FCLO", "FCHI", "RESFIL", "MODVOL", "POTX", "POTY", "OSC3", "ENV3"
+    };
+
+    switch (type) {
+
+        case MemType::IO:
+
+            // The registers repeat throughout the address space of the chips
+            switch ((addr >> 8) & 0xF) {
+
+                case 0x0: case 0x1: case 0x2: case 0x3:
+
+                    return vicii[addr & 0x3F] ? vicii[addr & 0x3F] : "VICII";
+
+                case 0x4: case 0x5: case 0x6: case 0x7:
+
+                    return sid[addr & 0x1F] ? sid[addr & 0x1F] : "SID";
+
+                case 0x8: case 0x9: case 0xA: case 0xB:
+
+                    return "COLOR";
+
+                case 0xC:
+
+                    return string("CIA1 ") + CIARegEnum::key(CIAReg(addr & 0xF));
+
+                case 0xD:
+
+                    return string("CIA2 ") + CIARegEnum::key(CIAReg(addr & 0xF));
+
+                case 0xE:
+
+                    return "IO1";
+
+                default:
+
+                    return "IO2";
+            }
+
+        case MemType::PP:
+
+            // Apart from the processor port, the first page is RAM
+            return addr >= 2 ? "RAM" : addr ? "PORT" : "DDR";
+
+        case MemType::NONE:
+
+            return "OPEN";
+
+        default:
+
+            return MemoryTypeEnum::key(type);
+    }
 }
 
 i16

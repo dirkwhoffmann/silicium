@@ -853,6 +853,11 @@ public:
      *          emulator pauses, and when the configuration changes.
      */
     std::vector<LogicAnalyzerSample> getTrace() const;
+
+    /** @brief  Returns the name of the register or the memory an access has
+     *          reached (see LogicAnalyzerSample::typePhi1 and typePhi2)
+     */
+    static std::string symbolize(u16 addr, MemType type);
 };
 
 

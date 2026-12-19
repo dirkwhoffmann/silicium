@@ -15,6 +15,7 @@
 
 #include "BasicTypes.h"
 #include "BusTypes.h"
+#include "MemoryTypes.h"
 
 namespace vc64 {
 
@@ -131,11 +132,13 @@ struct LogicAnalyzerSample
     u8 dataPhi1 = 0xFF;                     ///< Data bus in phi1
     BusOwner ownerPhi1 = BusOwner::NONE;    ///< Device that has accessed the bus in phi1
     MemAccess accessPhi1 = MemAccess::I;    ///< Type of the VICII access in phi1
+    MemType typePhi1 = MemType::NONE;       ///< Memory seen by the access in phi1
 
     u16 addrPhi2 = 0;                       ///< Address bus in phi2
     u8 dataPhi2 = 0xFF;                     ///< Data bus in phi2
     BusOwner owner = BusOwner::NONE;        ///< Device that has accessed the bus in phi2
     MemAccess accessPhi2 = MemAccess::C;    ///< Type of the VICII access in phi2
+    MemType typePhi2 = MemType::NONE;       ///< Memory seen by the access in phi2
     bool read = true;                       ///< Direction of the CPU access in phi2
 
     u8 lines = 0;                           ///< Control lines (see namespace LA)

@@ -56,6 +56,7 @@ class SiC64LogicView : public QQuickPaintedItem {
     qreal m_contentWidth = 0.0;
     bool m_hex = true;
     bool m_padded = false;
+    bool m_symbolic = false;
     QColor m_textColor = Qt::black;
     QColor m_lineColor = Qt::gray;
 
@@ -66,6 +67,7 @@ class SiC64LogicView : public QQuickPaintedItem {
     Q_PROPERTY(qreal contentWidth MEMBER m_contentWidth NOTIFY optionsChanged)
     Q_PROPERTY(bool hex MEMBER m_hex NOTIFY optionsChanged)
     Q_PROPERTY(bool padded MEMBER m_padded NOTIFY optionsChanged)
+    Q_PROPERTY(bool symbolic MEMBER m_symbolic NOTIFY optionsChanged)
     Q_PROPERTY(QColor textColor MEMBER m_textColor NOTIFY optionsChanged)
     Q_PROPERTY(QColor lineColor MEMBER m_lineColor NOTIFY optionsChanged)
 
@@ -111,6 +113,10 @@ class SiC64LogicView : public QQuickPaintedItem {
     template <class F> static int endOf(int column, F &&belongs);
 
     QString format(int value, int bits) const;
+
+    // Returns the text of a bus cell. In symbolic mode, addresses are shown
+    // as the register or the memory they have reached
+    QString label(int row, int column) const;
 
     void drawGrid(QPainter *p, int first, int last) const;
     void drawHeader(QPainter *p, int first, int last) const;

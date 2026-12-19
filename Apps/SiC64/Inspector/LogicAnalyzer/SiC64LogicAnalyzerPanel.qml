@@ -254,6 +254,7 @@ SiC64InspectorWindow {
                             contentWidth: flick.contentWidth
                             hex: root.controller.format < 2
                             padded: root.controller.format % 2 === 1
+                            symbolic: symbolicBox.checked
                             textColor: Palette.primary
                             lineColor: Palette.insetBorder
 
@@ -332,6 +333,14 @@ SiC64InspectorWindow {
                     size: Size.small
                     phosphor: "arrow-line-right"
                     onClicked: root.scrollTo(1)
+                }
+
+                HSpacer { size: Style.largeSpacing }
+
+                SuLabeledCheckBox {
+
+                    id: symbolicBox
+                    r: qsTr("Symbolic")
                 }
             }
         }

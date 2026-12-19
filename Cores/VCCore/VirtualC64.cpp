@@ -1853,6 +1853,12 @@ LogicAnalyzerAPI::getTrace() const
     return logicAnalyzer->getTrace();
 }
 
+std::string
+LogicAnalyzerAPI::symbolize(u16 addr, MemType type)
+{
+    return LogicAnalyzer::symbolize(addr, type);
+}
+
 
 //
 // Keyboard

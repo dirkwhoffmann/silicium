@@ -141,6 +141,20 @@ SiC64LogicView::format(int value, int bits) const
     return QString("%1").arg(value, m_padded ? digits : 0, m_hex ? 16 : 10, QChar('0')).toUpper();
 }
 
+QString
+SiC64LogicView::label(int row, int column) const
+{
+    auto v = value(row, column);
+
+    if (row == 0 && m_symbolic) {
+
+        auto *s = sample(column);
+        auto type = isPhi1(column) ? s->typePhi1 : s->typePhi2;
+        return QString::fromStdString(LogicAnalyzerAPI::symbolize(u16(v), type));
+    }
+    return format(v, bits[row]);
+}
+
 QVariantMap
 SiC64LogicView::sampleAt(qreal x, qreal y) const
 {
@@ -286,7 +300,7 @@ SiC64LogicView::drawBus(QPainter *p, int row, int first, int last) const
             p->setRenderHint(QPainter::Antialiasing, false);
         }
 
-        drawText(p, r, format(curr, bits[row]));
+        drawText(p, r, label(row, i));
     }
 }
 

@@ -139,6 +139,9 @@ public:
     // Returns the recorded samples (oldest first). Can be called by any thread.
     std::vector<LogicAnalyzerSample> getTrace() const;
 
+    // Returns the name of the register or the memory an access has reached
+    static string symbolize(u16 addr, MemType type);
+
 private:
 
     // Deletes all samples
