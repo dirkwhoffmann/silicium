@@ -31,7 +31,7 @@ SiAmInspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
-    // The sample below the mouse pointer, as shown in the hover box
+    // The sample below the mouse pointer
     toolbarInfo: {
 
         const h = logicView.hovered
@@ -195,27 +195,6 @@ SiAmInspectorWindow {
         }
     }
 
-    /* The two cell kinds of the hover tooltip's grid.
-     *
-     * The colon belongs to the key, and the keys are right-aligned while the
-     * values are left-aligned, so the three colons line up in one column with
-     * the block centred on them -- which is the whole point of laying this
-     * out as a grid rather than as one newline-separated string.
-     */
-    component TipKey: SuText {
-
-        font.pixelSize: Style.small
-        horizontalAlignment: Text.AlignRight
-        Layout.alignment: Qt.AlignRight
-    }
-
-    component TipValue: SuText {
-
-        font.pixelSize: Style.small
-        leftPadding: 4
-        Layout.alignment: Qt.AlignLeft
-    }
-
     // Plain row label for the left column, matching SiAmLogicView's own
     // Address Bus / Data Bus rows (which carry no selector of their own).
     component RowLabel: SuLabel {
@@ -336,112 +315,14 @@ SiAmInspectorWindow {
                              */
                             property var hovered: ({})
 
-                            /* The dwell before the tooltip appears.
-                             *
-                             * ToolTip has a `delay` of its own, but it does
-                             * nothing when `visible` is driven by a binding
-                             * rather than by ToolTip.show(): the delayed open
-                             * re-enters setVisible(), which starts the delay
-                             * over, so the popup never actually opens. The
-                             * wait is therefore kept here and the ToolTip is
-                             * told to show immediately (delay: 0).
-                             *
-                             * Only the first appearance waits. Once the
-                             * tooltip is up it stays up and tracks the
-                             * pointer, so sweeping along the grid reads
-                             * continuously instead of re-arming per column.
-                             */
-                            Timer {
-
-                                id: dwell
-
-                                property bool elapsed: false
-
-                                interval: 500
-                                onTriggered: elapsed = true
-                            }
-
                             HoverHandler {
 
                                 id: hoverHandler
 
                                 onPointChanged: logicView.hovered = logicView.sampleAt(point.position.x, point.position.y)
 
-                                onHoveredChanged: {
-
-                                    if (hovered) {
-
-                                        dwell.elapsed = false
-                                        dwell.restart()
-
-                                    } else {
-
-                                        dwell.stop()
-                                        dwell.elapsed = false
-                                        logicView.hovered = ({})
-                                    }
-                                }
-                            }
-
-                            SuToolTip {
-
-                                id: sampleTip
-
-                                // No timeout: this is a readout to compare
-                                // columns against, not a hint that has been
-                                // read once and is then in the way
-                                timeout: -1
-                                delay: 0
-
-                                visible: dwell.elapsed && hoverHandler.hovered
-                                         && logicView.hovered.hpos !== undefined
-                                /* Placed below and right of the pointer, or above
-                                 * and left of it if it doesn't fit into the window.
-                                 * Qt would mirror it around the diagram instead,
-                                 * which moves it far away from the pointer.
-                                 */
-                                x: {
-                                    const px = hoverHandler.point.position.x
-                                    const right = logicView.mapToItem(null, px + 16, 0).x + width
-                                    return right > logicView.Window.width - 12 ? px - width - 8 : px + 16
-                                }
-                                y: {
-                                    const py = hoverHandler.point.position.y
-                                    const bottom = logicView.mapToItem(null, 0, py + 16).y + height
-                                    return bottom > logicView.Window.height - 12 ? py - height - 8 : py + 16
-                                }
-
-                                contentItem: GridLayout {
-
-                                    columns: 2
-                                    columnSpacing: 0
-                                    rowSpacing: 1
-
-                                    TipKey { text: qsTr("Frame:") }
-                                    TipValue { text: logicView.hovered.frame !== undefined ? logicView.hovered.frame : "" }
-
-                                    TipKey { text: qsTr("vpos:") }
-                                    TipValue { text: logicView.hovered.vpos !== undefined ? logicView.hovered.vpos : "" }
-
-                                    TipKey { text: qsTr("hpos:") }
-                                    TipValue { text: logicView.hovered.hpos !== undefined ? logicView.hovered.hpos : "" }
-
-                                    /* Only while the pointer is on a signal
-                                     * row that has a value there -- both
-                                     * cells drop out together, and GridLayout
-                                     * closes the row rather than leaving a
-                                     * gap.
-                                     */
-                                    TipKey {
-                                        text: qsTr("Value:")
-                                        visible: logicView.hovered.value !== undefined
-                                    }
-
-                                    TipValue {
-                                        text: logicView.hovered.value !== undefined ? logicView.hovered.value : ""
-                                        visible: logicView.hovered.value !== undefined
-                                    }
-                                }
+                                // Clear the line in the toolbar
+                                onHoveredChanged: if (!hovered) logicView.hovered = ({})
                             }
                         }
                     }

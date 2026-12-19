@@ -23,7 +23,7 @@ Si2600InspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
-    // The sample below the mouse pointer, as shown in the hover box
+    // The sample below the mouse pointer
     toolbarInfo: {
 
         const h = logicView.hovered
@@ -174,20 +174,6 @@ Si2600InspectorWindow {
         verticalAlignment: Text.AlignVCenter
     }
 
-    component TipKey: SuText {
-
-        font.pixelSize: Style.small
-        horizontalAlignment: Text.AlignRight
-        Layout.alignment: Qt.AlignRight
-    }
-
-    component TipValue: SuText {
-
-        font.pixelSize: Style.small
-        leftPadding: 4
-        Layout.alignment: Qt.AlignLeft
-    }
-
     SiBox {
 
         anchors.fill: parent
@@ -273,76 +259,14 @@ Si2600InspectorWindow {
                             // The sample below the mouse pointer
                             property var hovered: ({})
 
-                            // Delays the tooltip. Its own delay has no effect
-                            // if 'visible' is bound to an expression
-                            Timer {
-
-                                id: dwell
-
-                                property bool elapsed: false
-
-                                interval: 500
-                                onTriggered: elapsed = true
-                            }
-
                             HoverHandler {
 
                                 id: hover
 
                                 onPointChanged: logicView.hovered = logicView.sampleAt(point.position.x, point.position.y)
-                                onHoveredChanged: {
 
-                                    dwell.elapsed = false
-                                    hovered ? dwell.restart() : dwell.stop()
-
-                                    // Clear the line in the toolbar
-                                    if (!hovered) logicView.hovered = ({})
-                                }
-                            }
-
-                            SuToolTip {
-
-                                timeout: -1
-                                delay: 0
-                                visible: dwell.elapsed && hover.hovered && logicView.hovered.hpos !== undefined
-                                /* Placed below and right of the pointer, or above
-                                 * and left of it if it doesn't fit into the window.
-                                 * Qt would mirror it around the diagram instead,
-                                 * which moves it far away from the pointer.
-                                 */
-                                x: {
-                                    const px = hover.point.position.x
-                                    const right = logicView.mapToItem(null, px + 16, 0).x + width
-                                    return right > logicView.Window.width - 12 ? px - width - 8 : px + 16
-                                }
-                                y: {
-                                    const py = hover.point.position.y
-                                    const bottom = logicView.mapToItem(null, 0, py + 16).y + height
-                                    return bottom > logicView.Window.height - 12 ? py - height - 8 : py + 16
-                                }
-
-                                contentItem: GridLayout {
-
-                                    columns: 2
-                                    columnSpacing: 0
-                                    rowSpacing: 1
-
-                                    TipKey { text: qsTr("Frame:") }
-                                    TipValue { text: logicView.hovered.frame ?? "" }
-                                    TipKey { text: qsTr("Line:") }
-                                    TipValue { text: logicView.hovered.vpos ?? "" }
-                                    TipKey { text: qsTr("Color clock:") }
-                                    TipValue { text: logicView.hovered.hpos ?? "" }
-
-                                    TipKey {
-                                        text: qsTr("Value:")
-                                        visible: logicView.hovered.value !== undefined
-                                    }
-                                    TipValue {
-                                        text: logicView.hovered.value ?? ""
-                                        visible: logicView.hovered.value !== undefined
-                                    }
-                                }
+                                // Clear the line in the toolbar
+                                onHoveredChanged: if (!hovered) logicView.hovered = ({})
                             }
                         }
                     }
