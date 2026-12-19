@@ -588,6 +588,24 @@ Atari::eventName(EventSlot slot, EventID id)
             }
             break;
 
+        case SLOT_SEC:
+
+            switch (id) {
+
+                case SEC_TRIGGER:   return "SEC_TRIGGER";
+                default:            break;
+            }
+            break;
+
+        case SLOT_TER:
+
+            switch (id) {
+
+                case TER_TRIGGER:   return "TER_TRIGGER";
+                default:            break;
+            }
+            break;
+
         case SLOT_BTR:
 
             switch (id) {
@@ -615,12 +633,37 @@ Atari::eventName(EventSlot slot, EventID id)
 void
 Atari::processEvents(Cycle cycle)
 {
-    if (isDue<SLOT_PIA>(cycle)) pia.processEvent();
-    if (isDue<SLOT_BTR>(cycle)) tia.beamTraps.processEvent();
-    if (isDue<SLOT_INS>(cycle)) { inspect(); scheduleInspection(); }
+    //
+    // Check primary slots
+    //
 
-    // Determine the next trigger cycle
-    nextTrigger = *std::min_element(std::begin(trigger), std::end(trigger));
+    if (isDue<SLOT_PIA>(cycle)) pia.processEvent();
+
+    if (isDue<SLOT_SEC>(cycle)) {
+
+        //
+        // Check secondary slots
+        //
+
+        if (isDue<SLOT_TER>(cycle)) {
+
+            //
+            // Check tertiary slots
+            //
+
+            if (isDue<SLOT_BTR>(cycle)) tia.beamTraps.processEvent();
+            if (isDue<SLOT_INS>(cycle)) { inspect(); scheduleInspection(); }
+
+            // Determine the next trigger cycle for all tertiary slots
+            updateTertiaryTrigger();
+        }
+
+        // Determine the next trigger cycle for all secondary slots
+        updateSecondaryTrigger();
+    }
+
+    // Determine the next trigger cycle for all primary slots
+    nextTrigger = *std::min_element(trigger, trigger + SLOT_SEC + 1);
 }
 
 void

@@ -168,12 +168,24 @@ struct PanelSwitchEnum : utl::Reflectable<PanelSwitchEnum, PanelSwitch>
 /// Slots of the event scheduler
 enum EventSlot : long
 {
+    // Primary slots
     SLOT_PIA,                               ///< Interval timer
+    SLOT_SEC,                               ///< Enables secondary slots
+
+    // Secondary slots
+    SLOT_TER,                               ///< Enables tertiary slots
+
+    // Tertiary slots
     SLOT_BTR,                               ///< Beam traps
     SLOT_INS,                               ///< Handles periodic calls to inspect()
 
     SLOT_COUNT
 };
+
+// Checks the category of an event slot
+static constexpr bool isPrimarySlot(isize s) { return s <= SLOT_SEC; }
+static constexpr bool isSecondarySlot(isize s) { return s > SLOT_SEC && s <= SLOT_TER; }
+static constexpr bool isTertiarySlot(isize s) { return s > SLOT_TER; }
 
 struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
 {
@@ -185,6 +197,8 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
         switch (value) {
 
             case SLOT_PIA:      return "PIA";
+            case SLOT_SEC:      return "SEC";
+            case SLOT_TER:      return "TER";
             case SLOT_BTR:      return "BTR";
             case SLOT_INS:      return "INS";
             case SLOT_COUNT:    return "???";
@@ -196,6 +210,8 @@ struct EventSlotEnum : utl::Reflectable<EventSlotEnum, EventSlot>
         switch (value) {
 
             case SLOT_PIA:      return "Interval Timer";
+            case SLOT_SEC:      return "Next Secondary Event";
+            case SLOT_TER:      return "Next Tertiary Event";
             case SLOT_BTR:      return "Beam Traps";
             case SLOT_INS:      return "Inspector";
             case SLOT_COUNT:    return "???";
@@ -213,6 +229,14 @@ enum EventID : u8
     PIA_TICK            = 1,                ///< The timer counts down
     PIA_EXPIRE,                             ///< The timer counts down from zero
     PIA_EVENT_COUNT,
+
+    // Secondary slots
+    SEC_TRIGGER         = 1,                ///< Checks the secondary slots
+    SEC_EVENT_COUNT,
+
+    // Tertiary slots
+    TER_TRIGGER         = 1,                ///< Checks the tertiary slots
+    TER_EVENT_COUNT,
 
     // Beam traps
     BTR_TRIGGER         = 1,

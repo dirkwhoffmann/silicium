@@ -452,12 +452,23 @@ public:
     // Returns true iff the specified slot contains a due event
     template<EventSlot s> bool isDue(Cycle cycle) const { return cycle >= trigger[s]; }
 
-    // Schedules an event at a certain cycle
+    /* Schedules an event at a certain cycle. Secondary and tertiary slots are
+     * only checked when the trigger cycle of SLOT_SEC or SLOT_TER is reached,
+     * so these triggers are pulled forward, too.
+     */
     template<EventSlot s> void scheduleAbs(Cycle cycle, EventID id)
     {
         trigger[s] = cycle;
         eventid[s] = id;
+
         if (cycle < nextTrigger) nextTrigger = cycle;
+
+        if constexpr (isTertiarySlot(s)) {
+            if (cycle < trigger[SLOT_TER]) { trigger[SLOT_TER] = cycle; eventid[SLOT_TER] = TER_TRIGGER; }
+        }
+        if constexpr (isSecondarySlot(s) || isTertiarySlot(s)) {
+            if (cycle < trigger[SLOT_SEC]) { trigger[SLOT_SEC] = cycle; eventid[SLOT_SEC] = SEC_TRIGGER; }
+        }
     }
 
     // Schedules an event relative to the current cycle
@@ -471,9 +482,28 @@ public:
     {
         trigger[s] = NEVER;
         eventid[s] = EVENT_NONE;
+
+        if constexpr (isTertiarySlot(s)) updateTertiaryTrigger();
+        if constexpr (isSecondarySlot(s) || isTertiarySlot(s)) updateSecondaryTrigger();
     }
 
 private:
+
+    // Sets the trigger of SLOT_TER to the earliest tertiary event
+    void updateTertiaryTrigger()
+    {
+        auto next = *std::min_element(trigger + SLOT_TER + 1, trigger + SLOT_COUNT);
+        trigger[SLOT_TER] = next;
+        eventid[SLOT_TER] = next == NEVER ? EVENT_NONE : TER_TRIGGER;
+    }
+
+    // Sets the trigger of SLOT_SEC to the earliest secondary event
+    void updateSecondaryTrigger()
+    {
+        auto next = *std::min_element(trigger + SLOT_SEC + 1, trigger + SLOT_TER + 1);
+        trigger[SLOT_SEC] = next;
+        eventid[SLOT_SEC] = next == NEVER ? EVENT_NONE : SEC_TRIGGER;
+    }
 
     // Called by the Emulator class in it's own update function
     void update(CmdQueue &queue);
