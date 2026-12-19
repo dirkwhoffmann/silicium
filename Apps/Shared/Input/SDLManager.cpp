@@ -11,26 +11,34 @@
 #include "SDLManager.h"
 #include "Preferences.h"
 #include <QFile>
-#include <QGuiApplication>
 #include <QTextStream>
-#include <QTimer>
-#include <SDL3/SDL.h>
 
-static float
-normalizeAxis(int16_t value)
-{
-    constexpr float deadzone = 8000.0f;
-
-    if (value > deadzone)
-        return (value - deadzone) / (32767.0f - deadzone);
-    else if (value < -deadzone)
-        return (value + deadzone) / (32768.0f - deadzone);
-    else
-        return 0.0f;
-}
+using retro::input::GamepadManager;
+using retro::input::GamepadInfo;
 
 SDLManager::SDLManager(QObject *parent) : QObject(parent)
 {
+    backend.setDelegate(this);
+
+    // Forward the log messages of the backend
+    backend.setLogger([](GamepadManager::LogLevel level, const std::string &msg) {
+
+        auto text = QString::fromStdString(msg);
+
+        switch (level) {
+
+            case GamepadManager::LogLevel::Debug:   qDebug().noquote() << text; break;
+            case GamepadManager::LogLevel::Info:    qInfo().noquote() << text; break;
+            case GamepadManager::LogLevel::Warning: qWarning().noquote() << text; break;
+        }
+    });
+
+    // Supply the user's mappings
+    backend.setMappingProvider([](const std::string &guid) {
+
+        auto mapping = Preferences::instance().getGamepadMapping(QString::fromStdString(guid));
+        return mapping.toStdString();
+    });
 }
 
 SDLManager::~SDLManager()
@@ -41,40 +49,26 @@ SDLManager::~SDLManager()
 void
 SDLManager::start()
 {
-    if (!running) {
+    if (!backend.isRunning()) {
 
         LogTask task("Starting SDLManager...");
 
-        if (!SDL_Init(SDL_INIT_GAMEPAD)) {
-
-            qWarning() << "SDL init failed:" << SDL_GetError();
-            return;
-        }
+        if (!backend.start()) return;
 
         // Load device database
         loadDB();
-
-        running = true;
     }
 }
-
-// ----------------------------------------------------------------------------
 
 void
 SDLManager::stop()
 {
-    if (running) {
+    if (backend.isRunning()) {
 
         LogTask task("Stopping SDLManager...");
 
-        for (auto pad: m_gamePads) {
-            SDL_CloseGamepad(pad.handle);
-        }
+        backend.stop();
         m_gamePads.clear();
-
-        SDL_QuitSubSystem(SDL_INIT_GAMEPAD);
-
-        running = false;
     }
 }
 
@@ -90,24 +84,7 @@ SDLManager::loadDB()
         return;
     }
 
-    QTextStream in(&file);
-    int count = 0;
-
-    while (!in.atEnd()) {
-
-        QString line = in.readLine().trimmed();
-
-        // Skip empty lines or comments to stay clean
-        if (line.isEmpty() || line.startsWith('#')) {
-            continue;
-        }
-
-        if (SDL_AddGamepadMapping(line.toUtf8().constData()) >= 0) {
-            count++;
-            // QString name = line.split(',').at(1);
-            // qDebug() << "Loaded mapping for:" << name;
-        }
-    }
+    auto count = backend.addMappings(QTextStream(&file).readAll().toStdString());
 
     qCDebug(siLog) << "Read" << count << "game controller mappings.";
 }
@@ -115,214 +92,64 @@ SDLManager::loadDB()
 void
 SDLManager::poll()
 {
-    if (!running) return;
-
-    SDL_Event event;
-
-    // Process all pending events
-    while (SDL_PollEvent(&event)) {
-
-        char buf[512];
-        SDL_GetEventDescription(&event, buf, sizeof(buf));
-
-        // printf("SDL_PollEvent: %d: %s\n", event.type, buf);
-
-        switch (event.type) {
-
-            case SDL_EVENT_GAMEPAD_ADDED:
-
-                // printf("SDL_EVENT_GAMEPAD_ADDED\n");
-                addGamepad(event);
-                break;
-
-            case SDL_EVENT_GAMEPAD_REMOVED:
-
-                // printf("SDL_EVENT_GAMEPAD_REMOVED\n");
-                removeGamepad(event);
-                break;
-
-
-            case SDL_EVENT_MOUSE_MOTION:
-
-                // event.motion.xrel and event.motion.yrel are the "delta" movements
-                // Send these to your Virtual Machine's mouse registers
-                // virtualMachine->updateMousePos(event.motion.xrel, event.motion.yrel);
-                // printf("SDL_EVENT_MOUSE_MOTION\n");
-                break;
-
-            case SDL_EVENT_GAMEPAD_BUTTON_DOWN: {
-
-                auto &e = event.gbutton;
-                // printf("SDL_EVENT_GAMEPAD_BUTTON_DOWN\n");
-                if (delegate) delegate->sdlButtonEvent(e.which, e.timestamp, e.button, e.down);
-                break;
-            }
-            case SDL_EVENT_GAMEPAD_BUTTON_UP: {
-
-                auto &e = event.gbutton;
-                // printf("SDL_EVENT_GAMEPAD_BUTTON_UP\n");
-                if (delegate) delegate->sdlButtonEvent(e.which, e.timestamp, e.button, e.down);
-                break;
-            }
-
-            case SDL_EVENT_GAMEPAD_AXIS_MOTION: {
-
-                auto &e = event.gaxis;
-                // printf("SDL_EVENT_GAMEPAD_AXIS_MOTION\n");
-                float value = normalizeAxis(e.value);
-                if (delegate) delegate->sdlAxisEvent(e.which, e.timestamp, e.axis, e.value, value);
-                break;
-            }
-        }
-    }
+    backend.poll();
 }
 
-void
-SDLManager::addGamepad(SDL_Event &event)
+Gamepad
+SDLManager::makeGamepad(const GamepadInfo &info)
 {
-    auto id = event.gdevice.which;
-
-    // Verify that the game pad is not yet registered
-    if (m_gamePads.contains(id)) {
-
-        qWarning() << Q_FUNC_INFO << "SDL game pad " << id << " already added.";
-        return;
-    }
-
-    // Check if the connected joystick is recognized. If not, register a default mapping
-    if (!SDL_IsGamepad(id)) {
-
-        const char *generic = "a:b0,b:b1,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,x:b2,y:b3";
-
-        SDL_Joystick *js = SDL_GetJoystickFromID(id);
-        if (js) {
-
-            char guid[1024];
-            SDL_GUIDToString(SDL_GetJoystickGUID(js), guid, sizeof(guid));
-            QString mapping =
-                QString("%1,%2,%3").arg(guid).arg(SDL_GetJoystickName(js)).arg(generic);
-            SDL_AddGamepadMapping(mapping.toStdString().c_str());
-            qWarning() << Q_FUNC_INFO << "Joystick " << guid << " registered with default mapping.";
-        }
-    }
-
-    // Open gamepad
-    // SDL_Joystick *joystick = SDL_OpenJoystick(id);
-    SDL_Gamepad *gamepad = SDL_OpenGamepad(id);
-    if (!gamepad) {
-
-        qWarning() << Q_FUNC_INFO << "Can't open joystick with id: " << id;
-        return;
-    }
-
-    // Register joystick
     Gamepad pad;
-    const char *sdlName = SDL_GetGamepadName(gamepad);
 
     pad.name           = "Gamepad";
-    pad.sdlName        = sdlName ? QString::fromUtf8(sdlName) : QStringLiteral("Unknown Joystick");
+    pad.sdlName        = QString::fromStdString(info.name);
     pad.type           = GamepadType::Joystick;
-    pad.sdlid          = id;
-    pad.handle         = gamepad;
-    pad.vendorId       = SDL_GetGamepadVendor(gamepad);
-    pad.productId      = SDL_GetGamepadProduct(gamepad);
-    pad.productVersion = SDL_GetGamepadProductVersion(gamepad);
+    pad.sdlid          = info.id;
+    pad.vendorId       = info.vendorId;
+    pad.productId      = info.productId;
+    pad.productVersion = info.productVersion;
+    pad.guidString     = QString::fromStdString(info.guid);
+    pad.mapping        = QString::fromStdString(info.mapping);
+    pad.defaultMapping = QString::fromStdString(info.defaultMapping);
 
-    // Get the GUID string
-    SDL_GUID guid = SDL_GetGamepadGUIDForID(id);
-    char guidBuf[33]; // GUIDs are 32 chars + null terminator
-    SDL_GUIDToString(guid, guidBuf, sizeof(guidBuf));
-    pad.guidString = QString(guidBuf);
-
-    // Get the gamepad mapping string
-    char *mapping      = SDL_GetGamepadMappingForGUID(guid);
-    pad.mapping        = QString::fromUtf8(mapping ? mapping : "");
-    pad.defaultMapping = pad.mapping;
-
-    m_gamePads.insert(id, pad);
-
-    // Adopt the user's override for this device, if there is one
-    applyStoredMapping(m_gamePads[id]);
-    qInfo() << "Added GamePad: " << pad.name << "with ID: " << id;
-    emit countChanged();
-}
-
-void
-SDLManager::removeGamepad(SDL_Event &event)
-{
-    auto id = event.gdevice.which;
-
-    // Only proceed if the gamepad is registered
-    if (!m_gamePads.contains(id)) return;
-
-    // Lookup gamepad
-    const auto &pad = m_gamePads[id];
-
-    qInfo() << "Removing GamePad: " << pad.name << "with ID: " << id;
-
-    // Close gamepad
-    if (pad.handle) {
-        SDL_CloseGamepad(pad.handle);
-        qDebug() << "Closed joystick:" << id;
-    }
-
-    // Remove gamepad
-    m_gamePads.remove(id);
-
-    emit countChanged();
-}
-
-void
-SDLManager::applyStoredMapping(Gamepad &pad)
-{
-    /* Fall back to the mapping the device came with when there is no
-     * override. Doing this unconditionally rather than only when an override
-     * exists is what makes "use default" work: SDL has no way to withdraw a
-     * mapping, so a customization is undone by putting the original back.
-     */
-    const QString stored = Preferences::instance().getGamepadMapping(pad.guidString);
-    const QString wanted = stored.isEmpty() ? pad.defaultMapping : stored;
-
-    if (wanted.isEmpty() || wanted == pad.mapping) return;
-
-    if (addMapping(wanted)) {
-
-        reopen(pad);
-        pad.mapping = wanted;
-    }
+    return pad;
 }
 
 void
 SDLManager::applyStoredMappings()
 {
+    backend.applyStoredMappings();
+
+    // Keep the copies in sync with the mappings in effect
     for (auto it = m_gamePads.begin(); it != m_gamePads.end(); ++it) {
-        applyStoredMapping(it.value());
+
+        if (auto *info = backend.getGamepad(it.key())) {
+            it.value().mapping = QString::fromStdString(info->mapping);
+        }
     }
-}
-
-bool
-SDLManager::addMapping(const QString &mapping)
-{
-    if (SDL_AddGamepadMapping(mapping.toUtf8().constData()) < 0) {
-
-        qWarning() << "Failed to add mapping:" << SDL_GetError();
-        return false;
-    }
-
-    qDebug() << "Registered gamepad mapping:" << mapping;
-    return true;
 }
 
 void
-SDLManager::reopen(Gamepad &pad)
+SDLManager::gamepadAdded(const GamepadInfo &info)
 {
-    if (pad.handle) {
+    m_gamePads.insert(info.id, makeGamepad(info));
+    emit countChanged();
+}
 
-        SDL_CloseGamepad(pad.handle);
-        pad.handle = SDL_OpenGamepad(pad.sdlid);
+void
+SDLManager::gamepadRemoved(int id)
+{
+    m_gamePads.remove(id);
+    emit countChanged();
+}
 
-        if (!pad.handle) {
-            qWarning() << "Failed to re-open gamepad after mapping update:" << SDL_GetError();
-        }
-    }
+void
+SDLManager::gamepadAxis(int id, uint64_t timestamp, int axis, int value, float normalized)
+{
+    if (delegate) delegate->sdlAxisEvent(id, timestamp, axis, value, normalized);
+}
+
+void
+SDLManager::gamepadButton(int id, uint64_t timestamp, int button, bool down)
+{
+    if (delegate) delegate->sdlButtonEvent(id, timestamp, button, down);
 }

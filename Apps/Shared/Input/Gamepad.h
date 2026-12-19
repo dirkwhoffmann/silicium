@@ -26,8 +26,7 @@ struct Gamepad {
     QString name;
     GamepadType type { GamepadType::None };
 
-    // SDL properties
-    struct SDL_Gamepad *handle = nullptr;
+    // SDL properties (the device itself is managed by rilib)
     QString sdlName;
     QString guidString;
     int sdlid = -1;

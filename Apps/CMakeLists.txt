@@ -217,7 +217,8 @@ target_link_libraries(silicium PRIVATE
         Qt6::QuickControls2
         Qt6::QuickDialogs2
         Qt6::QuickEffects
-        SDL3::SDL3)
+        SDL3::SDL3
+        rilib)
 
 # Compiler options
 target_compile_options(silicium PRIVATE
@@ -333,7 +334,8 @@ target_link_libraries(SiC64 PRIVATE
         Qt6::QuickControls2
         Qt6::QuickDialogs2
         Qt6::QuickEffects
-        SDL3::SDL3)
+        SDL3::SDL3
+        rilib)
 
 # SiC64 embeds the same Assets tree as silicium (but not the showcases,
 # which now live under Silicium/ and are therefore excluded automatically).
@@ -402,7 +404,8 @@ target_link_libraries(SiAmiga PRIVATE
         Qt6::Multimedia
         Qt6::Quick
         Qt6::QuickControls2
-        SDL3::SDL3)
+        SDL3::SDL3
+        rilib)
 
 # The interlace merge shader (see SiAmMergeNode). qsb compiles the GLSL once
 # and packs a SPIR-V/MSL/HLSL/GLSL variant for every RHI backend into the
@@ -493,7 +496,8 @@ target_link_libraries(Si2600 PRIVATE
         Qt6::QuickControls2
         Qt6::QuickDialogs2
         Qt6::QuickEffects
-        SDL3::SDL3)
+        SDL3::SDL3
+        rilib)
 
 # The merge shader of Si2600 (see the comment above SiAmiga's shaders)
 qt_add_shaders(Si2600 "si2600_shaders"

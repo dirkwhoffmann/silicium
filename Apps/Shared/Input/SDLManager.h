@@ -10,13 +10,9 @@
 #pragma once
 
 #include "Gamepad.h"
+#include "GamepadManager.h"
 #include <QMap>
 #include <QObject>
-#include <atomic>
-#include <thread>
-
-struct SDL_Gamepad;
-union SDL_Event;
 
 class SDLManagerDelegate {
 
@@ -27,13 +23,21 @@ public:
     virtual void sdlButtonEvent(int id, u64 timestamp, int button, bool down) = 0;
 };
 
-class SDLManager : public QObject {
+/* Qt front end of rilib's game pad manager
+ *
+ * The SDL work is done by retro::input::GamepadManager. This class loads the
+ * mapping database from the Qt resources, supplies the user's mappings from
+ * the preferences, mirrors the connected devices into Gamepad objects, and
+ * turns device changes into a Qt signal.
+ */
+class SDLManager : public QObject, retro::input::GamepadDelegate {
 
     friend class InputManager;
 
     Q_OBJECT
 
-    bool running = false;
+    // The game pad backend
+    retro::input::GamepadManager backend;
 
     // Currently available SDL game pads
     QMap<int, Gamepad> m_gamePads;
@@ -63,24 +67,20 @@ class SDLManager : public QObject {
     // Loads the device database from the assets folder
     void loadDB();
 
-    // Adds or removes a gamepad
-    void addGamepad(SDL_Event &event);
-    void removeGamepad(SDL_Event &event);
+    // Creates the Gamepad object for a device reported by the backend
+    static Gamepad makeGamepad(const retro::input::GamepadInfo &info);
 
-    /* Registers a complete SDL mapping string ("<guid>,<name>,<logic>")
-     * with this process's SDL database. Returns false if SDL rejected it.
-     */
-    bool addMapping(const QString &mapping);
-
-    // Re-opens a gamepad so it picks up a mapping that just changed
-    void reopen(Gamepad &pad);
-
-    /* Brings a device in line with the stored preferences: the user's
+    /* Brings all devices in line with the stored preferences: the user's
      * override if there is one, the device's own mapping otherwise. SDL's
      * mapping database is per-process, so every process has to do this for
      * itself -- which is also how a SiC64 instance picks up an edit made in
      * the Hub (see InputManager::updateDevices).
      */
-    void applyStoredMapping(Gamepad &pad);
     void applyStoredMappings();
+
+    // Methods from retro::input::GamepadDelegate
+    void gamepadAdded(const retro::input::GamepadInfo &pad) override;
+    void gamepadRemoved(int id) override;
+    void gamepadAxis(int id, uint64_t timestamp, int axis, int value, float normalized) override;
+    void gamepadButton(int id, uint64_t timestamp, int button, bool down) override;
 };
