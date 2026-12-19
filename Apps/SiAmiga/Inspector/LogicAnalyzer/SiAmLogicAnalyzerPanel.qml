@@ -31,6 +31,17 @@ SiAmInspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
+    // The sample below the mouse pointer, as shown in the hover box
+    toolbarInfo: {
+
+        const h = logicView.hovered
+        if (h.hpos === undefined) return ""
+
+        let result = qsTr("Frame: %1   vpos: %2   hpos: %3").arg(h.frame).arg(h.vpos).arg(h.hpos)
+        if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
+        return result
+    }
+
     readonly property var logicAnalyzer: controller.logicAnalyzerController
     readonly property var ic: controller.inspectorController
     readonly property var cc: controller.configController

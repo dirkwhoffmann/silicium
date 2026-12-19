@@ -23,6 +23,17 @@ Si2600InspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
+    // The sample below the mouse pointer, as shown in the hover box
+    toolbarInfo: {
+
+        const h = logicView.hovered
+        if (h.hpos === undefined) return ""
+
+        let result = qsTr("Frame: %1   Line: %2   Color clock: %3").arg(h.frame).arg(h.vpos).arg(h.hpos)
+        if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
+        return result
+    }
+
     readonly property var analyzer: controller.logicAnalyzerController
     readonly property var cc: controller.configController
 
@@ -283,6 +294,9 @@ Si2600InspectorWindow {
 
                                     dwell.elapsed = false
                                     hovered ? dwell.restart() : dwell.stop()
+
+                                    // Clear the line in the toolbar
+                                    if (!hovered) logicView.hovered = ({})
                                 }
                             }
 
