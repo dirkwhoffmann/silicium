@@ -53,6 +53,9 @@ class AtariController : public Controller {
     // Describes why the app could not be launched, set by parseArguments()
     QString errorMessage;
 
+    // The cause of the failure, if known (shown below errorMessage)
+    QString errorDetails;
+
 
     //
     // Components
@@ -132,6 +135,7 @@ public:
     bool parseArguments(const QCoreApplication &app);
 
     const QString &getErrorMessage() const { return errorMessage; }
+    const QString &getErrorDetails() const { return errorDetails; }
 
 
     //

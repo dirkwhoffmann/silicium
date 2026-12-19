@@ -147,7 +147,8 @@ main(int argc, char *argv[])
             { "appName", "SiAmiga" },
             { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppVa) },
             { "tagline", QObject::tr("Amiga Virtual Machine") },
-            { "errorMessage", SiAmController::instance().getErrorMessage() }
+            { "errorMessage", SiAmController::instance().getErrorMessage() },
+            { "errorDetails", SiAmController::instance().getErrorDetails() }
         });
     }
     engine.load(url);

@@ -35,6 +35,9 @@ ApplicationWindow {
     // Why the app could not do what it was asked to (empty if it could)
     property string errorMessage: ""
 
+    // The cause of the error, shown below the message
+    property string errorDetails: ""
+
     readonly property bool hasError: errorMessage !== ""
     readonly property string author: qsTr("Dirk W. Hoffmann, 2026")
     readonly property string version: qsTr("Version %1").arg(AppController.version)
@@ -157,6 +160,17 @@ ApplicationWindow {
             Layout.alignment: Qt.AlignHCenter
             Layout.topMargin: Style.largeSpacing
             text: "Error: " + root.errorMessage
+            color: "lightcoral"
+            wrapMode: Text.WordWrap
+        }
+
+        SuText {
+
+            visible: root.hasError && root.errorDetails !== ""
+            Layout.alignment: Qt.AlignHCenter
+            Layout.maximumWidth: parent.width - 2 * Style.largeSpacing
+            horizontalAlignment: Text.AlignHCenter
+            text: root.errorDetails
             color: "lightcoral"
             wrapMode: Text.WordWrap
         }

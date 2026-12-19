@@ -269,8 +269,9 @@ C64Controller::parseArguments(const QCoreApplication &app)
 
     } catch (std::exception &e) {
 
-        errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open RVM:" << errorMessage;
+        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
+        errorDetails = QString::fromUtf8(e.what());
+        qCWarning(siLog).noquote() << errorMessage << errorDetails;
         return false;
     }
 }

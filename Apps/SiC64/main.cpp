@@ -153,7 +153,8 @@ main(int argc, char *argv[])
             { "appName", "SiC64" },
             { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppVc) },
             { "tagline", QObject::tr("C64 Virtual Machine") },
-            { "errorMessage", C64Controller::instance().getErrorMessage() }
+            { "errorMessage", C64Controller::instance().getErrorMessage() },
+            { "errorDetails", C64Controller::instance().getErrorDetails() }
         });
     }
     engine.load(url);

@@ -171,6 +171,11 @@ public:
      */
     static utl::fs::path machineForArguments(Platform platform, const QStringList &files);
 
+    /* Returns the headline of the error message shown when
+     * machineForArguments() fails. The exception tells the cause.
+     */
+    static QString argumentsFailure(const QStringList &files);
+
 private:
 
     static void createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);

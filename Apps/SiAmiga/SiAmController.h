@@ -54,6 +54,9 @@ class SiAmController : public Controller {
     // Describes why the RVM could not be opened, set by parseArguments()
     QString errorMessage;
 
+    // The cause of the failure, if known (shown below errorMessage)
+    QString errorDetails;
+
     //
     // Components
     //
@@ -184,6 +187,7 @@ public:
 
     Q_PROPERTY(QString errorMessage READ getErrorMessage CONSTANT)
     const QString &getErrorMessage() const { return errorMessage; }
+    const QString &getErrorDetails() const { return errorDetails; }
 
 
     //

@@ -911,9 +911,33 @@ MachineFactory::machineForArguments(Platform platform, const QStringList &files)
         return paths.front();
     }
 
-    // Media go into a new machine
+    // Media go into a new machine. Report the files that can't.
+    auto name = [](Platform p) {
+        return p == Platform::AMIGA ? "an Amiga" : p == Platform::ATARI2600 ? "an Atari 2600" : "a C64";
+    };
+
     for (const auto &p : paths) {
+
         if (!fs::exists(p)) throw IOError(IOError::FILE_NOT_FOUND, p);
+
+        const auto file = p.filename().string();
+        const auto owner = platformOf(classify(p));
+
+        if (!owner) {
+            throw IOError(IOError::FILE_TYPE_UNSUPPORTED, p.has_extension() ? p.extension() : p.filename());
+        }
+        if (*owner != platform) {
+            throw std::runtime_error("The file is meant for " + std::string(name(*owner)) +
+                                     ", not for " + name(platform) + ".");
+        }
     }
     return createUntitled(quickStart(platform, paths));
+}
+
+QString
+MachineFactory::argumentsFailure(const QStringList &files)
+{
+    if (files.isEmpty()) return QObject::tr("Failed to create a new virtual machine.");
+    if (files.size() > 1) return QObject::tr("Failed to open the files.");
+    return QObject::tr("Failed to open \"%1\".").arg(QFileInfo(files.first()).fileName());
 }

@@ -133,7 +133,8 @@ main(int argc, char *argv[])
             { "appName", "Si2600" },
             { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppTiara) },
             { "tagline", QObject::tr("Atari 2600 Virtual Machine") },
-            { "errorMessage", AtariController::instance().getErrorMessage() }
+            { "errorMessage", AtariController::instance().getErrorMessage() },
+            { "errorDetails", AtariController::instance().getErrorDetails() }
         });
     }
     engine.load(url);

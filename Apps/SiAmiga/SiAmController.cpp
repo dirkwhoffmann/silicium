@@ -238,8 +238,9 @@ SiAmController::parseArguments(const QCoreApplication &app)
         rvm = vamiga::RVMInfo { file.root(), file.getManifest() };
         return true;
     } catch (std::exception &e) {
-        errorMessage = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << "Failed to open RVM:" << errorMessage;
+        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
+        errorDetails = QString::fromUtf8(e.what());
+        qCWarning(siLog).noquote() << errorMessage << errorDetails;
         return false;
     }
 }
