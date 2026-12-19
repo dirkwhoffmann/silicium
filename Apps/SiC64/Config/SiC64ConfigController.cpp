@@ -477,6 +477,14 @@ SiC64ConfigController::setDmaColor(Opt opt, const QColor &c)
     set(opt, (i64(0xFF) << 24) | (i64(c.blue()) << 16) | (i64(c.green()) << 8) | i64(c.red()));
 }
 
+QList<QColor>
+SiC64ConfigController::xrayColors() const
+{
+    QList<QColor> result;
+    for (long i = 0; i < long(MemAccess::COUNT); i++) result << dmaColor(Opt(long(Opt::XRAY_COLOR0) + i));
+    return result;
+}
+
 //
 // Summary
 //

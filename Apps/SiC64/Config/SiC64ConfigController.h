@@ -688,6 +688,20 @@ signals:
     QColor xRayColor10() const { return dmaColor(vc64::Opt::XRAY_COLOR10); }
     void setXRayColor10(const QColor &c) { setDmaColor(vc64::Opt::XRAY_COLOR10, c); }
 
+    // The X-Ray colors of the six VICII access types (MemAccess)
+    QList<QColor> xrayColors() const;
+
+    //
+    // Logic analyzer (see SiC64LogicAnalyzerController for the probes)
+    //
+
+  public:
+
+    Q_PROPERTY(bool LA_CONNECT READ laConnect WRITE setLaConnect NOTIFY configChanged)
+
+    bool laConnect() const { return (bool)get(vc64::Opt::LA_CONNECT); }
+    void setLaConnect(bool value) { set(vc64::Opt::LA_CONNECT, (i64)value); }
+
     //
     // Helpers
     //

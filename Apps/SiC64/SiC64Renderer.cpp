@@ -120,6 +120,7 @@ SiC64Renderer::tick()
     controller->getEventController()->tick();
     controller->getCIAController()->tick();
     controller->getXrayController()->tick();
+    controller->getLogicAnalyzerController()->tick();
     controller->getCPUController()->tick();
     controller->getMemoryController()->tick();
     controller->getVICController()->tick();

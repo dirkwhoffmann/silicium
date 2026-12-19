@@ -77,6 +77,9 @@ SuMenuBar {
             }
 
             SuMenuItem {
+                action: window.actions.openLogicAnalyzer
+            }
+            SuMenuItem {
                 action: window.actions.openXRayScanner
             }
         }

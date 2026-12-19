@@ -30,10 +30,17 @@ LogicAnalyzer::record()
         .frame      = i64(c64.frame),
         .vpos       = c64.scanline,
         .hpos       = c64.rasterCycle,
-        .cycle      = cpu.clock,
-        .addrPhi1   = vic.addrBusPhi1,
-        .dataPhi1   = vic.dataBusPhi1
+        .cycle      = cpu.clock
     };
+
+    // Phase 1: Only VICII accesses the bus
+    if (vic.phi1Cycle == cpu.clock) {
+
+        sample.addrPhi1 = vic.addrBusPhi1;
+        sample.dataPhi1 = vic.dataBusPhi1;
+        sample.ownerPhi1 = BusOwner::VICII;
+        sample.accessPhi1 = vic.accessPhi1;
+    }
 
     // Phase 2: VICII has priority, as it has taken the bus away from the CPU
     if (vic.phi2Cycle == cpu.clock) {
@@ -41,6 +48,7 @@ LogicAnalyzer::record()
         sample.addrPhi2 = vic.addrBusPhi2;
         sample.dataPhi2 = vic.dataLatchPhi2;
         sample.owner = BusOwner::VICII;
+        sample.accessPhi2 = vic.accessPhi2;
 
     } else if (cpu.busCycle == cpu.clock) {
 

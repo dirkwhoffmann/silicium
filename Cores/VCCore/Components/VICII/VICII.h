@@ -695,14 +695,17 @@ private:
      */
     u16 addrBus;
 
-    /* Latches for the logic analyzer. They keep the addresses of the latest
-     * phi1 and phi2 access, the data of the latest phi2 access, and the CPU
-     * cycle it happened in. They are needed as both accesses may happen in the
-     * same cycle function and dataBusPhi2 is reset at the end of the cycle.
+    /* Latches for the logic analyzer. They keep the address, the data, and
+     * the type of the latest phi1 and phi2 access, and the CPU cycle it
+     * happened in. They are needed as both accesses may happen in the same
+     * cycle function and dataBusPhi2 is reset at the end of the cycle.
      */
     u16 addrBusPhi1 = 0;
     u16 addrBusPhi2 = 0;
     u8 dataLatchPhi2 = 0;
+    MemAccess accessPhi1 = MemAccess::I;
+    MemAccess accessPhi2 = MemAccess::C;
+    i64 phi1Cycle = -1;
     i64 phi2Cycle = -1;
 
     /* Start address of the currently selected memory bank. There are four
@@ -1206,9 +1209,9 @@ private:
     // Simulates a memory access via the address and data bus
     u8 memAccess(u16 addr);
 
-    // Same as memAccess in the first or second clock phase. Latches the address.
-    u8 memAccessPhi1(u16 addr);
-    u8 memAccessPhi2(u16 addr);
+    // Same as memAccess in the first or second clock phase. Feeds the latches.
+    u8 memAccessPhi1(u16 addr, MemAccess type);
+    u8 memAccessPhi2(u16 addr, MemAccess type);
 
     // Same as memAccess without side effects
     u8 memSpyAccess(u16 addr);

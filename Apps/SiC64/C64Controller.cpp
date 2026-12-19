@@ -74,6 +74,7 @@ C64Controller::C64Controller()
     m_eventController     = make_unique<SiC64EventController>(this);
     m_ciaController       = make_unique<SiC64CIAController>(this);
     m_xrayController      = make_unique<SiC64XRayController>(this);
+    m_logicAnalyzerController = make_unique<SiC64LogicAnalyzerController>(this);
     m_cpuController       = make_unique<SiC64CPUController>(this);
     m_memoryController    = make_unique<SiC64MemoryController>(this);
     m_vicController       = make_unique<SiC64VICController>(this);

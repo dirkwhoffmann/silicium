@@ -14,6 +14,7 @@
 #pragma once
 
 #include "BasicTypes.h"
+#include "BusTypes.h"
 
 namespace vc64 {
 
@@ -126,13 +127,16 @@ struct LogicAnalyzerSample
     isize hpos = 0;                         ///< Cycle in the scanline (first cycle = 1)
     i64 cycle = 0;                          ///< CPU cycle
 
-    u16 addrPhi1 = 0;                       ///< Address bus in phi1 (VICII)
-    u8 dataPhi1 = 0;                        ///< Data bus in phi1 (VICII)
+    u16 addrPhi1 = 0;                       ///< Address bus in phi1
+    u8 dataPhi1 = 0xFF;                     ///< Data bus in phi1
+    BusOwner ownerPhi1 = BusOwner::NONE;    ///< Device that has accessed the bus in phi1
+    MemAccess accessPhi1 = MemAccess::I;    ///< Type of the VICII access in phi1
 
     u16 addrPhi2 = 0;                       ///< Address bus in phi2
     u8 dataPhi2 = 0xFF;                     ///< Data bus in phi2
     BusOwner owner = BusOwner::NONE;        ///< Device that has accessed the bus in phi2
-    bool read = true;                       ///< Direction of the access in phi2
+    MemAccess accessPhi2 = MemAccess::C;    ///< Type of the VICII access in phi2
+    bool read = true;                       ///< Direction of the CPU access in phi2
 
     u8 lines = 0;                           ///< Control lines (see namespace LA)
     i16 values[LA_CHANNEL_COUNT] = { };     ///< Values of the probes (-1 = unknown)

@@ -46,7 +46,7 @@ SiC64InspectorController::tick()
 
     auto now = utl::Time::now();
 
-    if ((now - lastRefresh).asSeconds() < 0.25) return;
+    if (now - lastRefresh < refreshInterval()) return;
 
     lastRefresh = now;
     refresh();

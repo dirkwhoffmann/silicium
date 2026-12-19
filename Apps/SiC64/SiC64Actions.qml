@@ -27,6 +27,7 @@ Item {
     required property var eventsInspectorRef
     required property var ciaInspectorRef
     required property var xrayScannerRef
+    required property var logicAnalyzerRef
     required property var cpuInspectorRef
     required property var memoryInspectorRef
     required property var vicInspectorRef
@@ -59,6 +60,7 @@ Item {
     property alias openEventsInspector: openEventsInspectorAction
     property alias openCIAInspector: openCIAInspectorAction
     property alias openXRayScanner: openXRayScannerAction
+    property alias openLogicAnalyzer: openLogicAnalyzerAction
     property alias openCPUInspector: openCPUInspectorAction
     property alias openMemoryInspector: openMemoryInspectorAction
     property alias openVICInspector: openVICInspectorAction
@@ -150,6 +152,18 @@ Item {
             sidInspectorRef.show()
             sidInspectorRef.raise()
             sidInspectorRef.requestActivate()
+        }
+    }
+
+    Action {
+
+        id: openLogicAnalyzerAction
+        text: qsTr("Logic Analyzer...")
+        onTriggered: {
+
+            logicAnalyzerRef.show()
+            logicAnalyzerRef.raise()
+            logicAnalyzerRef.requestActivate()
         }
     }
 

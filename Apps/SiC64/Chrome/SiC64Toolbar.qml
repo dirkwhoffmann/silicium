@@ -87,6 +87,9 @@ Item {
 
                 }
                 SuMenuItem {
+                    action: root.window.actions.openLogicAnalyzer
+                }
+                SuMenuItem {
                     action: root.window.actions.openXRayScanner
                 }
             }

@@ -60,7 +60,7 @@ class SiC64InspectorController : public Controller {
     // frame:vpos:hpos readout, formatted per C64Controller::format
     QString m_beamPosition;
 
-    // Wall-clock time of the last refresh, used to throttle tick() to ~4 Hz
+    // Wall-clock time of the last refresh, used to throttle tick()
     utl::Time lastRefresh = 0;
 
   public:
@@ -68,7 +68,7 @@ class SiC64InspectorController : public Controller {
     explicit SiC64InspectorController(C64Controller *parent = nullptr);
 
     // Called once per rendered frame from SiC64Renderer::tick(). No-op
-    // unless active; otherwise refreshes at most 4 times per second.
+    // unless active; otherwise refreshes once per refreshInterval().
     void tick();
 
     // Updates the shared beam position, then the derived controller's own
@@ -85,6 +85,9 @@ class SiC64InspectorController : public Controller {
     QString beamPosition() const { return m_beamPosition; }
 
   protected:
+
+    // Time between two refreshes
+    virtual utl::Time refreshInterval() const { return utl::Time::milliseconds(250); }
 
     // Samples the derived controller's own info and emits its change signal.
     // Called by refresh() after the shared beam position has been updated.

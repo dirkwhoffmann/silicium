@@ -22,6 +22,7 @@
 #include "Inspector/Events/SiC64EventController.h"
 #include "Inspector/CIA/SiC64CIAController.h"
 #include "Inspector/XRay/SiC64XRayController.h"
+#include "Inspector/LogicAnalyzer/SiC64LogicAnalyzerController.h"
 #include "Inspector/CPU/SiC64CPUController.h"
 #include "Inspector/Memory/SiC64MemoryController.h"
 #include "Inspector/VIC/SiC64VICController.h"
@@ -64,6 +65,7 @@ class C64Controller : public Controller {
     // Subcontrollers
     std::unique_ptr<SiC64ActivityController> m_activityController;
     std::unique_ptr<SiC64XRayController> m_xrayController;
+    std::unique_ptr<SiC64LogicAnalyzerController> m_logicAnalyzerController;
     std::unique_ptr<SiC64CIAController> m_ciaController;
     std::unique_ptr<SiC64CPUController> m_cpuController;
     std::unique_ptr<SiC64MemoryController> m_memoryController;
@@ -253,6 +255,7 @@ public:
 
     Q_PROPERTY(SiC64ActivityController *activityController READ getActivityController CONSTANT)
     Q_PROPERTY(SiC64XRayController *xrayController READ getXrayController CONSTANT)
+    Q_PROPERTY(SiC64LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(SiC64CIAController *ciaController READ getCIAController CONSTANT)
     Q_PROPERTY(SiC64CPUController *cpuController READ getCPUController CONSTANT)
     Q_PROPERTY(SiC64MemoryController *memoryController READ getMemoryController CONSTANT)
@@ -267,6 +270,7 @@ public:
 
     SiC64ActivityController *getActivityController() const { return m_activityController.get(); }
     SiC64XRayController *getXrayController() const { return m_xrayController.get(); }
+    SiC64LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     SiC64CIAController *getCIAController() const { return m_ciaController.get(); }
     SiC64CPUController *getCPUController() const { return m_cpuController.get(); }
     SiC64MemoryController *getMemoryController() const { return m_memoryController.get(); }

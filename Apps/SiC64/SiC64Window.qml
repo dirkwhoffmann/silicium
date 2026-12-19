@@ -147,6 +147,7 @@ VMWindow {
         eventsInspectorRef: eventsInspectorWindow
         ciaInspectorRef: ciaInspectorWindow
         xrayScannerRef: xrayScannerWindow
+        logicAnalyzerRef: logicAnalyzerWindow
         cpuInspectorRef: cpuInspectorWindow
         memoryInspectorRef: memoryInspectorWindow
         vicInspectorRef: vicInspectorWindow
@@ -298,6 +299,12 @@ VMWindow {
     SiC64XRayPanel {
 
         id: xrayScannerWindow
+        actions: root.actions
+    }
+
+    SiC64LogicAnalyzerPanel {
+
+        id: logicAnalyzerWindow
         actions: root.actions
     }
 

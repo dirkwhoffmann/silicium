@@ -25,6 +25,9 @@ ToolBar {
     // so the inspector stays in sync with the main toolbar/menu.
     required property SiC64Actions actions
 
+    // A line of text shown right of the buttons (empty if unused)
+    property string info: ""
+
     topPadding: Style.mediumSpacing
     bottomPadding: Style.mediumSpacing
     leftPadding: Style.mediumSpacing
@@ -85,7 +88,16 @@ ToolBar {
                 ]
             }
 
-            HSpacer { }
+            // Panel-specific information, e.g., the sample below the mouse pointer
+            SuText {
+
+                Layout.fillWidth: true
+                Layout.leftMargin: Style.largeSpacing
+                text: root.info
+                font.family: Fonts.data
+                color: Palette.secondary
+                elide: Text.ElideRight
+            }
 
             Rectangle {
 
