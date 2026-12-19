@@ -31,15 +31,23 @@ SiAmInspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
-    // The sample below the mouse pointer
+    // The sample below the mouse pointer, with the position formatted like the
+    // beam position in the toolbar: frame:vpos:hpos
     toolbarInfo: {
 
         const h = logicView.hovered
         if (h.hpos === undefined) return ""
 
-        let result = qsTr("Frame: %1   vpos: %2   hpos: %3").arg(h.frame).arg(h.vpos).arg(h.hpos)
+        let result = "%1:%2:%3".arg(formatNumber(h.frame, 0)).arg(formatNumber(h.vpos, 3)).arg(formatNumber(h.hpos, 3))
         if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
         return result
+    }
+
+    // Formats a number in the selected format (see SiAmInspectorController::formatNumber)
+    function formatNumber(value, digits) {
+
+        const text = value.toString(root.ic.hex ? 16 : 10).toUpperCase()
+        return root.ic.padded ? text.padStart(digits, "0") : text
     }
 
     readonly property var logicAnalyzer: controller.logicAnalyzerController

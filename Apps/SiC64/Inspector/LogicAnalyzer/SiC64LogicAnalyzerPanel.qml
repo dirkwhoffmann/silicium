@@ -25,15 +25,25 @@ SiC64InspectorWindow {
     currentController: controller.logicAnalyzerController
 
     // The sample below the mouse pointer
+    // Formatted like the beam position in the toolbar: frame:vpos:hpos:phase
     toolbarInfo: {
 
         const h = logicView.hovered
         if (h.hpos === undefined) return ""
 
-        let result = qsTr("Frame: %1   Line: %2   Cycle: %3   Phase: %4").arg(h.frame).arg(h.vpos).arg(h.hpos).arg(h.phase === 1 ? "φ1" : "φ2")
+        let result = "%1:%2:%3:%4".arg(formatNumber(h.frame, 0)).arg(formatNumber(h.vpos, 3))
+                                  .arg(formatNumber(h.hpos, 3)).arg(h.phase === 1 ? "φ1" : "φ2")
         if (h.access !== undefined) result += "   " + h.access
         if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
         return result
+    }
+
+    // Formats a number in the selected format (see SiC64InspectorController::formatNumber)
+    function formatNumber(value, digits) {
+
+        const hex = root.controller.format < 2
+        const text = value.toString(hex ? 16 : 10).toUpperCase()
+        return root.controller.format % 2 === 1 ? text.padStart(digits, "0") : text
     }
 
     readonly property var analyzer: controller.logicAnalyzerController

@@ -23,15 +23,24 @@ Si2600InspectorWindow {
     titleText: qsTr("Logic Analyzer")
     currentController: controller.logicAnalyzerController
 
-    // The sample below the mouse pointer
+    // The sample below the mouse pointer, with the position formatted like the
+    // beam position in the toolbar: frame:vpos:hpos
     toolbarInfo: {
 
         const h = logicView.hovered
         if (h.hpos === undefined) return ""
 
-        let result = qsTr("Frame: %1   Line: %2   Color clock: %3").arg(h.frame).arg(h.vpos).arg(h.hpos)
+        let result = "%1:%2:%3".arg(formatNumber(h.frame, 0)).arg(formatNumber(h.vpos, 3)).arg(formatNumber(h.hpos, 3))
         if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
         return result
+    }
+
+    // Formats a number in the selected format (see Si2600InspectorController::formatNumber)
+    function formatNumber(value, digits) {
+
+        const hex = root.controller.format < 2
+        const text = value.toString(hex ? 16 : 10).toUpperCase()
+        return root.controller.format % 2 === 1 ? text.padStart(digits, "0") : text
     }
 
     readonly property var analyzer: controller.logicAnalyzerController
