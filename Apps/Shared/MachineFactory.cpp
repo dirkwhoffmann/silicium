@@ -14,12 +14,15 @@
 #include "Carts/CartManager.h"
 #include "Images/AnyImage.h"
 #include "Logger.h"
+#include "Preferences.h"
 #include "RomManager.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/io.h"
 #include "VCCore/Media/ProgramCartridge.h"
 
+#include <QCollator>
 #include <QDir>
+#include <QFileInfo>
 #include <algorithm>
 #include <QFile>
 #include <QRegularExpression>
@@ -763,4 +766,154 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
         os << "tia set AUTO_DETECT false" << std::endl;
         os << "tia set REVISION " << it->second << std::endl;
     }
+}
+
+const std::vector<std::string> &
+MachineFactory::quickStartModels(Platform platform)
+{
+    static const std::vector<std::string> amiga = { "a500", "a1000", "a2000", "a500+", "a600", "a1200", "a3000", "a4000" };
+    static const std::vector<std::string> c64 = { "early", "c64", "c64ii" };
+    static const std::vector<std::string> atari = { "auto", "ntsc", "pal", "secam" };
+
+    return platform == Platform::AMIGA ? amiga : platform == Platform::ATARI2600 ? atari : c64;
+}
+
+const std::vector<std::string> &
+MachineFactory::quickStartRoms(Platform platform)
+{
+    static const std::vector<std::string> amiga = { "native", "aros", "kickslopstart", "diag" };
+    static const std::vector<std::string> c64 = { "native", "mega" };
+    static const std::vector<std::string> atari = { };
+
+    return platform == Platform::AMIGA ? amiga : platform == Platform::ATARI2600 ? atari : c64;
+}
+
+std::string
+MachineFactory::quickStartModel(Platform platform)
+{
+    auto &prefs = Preferences::instance();
+
+    const auto model = (platform == Platform::AMIGA ? prefs.getQuickStartAmigaModel() :
+                        platform == Platform::ATARI2600 ? prefs.getQuickStartAtariModel() :
+                        prefs.getQuickStartC64Model()).toStdString();
+
+    const auto &models = quickStartModels(platform);
+    if (std::ranges::find(models, model) != models.end()) return model;
+    return platform == Platform::AMIGA ? "a500" : platform == Platform::ATARI2600 ? "auto" : "c64";
+}
+
+std::string
+MachineFactory::quickStartRom(Platform platform)
+{
+    auto &prefs = Preferences::instance();
+
+    const auto rom = (platform == Platform::AMIGA ? prefs.getQuickStartAmigaRom() :
+                      platform == Platform::ATARI2600 ? QString() :
+                      prefs.getQuickStartC64Rom()).toStdString();
+
+    const auto &roms = quickStartRoms(platform);
+    if (std::ranges::find(roms, rom) != roms.end()) return rom;
+    return platform == Platform::AMIGA ? "aros" : platform == Platform::ATARI2600 ? "" : "mega";
+}
+
+std::string
+MachineFactory::effectiveRom(Platform platform, const std::string &model, const std::string &rom)
+{
+    if (rom == "native" && !nativeRoms(platform, model)) {
+        return platform == Platform::AMIGA ? "aros" : platform == Platform::ATARI2600 ? "" : "mega";
+    }
+    return rom;
+}
+
+MachineFactory::Spec
+MachineFactory::quickStartSpec(Platform platform, const std::string &model)
+{
+    const auto m = model.empty() ? quickStartModel(platform) : model;
+
+    return {
+
+        .platform = platform,
+        .model    = m,
+        .rom      = effectiveRom(platform, m, quickStartRom(platform))
+    };
+}
+
+MachineFactory::Spec
+MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files, const std::string &model)
+{
+    // Original Roms may have been added to the libraries since the last scan
+    if (quickStartRom(platform) == "native") scanRomLibraries();
+
+    auto spec = quickStartSpec(platform, model);
+
+    // Collect the files that belong to the platform
+    for (const auto &file : files) {
+        if (platformOf(classify(file)) == platform) spec.media.push_back(file);
+    }
+    if (spec.media.empty()) {
+        throw std::runtime_error("None of the files can be used with this machine.");
+    }
+
+    // Sort them naturally, so that "disk2" comes before "disk10"
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+
+    std::ranges::stable_sort(spec.media, [&](const fs::path &a, const fs::path &b) {
+        return collator.compare(QString::fromStdString(a.filename().string()),
+                                QString::fromStdString(b.filename().string())) < 0;
+    });
+
+    // Name the machine after the first file
+    spec.name = machineName(QString::fromStdString(spec.media.front().filename().string())).toStdString();
+    return spec;
+}
+
+QString
+MachineFactory::machineName(const QString &fileName)
+{
+    auto name = QFileInfo(fileName).completeBaseName();
+
+    // Separators become spaces
+    name.replace('_', ' ');
+
+    // Strip disk numbers, such as "disk1", "Disk 2 of 3" or "(Disk 1)"
+    static const QRegularExpression disk(
+        R"([\s\-]*[\(\[]?\s*disk\s*\d+(\s*of\s*\d+)?\s*[\)\]]?\s*$)",
+        QRegularExpression::CaseInsensitiveOption);
+    name.remove(disk);
+
+    name = stripIllegalCharacters(name);
+    return name.isEmpty() ? "Untitled" : name;
+}
+
+fs::path
+MachineFactory::machineForArguments(Platform platform, const QStringList &files)
+{
+    if (files.isEmpty()) {
+
+        // Original Roms may have been added to the libraries since the last scan
+        if (quickStartRom(platform) == "native") scanRomLibraries();
+
+        auto spec = quickStartSpec(platform);
+        spec.testCartridge = platform == Platform::ATARI2600;
+        return createUntitled(spec);
+    }
+
+    std::vector<fs::path> paths;
+    for (const auto &file : files) paths.push_back(fs::path(file.toStdWString()));
+
+    // A virtual machine is opened as it is
+    const bool machine = std::ranges::any_of(paths, [](const auto &p) { return RVMFile::about(p).has_value(); });
+    if (machine) {
+
+        if (paths.size() > 1) throw std::runtime_error("Only a single virtual machine can be opened.");
+        return paths.front();
+    }
+
+    // Media go into a new machine
+    for (const auto &p : paths) {
+        if (!fs::exists(p)) throw IOError(IOError::FILE_NOT_FOUND, p);
+    }
+    return createUntitled(quickStart(platform, paths));
 }

@@ -189,7 +189,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiAmiga - Amiga emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("machine", "The virtual machine (.rvm) to load.");
+    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.adf, .hdf, ...) to run in a new one.", "[files...]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -224,19 +224,14 @@ SiAmController::parseArguments(const QCoreApplication &app)
     // Only macOS has native menus
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
-    const QStringList positionalArgs = parser.positionalArguments();
-    const QString rvmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
-
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
         execCommands.push_back(command.toStdString());
     }
 
     try {
-        // Without a machine, run a new one with the free Roms
-        auto path = rvmPath.isEmpty()
-        ? MachineFactory::createUntitled({ .platform = Platform::AMIGA, .model = "a500", .rom = "aros" })
-        : fs::path(rvmPath.toStdWString());
+        // Without a machine, run a new one set up by the quick start setting
+        auto path = MachineFactory::machineForArguments(Platform::AMIGA, parser.positionalArguments());
 
         // Opened here to check it. The core opens it again (see windowDidOpen).
         RVMFile file(path);

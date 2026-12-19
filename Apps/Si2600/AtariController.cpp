@@ -100,14 +100,14 @@ AtariController::initialize()
 bool
 AtariController::parseArguments(const QCoreApplication &app)
 {
-    /* Si2600 [options] [file]
+    /* Si2600 [options] [files...]
      *
      * Positional arguments:
-     *   file           RVM, cartridge, or snapshot to load. Without an RVM,
-     *                  a new machine is created (see
-     *                  MachineFactory::createUntitled) and the cartridge or
-     *                  snapshot is opened in it. Without a file, the new
-     *                  machine runs the built-in test cartridge.
+     *   files          RVM, cartridges, or a snapshot to load. Cartridges
+     *                  are run in a new machine, which is set up by the quick
+     *                  start setting (see MachineFactory::machineForArguments).
+     *                  A snapshot is opened in a new machine. Without files,
+     *                  the new machine runs the built-in test cartridge.
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -128,7 +128,7 @@ AtariController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("Si2600 - Atari 2600 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("file", "The virtual machine (.rvm), cartridge (.a26, .bin), or snapshot (.tiasnap) to load.", "[file]");
+    parser.addPositionalArgument("files", "The virtual machine (.rvm), cartridges (.a26, .bin), or snapshot (.tiasnap) to load.", "[files...]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -164,26 +164,29 @@ AtariController::parseArguments(const QCoreApplication &app)
     // Only macOS has native menus
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
-    path = parser.positionalArguments().value(0);
+    const QStringList files = parser.positionalArguments();
     for (const QString &command : parser.values(execOption)) execCommands.push_back(command.toStdString());
-
-    std::filesystem::path file = path.toStdWString();
 
     try {
 
-        if (RVMFile::about(file)) {
+        std::filesystem::path file;
+        const std::filesystem::path first = files.value(0).toStdWString();
 
-            // Nothing left to open after loading the machine
-            path.clear();
+        // A snapshot is the one file that is neither a machine nor a cartridge
+        const bool snapshot = files.size() == 1 && !RVMFile::about(first) &&
+        MachineFactory::classify(first) != MachineFactory::MediaKind::ATARI_CARTRIDGE;
+
+        if (snapshot) {
+
+            // Run a new machine and open the snapshot in it (see windowDidOpen)
+            path = files.first();
+            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600, .model = "auto" });
 
         } else {
 
-            /* Run a new machine. The cartridge or snapshot is opened in it (see
-             * windowDidOpen). Without one, the machine runs the test cartridge.
-             */
-            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600,
-                                                    .model = "auto",
-                                                    .testCartridge = path.isEmpty() });
+            // Nothing left to open after loading the machine
+            path.clear();
+            file = MachineFactory::machineForArguments(Platform::ATARI2600, files);
         }
 
         // Opened here to check it. The core opens it again (see windowDidOpen)

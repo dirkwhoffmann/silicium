@@ -298,7 +298,7 @@ PrefPage {
 
     PrefSection {
 
-        header: "C64"
+        header: "COMMODORE 64"
 
         BackendRow {
 
@@ -324,7 +324,7 @@ PrefPage {
 
     PrefSection {
 
-        header: "AMIGA"
+        header: "COMMODORE AMIGA"
 
         BackendRow {
 

@@ -24,7 +24,8 @@ using retro::vault::RVMFile;
  * Shared by the setup assistant and the quick start (dropping a disk or
  * program onto the Hub), so that a model means the same machine either way.
  * The emulator apps use it to create a machine when they are started without
- * one (see createUntitled()).
+ * one (see createUntitled()), or with media instead of a machine (see
+ * quickStart()).
  */
 class MachineFactory {
 
@@ -117,6 +118,58 @@ public:
 
     // Returns a short name for the native Rom of an Amiga model (e.g., "Kickstart 1.3")
     static std::string nativeRomName(const std::string &model);
+
+
+    //
+    // Quick start
+    //
+
+    /* A quick start creates a machine for a few media files. It is set up as
+     * the platform's quick start setting says (Settings > Emulators in
+     * Silicium). Used by the Hub when files are dropped onto it, and by the
+     * emulator apps when they are started with media instead of a machine.
+     */
+
+    // The models and Roms a quick start can set up, in menu order (see Spec)
+    static const std::vector<std::string> &quickStartModels(Platform platform);
+    static const std::vector<std::string> &quickStartRoms(Platform platform);
+
+    // Returns the stored setting, or the factory default if it is invalid
+    static std::string quickStartModel(Platform platform);
+    static std::string quickStartRom(Platform platform);
+
+    /* Returns the Roms that are installed for a Rom choice: the free
+     * replacement if the original Roms are missing in the Rom libraries.
+     */
+    static std::string effectiveRom(Platform platform, const std::string &model, const std::string &rom);
+
+    /* Returns the machine a quick start creates: the platform, model and Roms,
+     * without media. A model can be given to override the setting's model.
+     */
+    static Spec quickStartSpec(Platform platform, const std::string &model = "");
+
+    /* Returns the machine a quick start creates for some files. The files
+     * belonging to the platform become the media, sorted naturally, so that
+     * "Disk 2" comes before "Disk 10". The machine is named after the first.
+     * Throws if none of the files belongs to the platform.
+     */
+    static Spec quickStart(Platform platform, const std::vector<utl::fs::path> &files, const std::string &model = "");
+
+    // Derives a machine name from the file name of a medium
+    static QString machineName(const QString &fileName);
+
+    /* Returns the machine an emulator app runs for the files given on its
+     * command line:
+     *
+     *   - a virtual machine: the machine itself
+     *   - media, such as disks or cartridges: a new machine with the media
+     *     inside, set up by the quick start setting
+     *   - nothing: a new machine set up by the quick start setting. An Atari
+     *     runs the built-in test cartridge.
+     *
+     * New machines are created by createUntitled(). Throws on error.
+     */
+    static utl::fs::path machineForArguments(Platform platform, const QStringList &files);
 
 private:
 

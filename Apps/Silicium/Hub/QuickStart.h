@@ -82,10 +82,6 @@ public:
 
     int revision() const { return m_revision; }
 
-    // Derives a machine name from a file name ("Batman_Rises_disk1.adf"
-    // becomes "Batman Rises")
-    static QString machineName(const QString &fileName);
-
 signals:
 
     void revisionChanged();

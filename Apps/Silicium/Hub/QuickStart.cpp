@@ -83,7 +83,7 @@ QuickStart::classify(const QList<QUrl> &urls) const
         { "amiga", amiga }, { "c64", c64 }, { "atari", atari }, { "machines", machines }, { "names", names } };
 }
 
-// The models and Roms on offer, as { value, text } pairs
+// The display names of the models (see MachineFactory::quickStartModels)
 using Choices = std::vector<std::pair<QString, QString>>;
 
 static const Choices amigaModels = {
@@ -110,63 +110,28 @@ modelChoices(const QString &platform)
     return platform == "amiga" ? amigaModels : platform == "atari" ? atariModels : c64Models;
 }
 
-static bool
-contains(const Choices &choices, const QString &value)
-{
-    return std::ranges::any_of(choices, [&](const auto &c) { return c.first == value; });
-}
-
 static Platform
 platformOf(const QString &key)
 {
     return key == "amiga" ? Platform::AMIGA : key == "atari" ? Platform::ATARI2600 : Platform::C64;
 }
 
-// The free Roms that stand in for missing originals
-static QString
-freeRom(const QString &platform)
-{
-    return platform == "amiga" ? "aros" : platform == "atari" ? "" : "mega";
-}
-
 QString
 QuickStart::settingModel(const QString &platform) const
 {
-    auto &prefs = Preferences::instance();
-
-    const auto model =
-    platform == "amiga" ? prefs.getQuickStartAmigaModel() :
-    platform == "atari" ? prefs.getQuickStartAtariModel() : prefs.getQuickStartC64Model();
-
-    if (contains(modelChoices(platform), model)) return model;
-    return platform == "amiga" ? "a500" : platform == "atari" ? "auto" : "c64";
+    return QString::fromStdString(MachineFactory::quickStartModel(platformOf(platform)));
 }
 
 QString
 QuickStart::settingRom(const QString &platform) const
 {
-    auto &prefs = Preferences::instance();
-
-    if (platform == "amiga") {
-
-        const auto rom = prefs.getQuickStartAmigaRom();
-        return QStringList { "native", "aros", "kickslopstart", "diag" }.contains(rom) ? rom : "aros";
-    }
-    if (platform == "c64") {
-
-        const auto rom = prefs.getQuickStartC64Rom();
-        return QStringList { "native", "mega" }.contains(rom) ? rom : "mega";
-    }
-    return "";
+    return QString::fromStdString(MachineFactory::quickStartRom(platformOf(platform)));
 }
 
 QString
 QuickStart::effectiveRom(const QString &platform, const QString &model, const QString &rom) const
 {
-    if (rom == "native" && !MachineFactory::nativeRoms(platformOf(platform), model.toStdString())) {
-        return freeRom(platform);
-    }
-    return rom;
+    return QString::fromStdString(MachineFactory::effectiveRom(platformOf(platform), model.toStdString(), rom.toStdString()));
 }
 
 QString
@@ -207,12 +172,10 @@ QuickStart::models(const QString &platform) const
 QVariantList
 QuickStart::roms(const QString &platform, const QString &model) const
 {
-    QStringList values;
-    if (platform == "amiga") values = { "native", "aros", "kickslopstart", "diag" };
-    if (platform == "c64") values = { "native", "mega" };
-
     QVariantList result;
-    for (const auto &value : values) {
+    for (const auto &rom : MachineFactory::quickStartRoms(platformOf(platform))) {
+
+        const auto value = QString::fromStdString(rom);
         result << QVariantMap { { "value", value }, { "text", romText(platform, model, value) } };
     }
     return result;
@@ -289,42 +252,14 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 
     try {
 
-        // Collect the files that belong to the platform
-        auto sorted = urls;
-        sortNaturally(sorted);
-
-        // Set the machine up as the quick start setting says. The Rom
-        // libraries are scanned first, so that original Roms are found.
-        if (settingRom(platformKey) == "native") MachineFactory::scanRomLibraries();
-        const auto setting = launchSetting(platformKey, model);
-
-        MachineFactory::Spec spec {
-
-            .platform = platform,
-            .model    = setting["model"].toString().toStdString(),
-            .rom      = setting["rom"].toString().toStdString()
-        };
-
-        QString firstName;
-
-        for (const auto &url : sorted) {
-
-            if (!url.isLocalFile()) continue;
-
-            const auto path = url.toLocalFile().toStdString();
-            if (MachineFactory::platformOf(MachineFactory::classify(path)) != platform) continue;
-
-            if (firstName.isEmpty()) firstName = url.fileName();
-            spec.media.push_back(path);
+        std::vector<utl::fs::path> files;
+        for (const auto &url : urls) {
+            if (url.isLocalFile()) files.push_back(url.toLocalFile().toStdString());
         }
 
-        if (spec.media.empty()) {
-            throw std::runtime_error("None of the files can be used with this machine.");
-        }
-
-        // Name the machine after the first file
-        const auto name = machineName(firstName);
-        spec.name = name.toStdString();
+        // Set the machine up as the quick start setting says
+        auto spec = MachineFactory::quickStart(platform, files, model.toStdString());
+        const auto name = QString::fromStdString(spec.name);
 
         // Create the machine in the default folder
         auto path = MachineFactory::create(MachineFactory::defaultPath(name).toStdString(), spec);
@@ -346,22 +281,4 @@ QuickStart::displayFolder() const
 
     if (folder.startsWith(home)) folder.replace(0, home.size(), "~");
     return QDir::toNativeSeparators(folder);
-}
-
-QString
-QuickStart::machineName(const QString &fileName)
-{
-    auto name = QFileInfo(fileName).completeBaseName();
-
-    // Separators become spaces
-    name.replace('_', ' ');
-
-    // Strip disk numbers, such as "disk1", "Disk 2 of 3" or "(Disk 1)"
-    static const QRegularExpression disk(
-        R"([\s\-]*[\(\[]?\s*disk\s*\d+(\s*of\s*\d+)?\s*[\)\]]?\s*$)",
-        QRegularExpression::CaseInsensitiveOption);
-    name.remove(disk);
-
-    name = MachineFactory::stripIllegalCharacters(name);
-    return name.isEmpty() ? "Untitled" : name;
 }

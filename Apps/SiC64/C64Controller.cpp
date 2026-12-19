@@ -189,11 +189,13 @@ C64Controller::getName() const
 bool
 C64Controller::parseArguments(const QCoreApplication &app)
 {
-    /* SiC64 [options] [RVM]
+    /* SiC64 [options] [files...]
      *
      * Positional arguments:
-     *   RVM            RVM to load. Without one, a new machine is created
-     *                  (see MachineFactory::createUntitled).
+     *   files          RVM to load, or media (disks, tapes, cartridges,
+     *                  programs) to run in a new machine, which is set up by
+     *                  the quick start setting. Without files, the new machine
+     *                  has no media (see MachineFactory::machineForArguments).
      *
      * Options:
      *   -e, --exec <cmd>   Execute a command after startup. This option may be
@@ -214,7 +216,7 @@ C64Controller::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiC64 - Commodore 64 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("machine", "The virtual machine (.rvm) to load.");
+    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.d64, .tap, .crt, .prg, ...) to run in a new one.", "[files...]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -249,23 +251,16 @@ C64Controller::parseArguments(const QCoreApplication &app)
     // Only macOS has native menus
     AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
 
-    const QStringList positionalArgs = parser.positionalArguments();
-    const QString rvmPath = positionalArgs.isEmpty() ? QString() : positionalArgs.first();
-
     execCommands.clear();
     for (const QString &command : parser.values(execOption)) {
         printf("Argument: %s\n", command.toStdString().c_str());
         execCommands.push_back(command.toStdString());
     }
 
-    printf("RVM: %s\n", rvmPath.toStdString().c_str());
-
     try {
 
-        // Without a machine, run a new one with the free Roms
-        auto path = rvmPath.isEmpty()
-        ? MachineFactory::createUntitled({ .platform = Platform::C64, .model = "c64", .rom = "mega" })
-        : fs::path(rvmPath.toStdWString());
+        // Without a machine, run a new one set up by the quick start setting
+        auto path = MachineFactory::machineForArguments(Platform::C64, parser.positionalArguments());
 
         // Opened here to check it. The core opens it again (see windowDidOpen).
         RVMFile file(path);
