@@ -49,7 +49,10 @@ const int SiAmLogicAnalyzerController::numPresets = std::size(presets);
 SiAmLogicAnalyzerController::SiAmLogicAnalyzerController(SiAmController *parent)
     : SiAmInspectorController(parent)
 {
-
+    // Record the signals while the panel is open
+    connect(this, &SiAmInspectorController::activeChanged, this, [this]() {
+        try { SiAmController::core().setAsync(Opt::LA_CONNECT, isActive()); } catch (...) { }
+    });
 }
 
 QVariantList

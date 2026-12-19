@@ -56,6 +56,15 @@ const std::vector<Si2600LogicAnalyzerController::Preset> Si2600LogicAnalyzerCont
     { "INSTAT",     Probe::MEMORY, 0x285 }
 };
 
+Si2600LogicAnalyzerController::Si2600LogicAnalyzerController(AtariController *parent)
+    : Si2600InspectorController(parent)
+{
+    // Record the signals while the panel is open
+    connect(this, &Si2600InspectorController::activeChanged, this, [this]() {
+        AtariController::core().setAsync(Opt::LA_CONNECT, isActive());
+    });
+}
+
 QVariantList
 Si2600LogicAnalyzerController::presetModel() const
 {

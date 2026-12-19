@@ -291,8 +291,21 @@ Si2600InspectorWindow {
                                 timeout: -1
                                 delay: 0
                                 visible: dwell.elapsed && hover.hovered && logicView.hovered.hpos !== undefined
-                                x: hover.point.position.x + 16
-                                y: hover.point.position.y + 16
+                                /* Placed below and right of the pointer, or above
+                                 * and left of it if it doesn't fit into the window.
+                                 * Qt would mirror it around the diagram instead,
+                                 * which moves it far away from the pointer.
+                                 */
+                                x: {
+                                    const px = hover.point.position.x
+                                    const right = logicView.mapToItem(null, px + 16, 0).x + width
+                                    return right > logicView.Window.width - 12 ? px - width - 8 : px + 16
+                                }
+                                y: {
+                                    const py = hover.point.position.y
+                                    const bottom = logicView.mapToItem(null, 0, py + 16).y + height
+                                    return bottom > logicView.Window.height - 12 ? py - height - 8 : py + 16
+                                }
 
                                 contentItem: GridLayout {
 

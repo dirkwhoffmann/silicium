@@ -14,7 +14,8 @@
 #include <QVariantList>
 
 /* Controller of the logic analyzer, which manages the four probes. The state
- * of the probes is held by the core (LA_PROBEx and LA_ADDRx).
+ * of the probes is held by the core (LA_PROBEx and LA_ADDRx). The analyzer
+ * records while the panel is open (LA_CONNECT).
  */
 class Si2600LogicAnalyzerController : public Si2600InspectorController {
 
@@ -26,7 +27,7 @@ class Si2600LogicAnalyzerController : public Si2600InspectorController {
 
   public:
 
-    using Si2600InspectorController::Si2600InspectorController;
+    explicit Si2600LogicAnalyzerController(AtariController *parent = nullptr);
 
     // The entries of the probe menu: { name, separator, hasAddress }
     Q_INVOKABLE QVariantList presetModel() const;
