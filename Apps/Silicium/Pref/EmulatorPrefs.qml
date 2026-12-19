@@ -125,52 +125,6 @@ PrefPage {
         }
     }
 
-    PrefSection {
-
-        header: "QUICK START"
-
-        HelpWrapper {
-
-            QuickStartRow {
-
-                id: c64QuickStart
-                platform: "c64"
-                label: "C64:"
-                hasHelp: true
-                model: Preferences.quickStartC64Model
-                rom: Preferences.quickStartC64Rom
-                onModelEdited: (value) => Preferences.quickStartC64Model = value
-                onRomEdited: (value) => Preferences.quickStartC64Rom = value
-                Layout.bottomMargin: Style.mediumSpacing
-            }
-
-            HelpBox {
-
-                visibleTarget: c64QuickStart.helpButton.checked
-                text: "The machine that is created when a disk, tape, cartridge or program is dropped onto the Hub. The machine is saved in the default folder and started right away. If the original Roms are selected but missing in the Rom library, the free replacement is installed instead. Hold down the Option key while dragging to pick a different model for a single drop."
-            }
-        }
-
-        QuickStartRow {
-
-            platform: "amiga"
-            label: "Amiga:"
-            model: Preferences.quickStartAmigaModel
-            rom: Preferences.quickStartAmigaRom
-            onModelEdited: (value) => Preferences.quickStartAmigaModel = value
-            onRomEdited: (value) => Preferences.quickStartAmigaRom = value
-            Layout.bottomMargin: Style.mediumSpacing
-        }
-
-        QuickStartRow {
-
-            platform: "atari"
-            label: "Atari 2600:"
-            model: Preferences.quickStartAtariModel
-            onModelEdited: (value) => Preferences.quickStartAtariModel = value
-        }
-    }
-
     /* A backend picker. Lists the built-in app, the current custom backend if
      * any, and "Other...", which opens a file dialog. A status line below shows where the backend
      * resides or why it can't be used.
@@ -294,36 +248,88 @@ PrefPage {
         onAccepted: if (row) row.select(Backends.valueForFile(selectedFile))
     }
 
+    // The first section carries the help texts, which apply to all platforms
+
     PrefSection {
 
-        header: "BACKENDS"
+        header: "ATARI 2600"
 
         HelpWrapper {
 
             BackendRow {
 
-                id: c64Backend
-                platform: "C64"
-                label: "C64:"
+                id: atariBackend
+                platform: "ATARI2600"
+                label: "Backend:"
                 hasHelp: true
-                executable: Preferences.c64Executable
-                parameters: Preferences.c64Parameters
-                onExecutableEdited: (value) => Preferences.c64Executable = value
-                onParametersEdited: (value) => Preferences.c64Parameters = value
+                executable: Preferences.atariExecutable
+                parameters: Preferences.atariParameters
+                onExecutableEdited: (value) => Preferences.atariExecutable = value
+                onParametersEdited: (value) => Preferences.atariParameters = value
                 Layout.bottomMargin: Style.mediumSpacing
             }
 
             HelpBox {
 
-                visibleTarget: c64Backend.helpButton.checked
+                visibleTarget: atariBackend.helpButton.checked
                 text: "The app that is launched to run a virtual machine of the given platform, and the parameters it receives in addition to the virtual machine itself. Besides the built-in apps, Silicium can launch any app that understands the Retro Virtual Machine format, such as VirtualC64 and vAmiga. Use \"Other...\" to select it. The parameters are separated by spaces and are cleared when the backend changes. Use \"--native false\" to make a built-in app draw its own menu bar instead of using the native one on macOS. Changes take effect the next time a machine is started."
             }
         }
 
+        HelpWrapper {
+
+            QuickStartRow {
+
+                id: atariQuickStart
+                platform: "atari"
+                label: "Quickstart:"
+                hasHelp: true
+                model: Preferences.quickStartAtariModel
+                onModelEdited: (value) => Preferences.quickStartAtariModel = value
+            }
+
+            HelpBox {
+
+                visibleTarget: atariQuickStart.helpButton.checked
+                text: "The machine that is created when a disk, tape, cartridge or program is dropped onto the Hub. The machine is saved in the default folder and started right away. If the original Roms are selected but missing in the Rom library, the free replacement is installed instead. Hold down the Option key while dragging to pick a different model for a single drop."
+            }
+        }
+    }
+
+    PrefSection {
+
+        header: "C64"
+
+        BackendRow {
+
+            platform: "C64"
+            label: "Backend:"
+            executable: Preferences.c64Executable
+            parameters: Preferences.c64Parameters
+            onExecutableEdited: (value) => Preferences.c64Executable = value
+            onParametersEdited: (value) => Preferences.c64Parameters = value
+            Layout.bottomMargin: Style.mediumSpacing
+        }
+
+        QuickStartRow {
+
+            platform: "c64"
+            label: "Quickstart:"
+            model: Preferences.quickStartC64Model
+            rom: Preferences.quickStartC64Rom
+            onModelEdited: (value) => Preferences.quickStartC64Model = value
+            onRomEdited: (value) => Preferences.quickStartC64Rom = value
+        }
+    }
+
+    PrefSection {
+
+        header: "AMIGA"
+
         BackendRow {
 
             platform: "AMIGA"
-            label: "Amiga:"
+            label: "Backend:"
             executable: Preferences.amigaExecutable
             parameters: Preferences.amigaParameters
             onExecutableEdited: (value) => Preferences.amigaExecutable = value
@@ -331,14 +337,14 @@ PrefPage {
             Layout.bottomMargin: Style.mediumSpacing
         }
 
-        BackendRow {
+        QuickStartRow {
 
-            platform: "ATARI2600"
-            label: "Atari 2600:"
-            executable: Preferences.atariExecutable
-            parameters: Preferences.atariParameters
-            onExecutableEdited: (value) => Preferences.atariExecutable = value
-            onParametersEdited: (value) => Preferences.atariParameters = value
+            platform: "amiga"
+            label: "Quickstart:"
+            model: Preferences.quickStartAmigaModel
+            rom: Preferences.quickStartAmigaRom
+            onModelEdited: (value) => Preferences.quickStartAmigaModel = value
+            onRomEdited: (value) => Preferences.quickStartAmigaRom = value
         }
     }
 }
