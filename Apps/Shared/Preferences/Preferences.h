@@ -130,6 +130,18 @@ class Preferences : public QObject {
     // Logging
     int logVerbosity;
 
+
+    //
+    // Group: Emulators
+    //
+
+    // Quick start: the machine created when media are dropped onto the Hub
+    QString quickStartAmigaModel;
+    QString quickStartAmigaRom;
+    QString quickStartC64Model;
+    QString quickStartC64Rom;
+    QString quickStartAtariModel;
+
     // Emulator backends: the app to launch and its additional parameters
     QString c64Executable;
     QString c64Parameters;
@@ -572,12 +584,6 @@ private:
     Q_PROPERTY(bool developerMode READ getDeveloperMode WRITE setDeveloperMode NOTIFY advancedPrefsChanged)
     Q_PROPERTY(bool qtDebug READ getQtDebug WRITE setQtDebug NOTIFY advancedPrefsChanged)
     Q_PROPERTY(int logVerbosity READ getLogVerbosity WRITE setLogVerbosity NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString c64Executable READ getC64Executable WRITE setC64Executable NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString c64Parameters READ getC64Parameters WRITE setC64Parameters NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString amigaExecutable READ getAmigaExecutable WRITE setAmigaExecutable NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString amigaParameters READ getAmigaParameters WRITE setAmigaParameters NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString atariExecutable READ getAtariExecutable WRITE setAtariExecutable NOTIFY advancedPrefsChanged)
-    Q_PROPERTY(QString atariParameters READ getAtariParameters WRITE setAtariParameters NOTIFY advancedPrefsChanged)
 
     bool getDeveloperMode() const { return developerMode; }
     void setDeveloperMode(bool value) { setDeveloperProperty(developerMode, value); }
@@ -585,18 +591,6 @@ private:
     void setQtDebug(bool value) { setDeveloperProperty(qtDebug, value); }
     int getLogVerbosity() const { return logVerbosity; }
     void setLogVerbosity(int value) { setDeveloperProperty(logVerbosity, value); }
-    QString getC64Executable() const { return c64Executable; }
-    void setC64Executable(const QString &value) { setDeveloperProperty(c64Executable, value); }
-    QString getC64Parameters() const { return c64Parameters; }
-    void setC64Parameters(const QString &value) { setDeveloperProperty(c64Parameters, value); }
-    QString getAmigaExecutable() const { return amigaExecutable; }
-    void setAmigaExecutable(const QString &value) { setDeveloperProperty(amigaExecutable, value); }
-    QString getAmigaParameters() const { return amigaParameters; }
-    void setAmigaParameters(const QString &value) { setDeveloperProperty(amigaParameters, value); }
-    QString getAtariExecutable() const { return atariExecutable; }
-    void setAtariExecutable(const QString &value) { setDeveloperProperty(atariExecutable, value); }
-    QString getAtariParameters() const { return atariParameters; }
-    void setAtariParameters(const QString &value) { setDeveloperProperty(atariParameters, value); }
 
   private:
 
@@ -607,6 +601,59 @@ private:
             property = newValue;
             saveDeveloperSettings();
             emit advancedPrefsChanged();
+        }
+    }
+
+    //
+    // Emulators
+    //
+
+  public:
+
+    Q_PROPERTY(QString quickStartAmigaModel READ getQuickStartAmigaModel WRITE setQuickStartAmigaModel NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString quickStartAmigaRom READ getQuickStartAmigaRom WRITE setQuickStartAmigaRom NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString quickStartC64Model READ getQuickStartC64Model WRITE setQuickStartC64Model NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString quickStartC64Rom READ getQuickStartC64Rom WRITE setQuickStartC64Rom NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString quickStartAtariModel READ getQuickStartAtariModel WRITE setQuickStartAtariModel NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString c64Executable READ getC64Executable WRITE setC64Executable NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString c64Parameters READ getC64Parameters WRITE setC64Parameters NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString amigaExecutable READ getAmigaExecutable WRITE setAmigaExecutable NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString amigaParameters READ getAmigaParameters WRITE setAmigaParameters NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString atariExecutable READ getAtariExecutable WRITE setAtariExecutable NOTIFY emulatorPrefsChanged)
+    Q_PROPERTY(QString atariParameters READ getAtariParameters WRITE setAtariParameters NOTIFY emulatorPrefsChanged)
+
+    QString getQuickStartAmigaModel() const { return quickStartAmigaModel; }
+    void setQuickStartAmigaModel(const QString &value) { setEmulatorProperty(quickStartAmigaModel, value); }
+    QString getQuickStartAmigaRom() const { return quickStartAmigaRom; }
+    void setQuickStartAmigaRom(const QString &value) { setEmulatorProperty(quickStartAmigaRom, value); }
+    QString getQuickStartC64Model() const { return quickStartC64Model; }
+    void setQuickStartC64Model(const QString &value) { setEmulatorProperty(quickStartC64Model, value); }
+    QString getQuickStartC64Rom() const { return quickStartC64Rom; }
+    void setQuickStartC64Rom(const QString &value) { setEmulatorProperty(quickStartC64Rom, value); }
+    QString getQuickStartAtariModel() const { return quickStartAtariModel; }
+    void setQuickStartAtariModel(const QString &value) { setEmulatorProperty(quickStartAtariModel, value); }
+    QString getC64Executable() const { return c64Executable; }
+    void setC64Executable(const QString &value) { setEmulatorProperty(c64Executable, value); }
+    QString getC64Parameters() const { return c64Parameters; }
+    void setC64Parameters(const QString &value) { setEmulatorProperty(c64Parameters, value); }
+    QString getAmigaExecutable() const { return amigaExecutable; }
+    void setAmigaExecutable(const QString &value) { setEmulatorProperty(amigaExecutable, value); }
+    QString getAmigaParameters() const { return amigaParameters; }
+    void setAmigaParameters(const QString &value) { setEmulatorProperty(amigaParameters, value); }
+    QString getAtariExecutable() const { return atariExecutable; }
+    void setAtariExecutable(const QString &value) { setEmulatorProperty(atariExecutable, value); }
+    QString getAtariParameters() const { return atariParameters; }
+    void setAtariParameters(const QString &value) { setEmulatorProperty(atariParameters, value); }
+
+  private:
+
+    template <typename T>
+    void setEmulatorProperty(T& property, const T& newValue)
+    {
+        if (property != newValue) {
+            property = newValue;
+            saveEmulatorSettings();
+            emit emulatorPrefsChanged();
         }
     }
 
@@ -651,6 +698,7 @@ private:
     Q_INVOKABLE void loadDevicesSettings();
     Q_INVOKABLE void loadScreenshotSettings();
     Q_INVOKABLE void loadAdvancedSettings();
+    Q_INVOKABLE void loadEmulatorSettings();
     Q_INVOKABLE void loadMiscSettings();
 
     Q_INVOKABLE void saveSettings();
@@ -660,6 +708,7 @@ private:
     Q_INVOKABLE void saveDevicesSettings();
     Q_INVOKABLE void saveScreenshotSettings();
     Q_INVOKABLE void saveDeveloperSettings();
+    Q_INVOKABLE void saveEmulatorSettings();
     Q_INVOKABLE void saveMiscSettings();
 
   public:
@@ -677,6 +726,7 @@ private:
     Q_INVOKABLE void resetDevicesSettings();
     Q_INVOKABLE void resetScreenshotSettings();
     Q_INVOKABLE void resetDeveloperSettings();
+    Q_INVOKABLE void resetEmulatorSettings();
     Q_INVOKABLE void resetMiscSettings();
 
   signals:
@@ -687,5 +737,6 @@ private:
     void controlsPrefsChanged();
     void screenshotPrefsChanged();
     void advancedPrefsChanged();
+    void emulatorPrefsChanged();
     void miscPrefsChanged();
 };

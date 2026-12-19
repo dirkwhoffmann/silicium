@@ -83,6 +83,7 @@ SiWindow {
                 model: Preferences.developerMode ? [
 
                     {name: "General", symbol: "settings"},
+                    {name: "Emulators", symbol: "memory"},
                     {name: "Appearance", symbol: "select_window"},
                     {name: "Devices", symbol: "joystick"},
                     {name: "Controls", symbol: "keyboard_command_key"},
@@ -92,6 +93,7 @@ SiWindow {
                 ] : [
 
                     {name: "General", symbol: "settings"},
+                    {name: "Emulators", symbol: "memory"},
                     {name: "Appearance", symbol: "select_window"},
                     {name: "Devices", symbol: "joystick"},
                     {name: "Controls", symbol: "keyboard_command_key"},
@@ -164,6 +166,9 @@ SiWindow {
             currentIndex: root.currentIndex
 
             GeneralPrefs {
+                controller: prefController
+            }
+            EmulatorPrefs {
                 controller: prefController
             }
             AppearancePrefs {

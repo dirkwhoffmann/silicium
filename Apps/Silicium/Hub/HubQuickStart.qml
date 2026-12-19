@@ -15,9 +15,11 @@ import Silicium.Controllers
 import Sulfur
 
 /* The quick start. Fades in when disks, tapes, cartridges or programs are
- * dragged onto the canvas, and offers a few models to run them on. Dropping
- * the files on a model creates a new machine with the files inside and starts
- * it. Drops elsewhere are ignored.
+ * dragged onto the canvas. Dropping them anywhere creates a new machine with
+ * the files inside and starts it. The machine is set up as the platform's quick
+ * start setting says (Settings > Emulators). Holding down the Option key while
+ * dragging shows the models instead, so that a different one can be picked for
+ * a single drop. Virtual machines are added to the library.
  */
 Item {
 
@@ -28,6 +30,9 @@ Item {
 
     readonly property bool hasMedia: info.amiga + info.c64 + info.atari > 0
     readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
+
+    // Set while the Option key is held down during a drag
+    property bool choosing: false
 
     // A grid of models, laid out as on the onboarding pages
     component Tiles : ColumnLayout {
@@ -76,8 +81,7 @@ Item {
                     Layout.preferredWidth: tiles.tileSize
                     Layout.preferredHeight: tiles.tileSize
                     labelSize: Math.max(9, Math.round(Style.large * tiles.tileSize / 136))
-                    icon.source: Assets.iconUrl(entry.platform === "amiga" ? Assets.AmigaMonitor
-                                                : entry.platform === "atari" ? Assets.AtariMonitor : Assets.C64Monitor)
+                    icon.source: root.monitorIcon(entry.platform)
                     text: entry.text
                     hoverEnabled: false
                     checked: !!tiles.target && tiles.target.platform === entry.platform && tiles.target.model === entry.model
@@ -89,45 +93,54 @@ Item {
     // The tile under the mouse pointer, or null
     property var hovered: null
 
-    // The models offered by the onboarding pages (vAmiga's model presets)
-    readonly property var amigaModels: [
-        { platform: "amiga", model: "a500",  text: "Amiga 500"  },
-        { platform: "amiga", model: "a1000", text: "Amiga 1000" },
-        { platform: "amiga", model: "a2000", text: "Amiga 2000" },
-        { platform: "amiga", model: "a500+", text: "Amiga 500+" },
-        { platform: "amiga", model: "a600",  text: "Amiga 600"  },
-        { platform: "amiga", model: "a1200", text: "Amiga 1200" },
-        { platform: "amiga", model: "a3000", text: "Amiga 3000" },
-        { platform: "amiga", model: "a4000", text: "Amiga 4000" }
-    ]
+    // The models a quick start can create (see QuickStart::models)
+    function modelsOf(platform) {
 
-    readonly property var c64Models: [
-        { platform: "c64", model: "early", text: "Early C64" },
-        { platform: "c64", model: "c64",   text: "C64"       },
-        { platform: "c64", model: "c64ii", text: "C64 II"    }
-    ]
+        return QuickStart.models(platform).map(m => ({ platform: platform, model: m.value, text: m.text }))
+    }
 
-    // The Atari consoles differ in the TV standard only
-    readonly property var atariModels: [
-        { platform: "atari", model: "auto",  text: "Automatic" },
-        { platform: "atari", model: "ntsc",  text: "NTSC"      },
-        { platform: "atari", model: "pal",   text: "PAL"       },
-        { platform: "atari", model: "secam", text: "SECAM"     }
-    ]
+    readonly property var amigaModels: modelsOf("amiga")
+    readonly property var c64Models: modelsOf("c64")
+    readonly property var atariModels: modelsOf("atari")
 
-    // The number of tile rows shown
-    readonly property int rows: (info.amiga > 0 ? Math.ceil(amigaModels.length / 4) : 0)
-                                + (info.c64 > 0 ? Math.ceil(c64Models.length / 4) : 0)
-                                + (info.atari > 0 ? Math.ceil(atariModels.length / 4) : 0)
+    // The platform a drop starts: the one most of the files belong to
+    readonly property string platform: info.amiga > 0 && info.amiga >= info.c64 && info.amiga >= info.atari ? "amiga"
+                                       : info.c64 > 0 && info.c64 >= info.atari ? "c64" : "atari"
+
+    // The number of files belonging to other platforms, which a drop skips
+    readonly property int skipped: info.amiga + info.c64 + info.atari - info[platform]
+
+    // The machine a drop creates (see QuickStart::launchSetting)
+    readonly property var setting: {
+
+        QuickStart.revision
+        return QuickStart.launchSetting(platform, hovered ? hovered.model : "")
+    }
+
+    // The number of tile rows shown while choosing
+    readonly property int rows: Math.ceil(modelsOf(platform).length / 4)
 
     // Tiles shrink if the canvas is too small to show them all at full size.
     // The constant is the room taken by the texts and the spacing around them.
     readonly property real tileSize: Math.max(64, Math.min(136,
         (Math.min(width - 40, 640) - 3 * 20) / 4,
-        (height - 220 - (rows - 1) * 20) / Math.max(rows, 1)))
+        (height - 260 - (rows - 1) * 20) / Math.max(rows, 1)))
 
-    // The platform the footer describes
-    readonly property string platform: hovered ? hovered.platform : (info.amiga > 0 && info.amiga >= info.c64 ? "amiga" : info.c64 > 0 ? "c64" : "atari")
+    function monitorIcon(platform) {
+
+        return Assets.iconUrl(platform === "amiga" ? Assets.AmigaMonitor
+                              : platform === "atari" ? Assets.AtariMonitor : Assets.C64Monitor)
+    }
+
+    // Describes the machine a drop creates
+    function machineText() {
+
+        if (platform === "atari") {
+
+            return setting.model === "auto" ? "an Atari 2600" : "an Atari 2600 (" + setting.modelText + ")"
+        }
+        return (/^[AEIOU]/.test(setting.modelText) ? "an " : "a ") + setting.modelText + " with the " + setting.romText
+    }
 
     function inside(item, x, y) {
 
@@ -137,29 +150,26 @@ Item {
     // Updates the hovered tile for a drag position
     function track(x, y) {
 
+        choosing = hasMedia && QuickStart.optionKeyDown()
         hovered = null
-        if (!hasMedia) return
+        if (!choosing) return
 
-        for (const tiles of [amigaTiles, c64Tiles, atariTiles]) {
+        for (let i = 0; i < tiles.repeater.count; i++) {
 
-            if (!tiles.visible) continue
-
-            for (let i = 0; i < tiles.repeater.count; i++) {
-
-                const tile = tiles.repeater.itemAt(i)
-                if (tile && inside(tile, x, y)) { hovered = tile.entry; return }
-            }
+            const tile = tiles.repeater.itemAt(i)
+            if (tile && inside(tile, x, y)) { hovered = tile.entry; return }
         }
     }
 
     function stopTracking() {
 
         hovered = null
+        choosing = false
     }
 
-    function launch(urls, entry) {
+    function launch(urls, platform, model) {
 
-        const url = QuickStart.create(urls, entry.platform, entry.model)
+        const url = QuickStart.create(urls, platform, model)
         if (url.toString() === "") return
 
         const uuid = HubController.addVM(url)
@@ -187,8 +197,14 @@ Item {
             root.stopTracking()
 
             if (root.hasMedia || root.info.machines > 0) {
+
+                // Original Roms may have been added since the last drop
+                if (root.hasMedia) QuickStart.scanRoms()
                 drag.accept(Qt.CopyAction)
+                root.track(drag.x, drag.y)
+
             } else {
+
                 drag.accepted = false
             }
         }
@@ -199,14 +215,15 @@ Item {
 
         onDropped: (drop) => {
 
-            // Media dropped outside of a model are ignored
-            if (root.hasMedia && !root.hovered) {
+            // While choosing, media dropped outside of a model are ignored
+            if (root.hasMedia && root.choosing && !root.hovered) {
                 root.stopTracking()
                 drop.accepted = false
                 return
             }
 
-            const entry = root.hovered
+            const platform = root.platform
+            const model = root.hovered ? root.hovered.model : ""
 
             // Copied, as the drop event's list is gone once the handler returns
             const urls = []
@@ -217,7 +234,7 @@ Item {
             if (root.hasMedia) {
 
                 // Wait for the drop to finish, so the overlay fades out first
-                Qt.callLater(root.launch, urls, entry)
+                Qt.callLater(root.launch, urls, platform, model)
 
             } else {
 
@@ -265,29 +282,60 @@ Item {
                 }
             }
 
-            Tiles {
-                id: amigaTiles
-                visible: root.info.amiga > 0
-                header: "COMMODORE AMIGA"
-                model: root.amigaModels
-                target: root.hovered
-                tileSize: root.tileSize
+            // The drop card: the machine a drop creates
+            Rectangle {
+
+                Layout.alignment: Qt.AlignHCenter
+                Layout.preferredWidth: Math.min(parent.width, 480)
+                Layout.preferredHeight: card.implicitHeight + 48
+                visible: root.hasMedia && !root.choosing
+                radius: 16
+                color: "#22ffffff"
+                border.color: "#66ffffff"
+                border.width: 2
+
+                ColumnLayout {
+
+                    id: card
+                    anchors.centerIn: parent
+                    width: parent.width - 48
+                    spacing: 12
+
+                    Image {
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.preferredWidth: 96
+                        Layout.preferredHeight: 96
+                        source: root.monitorIcon(root.platform)
+                        sourceSize: Qt.size(192, 192)
+                        fillMode: Image.PreserveAspectFit
+                    }
+
+                    SuText {
+                        Layout.fillWidth: true
+                        horizontalAlignment: Text.AlignHCenter
+                        wrapMode: Text.WordWrap
+                        text: "Drop to start on " + root.machineText()
+                        font.pixelSize: Style.large
+                        font.bold: true
+                        color: "white"
+                    }
+
+                    SuText {
+                        Layout.fillWidth: true
+                        visible: root.skipped > 0
+                        horizontalAlignment: Text.AlignHCenter
+                        text: root.skipped === 1 ? "1 file for another platform will be skipped"
+                                                 : root.skipped + " files for other platforms will be skipped"
+                        color: "#bbffffff"
+                    }
+                }
             }
 
             Tiles {
-                id: c64Tiles
-                visible: root.info.c64 > 0
-                header: "COMMODORE 64"
-                model: root.c64Models
-                target: root.hovered
-                tileSize: root.tileSize
-            }
-
-            Tiles {
-                id: atariTiles
-                visible: root.info.atari > 0
-                header: "ATARI 2600"
-                model: root.atariModels
+                id: tiles
+                visible: root.hasMedia && root.choosing
+                header: root.platform === "amiga" ? "COMMODORE AMIGA" : root.platform === "atari" ? "ATARI 2600" : "COMMODORE 64"
+                model: root.platform === "amiga" ? root.amigaModels : root.platform === "atari" ? root.atariModels : root.c64Models
                 target: root.hovered
                 tileSize: root.tileSize
             }
@@ -299,11 +347,8 @@ Item {
                 wrapMode: Text.WordWrap
                 font.pixelSize: Style.small
                 color: "#88ffffff"
-                text: (root.platform === "amiga"
-                       ? "The machine runs the free AROS Kickstart replacement. Some programs need an original Kickstart, which can be added in the machine's settings."
-                       : root.platform === "atari"
-                       ? "By default, the TV standard is detected from the game."
-                       : "The machine runs the free Open ROMs. Some programs need the original ROMs, which can be added in the machine's settings.")
+                text: (root.choosing ? "Drop on a model to start " + (root.platform === "atari" ? "the game" : "with the " + root.setting.romText) + "."
+                                     : "The machine can be changed in Settings > Emulators. Hold down Option to pick a different model.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
             }
         }

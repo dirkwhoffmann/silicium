@@ -16,10 +16,11 @@
 /* Turns a disk, tape, cartridge or program into a running machine.
  *
  * When files are dragged onto the Hub, the overlay asks classify() which
- * platforms they belong to and offers a few models for each. Dropping them
- * calls create(), which makes a new virtual machine in the default folder,
- * with the free Roms and the files inside. The overlay then adds the machine
- * to the library and starts it.
+ * platforms they belong to. Dropping them calls create(), which makes a new
+ * virtual machine in the default folder with the files inside. The model and
+ * the Roms are the platform's quick start setting, chosen on the Emulators
+ * page of the preferences. The overlay then adds the machine to the library
+ * and starts it.
  */
 class QuickStart : public QObject {
 
@@ -30,6 +31,10 @@ public:
     // The folder new machines are created in, for display
     Q_PROPERTY(QString displayFolder READ displayFolder CONSTANT)
 
+    // Changes whenever the quick start settings change or the Rom libraries
+    // have been scanned. Bindings depending on launchSetting() refer to it.
+    Q_PROPERTY(int revision READ revision NOTIFY revisionChanged)
+
     static QuickStart &instance();
 
     /* Analyzes the dragged files. Returns a map with the keys 'amiga',
@@ -39,17 +44,65 @@ public:
      */
     Q_INVOKABLE QVariantMap classify(const QList<QUrl> &urls) const;
 
-    /* Creates a machine of the given platform ("amiga", "c64", "atari") and
-     * model from those files that belong to the platform. Returns the location of
-     * the new machine, or an empty URL on error (which is reported via
-     * HubController::showError).
+    /* Creates a machine of the given platform ("amiga", "c64", "atari") from
+     * those files that belong to the platform. The machine is set up as the
+     * platform's quick start setting says. A model can be given to override
+     * the setting's model. Returns the location of the new machine, or an
+     * empty URL on error (which is reported via HubController::showError).
      */
-    Q_INVOKABLE QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model);
+    Q_INVOKABLE QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model = "");
+
+    // The models a quick start can create: a list of { value, text } maps
+    Q_INVOKABLE QVariantList models(const QString &platform) const;
+
+    // The Roms a quick start can install: a list of { value, text } maps
+    Q_INVOKABLE QVariantList roms(const QString &platform, const QString &model) const;
+
+    /* Describes a model and Rom choice in a sentence for the preferences.
+     * Returns a map with the keys 'text' and 'error' (set if the Roms are
+     * missing and a free replacement is used instead).
+     */
+    Q_INVOKABLE QVariantMap describe(const QString &platform, const QString &model, const QString &rom) const;
+
+    /* Returns the machine a quick start creates for a platform: a map with the
+     * keys 'model' and 'rom' (the Roms that are actually installed), and
+     * 'modelText' and 'romText' (the same for display). A model can be given
+     * to override the setting's model.
+     */
+    Q_INVOKABLE QVariantMap launchSetting(const QString &platform, const QString &model = "") const;
+
+    // Scans the Rom libraries, so that newly added original Roms are found
+    Q_INVOKABLE void scanRoms();
+
+    // Indicates whether the Option (Alt) key is held down
+    Q_INVOKABLE bool optionKeyDown() const;
 
     // Returns the folder new machines are created in, for display
     QString displayFolder() const;
 
+    int revision() const { return m_revision; }
+
     // Derives a machine name from a file name ("Batman_Rises_disk1.adf"
     // becomes "Batman Rises")
     static QString machineName(const QString &fileName);
+
+signals:
+
+    void revisionChanged();
+
+private:
+
+    QuickStart();
+
+    int m_revision = 0;
+
+    // Returns the stored setting, or the factory default if it is invalid
+    QString settingModel(const QString &platform) const;
+    QString settingRom(const QString &platform) const;
+
+    // Returns the Roms that are installed, replacing missing originals
+    QString effectiveRom(const QString &platform, const QString &model, const QString &rom) const;
+
+    QString modelText(const QString &platform, const QString &model) const;
+    QString romText(const QString &platform, const QString &model, const QString &rom) const;
 };

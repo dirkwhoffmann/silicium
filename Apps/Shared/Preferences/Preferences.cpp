@@ -65,6 +65,7 @@ Preferences::loadSettings()
     loadDevicesSettings();
     loadScreenshotSettings();
     loadAdvancedSettings();
+    loadEmulatorSettings();
     loadMiscSettings();
 }
 
@@ -93,6 +94,9 @@ Preferences::reloadGroup(const QString &group)
     } else if (group == "advanced") {
         loadAdvancedSettings();
         emit advancedPrefsChanged();
+    } else if (group == "emulators") {
+        loadEmulatorSettings();
+        emit emulatorPrefsChanged();
     } else if (group == "misc") {
         loadMiscSettings();
         emit miscPrefsChanged();
@@ -354,6 +358,45 @@ Preferences::loadAdvancedSettings()
     developerMode   = s.value("developerMode", false).toBool();
     qtDebug         = s.value("qtDebug", false).toBool();
     logVerbosity    = s.value("logVerbosity", 1).toInt();
+
+    s.endGroup();
+}
+
+// The backend settings used to live in the developer group
+static const char *movedToEmulators[] = {
+
+    "c64Executable", "c64Parameters",
+    "amigaExecutable", "amigaParameters",
+    "atariExecutable", "atariParameters"
+};
+
+void
+Preferences::loadEmulatorSettings()
+{
+    auto &s = store();
+
+    // Move the backend settings over from the developer group (done once)
+    bool moved = false;
+    for (auto key : movedToEmulators) {
+
+        const auto oldKey = QString("developer/") + key;
+        if (!s.contains(oldKey)) continue;
+
+        const auto newKey = QString("emulators/") + key;
+        if (!s.contains(newKey)) s.setValue(newKey, s.value(oldKey));
+        s.remove(oldKey);
+        moved = true;
+    }
+    if (moved) s.sync();
+
+    s.beginGroup("emulators");
+
+    quickStartAmigaModel = s.value("quickStartAmigaModel", "a500").toString();
+    quickStartAmigaRom   = s.value("quickStartAmigaRom", "aros").toString();
+    quickStartC64Model   = s.value("quickStartC64Model", "c64").toString();
+    quickStartC64Rom     = s.value("quickStartC64Rom", "mega").toString();
+    quickStartAtariModel = s.value("quickStartAtariModel", "auto").toString();
+
     c64Executable   = s.value("c64Executable", "SiC64").toString();
     c64Parameters   = s.value("c64Parameters", "--native true").toString();
     amigaExecutable = s.value("amigaExecutable", "SiAmiga").toString();
@@ -388,6 +431,7 @@ Preferences::saveSettings()
     saveDevicesSettings();
     saveScreenshotSettings();
     saveDeveloperSettings();
+    saveEmulatorSettings();
     saveMiscSettings();
 }
 
@@ -539,6 +583,26 @@ Preferences::saveDeveloperSettings()
     s.setValue("developerMode", developerMode);
     s.setValue("qtDebug", qtDebug);
     s.setValue("logVerbosity", logVerbosity);
+
+    s.endGroup();
+
+    // Flush to disk so other processes sharing this file see the change
+    s.sync();
+}
+
+void
+Preferences::saveEmulatorSettings()
+{
+    auto &s = store();
+
+    s.beginGroup("emulators");
+
+    s.setValue("quickStartAmigaModel", quickStartAmigaModel);
+    s.setValue("quickStartAmigaRom", quickStartAmigaRom);
+    s.setValue("quickStartC64Model", quickStartC64Model);
+    s.setValue("quickStartC64Rom", quickStartC64Rom);
+    s.setValue("quickStartAtariModel", quickStartAtariModel);
+
     s.setValue("c64Executable", c64Executable);
     s.setValue("c64Parameters", c64Parameters);
     s.setValue("amigaExecutable", amigaExecutable);
@@ -579,6 +643,7 @@ Preferences::resetSettings()
     resetDevicesSettings();
     resetScreenshotSettings();
     resetDeveloperSettings();
+    resetEmulatorSettings();
     resetMiscSettings();
 }
 
@@ -627,7 +692,14 @@ void
 Preferences::resetDeveloperSettings()
 {
     store().remove("developer");
-    reloadGroup("developer");
+    reloadGroup("advanced");
+}
+
+void
+Preferences::resetEmulatorSettings()
+{
+    store().remove("emulators");
+    reloadGroup("emulators");
 }
 
 void
