@@ -17,10 +17,10 @@
 #include "Infrastructure/CmdQueueTypes.h"
 #include "Infrastructure/CoreObjectTypes.h"
 #include "Infrastructure/CoreComponentTypes.h"
-#include "Infrastructure/HostTypes.h"
+#include "HostTypes.h"
 #include "Infrastructure/MsgQueueTypes.h"
 #include "Infrastructure/OptionTypes.h"
-#include "Infrastructure/ThreadTypes.h"
+#include "ThreadTypes.h"
 
 // Components
 #include "Components/AtariTypes.h"

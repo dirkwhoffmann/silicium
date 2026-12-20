@@ -114,6 +114,7 @@ enum class Opt : long
 
     // PIA
     MEM_INIT_PATTERN,       ///< Ram initialization pattern
+    MEM_HEATMAP,            ///< Memory heatmap
 
     // Control ports
     PORT_DEVICE,            ///< Connected device
@@ -235,6 +236,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::MON_DISALIGNMENT_V:       return "MON.DISALIGNMENT_V";
 
             case Opt::MEM_INIT_PATTERN:         return "MEM.INIT_PATTERN";
+            case Opt::MEM_HEATMAP:              return "MEM.HEATMAP";
 
             case Opt::PORT_DEVICE:              return "PORT.DEVICE";
             case Opt::PORT_AUTO_DETECT:         return "PORT.AUTO_DETECT";
@@ -349,6 +351,7 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::MON_DISALIGNMENT_V:       return "Vertical cathode ray shift";
 
             case Opt::MEM_INIT_PATTERN:         return "Memory start-up pattern";
+            case Opt::MEM_HEATMAP:              return "Memory heatmap";
 
             case Opt::PORT_DEVICE:              return "Connected device";
             case Opt::PORT_AUTO_DETECT:         return "Device auto detection";

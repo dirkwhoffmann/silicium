@@ -14,6 +14,7 @@
 
 #include "MemoryTypes.h"
 #include "MemoryDebugger.h"
+#include "Heatmap.h"
 #include "SubComponent.h"
 
 namespace tiara {
@@ -36,12 +37,24 @@ class Memory final : public SubComponent {
 
     Options options = {
 
+        Opt::MEM_HEATMAP
     };
+
+    friend class Heatmap;
+
+    // Current configuration
+    MemConfig config = { };
+
+    // Access counters (not part of the emulation state, kept on the heap due to their size)
+    std::unique_ptr<MemMetrics> stats = std::make_unique<MemMetrics>();
 
 public:
 
     // Subcomponents
     MemoryDebugger debugger = MemoryDebugger(atari);
+
+    // Visualizes the memory accesses (kept on the heap due to its size)
+    std::unique_ptr<Heatmap> heatmap = std::make_unique<Heatmap>();
 
 
     //
@@ -52,7 +65,12 @@ public:
 
     Memory(Atari &ref);
 
-    Memory& operator= (const Memory& other) { return *this; }
+    Memory& operator= (const Memory& other) {
+
+        CLONE(config)
+
+        return *this;
+    }
 
 
     //
@@ -95,7 +113,11 @@ public:
 
 public:
 
+    const MemConfig &getConfig() const { return config; }
     const Options &getOptions() const override { return options; }
+    i64 getOption(Opt opt) const override;
+    void checkOption(Opt opt, i64 value) override;
+    void setOption(Opt opt, i64 value) override;
 
 
     //
@@ -123,6 +145,9 @@ public:
 
     // Writes a value into memory
     void poke(u16 addr, u8 value);
+
+    // Updates the heatmap at the end of each frame
+    void endFrame();
 };
 
 }

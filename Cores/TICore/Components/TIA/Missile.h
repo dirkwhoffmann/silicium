@@ -18,7 +18,7 @@
 
 namespace tiara {
 
-class Missile final : public Serializable {
+class Missile final : public Streamable {
 
     DualPhaseCounter<39> counter;
     isize siz = 0;

@@ -28,7 +28,7 @@ namespace tiara {
  * Adapted from Jigo2600, Copyright 2018 The Jigo2600 Team, which is published
  * under the BSD license (see Tests/ThirdParty/Jigo2600/COPYING).
  */
-class AudioChannel : public Serializable {
+class AudioChannel : public Streamable {
 
     // Registers (AUDC, AUDF, AUDV)
     u8 audc = 0;

@@ -61,6 +61,10 @@ if(TARGET silicium)
 endif()
 target_include_directories(VCCore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
+# Core framework
+include(${CMAKE_CURRENT_SOURCE_DIR}/../corelib/corelib.cmake)
+add_corelib(VCCore)
+
 # Subdirectories
 add_subdirectory(Infrastructure)
 add_subdirectory(Components)

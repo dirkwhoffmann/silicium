@@ -257,6 +257,10 @@ TIA::clearXRayTextures()
 void
 TIA::execute()
 {
+    // Count the cycles in which WSYNC has held the CPU's RDY line low
+    frameCycles++;
+    if (!rdy) haltCycles++;
+
     executeColorClock(0);
     executeColorClock(1);
 
@@ -529,6 +533,10 @@ TIA::execute(isize cycle)
 void
 TIA::endFrame()
 {
+    // Evaluate the statistics of the finished frame
+    wsyncHalt = frameCycles ? double(haltCycles) / double(frameCycles) : 0.0;
+    frameCycles = haltCycles = 0;
+
     // Auto-detect the chip revision if requested
     if (config.autoDetect) {
 

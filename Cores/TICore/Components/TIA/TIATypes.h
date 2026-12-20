@@ -364,4 +364,11 @@ typedef struct
 }
 TIAInfo;
 
+/// Statistics of the TIA
+typedef struct
+{
+    double wsyncHalt;                       ///< Share of the CPU cycles of the last frame in which WSYNC held RDY low
+}
+TIAMetrics;
+
 }

@@ -17,7 +17,7 @@
 
 namespace tiara {
 
-class Playfield final : public Serializable {
+class Playfield final : public Streamable {
 
     // The 20-bit playfield register
     u32 playfield = 0;

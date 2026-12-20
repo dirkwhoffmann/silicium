@@ -48,4 +48,47 @@ Memory::cacheInfo() const
     return result;
 }
 
+i64
+Memory::getOption(Opt opt) const
+{
+    switch (opt) {
+
+        case Opt::MEM_HEATMAP:  return config.heatmap;
+
+        default:
+            fatalError;
+    }
+}
+
+void
+Memory::checkOption(Opt opt, i64 value)
+{
+    switch (opt) {
+
+        case Opt::MEM_HEATMAP:
+
+            return;
+
+        default:
+            throw CoreError(CoreError::OPT_UNSUPPORTED);
+    }
+}
+
+void
+Memory::setOption(Opt opt, i64 value)
+{
+    checkOption(opt, value);
+
+    switch (opt) {
+
+        case Opt::MEM_HEATMAP:
+
+            config.heatmap = bool(value);
+            return;
+
+        default:
+            fatalError;
+    }
+}
+
 }

@@ -17,7 +17,7 @@
 
 namespace tiara {
 
-class Ball final : public Serializable {
+class Ball final : public Streamable {
 
     DualPhaseCounter<39> counter {};
     DualPhaseDelay<bool> start2 {};

@@ -13,7 +13,7 @@
 
 #pragma once
 
-#include "Infrastructure/ThreadTypes.h"
+#include "ThreadTypes.h"
 #include "Components/AtariTypes.h"
 
 namespace tiara {

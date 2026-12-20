@@ -885,6 +885,7 @@ Atari::endFrame()
     audioPort.endFrame();
     videoPort.endFrame();
     tia.endFrame();
+    mem.endFrame();
     logicAnalyzer.endFrame();
     port1.endFrame();
     port2.endFrame();
@@ -902,7 +903,7 @@ Atari::inspect()
     if (wants(Class::CPU))          { cpu.info.record(); }
     if (wants(Class::Memory))       { mem.info.record(); }
     if (wants(Class::PIA))          { pia.info.record(); }
-    if (wants(Class::TIA))          { tia.info.record(); }
+    if (wants(Class::TIA))          { tia.info.record(); tia.metrics.record(); }
     if (wants(Class::AudioPort))    { audioPort.metrics.record(); }
     if (wants(Class::CartPort))     { cartPort.info.record(); }
     if (wants(Class::VideoPort))    { videoPort.info.record(); }

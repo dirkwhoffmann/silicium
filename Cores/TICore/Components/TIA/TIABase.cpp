@@ -95,11 +95,20 @@ TIA::_didReset(bool hard)
     rdy = true;
     strobe = TIA_VOID;
 
+    frameCycles = haltCycles = 0;
+    wsyncHalt = 0.0;
+
     for (auto &tex : emuTex) { tex.clear(Texture::black, Texture::black); tex.nr = 0; }
     clearXRayTextures();
     activeBuffer = 0;
 
     updateInpt();
+}
+
+TIAMetrics
+TIA::cacheMetrics() const
+{
+    return TIAMetrics { .wsyncHalt = wsyncHalt };
 }
 
 TIAInfo

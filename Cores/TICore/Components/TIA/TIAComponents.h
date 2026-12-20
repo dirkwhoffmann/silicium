@@ -18,7 +18,7 @@
 namespace tiara {
 
 template <typename T>
-class DualPhaseDelay : public Serializable {
+class DualPhaseDelay : public Streamable {
 
     T t[2];
 
@@ -88,7 +88,7 @@ public:
  * 2. The actual counter. The counter is advanced via phi2. It either increments
  *    by one or resets. A reset is triggered by RESL or on overflow.
  */
-template <int max> class DualPhaseCounter : public Serializable {
+template <int max> class DualPhaseCounter : public Streamable {
 
 public:
 
@@ -164,7 +164,7 @@ public:
  * the horizontal dual-phase clock. It produces the dual-phase pulse called
  * SEC in the TIA schematics. */
 
-class SEC : public Serializable {
+class SEC : public Streamable {
 
     friend class TIA;
 
@@ -216,7 +216,7 @@ public:
  * number of extra cycles depends on the motion register of the object.
  */
 
-class ExtraClock : public Serializable {
+class ExtraClock : public Streamable {
 
     friend class TIA;
 

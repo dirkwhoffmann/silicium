@@ -119,6 +119,7 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::MON_DISALIGNMENT_V:        return numParser();
 
         case Opt::MEM_INIT_PATTERN:          return enumParser.template operator()<RamPatternEnum,RamPattern>();
+        case Opt::MEM_HEATMAP:               return boolParser();
 
         case Opt::PORT_DEVICE:               return enumParser.template operator()<ControlPortDeviceEnum,ControlPortDevice>();
         case Opt::PORT_AUTO_DETECT:          return boolParser();

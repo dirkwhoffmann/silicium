@@ -227,6 +227,12 @@ private:
     TIARegister lastWrite = TIA_VOID;
     i64 lastWriteCycle = -1;
 
+    // CPU cycles of the current frame and the cycles in which WSYNC held RDY low.
+    // They feed the statistics (not part of the emulation state).
+    i64 frameCycles = 0;
+    i64 haltCycles = 0;
+    double wsyncHalt = 0.0;
+
     // The value written into this register
     u8 dataBus = 0;
 
@@ -388,6 +394,11 @@ public:
     utl::Backed<TIAInfo> info = utl::Backed<TIAInfo>([this] { return cacheInfo(); });
 
     TIAInfo cacheInfo() const;
+
+    // Latest statistics
+    utl::Backed<TIAMetrics> metrics = utl::Backed<TIAMetrics>([this] { return cacheMetrics(); });
+
+    TIAMetrics cacheMetrics() const;
 
     // Returns the beam position
     isize getX() const { return x; }

@@ -31,6 +31,8 @@ Memory::peek(u16 addr)
     atari.addrBus = addr;
     atari.rw = true;
 
+    if (config.heatmap) stats->reads[addr]++;
+
     u8 result;
 
     switch (decode(addr)) {
@@ -76,6 +78,8 @@ Memory::poke(u16 addr, u8 value)
     atari.dataBus = value;
     atari.rw = false;
 
+    if (config.heatmap) stats->writes[addr]++;
+
     switch (decode(addr)) {
 
         case MemType::TIA:  tia.poke(TIARegister(addr & 0x3F), value); break;
@@ -88,6 +92,12 @@ Memory::poke(u16 addr, u8 value)
     }
 
     cartPort.snoop(addr, value, true);
+}
+
+void
+Memory::endFrame()
+{
+    if (config.heatmap) heatmap->update(*this);
 }
 
 }

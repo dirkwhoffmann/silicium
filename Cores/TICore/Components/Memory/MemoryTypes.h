@@ -84,4 +84,19 @@ typedef struct
 }
 MemInfo;
 
+/// Configuration of the memory
+typedef struct
+{
+    bool heatmap;                           ///< Count the memory accesses for the heatmap
+}
+MemConfig;
+
+/// Access counters (recorded if the heatmap is enabled)
+typedef struct
+{
+    isize reads[65536];
+    isize writes[65536];
+}
+MemMetrics;
+
 }

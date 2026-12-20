@@ -35,7 +35,7 @@ using retro::vault::CartTypeEnum;
  * one for writing. Reading from the area for writing stores whatever is on the
  * data bus.
  */
-class Cartridge : public Serializable {
+class Cartridge : public Streamable {
 
 protected:
 

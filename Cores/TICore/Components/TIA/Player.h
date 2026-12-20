@@ -17,7 +17,7 @@
 
 namespace tiara {
 
-class Player final : public Serializable {
+class Player final : public Streamable {
 
     DualPhaseCounter<39> counter {};
     DualPhaseDelay<isize> start {};
