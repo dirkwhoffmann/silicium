@@ -204,7 +204,8 @@ GamepadManager::addGamepad(int id)
     }
 
     // Check if the connected joystick is recognized. If not, register a default mapping
-    if (!SDL_IsGamepad(id)) {
+    bool known = SDL_IsGamepad(id);
+    if (!known) {
 
         const char *generic = "a:b0,b:b1,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,x:b2,y:b3";
 
@@ -238,6 +239,17 @@ GamepadManager::addGamepad(int id)
     info.vendorId       = SDL_GetGamepadVendor(gamepad);
     info.productId      = SDL_GetGamepadProduct(gamepad);
     info.productVersion = SDL_GetGamepadProductVersion(gamepad);
+    info.known          = known;
+
+    const char *type    = SDL_GetGamepadStringForType(SDL_GetGamepadType(gamepad));
+    info.type           = type ? type : "";
+
+    switch (SDL_GetGamepadConnectionState(gamepad)) {
+
+        case SDL_JOYSTICK_CONNECTION_WIRED:     info.connection = "wired"; break;
+        case SDL_JOYSTICK_CONNECTION_WIRELESS:  info.connection = "wireless"; break;
+        default:                                info.connection = ""; break;
+    }
 
     // Get the GUID string (32 characters + null terminator)
     SDL_GUID guid = SDL_GetGamepadGUIDForID(id);

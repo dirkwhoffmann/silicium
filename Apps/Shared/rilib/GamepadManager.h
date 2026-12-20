@@ -43,6 +43,15 @@ struct GamepadInfo {
     int productId = -1;
     int productVersion = -1;
 
+    // Controller family as SDL names it ("xbox360", "ps5", ...)
+    std::string type;
+
+    // "wired", "wireless", or empty if unknown
+    std::string connection;
+
+    // Indicates if SDL knew the device (false: a generic mapping was used)
+    bool known = true;
+
     // The mapping that is currently in effect ("<guid>,<name>,<logic>")
     std::string mapping;
 
