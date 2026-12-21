@@ -1787,6 +1787,18 @@ XRayAPI::getConfig() const
 // Logic Analyzer
 //
 
+const LogicAnalyzerConfig &
+LogicAnalyzerAPI::getConfig() const
+{
+    return logicAnalyzer->getConfig();
+}
+
+std::vector<LogicAnalyzerSample>
+LogicAnalyzerAPI::getTrace() const
+{
+    return logicAnalyzer->getTrace();
+}
+
 //
 // Joystick
 //

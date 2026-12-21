@@ -550,8 +550,19 @@ struct LogicAnalyzerAPI : API {
 
     class LogicAnalyzer *logicAnalyzer = nullptr;
 
+    /** @brief  Beam traps
+     */
     GuardsAPI beamtraps;
 
+    /** @brief  Returns the component's current configuration.
+     */
+    const LogicAnalyzerConfig &getConfig() const;
+
+    /** @brief  Returns the recorded samples (oldest first).
+     *
+     *  Samples are recorded while Opt::LA_CONNECT is enabled.
+     */
+    std::vector<LogicAnalyzerSample> getTrace() const;
 };
 
 
