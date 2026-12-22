@@ -268,6 +268,7 @@ SiAmLogicView::symbolize(unsigned addr) const
         case MemSrc::SDMAC:             return "SDMAC";
         case MemSrc::IDE:               return "IDE";
         case MemSrc::GAYLE:             return "GAYLE";
+        case MemSrc::AKIKO:             return "AKIKO";
         case MemSrc::ROM:
         case MemSrc::ROM_MIRROR:        return "ROM";
         case MemSrc::WOM:               return "WOM";

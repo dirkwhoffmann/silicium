@@ -11,6 +11,7 @@
 
 #include "MotherboardTypes.h"
 #include "SubComponent.h"
+#include "Akiko.h"
 #include "FatGary.h"
 #include "Gayle.h"
 #include "Ramsey.h"
@@ -30,10 +31,12 @@ namespace vamiga {
  *     A1200   -          -           -           -                $D1     -
  *     A3000   yes        Ramsey-04   SDMAC-04    -                -       yes
  *     A4000   yes (1)    Ramsey-07   -           yes              -       yes
+ *     CD32    -          -           -           -                ID $F1  -
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
- * All other models carry none of these chips. Furthermore, the model decides
+ * The CD32 is the only model with an Akiko chip. All other models carry none
+ * of these chips. Furthermore, the model decides
  * about model specific details of the memory map and the width of the data
  * bus.
  *
@@ -60,9 +63,16 @@ class Motherboard final : public SubComponent {
     // The current configuration
     MotherboardConfig config = {};
 
+    /* Rom overlay latch of the CD32. A reset sets the latch, the first write
+     * to CIA-A clears it. All other models control the overlay with the OVL
+     * line of CIA-A (see romOverlay).
+     */
+    bool ovlLatch = true;
+
 public:
 
     // Model specific chips
+    Akiko akiko = Akiko(amiga);
     FatGary fatGary = FatGary(amiga);
     Gayle gayle = Gayle(amiga);
     Ramsey ramsey = Ramsey(amiga);
@@ -83,6 +93,7 @@ public:
 
     Motherboard& operator= (const Motherboard& other) {
 
+        CLONE(akiko)
         CLONE(fatGary)
         CLONE(gayle)
         CLONE(ramsey)
@@ -90,6 +101,7 @@ public:
         CLONE(ide)
         CLONE(ata)
         CLONE(config)
+        CLONE(ovlLatch)
 
         return *this;
     }
@@ -108,7 +120,8 @@ private:
 
         worker
 
-        << config.model;
+        << config.model
+        << ovlLatch;
 
     } SERIALIZERS(serialize);
 
@@ -124,6 +137,7 @@ public:
 private:
 
     void _dump(Category category, std::ostream &os) const override;
+    void _didReset(bool hard) override;
 
 
     //
@@ -149,6 +163,7 @@ public:
     MotherboardModel getModel() const { return config.model; }
 
     // Checks which model specific chips and buses are present
+    bool hasAkiko() const { return isCD32(); }
     bool hasFatGary() const;
     bool hasRamsey() const;
     bool hasSdmac() const;
@@ -156,12 +171,31 @@ public:
     bool hasGayle() const;
     bool hasZorro3() const;
 
+    // Checks whether the machine is a CD32
+    bool isCD32() const { return config.model == MotherboardModel::CD32; }
+
+    // Checks whether the Gayle ID can be read at $DE1000 (A600, A1200, CD32)
+    bool hasGayleId() const { return hasGayle() || isCD32(); }
+
     // Checks whether the motherboard has an IDE channel (A600, A1200, A4000)
     bool hasAta() const { return hasIde() || hasGayle(); }
 
     // Returns the revisions of the installed chips
     RamseyRevision ramseyRevision() const;
     SDMACRevision sdmacRevision() const;
+
+
+    //
+    // Managing the Rom overlay
+    //
+
+public:
+
+    // Checks whether the Kickstart Rom is blended in at address 0
+    bool romOverlay() const;
+
+    // Called before the CPU writes into a CIA-A register
+    void willPokeCIAA();
 
 
     //
@@ -183,7 +217,7 @@ public:
 
 public:
 
-    // Accesses the registers in the $DE0000 bank (Fat Gary and Ramsey, or Gayle)
+    // Accesses the registers in the $DE0000 bank (Fat Gary and Ramsey, or the Gayle ID)
     u8 peek8(u32 addr);
     u8 spypeek8(u32 addr) const;
     void poke8(u32 addr, u8 value);

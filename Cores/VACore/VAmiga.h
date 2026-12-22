@@ -1133,6 +1133,19 @@ public:
     void deleteExt();
 
     /// @}
+    /// @name Handling the NVRAM
+    /// @{
+
+    /** @brief  Assigns a file to the NVRAM of the CD32
+     *
+     *  The CD32 stores high scores and saved games in the NVRAM. If the file
+     *  exists, its contents is read in. All later changes are written back
+     *  immediately. Without a file, the contents is lost when the emulator
+     *  instance is deleted.
+     */
+    void setNvramPath(const std::filesystem::path &path);
+
+    /// @}
 };
 
 //
@@ -1402,6 +1415,44 @@ public:
 //
 // Peripherals (HardDrive)
 //
+
+/// API of the CD-ROM drive (CD32).
+class CdDriveAPI : public API {
+
+    friend class VAmiga;
+
+    class Akiko *akiko = nullptr;
+
+public:
+
+    /** @brief  Returns the current state of the drive
+     */
+    CdDriveInfo getInfo() const;
+
+    /** @brief  Checks whether a file is a disc image
+     *
+     *  Files with extension ISO or CUE are accepted without looking inside.
+     */
+    static bool isDiscImage(const std::filesystem::path &path);
+
+    /** @brief  Inserts a disc
+     *  @param  path    Path to a media file in ISO, BIN, or CUE format.
+     *
+     *  If a disc is inserted already, it is replaced. The disc is kept in all
+     *  models, but only the CD32 is able to read it.
+     *
+     *  @throw Error if the file cannot be read or does not contain valid data.
+     */
+    void insert(const std::filesystem::path &path);
+
+    /** @brief  Removes the disc
+     */
+    void eject();
+
+    /** @brief  Returns the path of the inserted disc (empty if there is none)
+     */
+    std::filesystem::path getPath() const;
+};
 
 /// API of a hard drive controller.
 class HdControllerAPI : public API {
@@ -2617,6 +2668,8 @@ public:
     HardDriveAPI hd2;
     /// Hard drive 3 (DH3)
     HardDriveAPI hd3;
+    /// CD-ROM drive
+    CdDriveAPI cd0;
     /// Keyboard
     KeyboardAPI keyboard;
     

@@ -706,6 +706,22 @@ Amiga::writeWorkspace(const fs::path &path)
 
     auto exportPreview = [&]() { savePreview(path / "preview.png"); };
 
+    // The disc image is not copied, because it can be very large
+    auto &akiko = motherboard.akiko;
+    std::vector<fs::path> discFiles;
+    if (auto *disc = akiko.getDisc()) {
+        for (auto &file : disc->getFiles()) discFiles.push_back(fs::weakly_canonical(file));
+    }
+
+    // Checks whether a file belongs to the inserted disc or is a folder containing it
+    auto isDiscFile = [&](const fs::path &file) {
+
+        auto entry = fs::weakly_canonical(file);
+        return std::any_of(discFiles.begin(), discFiles.end(), [&](const fs::path &disc) {
+            return std::mismatch(entry.begin(), entry.end(), disc.begin(), disc.end()).first == entry.end();
+        });
+    };
+
     auto isLiveDriveImage = [&](const fs::path &file) {
 
         for (auto *drive : { &hd0, &hd1, &hd2, &hd3 }) {
@@ -725,10 +741,10 @@ Amiga::writeWorkspace(const fs::path &path)
     // Create the directory if necessary
     if (!fs::exists(path)) fs::create_directories(path);
         
-    // Remove old files, except the images the hard drives are sitting on
+    // Remove old files, except the images the hard drives and the disc are sitting on
     std::vector<fs::path> obsolete;
     for (const auto &entry : fs::directory_iterator(path)) {
-        if (!isLiveDriveImage(entry.path())) obsolete.push_back(entry.path());
+        if (!isLiveDriveImage(entry.path()) && !isDiscFile(entry.path())) obsolete.push_back(entry.path());
     }
     for (const auto &entry : obsolete) fs::remove_all(entry);
         
@@ -781,6 +797,29 @@ Amiga::writeWorkspace(const fs::path &path)
         ss << hd.str();
     }
 
+    // Store the location of the disc (relative if it is part of the workspace)
+    if (auto *disc = akiko.getDisc()) {
+
+        auto file = fs::weakly_canonical(disc->getPath());
+        auto relative = file.lexically_relative(fs::weakly_canonical(path));
+        if (!relative.empty() && *relative.begin() != "..") file = relative;
+
+        // A brace group is taken literally. Paths containing braces are quoted instead.
+        auto arg = "{" + file.string() + "}";
+        if (file.string().find_first_of("{}\\") != string::npos) {
+
+            arg = "\"";
+            for (auto c : file.string()) {
+                if (c == '"' || c == '{' || c == '}') arg += '\\';
+                arg += c;
+            }
+            arg += "\"";
+        }
+
+        ss << "\n# CD-ROM drive\n\n";
+        ss << "try { cd0 insert " << arg << " }\n";
+    }
+
     // Add a preview image to the workspace bundle
     try { exportPreview(); } catch (...) { }
 
@@ -813,6 +852,9 @@ Amiga::initWorkspace()
      * defaults, or what the previous machine used, would not (#1047).
      */
     emulator.revertToFactoryConfig(workspaceExclusions);
+
+    // The script only mentions the disc if there is one
+    motherboard.akiko.ejectDisc();
 }
 
 void
@@ -913,9 +955,11 @@ Amiga::presetOptions(ModelPreset model)
      */
     OptionList result = {
 
-        // Options that are identical for all models
+        // Memory (the CD32 pulls the unmapped areas to zero)
         { Opt::MEM_RAM_INIT_PATTERN,    (i64)RamInitPattern::ALL_ZEROES },
-        { Opt::MEM_UNMAPPING_TYPE,      (i64)UnmappedMemory::FLOATING }
+        { Opt::MEM_UNMAPPING_TYPE,      (i64)(model == ModelPreset::CD32 ?
+                                              UnmappedMemory::ALL_ZEROES :
+                                              UnmappedMemory::FLOATING) }
     };
 
     switch (model) {
@@ -1096,12 +1140,36 @@ Amiga::presetOptions(ModelPreset model)
             });
             break;
 
+        case ModelPreset::CD32:
+
+            result.insert(result.end(), {
+
+                { Opt::CPU_REVISION,        (i64)CPURev::M68EC020 },
+                { Opt::CPU_COPROCESSOR,     (i64)Copro::NONE },
+                { Opt::CPU_OVERCLOCKING,    2 },
+                { Opt::AGNUS_REVISION,      (i64)AgnusRevision::AGA },
+                { Opt::DENISE_REVISION,     (i64)DeniseRev::AGA },
+                { Opt::AMIGA_VIDEO_FORMAT,  (i64)TV::PAL },
+                { Opt::CIA_REVISION,        (i64)CIARev::MOS_8520_PLCC },
+                { Opt::RTC_MODEL,           (i64)RTCRevision::NONE },
+                { Opt::MOBO_MODEL,          (i64)MotherboardModel::CD32 },
+                { Opt::MEM_CHIP_RAM,        2048 },
+                { Opt::MEM_SLOW_RAM,        0 },
+                { Opt::MEM_FAST_RAM,        0 },
+                { Opt::MEM_MOBO_RAM,        0 },
+                { Opt::MEM_Z3_RAM,          0 },
+                { Opt::MON_FLICKER_FIXER,   false }
+            });
+            break;
+
         default:
             fatalError;
     }
 
     // Peripherals
-    auto floppies = model == ModelPreset::A500 || model == ModelPreset::A1000 ? 1 : 2;
+    auto floppies =
+    model == ModelPreset::CD32 ? 0 :
+    model == ModelPreset::A500 || model == ModelPreset::A1000 ? 1 : 2;
     auto hardDrives =
     model == ModelPreset::A600 ||
     model == ModelPreset::A3000 ||
@@ -1135,6 +1203,11 @@ Amiga::presetOptions(ModelPreset model)
         });
     }
     result.push_back({ Opt::SER_DEVICE, (i64)SerialPortDevice::NONE });
+
+    // The CD32 is shipped with a game pad
+    result.push_back({ Opt::JOY_TYPE, (i64)(model == ModelPreset::CD32 ?
+                                            JoystickType::CD32_PAD :
+                                            JoystickType::STANDARD) });
 
     return result;
 }
@@ -1277,6 +1350,9 @@ Amiga::installShippedRom(ModelPreset model)
             // Loading also removes the extension Rom and sets up the Wom
             RomFile file(*path);
             mem.loadRom(file);
+
+            // The CD32 needs an extension Rom, too
+            if (model == ModelPreset::CD32) installExtRom(CRC32_CD32_EXT_ROM_40_060);
             return;
 
         } catch (...) {
@@ -1289,6 +1365,23 @@ Amiga::installShippedRom(ModelPreset model)
     mem.deleteRom();
     mem.deleteWom();
     mem.deleteExt();
+}
+
+void
+Amiga::installExtRom(u32 crc)
+{
+    auto path = retro::vault::RomManager::shared().getRomCRC32(crc);
+    if (!path) return;
+
+    try {
+
+        RomFile file(*path);
+        mem.loadExt(file);
+
+    } catch (...) {
+
+        // The file is unreadable or has changed since the scan. Go on without it.
+    }
 }
 
 void
