@@ -96,8 +96,8 @@ enum TIARegister : long
     // Writable
     TIA_VSYNC,      ///< 00   ......1.   vertical sync set-clear
     TIA_VBLANK,     ///< 01   11....1.   vertical blank set-clear
-    TIA_WSYNC,      ///< 02   <strobe>   wait for leading edge of horizontal blank
-    TIA_RSYNC,      ///< 03   <strobe>   reset horizontal sync counter
+    TIA_WSYNC,      ///< 02   (strobe)   wait for leading edge of horizontal blank
+    TIA_RSYNC,      ///< 03   (strobe)   reset horizontal sync counter
     TIA_NUSIZ0,     ///< 04   ..111111   number-size player-missile 0
     TIA_NUSIZ1,     ///< 05   ..111111   number-size player-missile 1
     TIA_COLUP0,     ///< 06   1111111.   color-lum player 0 and missile 0
@@ -110,11 +110,11 @@ enum TIARegister : long
     TIA_PF0,        ///< 0D   1111....   playfield register byte 0
     TIA_PF1,        ///< 0E   11111111   playfield register byte 1
     TIA_PF2,        ///< 0F   11111111   playfield register byte 2
-    TIA_RESP0,      ///< 10   <strobe>   reset player 0
-    TIA_RESP1,      ///< 11   <strobe>   reset player 1
-    TIA_RESM0,      ///< 12   <strobe>   reset missile 0
-    TIA_RESM1,      ///< 13   <strobe>   reset missile 1
-    TIA_RESBL,      ///< 14   <strobe>   reset ball
+    TIA_RESP0,      ///< 10   (strobe)   reset player 0
+    TIA_RESP1,      ///< 11   (strobe)   reset player 1
+    TIA_RESM0,      ///< 12   (strobe)   reset missile 0
+    TIA_RESM1,      ///< 13   (strobe)   reset missile 1
+    TIA_RESBL,      ///< 14   (strobe)   reset ball
     TIA_AUDC0,      ///< 15   ....1111   audio control 0
     TIA_AUDC1,      ///< 16   ....1111   audio control 1
     TIA_AUDF0,      ///< 17   ...11111   audio frequency 0
@@ -136,9 +136,9 @@ enum TIARegister : long
     TIA_VDELBL,     ///< 27   .......1   vertical delay ball
     TIA_RESMP0,     ///< 28   ......1.   reset missile 0 to player 0
     TIA_RESMP1,     ///< 29   ......1.   reset missile 1 to player 1
-    TIA_HMOVE,      ///< 2A   <strobe>   apply horizontal motion
-    TIA_HMCLR,      ///< 2B   <strobe>   clear horizontal motion registers
-    TIA_CXCLR,      ///< 2C   <strobe>   clear collision latches
+    TIA_HMOVE,      ///< 2A   (strobe)   apply horizontal motion
+    TIA_HMCLR,      ///< 2B   (strobe)   clear horizontal motion registers
+    TIA_CXCLR,      ///< 2C   (strobe)   clear collision latches
 
     // Unmapped
     TIA_2D,         ///< 2D   unused

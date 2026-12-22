@@ -540,6 +540,8 @@ Item {
         id: captureOrReleaseMouseAction
         text: amiga.mouseCaptured ? qsTr("Release Mouse") : qsTr("Capture Mouse")
         shortcut: root.captureMouseShortcut
+        enabled: amiga.mouseCaptured ? Preferences.releaseMouseByPressing
+                                     : Preferences.retainMouseByPressing
         onTriggered: amiga.captureOrReleaseMouse()
     }
 

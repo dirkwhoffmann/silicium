@@ -351,6 +351,8 @@ Item {
         id: captureOrReleaseMouseAction
         text: c64.mouseCaptured ? qsTr("Release Mouse") : qsTr("Capture Mouse")
         shortcut: Preferences.mouseHotkey
+        enabled: c64.mouseCaptured ? Preferences.releaseMouseByPressing
+                                     : Preferences.retainMouseByPressing
         onTriggered: c64.captureOrReleaseMouse()
     }
 

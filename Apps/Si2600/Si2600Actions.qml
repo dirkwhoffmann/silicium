@@ -280,6 +280,8 @@ Item {
         id: captureOrReleaseMouseAction
         text: atari.mouseCaptured ? qsTr("Release Mouse") : qsTr("Capture Mouse")
         shortcut: Preferences.mouseHotkey
+        enabled: atari.mouseCaptured ? Preferences.releaseMouseByPressing
+                                     : Preferences.retainMouseByPressing
         onTriggered: atari.captureOrReleaseMouse()
     }
 
