@@ -77,6 +77,10 @@ class SiAmRenderer : public Renderer {
 
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
+    QMetaObject::Connection m_zoomConnection;
+
+    // Blends between the visible (0) and the entire (1) texture area
+    utl::Animated<double> zoomOut { 0.0, 1.0, 0.0 };
 
     // Live display-window rect, fed by Msg::VIEWPORT
     double x1 = 0.0, y1 = 0.0, x2 = 0.0, y2 = 0.0;
@@ -140,6 +144,9 @@ class SiAmRenderer : public Renderer {
 
     // Recomputes the cutout from visible(). Called on every config change, and once from start()
     void updateTextureCutout();
+
+    // Computes the cutout for the current state of the zoom animation
+    void computeTextureCutout();
 
 
     //

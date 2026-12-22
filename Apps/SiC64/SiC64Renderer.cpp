@@ -25,11 +25,14 @@ SiC64Renderer::setController(SiC64Controller *ptr)
 
         // Track the monitor's zoom and center options
         if (m_configConnection) disconnect(m_configConnection);
+        if (m_zoomConnection) disconnect(m_zoomConnection);
         if (controller) {
             m_configConnection = connect(controller->getConfigController(),
                                          &SiC64ConfigController::configChanged,
                                          this,
                                          &SiC64Renderer::updateTextureCutout);
+            m_zoomConnection = connect(controller, &SiC64Controller::zoomedOutChanged,
+                                       this, &SiC64Renderer::updateTextureCutout);
         }
 
         emit controllerChanged();
@@ -110,6 +113,13 @@ SiC64Renderer::tick()
     if (!controller) return;
 
     frame++;
+
+    // Proceed with the zoom animation
+    if (zoomOut.isFading()) {
+
+        zoomOut.shift();
+        computeTextureCutout();
+    }
 
     auto &core = controller->core();
     /* Find out whether the xray texture is blended into the picture by the
@@ -249,11 +259,26 @@ SiC64Renderer::updateTextureCutout()
 {
     if (!controller) return;
 
-    auto rect = visible();
-    x = rect.x;
-    y = rect.y;
-    w = rect.w;
-    h = rect.h;
+    // Zoom in or out within half a second, or at once if nothing is drawn yet
+    isize steps = m_frameConnection ? qRound(window()->screen()->refreshRate() / 2) : 0;
+    controller->isZoomedOut() ? zoomOut.fadeIn(steps) : zoomOut.fadeOut(steps);
+
+    computeTextureCutout();
+}
+
+void
+SiC64Renderer::computeTextureCutout()
+{
+    if (!controller) return;
+
+    auto from = visible();
+    auto to = entire();
+    auto mix = [&](double a, double b) { return a + zoomOut.current * (b - a); };
+
+    x = mix(from.x, to.x);
+    y = mix(from.y, to.y);
+    w = mix(from.w, to.w);
+    h = mix(from.h, to.h);
 
     // Repaint even if the render loop isn't running
     update();

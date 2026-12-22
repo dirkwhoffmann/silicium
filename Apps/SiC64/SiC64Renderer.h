@@ -47,6 +47,10 @@ class SiC64Renderer : public Renderer {
 
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
+    QMetaObject::Connection m_zoomConnection;
+
+    // Blends between the visible (0) and the entire (1) texture area
+    utl::Animated<double> zoomOut { 0.0, 1.0, 0.0 };
 
     Q_PROPERTY(
         SiC64Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
@@ -102,6 +106,9 @@ class SiC64Renderer : public Renderer {
 
     // Recomputes the cutout from visible(). Called on every config change.
     void updateTextureCutout();
+
+    // Computes the cutout for the current state of the zoom animation
+    void computeTextureCutout();
 
 
     //

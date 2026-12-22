@@ -30,11 +30,14 @@ SiAmRenderer::setController(SiAmController *ptr)
 
         // Track the monitor's zoom and center options
         if (m_configConnection) disconnect(m_configConnection);
+        if (m_zoomConnection) disconnect(m_zoomConnection);
         if (controller) {
             m_configConnection = connect(controller->getConfigController(),
                                          &SiAmConfigController::configChanged,
                                          this,
                                          &SiAmRenderer::updateTextureCutout);
+            m_zoomConnection = connect(controller, &SiAmController::zoomedOutChanged,
+                                       this, &SiAmRenderer::updateTextureCutout);
         }
 
         emit controllerChanged();
@@ -89,6 +92,13 @@ SiAmRenderer::tick()
     if (!controller) return;
 
     frame++;
+
+    // Proceed with the zoom animation
+    if (zoomOut.isFading()) {
+
+        zoomOut.shift();
+        computeTextureCutout();
+    }
 
     auto &core = controller->core();
     // Grab the current frame
@@ -420,7 +430,7 @@ SiAmRenderer::updateTextureRect(int hstrt, int vstrt, int hstop, int vstop)
     if (x2 > max.x + max.w) x2 = max.x + max.w;
     if (y2 > max.y + max.h) y2 = max.y + max.h;
 
-    updateTextureCutout();
+    computeTextureCutout();
 }
 
 void
@@ -428,11 +438,26 @@ SiAmRenderer::updateTextureCutout()
 {
     if (!controller) return;
 
-    auto rect = visible();
-    x = rect.x;
-    y = rect.y;
-    w = rect.w;
-    h = rect.h;
+    // Zoom in or out within half a second, or at once if nothing is drawn yet
+    isize steps = m_frameConnection ? qRound(window()->screen()->refreshRate() / 2) : 0;
+    controller->isZoomedOut() ? zoomOut.fadeIn(steps) : zoomOut.fadeOut(steps);
+
+    computeTextureCutout();
+}
+
+void
+SiAmRenderer::computeTextureCutout()
+{
+    if (!controller) return;
+
+    auto from = visible();
+    auto to = entire();
+    auto mix = [&](double a, double b) { return a + zoomOut.current * (b - a); };
+
+    x = mix(from.x, to.x);
+    y = mix(from.y, to.y);
+    w = mix(from.w, to.w);
+    h = mix(from.h, to.h);
 
     // Repaint even if the render loop isn't running
     update();

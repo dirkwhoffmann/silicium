@@ -138,6 +138,9 @@ class SiAmController : public Controller {
     bool m_infoIsDirty = false;
     bool m_retroShellIsDirty = false;
 
+    // Indicates if the emulator window shows the entire texture
+    bool m_zoomedOut = false;
+
     /* Triggers tick() while the window is open. The frames of the emulator
      * window can't be used for this, because the system draws them rarely or
      * not at all while other windows cover it.
@@ -288,6 +291,15 @@ public:
     // Toggled by the Debug menu's "Debug Panel" item (see SiAmMenu.qml);
     // shown when both this and Preferences.developerMode are true (see
     // SiAmWindow.qml's SiAmDevPanel instantiation).
+    // Shows the entire texture, including the blank areas. Not saved
+    Q_PROPERTY(bool zoomedOut READ isZoomedOut WRITE setZoomedOut NOTIFY zoomedOutChanged)
+
+    bool isZoomedOut() const { return m_zoomedOut; }
+    void setZoomedOut(bool value) {
+
+        if (m_zoomedOut != value) { m_zoomedOut = value; emit zoomedOutChanged(); }
+    }
+
     Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
     Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
 
@@ -559,6 +571,7 @@ signals:
     void stateChanged();
     void infoMessageChanged();
     void rendererChanged();
+    void zoomedOutChanged();
     void shutdown();
     void hibernated();
     void rvmChanged();

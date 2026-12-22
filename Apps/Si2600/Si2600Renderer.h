@@ -38,6 +38,7 @@ class Si2600Renderer : public Renderer {
 
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
+    QMetaObject::Connection m_zoomConnection;
 
     Q_PROPERTY(Si2600Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
 

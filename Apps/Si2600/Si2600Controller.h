@@ -111,6 +111,9 @@ class Si2600Controller : public Controller {
     // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
     int m_format = 1;
 
+    // Indicates if the emulator window shows the entire texture
+    bool m_zoomedOut = false;
+
     // Coalescing update signals
     bool m_configIsDirty = false;
     bool m_infoIsDirty = false;
@@ -333,6 +336,15 @@ public:
     Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
     Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
 
+    // Shows the entire texture, including the blank areas. Not saved
+    Q_PROPERTY(bool zoomedOut READ isZoomedOut WRITE setZoomedOut NOTIFY zoomedOutChanged)
+
+    bool isZoomedOut() const { return m_zoomedOut; }
+    void setZoomedOut(bool value) {
+
+        if (m_zoomedOut != value) { m_zoomedOut = value; emit zoomedOutChanged(); }
+    }
+
     bool getRetroShell() const { return m_retroShell; }
     void setRetroShell(bool value);
 
@@ -444,6 +456,7 @@ signals:
     void retroShellTextChanged();
     void rendererChanged();
     void formatChanged();
+    void zoomedOutChanged();
 
     // Lets the window go away. VMWindow calls this signal like a method.
     void shutdown();

@@ -44,11 +44,14 @@ Si2600Renderer::setController(Si2600Controller *ptr)
 
         // Track the monitor's zoom and center options
         if (m_configConnection) disconnect(m_configConnection);
+        if (m_zoomConnection) disconnect(m_zoomConnection);
         if (controller) {
             m_configConnection = connect(controller->getConfigController(),
                                          &Si2600ConfigController::configChanged,
                                          this,
                                          &Si2600Renderer::updateTextureCutout);
+            m_zoomConnection = connect(controller, &Si2600Controller::zoomedOutChanged,
+                                       this, &Si2600Renderer::updateTextureCutout);
         }
 
         emit controllerChanged();
@@ -307,7 +310,7 @@ Si2600Renderer::updateTextureCutout()
 
     // Zoom in or out within half a second, or at once if nothing is drawn yet
     isize steps = m_frameConnection ? qRound(window()->screen()->refreshRate() / 2) : 0;
-    hasOverlay() ? zoomOut.fadeIn(steps) : zoomOut.fadeOut(steps);
+    controller->isZoomedOut() ? zoomOut.fadeIn(steps) : zoomOut.fadeOut(steps);
 
     computeTextureCutout();
 }

@@ -179,6 +179,13 @@ SiC64InspectorWindow {
                     onClicked: cc.XRAY_COMPOSITOR = checked ? xrayCompositorGpu : xrayCompositorCpu
                     r: qsTr("GPU compositing")
                 }
+
+                SuLabeledCheckBox {
+
+                    checked: controller.zoomedOut
+                    onClicked: controller.zoomedOut = checked
+                    r: qsTr("Zoom out")
+                }
             }
 
             VSpacer {
