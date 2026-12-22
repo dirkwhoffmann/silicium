@@ -124,7 +124,7 @@ SiC64InspectorWindow {
 
                     Layout.fillWidth: true
                     model: [qsTr("Off"), qsTr("DMA scan"), qsTr("Layer scan"),
-                             qsTr("Spectrum"), qsTr("Heatmap"), qsTr("Crosshairs")]
+                             qsTr("Spectrum"), qsTr("Crosshairs")]
                     currentIndex: cc.XRAY_MODE
                     onCurrentIndexChanged: cc.XRAY_MODE = currentIndex
                 }
