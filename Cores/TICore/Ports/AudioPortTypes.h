@@ -69,6 +69,13 @@ typedef struct
 }
 AudioPortConfig;
 
+/// State of the audio port
+typedef struct
+{
+    bool isMuted;                           ///< Indicates whether the final volume is zero
+}
+AudioPortInfo;
+
 /// Audio statistics
 typedef struct
 {
@@ -77,6 +84,7 @@ typedef struct
     i64 bufferUnderflows;                   ///< Number of buffer underflows since power up
     i64 bufferOverflows;                    ///< Number of buffer overflows since power up
     i64 producedSamples;                    ///< Number of generated samples
+    i64 idleSamples;                        ///< Number of samples produced while no audio was playing
     i64 consumedSamples;                    ///< Number of samples grabbed by the host
 }
 AudioPortMetrics;

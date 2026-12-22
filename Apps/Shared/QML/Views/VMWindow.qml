@@ -270,7 +270,7 @@ ApplicationWindow {
         anchors.bottomMargin: Style.largeSpacing + statusBarHeight
         maxWidth: root.width - 2 * Style.largeSpacing
         maxHeight: root.height - 2 * Style.largeSpacing - statusBarHeight
-        watchdog: 0
+        watchdog: 4000
         z: 999
     }
 

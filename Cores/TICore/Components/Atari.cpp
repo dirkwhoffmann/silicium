@@ -904,7 +904,7 @@ Atari::inspect()
     if (wants(Class::Memory))       { mem.info.record(); }
     if (wants(Class::PIA))          { pia.info.record(); }
     if (wants(Class::TIA))          { tia.info.record(); tia.metrics.record(); }
-    if (wants(Class::AudioPort))    { audioPort.metrics.record(); }
+    if (wants(Class::AudioPort))    { audioPort.info.record(); audioPort.metrics.record(); }
     if (wants(Class::CartPort))     { cartPort.info.record(); }
     if (wants(Class::VideoPort))    { videoPort.info.record(); }
     if (wants(Class::Joystick))     { port1.joystick.info.record(); port2.joystick.info.record(); }

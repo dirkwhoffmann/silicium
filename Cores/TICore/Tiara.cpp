@@ -1712,6 +1712,30 @@ AudioPortAPI::getConfig() const
     return audioPort->getConfig();
 }
 
+const AudioPortInfo &
+AudioPortAPI::getInfo() const
+{
+    return audioPort->info.current();
+}
+
+const AudioPortInfo &
+AudioPortAPI::getCachedInfo() const
+{
+    return audioPort->info.backed();
+}
+
+float
+AudioPortAPI::drawL(u32 *buffer, isize width, isize height, float maxAmp, u32 color) const
+{
+    return audioPort->stream.drawL(buffer, width, height, maxAmp, color);
+}
+
+float
+AudioPortAPI::drawR(u32 *buffer, isize width, isize height, float maxAmp, u32 color) const
+{
+    return audioPort->stream.drawR(buffer, width, height, maxAmp, color);
+}
+
 const AudioPortMetrics &
 AudioPortAPI::getMetrics() const
 {

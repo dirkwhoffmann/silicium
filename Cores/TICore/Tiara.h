@@ -446,6 +446,11 @@ struct AudioPortAPI : API {
      */
     const AudioPortConfig &getConfig() const;
 
+    /** @brief  Returns the component's current state.
+     */
+    const AudioPortInfo &getInfo() const;
+    const AudioPortInfo &getCachedInfo() const;
+
     /** @brief  Returns statistical information about the component.
      */
     const AudioPortMetrics &getMetrics() const;
@@ -488,6 +493,11 @@ struct AudioPortAPI : API {
     /// @}
     /// @name Visualizing waveforms
     /// @{
+
+    /** @brief  Draws the waveform of the left or the right output.
+     *  The return value is the highest amplitude. */
+    float drawL(u32 *buffer, isize width, isize height, float maxAmp, u32 color) const;
+    float drawR(u32 *buffer, isize width, isize height, float maxAmp, u32 color) const;
 
     /** @brief  Draws a visual representation of the waveform.
      *  The Mac app uses this function to visualize the contents of the

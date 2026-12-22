@@ -11,9 +11,12 @@
 // -----------------------------------------------------------------------------
 #pragma once
 
+#include <atomic>
+
 #include "AudioPortTypes.h"
 #include "AudioStream.h"
 #include "SubComponent.h"
+#include "utl/chrono.h"
 #include "utl/wrappers/Animated.h"
 #include <vector>
 
@@ -55,6 +58,35 @@ class AudioPort final : public SubComponent {
     // Current configuration
     AudioPortConfig config = { };
 
+    //
+    // Common state
+    //
+
+    // Current sample rate
+    std::atomic<double> sampleRate { 44100.0 };
+
+    // Correction of the sample rate (ASR, adaptive sample rate)
+    std::atomic<double> sampleRateCorrection { 0.0 };
+
+    // Time stamp of the last write pointer alignment
+    utl::Time lastAlignment = utl::Time::now();
+
+    // Channel volumes
+    float vol[2] = { };
+
+    // Panning factors
+    float pan[2] = { };
+
+    // Master volumes (fadable)
+    utl::Animated<float> volL;
+    utl::Animated<float> volR;
+
+    // Used to determine if Msg::MUTE should be sent
+    bool wasMuted = false;
+
+    // Statistics (protected by the mutex of the output buffer)
+    AudioPortMetrics stats = { };
+
 
     //
     // Collecting samples
@@ -86,34 +118,21 @@ class AudioPort final : public SubComponent {
     i64 frameStart = 0;
 
 
-    //
-    // Mixing
-    //
-
-    // Share of each channel in the left and the right output
-    float gain[2][2] = { };
-
-    // Master volumes (fadable)
-    utl::Animated<float> volL;
-    utl::Animated<float> volR;
-
     // High-pass filter, removes the direct component
     struct { float x, y; } filter[2] = { };
 
-    // Used to determine if Msg::MUTE should be sent
-    bool wasMuted = false;
 
-    // Correction of the sample rate, keeps the output buffer half full
-    double sampleRateCorrection = 0.0;
+    //
+    // Subcomponents
+    //
 
-    // Output buffer (shared with the audio thread)
+public:
+
+    // Output buffer
     AudioStream stream = AudioStream(4096);
 
     // Recent output of both channels, recorded for the inspectors
     AudioStream channels = AudioStream(4096);
-
-    // Statistics (protected by the mutex of the output buffer)
-    AudioPortMetrics stats = { };
 
 
     //
@@ -178,6 +197,22 @@ public:
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt opt, i64 value) override;
 
+    void setSampleRate(double hz);
+
+private:
+
+    // Smallest supported size of the output buffer
+    static isize minBufferSize();
+
+    // Translates a channel volume (0 ... 100) into a mixing factor
+    static float channelGain(i64 volume);
+
+    // Translates a pan value into the share of the right output
+    static float panFactor(i64 pan);
+
+    // Applies a new master volume (0 ... 100)
+    void setMasterVolume(utl::Animated<float> &volume, i64 value);
+
 
     //
     // Analyzing
@@ -185,13 +220,16 @@ public:
 
 public:
 
+    // State and metrics
+    utl::Backed<AudioPortInfo> info = utl::Backed<AudioPortInfo>([this] { return cacheInfo(); });
     utl::Backed<AudioPortMetrics> metrics = utl::Backed<AudioPortMetrics>([this] { return cacheMetrics(); });
 
+    AudioPortInfo cacheInfo() const;
     AudioPortMetrics cacheMetrics() const;
 
 private:
 
-    // Returns true if the output is silent
+    // Returns true if the output volume is zero
     bool isMuted() const;
 
 
@@ -252,28 +290,55 @@ private:
     // Computes the distance between two samples
     void updateStep();
 
-    // Adapts the sample rate to the fill level of the output buffer
-    void updateSampleRateCorrection();
-
     // Writes the collected samples into the output buffer
     void generateSamples();
+
+
+    //
+    // Visualizing
+    //
+
+public:
+
+    /* Plots the waveform of the left (0) or the right (1) output, or the one of
+     * the first (2) or the second (3) sound channel (see AudioStream)
+     */
+    float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
+
+
+    //
+    // Managing the output buffer
+    //
+
+private:
+
+    // Runs the ASR algorithm (adaptive sample rate)
+    void updateSampleRateCorrection();
+
+    // Handles a buffer underflow or overflow condition
+    void handleBufferUnderflow();
+    void handleBufferOverflow();
+
+public:
+
+    // Wipes out the output buffer
+    void clear();
 
 
     //
     // Controlling the volume
     //
 
-private:
+public:
 
-    // Computes the share of the channels in the output
-    void updateGain();
+    // Rescale the existing samples to gradually fade out (to avoid cracks)
+    void eliminateCracks();
 
-    // Gradually changes the master volume
-    void mute(isize steps) { volL.fadeOut(steps); volR.fadeOut(steps); }
-    void unmute(isize steps) { volL.fadeIn(steps); volR.fadeIn(steps); }
+    // Gradually decrease the master volume to zero
+    void mute(isize steps = 0) { volL.fadeOut(steps); volR.fadeOut(steps); }
 
-    // Stops the sound at once, but avoids a crack
-    void silence();
+    // Gradually increase the master volume to max
+    void unmute(isize steps = 0) { volL.fadeIn(steps); volR.fadeIn(steps); }
 
 
     //
@@ -282,23 +347,13 @@ private:
 
 public:
 
-    /* Copies n samples into a buffer of the host. If there are not enough
-     * samples, the rest is filled with zeroes. Returns the number of samples
+    /* Copies n audio samples into a buffer of the host. These functions mark
+     * the final step in the audio pipeline. They return the number of samples
      * that have been available.
      */
     isize copyMono(float *buffer, isize n);
     isize copyStereo(float *left, float *right, isize n);
     isize copyInterleaved(float *buffer, isize n);
-
-    /* Plots the waveform of the left (0) or the right (1) output, or the one of
-     * the first (2) or the second (3) sound channel (see AudioStream)
-     */
-    float drawWaveform(u32 *buffer, isize width, isize height, float highest, u32 color, isize channel) const;
-
-private:
-
-    // Updates the statistics and handles a buffer underflow
-    isize didCopy(isize count, isize requested);
 };
 
 }
