@@ -1362,6 +1362,11 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
             qApp->exit((int)msg.value);
             break;
 
+        case Msg::GUARD_UPDATED:
+
+            emit guardsChanged();
+            break;
+
         case Msg::RESET:
         case Msg::WARP:
         case Msg::TRACK:

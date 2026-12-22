@@ -9,13 +9,17 @@
 
 #include "SiAmInspectorController.h"
 #include "SiAmController.h"
+#include "Constants.h"
 
 using namespace vamiga;
 
 SiAmInspectorController::SiAmInspectorController(SiAmController *parent)
     : Controller(parent), parent(parent)
 {
-
+    // Guards may be changed elsewhere, e.g., in RetroShell
+    connect(parent, &SiAmController::guardsChanged, this, [this] {
+        if (m_active) refreshBreakAt();
+    });
 }
 
 void
@@ -88,6 +92,7 @@ SiAmInspectorController::refresh()
         .arg(formatNumber(info.hpos, 3));
     emit beamPositionChanged();
 
+    refreshBreakAt();
     refreshData();
 }
 
@@ -107,4 +112,75 @@ SiAmInspectorController::formatNumber(qint64 value, int digits) const
 
     return hex ? QString("%1").arg(value, width, 16, QChar('0')).toUpper()
                : QString("%1").arg(value, width, 10, QChar('0'));
+}
+
+void
+SiAmInspectorController::refreshBreakAt()
+{
+    auto &traps = SiAmController::core().agnus.beamtraps;
+
+    // The controls show the first trap. They keep their position without one
+    auto trap = traps.guardNr(0);
+    m_breakAtEnabled = trap && trap->enabled;
+    if (trap) {
+
+        m_breakAtLine = int(trap->addr >> 16);
+        m_breakAtCycle = int(trap->addr & 0xFFFF);
+    }
+
+    // Emitted even without a change to discard rejected input
+    emit breakAtChanged();
+}
+
+std::optional<u32>
+SiAmInspectorController::parsePosition(const QString &line, const QString &cycle) const
+{
+    // The number format is set on the shared inspector controller
+    const auto *shared = parent->getInspectorController();
+    int base = (shared ? shared->m_hex : m_hex) ? 16 : 10;
+    bool lineOk = false, cycleOk = false;
+
+    auto v = line.toUInt(&lineOk, base);
+    auto h = cycle.toUInt(&cycleOk, base);
+
+    // The core accepts any position. Hence, the range is checked here
+    if (!lineOk || !cycleOk || v >= PAL::VPOS_CNT || h >= PAL::HPOS_CNT) return { };
+
+    return u32(v << 16 | h);
+}
+
+void
+SiAmInspectorController::enableBreakAt(bool value, const QString &line, const QString &cycle)
+{
+    auto &traps = SiAmController::core().agnus.beamtraps;
+
+    try {
+
+        if (traps.guardNr(0)) {
+
+            value ? traps.enable(0) : traps.disable(0);
+
+        } else if (auto addr = parsePosition(line, cycle); value && addr) {
+
+            traps.setAt(*addr);
+        }
+
+    } catch (std::exception &) { }
+
+    refreshBreakAt();
+}
+
+void
+SiAmInspectorController::moveBreakAt(const QString &line, const QString &cycle)
+{
+    auto &traps = SiAmController::core().agnus.beamtraps;
+
+    // Errors leave the trap where it is
+    try {
+
+        if (auto addr = parsePosition(line, cycle); addr && traps.guardNr(0)) traps.moveTo(0, *addr);
+
+    } catch (std::exception &) { }
+
+    refreshBreakAt();
 }

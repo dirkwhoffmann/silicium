@@ -37,8 +37,39 @@ ToolBar {
     // plain 'var' -- see SiAmKeyboardPanel.qml's 'kc' property.
     required property var inspectorController
 
-    // A line of text shown right of the buttons (empty if unused)
-    property string info: ""
+    // A part of the "Break at" position
+    component PositionField: SuTextField {
+
+        id: field
+
+        // The value in the core, shown unless the user is typing
+        property string value
+
+        // Emitted when the user has entered a new value
+        signal committed()
+
+        Layout.preferredWidth: 46
+        Layout.preferredHeight: 26
+        font.family: Fonts.data
+        font.capitalization: Font.AllUppercase
+        horizontalAlignment: Text.AlignHCenter
+        validator: RegularExpressionValidator { regularExpression: /[0-9A-Fa-f]{0,3}/ }
+
+        onEditingFinished: {
+
+            committed()
+            focus = false
+        }
+
+        Binding {
+
+            target: field
+            property: "text"
+            value: field.value
+            when: !field.activeFocus
+            restoreMode: Binding.RestoreNone
+        }
+    }
 
     topPadding: Style.mediumSpacing
     bottomPadding: Style.mediumSpacing
@@ -91,15 +122,45 @@ ToolBar {
                 ]
             }
 
-            // Panel-specific information, e.g., the sample below the mouse pointer
+            HSpacer { size: Style.mediumSpacing }
+
+            // Pauses the emulator when the beam reaches a position
+            SuLabeledCheckBox {
+
+                checked: root.inspectorController.breakAtEnabled
+                onClicked: root.inspectorController.enableBreakAt(checked, lineField.text, cycleField.text)
+                r: qsTr("Break at")
+            }
+
+            PositionField {
+
+                id: lineField
+                value: root.inspectorController.breakAtLine
+                enabled: root.inspectorController.breakAtEnabled
+                onCommitted: root.inspectorController.moveBreakAt(lineField.text, cycleField.text)
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("Scanline")
+            }
+
             SuText {
 
+                text: ":"
+            }
+
+            PositionField {
+
+                id: cycleField
+                value: root.inspectorController.breakAtCycle
+                enabled: root.inspectorController.breakAtEnabled
+                onCommitted: root.inspectorController.moveBreakAt(lineField.text, cycleField.text)
+                Layout.rightMargin: Style.largeSpacing
+                ToolTip.visible: hovered
+                ToolTip.text: qsTr("DMA cycle")
+            }
+
+            Item {
+
                 Layout.fillWidth: true
-                Layout.leftMargin: Style.largeSpacing
-                text: root.info
-                font.family: Fonts.data
-                color: Palette.secondary
-                elide: Text.ElideRight
             }
 
             Rectangle {

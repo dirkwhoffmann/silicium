@@ -12,6 +12,7 @@
 #include "Controller.h"
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
+#include <optional>
 
 // Skeleton counterpart to SiC64InspectorController. SiC64's version is the
 // shared base for a whole family of derived, per-panel controllers
@@ -67,6 +68,11 @@ class SiAmInspectorController : public Controller {
     // why this lives on the shared base rather than a specific panel.
     QString m_beamPosition;
 
+    // The beam trap shown in the "Break at" controls of the toolbar
+    bool m_breakAtEnabled = false;
+    int m_breakAtLine = 100;
+    int m_breakAtCycle = 0;
+
     // Wall-clock time of the last refresh, used to throttle tick() to ~4 Hz
     utl::Time lastRefresh = 0;
 
@@ -90,6 +96,23 @@ class SiAmInspectorController : public Controller {
     Q_PROPERTY(bool hex READ isHex WRITE setHex NOTIFY formatChanged)
     Q_PROPERTY(bool padded READ isPadded WRITE setPadded NOTIFY formatChanged)
     Q_PROPERTY(QString beamPosition READ beamPosition NOTIFY beamPositionChanged)
+
+    Q_PROPERTY(bool breakAtEnabled READ breakAtEnabled NOTIFY breakAtChanged)
+    Q_PROPERTY(QString breakAtLine READ breakAtLine NOTIFY breakAtChanged)
+    Q_PROPERTY(QString breakAtCycle READ breakAtCycle NOTIFY breakAtChanged)
+
+    // Turns the trap on or off. It is created at the given position if missing
+    Q_INVOKABLE void enableBreakAt(bool value, const QString &line, const QString &cycle);
+
+    // Moves the trap. An invalid position is ignored
+    Q_INVOKABLE void moveBreakAt(const QString &line, const QString &cycle);
+
+    // Reads the trap from the core
+    void refreshBreakAt();
+
+    bool breakAtEnabled() const { return m_breakAtEnabled; }
+    QString breakAtLine() const { return formatNumber(m_breakAtLine, 3); }
+    QString breakAtCycle() const { return formatNumber(m_breakAtCycle, 3); }
 
     bool isActive() const { return m_active; }
     void setActive(bool value);
@@ -118,9 +141,15 @@ class SiAmInspectorController : public Controller {
     // numbers the same way.
     QString formatNumber(qint64 value, int digits) const;
 
+  private:
+
+    // Converts the entered position into a beam trap address
+    std::optional<u32> parsePosition(const QString &line, const QString &cycle) const;
+
   signals:
 
     void activeChanged();
     void formatChanged();
     void beamPositionChanged();
+    void breakAtChanged();
 };

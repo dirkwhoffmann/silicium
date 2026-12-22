@@ -568,6 +568,9 @@ public:
 
 signals:
 
+    // Breakpoints, watchpoints, or beam traps have changed
+    void guardsChanged();
+
     void stateChanged();
     void infoMessageChanged();
     void rendererChanged();

@@ -1268,6 +1268,10 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
         }
 
         case Msg::GUARD_UPDATED:
+
+            emit guardsChanged();
+            break;
+
         case Msg::BREAKPOINT_REACHED:
         case Msg::WATCHPOINT_REACHED:
         case Msg::BEAMTRAP_REACHED:

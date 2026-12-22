@@ -26,7 +26,7 @@ SiC64InspectorWindow {
 
     // The sample below the mouse pointer
     // Formatted like the beam position in the toolbar: frame:vpos:hpos:phase
-    toolbarInfo: {
+    readonly property string hoverInfo: {
 
         const h = logicView.hovered
         if (h.hpos === undefined) return ""
@@ -277,7 +277,7 @@ SiC64InspectorWindow {
 
                                 onPointChanged: logicView.hovered = logicView.sampleAt(point.position.x, point.position.y)
 
-                                // Clear the line in the toolbar
+                                // Clear the hover text
                                 onHoveredChanged: if (!hovered) logicView.hovered = ({})
                             }
                         }
@@ -292,8 +292,18 @@ SiC64InspectorWindow {
             RowLayout {
 
                 Layout.fillWidth: true
-                Layout.leftMargin: leftColumn.width + Style.smallSpacing
                 spacing: Style.smallSpacing
+
+                // Takes up the space below the labels of the diagram
+                SuText {
+
+                    Layout.preferredWidth: leftColumn.width
+                    Layout.maximumWidth: leftColumn.width
+                    text: root.hoverInfo
+                    font.family: Fonts.data
+                    color: Palette.secondary
+                    elide: Text.ElideRight
+                }
 
                 SuLabeledCheckBox {
 
