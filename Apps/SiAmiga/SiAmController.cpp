@@ -131,6 +131,11 @@ SiAmController::initialize()
     // in by the emulator thread.
     core().launch(this, ::process);
 
+    // Keep the high scores and saved games of the CD32 in a file. All machines
+    // share it. It sits in the app's data folder, next to the Rom library.
+    const auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    core().mem.setNvramPath(QDir(appData).filePath("cd32.nvr").toStdWString());
+
     // There is no free, redistributable Kickstart ROM, so the stub plugs in
     // the AROS Kickstart replacement instead (open-source, bundled under
     // Assets/Roms and installed into the Rom library above just like
@@ -1170,6 +1175,30 @@ SiAmController::joystickMotion(int port, u64 timestamp, bool state[5], bool prev
 
     joystick.trigger({ state[0], state[1], state[2], state[3], state[4] },
                      { prev[0], prev[1], prev[2], prev[3], prev[4] });
+}
+
+bool
+SiAmController::isCD32Pad(int port)
+{
+    return JoystickType(core().get(Opt::JOY_TYPE, port)) == JoystickType::CD32_PAD;
+}
+
+void
+SiAmController::padButton(int port, u64 timestamp, PadButton button, bool down)
+{
+    if (port != 0 && port != 1) return;
+
+    auto &joystick = port == 0 ? core().controlPort1.joystick : core().controlPort2.joystick;
+
+    switch (button) {
+
+        case PadButton::Blue:    joystick.trigger(down ? GamePadAction::PRESS_FIRE2 : GamePadAction::RELEASE_FIRE2); break;
+        case PadButton::Green:   joystick.trigger(down ? GamePadAction::PRESS_GREEN : GamePadAction::RELEASE_GREEN); break;
+        case PadButton::Yellow:  joystick.trigger(down ? GamePadAction::PRESS_YELLOW : GamePadAction::RELEASE_YELLOW); break;
+        case PadButton::Rewind:  joystick.trigger(down ? GamePadAction::PRESS_REWIND : GamePadAction::RELEASE_REWIND); break;
+        case PadButton::Forward: joystick.trigger(down ? GamePadAction::PRESS_FORWARD : GamePadAction::RELEASE_FORWARD); break;
+        case PadButton::Play:    joystick.trigger(down ? GamePadAction::PRESS_PLAY : GamePadAction::RELEASE_PLAY); break;
+    }
 }
 
 void

@@ -79,6 +79,8 @@ SettingsPage {
         config["HD" + n + "_CONTROLLER"] = type
         combo.currentIndex = Qt.binding(() => config["HD" + n + "_CONTROLLER"])
     }
+    // Raw values of the core's JoystickType enum
+    readonly property var joystickTypeNames: ["Joystick", "CD32 pad"]
     readonly property var serialDeviceNames: ["No device", "Null modem", "Loopback", "RetroShell", "Commander", "MIDI"]
 
     // Configuration.swift's autofire/autofireBursts/autofireBullets/
@@ -428,6 +430,28 @@ SettingsPage {
 
             header: "JOYSTICK"
             size: root.sectionWidth
+
+            SuLabeledComboBox {
+
+                l: "Game 1:"
+                lwidth: root.labelWidth
+                Layout.fillWidth: true
+                model: root.joystickTypeNames
+                currentIndex: config.JOY1_TYPE
+                onCurrentIndexChanged: config.JOY1_TYPE = currentIndex
+                SuHelpButton { onClicked: root.help("") }
+            }
+
+            SuLabeledComboBox {
+
+                l: "Game 2:"
+                lwidth: root.labelWidth
+                Layout.fillWidth: true
+                model: root.joystickTypeNames
+                currentIndex: config.JOY2_TYPE
+                onCurrentIndexChanged: config.JOY2_TYPE = currentIndex
+                SuHelpButton { opacity: 0 }
+            }
 
             SuLabeledCheckBox {
 

@@ -43,6 +43,9 @@ struct PortState {
     // Current joystick state (up, down, left, right, fire)
     bool joy[5] = {};
 
+    // Additional buttons of a CD32 pad (indexed by PadButton)
+    bool pad[6] = {};
+
     // The mouse has moved since the state was last dispatched
     bool moved = false;
 };
@@ -92,6 +95,16 @@ class InputManagerDelegate {
 
     // Gamepad events
     virtual void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) { }
+
+    /* Indicates if the joystick in the given port is a CD32 pad.
+     *
+     * On all other joysticks, each game pad button except the direction pad acts
+     * as the fire button. On a CD32 pad, each button has its own function. The
+     * red button and the directions are reported by joystickMotion(), the
+     * others by padButton().
+     */
+    virtual bool isCD32Pad(int port) { return false; }
+    virtual void padButton(int port, u64 timestamp, PadButton button, bool down) { }
 
     // Mouse events
     virtual void mouseXY(int port, u64 timestamp, float x, float y) { }
@@ -225,6 +238,7 @@ public:
     QVariantList deviceList() const;
 
     Gamepad *getDevice(int index);
+    Gamepad *getSdlDevice(int sdlid);
     Gamepad *getPort0Device() { return getDevice(m_port0); }
     Gamepad *getPort1Device() { return getDevice(m_port1); }
 
@@ -348,6 +362,7 @@ private:
     void recordMouseMotion(u64 timestamp, float x, float y, float dx, float dy);
     void recordMouseButtonEvent(int port, u64 timestamp, int button, bool down);
     void recordJoystickEvent(int port, u64 timestamp, const bool state[5]);
+    void recordGamepadEvent(u64 timestamp, const Gamepad &device);
 
     // Tells the delegate what has changed since the last call
     void dispatch(u64 timestamp);

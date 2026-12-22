@@ -254,6 +254,16 @@ InputManager::getDevice(int index)
     return nullptr;
 }
 
+Gamepad *
+InputManager::getSdlDevice(int sdlid)
+{
+    // SDL assigns a new ID whenever a device is connected
+    for (auto &device : m_devices) {
+        if (device.sdlid != -1 && device.sdlid == sdlid) return &device;
+    }
+    return nullptr;
+}
+
 void
 InputManager::setPort0(int index)
 {
@@ -992,7 +1002,41 @@ void
 InputManager::recordJoystickEvent(int port, u64 timestamp, const bool state[5])
 {
     std::copy(state, state + 5, m_portState[port].joy);
+
+    // Only CD32 pads have more buttons. Release them if the device has changed.
+    std::fill(std::begin(m_portState[port].pad), std::end(m_portState[port].pad), false);
+
     dispatch(timestamp);
+}
+
+void
+InputManager::recordGamepadEvent(u64 timestamp, const Gamepad &device)
+{
+    auto &pad = device.pad;
+
+    for (int port = 0; port < 2; port++) {
+
+        auto *connected = port == 0 ? getPort0Device() : getPort1Device();
+        if (connected != &device) continue;
+
+        bool cd32 = m_delegate && m_delegate->isCD32Pad(port);
+
+        // The stick and the direction pad can both be used
+        bool joy[5];
+        for (int i = 0; i < 4; i++) joy[i] = pad.stick[i] || pad.dpad[i];
+        joy[4] = cd32 ? pad.red : pad.fire;
+
+        if (cd32) {
+
+            std::copy(joy, joy + 5, m_portState[port].joy);
+            std::copy(std::begin(pad.buttons), std::end(pad.buttons), m_portState[port].pad);
+            dispatch(timestamp);
+
+        } else {
+
+            recordJoystickEvent(port, timestamp, joy);
+        }
+    }
 }
 
 void
@@ -1040,6 +1084,16 @@ InputManager::dispatch(u64 timestamp)
             if (m_delegate) m_delegate->joystickMotion(port, timestamp, state.joy, before);
         }
 
+        // Additional buttons of a CD32 pad
+        for (int button = 0; button < 6; button++) {
+
+            if (state.pad[button] == prev.pad[button]) continue;
+
+            prev.pad[button] = state.pad[button];
+
+            if (m_delegate) m_delegate->padButton(port, timestamp, PadButton(button), state.pad[button]);
+        }
+
         state.moved = false;
     }
 
@@ -1052,45 +1106,29 @@ InputManager::sdlAxisEvent(int sdlid, u64 timestamp, int axis, int value, float 
 {
     // printf("axisEvent: %llu axis: %d value: %d normalized: %f\n", timestamp, axis, value, normalize);
 
-    if (auto *dev = getDevice(sdlid); dev) {
+    if (auto *device = getSdlDevice(sdlid)) {
 
-        if (axis == 1) {
+        auto &stick = device->pad.stick;
 
-            if (normalize < -0.5) {
-                // printf("JOY UP\n");
-                dev->state[0] = true;
+        switch (axis) {
 
-            } else if (normalize > 0.5) {
-                // printf("JOY DOWN\n");
-                dev->state[1] = true;
+            case SDL_GAMEPAD_AXIS_LEFTY:
 
-            } else {
-                // printf("JOY RELEASE Y\n");
-                dev->state[0] = dev->state[1] = false;
-            }
+                stick[0] = normalize < -0.5;
+                stick[1] = normalize > 0.5;
+                break;
+
+            case SDL_GAMEPAD_AXIS_LEFTX:
+
+                stick[2] = normalize < -0.5;
+                stick[3] = normalize > 0.5;
+                break;
+
+            default:
+                return;
         }
 
-        if (axis == 0) {
-
-            if (normalize < -0.5) {
-                // printf("JOY LEFT\n");
-                dev->state[2] = true;
-
-            } else if (normalize > 0.5) {
-                // printf("JOY RIGHT\n");
-                dev->state[3] = true;
-
-            } else {
-                // printf("JOY RELEASE X\n");
-                dev->state[2] = dev->state[3] = false;
-            }
-        }
-
-        if (auto *device = getPort0Device(); device->sdlid == sdlid)
-            recordJoystickEvent(0, timestamp, dev->state);
-
-        if (auto *device = getPort1Device(); device->sdlid == sdlid)
-            recordJoystickEvent(1, timestamp, dev->state);
+        recordGamepadEvent(timestamp, *device);
     }
 }
 
@@ -1102,16 +1140,39 @@ InputManager::sdlMotionEvent(int id, u64 timestamp, char state[5])
 void
 InputManager::sdlButtonEvent(int sdlid, u64 timestamp, int button, bool down)
 {
-    printf("buttonEvent: %llu button: %d down: %d\n", timestamp, button, down);
+    // printf("buttonEvent: %llu button: %d down: %d\n", timestamp, button, down);
 
-    if (auto *dev = getDevice(sdlid); dev) {
+    if (auto *device = getSdlDevice(sdlid)) {
 
-        dev->state[4] = down;
+        auto &pad = device->pad;
 
-        if (auto *device = getPort0Device(); device->sdlid == sdlid)
-            recordJoystickEvent(0, timestamp, dev->state);
+        // The direction pad acts like the stick, all other buttons fire
+        switch (button) {
 
-        if (auto *device = getPort1Device(); device->sdlid == sdlid)
-            recordJoystickEvent(1, timestamp, dev->state);
+            case SDL_GAMEPAD_BUTTON_DPAD_UP:    pad.dpad[0] = down; break;
+            case SDL_GAMEPAD_BUTTON_DPAD_DOWN:  pad.dpad[1] = down; break;
+            case SDL_GAMEPAD_BUTTON_DPAD_LEFT:  pad.dpad[2] = down; break;
+            case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: pad.dpad[3] = down; break;
+
+            default:
+                pad.fire = down;
+        }
+
+        // Additional functions on a CD32 pad
+        switch (button) {
+
+            case SDL_GAMEPAD_BUTTON_SOUTH:          pad.red = down; break;
+            case SDL_GAMEPAD_BUTTON_EAST:           pad.buttons[int(PadButton::Blue)] = down; break;
+            case SDL_GAMEPAD_BUTTON_WEST:           pad.buttons[int(PadButton::Green)] = down; break;
+            case SDL_GAMEPAD_BUTTON_NORTH:          pad.buttons[int(PadButton::Yellow)] = down; break;
+            case SDL_GAMEPAD_BUTTON_LEFT_SHOULDER:  pad.buttons[int(PadButton::Rewind)] = down; break;
+            case SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER: pad.buttons[int(PadButton::Forward)] = down; break;
+            case SDL_GAMEPAD_BUTTON_START:          pad.buttons[int(PadButton::Play)] = down; break;
+
+            default:
+                break;
+        }
+
+        recordGamepadEvent(timestamp, *device);
     }
 }

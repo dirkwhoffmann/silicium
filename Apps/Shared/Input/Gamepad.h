@@ -16,6 +16,9 @@
 
 enum class GamepadType { None, Mouse, Joystick, Paddle };
 
+// The additional buttons of a CD32 pad (the red button is the fire button)
+enum class PadButton { Blue, Green, Yellow, Rewind, Forward, Play };
+
 struct Gamepad {
 
     Q_GADGET
@@ -44,8 +47,19 @@ struct Gamepad {
     // Emulation keys
     std::array<std::optional<EmulationKey>, 5> keys {};
 
-    // Current joystick state
+    // Current joystick state (keyboard emulated devices)
     bool state[5] {};
+
+    // Current state of the sticks and buttons (devices managed by SDL)
+    struct {
+
+        bool stick[4] {};   // Up, down, left, right
+        bool dpad[4] {};    // Up, down, left, right
+        bool fire = false;  // Fire button of an ordinary joystick
+        bool red = false;   // Fire button of a CD32 pad
+        bool buttons[6] {}; // Other buttons of a CD32 pad (indexed by PadButton)
+
+    } pad;
 
     Q_PROPERTY(QString name MEMBER name)
     Q_PROPERTY(GamepadType type MEMBER type)

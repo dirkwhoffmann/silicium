@@ -437,6 +437,8 @@ public:
 
     void warpToCenter() override;
     void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) override;
+    bool isCD32Pad(int port) override;
+    void padButton(int port, u64 timestamp, PadButton button, bool down) override;
 
 
     //

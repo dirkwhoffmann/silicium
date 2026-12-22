@@ -374,6 +374,8 @@ public:
     Q_PROPERTY(bool MOUSE2_PULLUP_RESISTORS READ mouse2PullupResistors WRITE setMouse2PullupResistors NOTIFY configChanged)
     Q_PROPERTY(int MOUSE1_VELOCITY READ mouse1Velocity WRITE setMouse1Velocity NOTIFY configChanged)
     Q_PROPERTY(int MOUSE2_VELOCITY READ mouse2Velocity WRITE setMouse2Velocity NOTIFY configChanged)
+    Q_PROPERTY(int JOY1_TYPE READ joy1Type WRITE setJoy1Type NOTIFY configChanged)
+    Q_PROPERTY(int JOY2_TYPE READ joy2Type WRITE setJoy2Type NOTIFY configChanged)
     Q_PROPERTY(bool JOY1_AUTOFIRE READ joy1Autofire WRITE setJoy1Autofire NOTIFY configChanged)
     Q_PROPERTY(bool JOY2_AUTOFIRE READ joy2Autofire WRITE setJoy2Autofire NOTIFY configChanged)
     Q_PROPERTY(bool JOY1_AUTOFIRE_BURSTS READ joy1AutofireBursts WRITE setJoy1AutofireBursts NOTIFY configChanged)
@@ -520,6 +522,10 @@ public:
     void setMouse1Velocity(int value) { set(vamiga::Opt::MOUSE_VELOCITY, (i64)value, Port1); }
     int mouse2Velocity() const { return (int)get(vamiga::Opt::MOUSE_VELOCITY, Port2); }
     void setMouse2Velocity(int value) { set(vamiga::Opt::MOUSE_VELOCITY, (i64)value, Port2); }
+    int joy1Type() const { return (int)get(vamiga::Opt::JOY_TYPE, Port1); }
+    void setJoy1Type(int value) { set(vamiga::Opt::JOY_TYPE, (i64)value, Port1); }
+    int joy2Type() const { return (int)get(vamiga::Opt::JOY_TYPE, Port2); }
+    void setJoy2Type(int value) { set(vamiga::Opt::JOY_TYPE, (i64)value, Port2); }
     bool joy1Autofire() const { return (bool)get(vamiga::Opt::JOY_AUTOFIRE, Port1); }
     void setJoy1Autofire(bool value) { set(vamiga::Opt::JOY_AUTOFIRE, (i64)value, Port1); }
     bool joy2Autofire() const { return (bool)get(vamiga::Opt::JOY_AUTOFIRE, Port2); }

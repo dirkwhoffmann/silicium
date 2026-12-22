@@ -41,7 +41,7 @@ SettingsPage {
         switch (rev) {
             case 0: return ["Motorola MC68000", "A500, A1000, A2000"]
             case 1: return ["Motorola MC68010", "CPU upgrade"]
-            case 2: return ["Motorola MC68EC020", "A1200"]
+            case 2: return ["Motorola MC68EC020", "A1200, CD32"]
             case 3: return ["Motorola MC68020", "A2620 accelerator"]
             case 4: return ["Motorola MC68EC030", "A4000/030"]
             case 5: return ["Motorola MC68030", "A3000"]
@@ -67,7 +67,7 @@ SettingsPage {
             case 1: return [pal ? "MOS 8371" : "MOS 8370", "Early A500, A2000"]
             case 2: return ["MOS 8372A", "Later A500, A2000"]
             case 3: return ["MOS 8375", "A500+, A600"]
-            case 4: return ["MOS 8374 (Alice)", "A1200, A4000"]
+            case 4: return ["MOS 8374 (Alice)", "A1200, CD32, A4000"]
             default: return ["Invalid", ""]
         }
     }
@@ -76,7 +76,7 @@ SettingsPage {
         switch (rev) {
             case 0: return ["MOS 8362R8", "A500, A1000, A2000"]
             case 1: return ["MOS 8373R4", "A500+, A600"]
-            case 2: return ["MOS 5721 (Lisa)", "A1200, A4000"]
+            case 2: return ["MOS 5721 (Lisa)", "A1200, CD32, A4000"]
             default: return ["Invalid", ""]
         }
     }

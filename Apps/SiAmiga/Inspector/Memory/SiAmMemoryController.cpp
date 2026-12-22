@@ -46,7 +46,8 @@ SiAmMemoryController::colorForType(MemSrc type)
         case MemSrc::MOBO_REGS:
         case MemSrc::SDMAC:
         case MemSrc::IDE:
-        case MemSrc::GAYLE:          return QColor(0xFF, 0xFF, 0x66);
+        case MemSrc::GAYLE:
+        case MemSrc::AKIKO:          return QColor(0xFF, 0xFF, 0x66);
         case MemSrc::ZOR2_AUTOCONF:
         case MemSrc::ZOR2:
         case MemSrc::ZOR3_AUTOCONF:
