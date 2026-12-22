@@ -513,6 +513,8 @@ SiC64Controller::windowDidOpen()
 void
 SiC64Controller::windowDidClose()
 {
+    SleepGuard::allowSleep(this);
+
     stopRenderer();
 
     inputManager.removeDelegate(this);
@@ -1107,28 +1109,28 @@ SiC64Controller::didPowerOn()
 void
 SiC64Controller::didPowerOff()
 {
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::OFF);
 }
 
 void
 SiC64Controller::didRun()
 {
-    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep();
+    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep(this);
     setState(VMState::RUNNING);
 }
 
 void
 SiC64Controller::didPause()
 {
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::PAUSED);
 }
 
 void
 SiC64Controller::didShutdown()
 {
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::HALTED);
 }
 

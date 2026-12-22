@@ -233,9 +233,9 @@ Si2600Controller::setState(VMState state)
         m_state = state;
 
         if (state == VMState::RUNNING && preferences().getPreventSleepWhileRunning()) {
-            SleepGuard::preventSleep();
+            SleepGuard::preventSleep(this);
         } else {
-            SleepGuard::allowSleep();
+            SleepGuard::allowSleep(this);
         }
 
         emit stateChanged();
@@ -288,6 +288,8 @@ void
 Si2600Controller::windowDidClose()
 {
     qCDebug(siLog) << "Closing the emulator window...";
+
+    SleepGuard::allowSleep(this);
 
     // The window is gone, together with the renderer
     m_window = nullptr;

@@ -11,7 +11,19 @@
 #include "SleepGuard.h"
 #include <QtGlobal>
 
-bool SleepGuard::active = false;
+std::set<const void *> SleepGuard::owners;
+
+void
+SleepGuard::preventSleep(const void *owner)
+{
+    if (owners.insert(owner).second && owners.size() == 1) activate();
+}
+
+void
+SleepGuard::allowSleep(const void *owner)
+{
+    if (owners.erase(owner) && owners.empty()) deactivate();
+}
 
 #if defined(Q_OS_MACOS)
 
@@ -22,30 +34,22 @@ IOPMAssertionID assertionID = kIOPMNullAssertionID;
 }
 
 void
-SleepGuard::preventSleep()
+SleepGuard::activate()
 {
-    if (active) return;
-
     IOPMAssertionCreateWithName(
         kIOPMAssertionTypeNoIdleSleep,
         kIOPMAssertionLevelOn,
         CFSTR("Running an emulator"),
         &assertionID);
-
-    active = true;
 }
 
 void
-SleepGuard::allowSleep()
+SleepGuard::deactivate()
 {
-    if (!active) return;
-
     if (assertionID != kIOPMNullAssertionID) {
         IOPMAssertionRelease(assertionID);
         assertionID = kIOPMNullAssertionID;
     }
-
-    active = false;
 }
 
 #elif defined(Q_OS_WIN)
@@ -53,29 +57,21 @@ SleepGuard::allowSleep()
 #include <windows.h>
 
 void
-SleepGuard::preventSleep()
+SleepGuard::activate()
 {
-    if (active) return;
-
     SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED | ES_DISPLAY_REQUIRED);
-
-    active = true;
 }
 
 void
-SleepGuard::allowSleep()
+SleepGuard::deactivate()
 {
-    if (!active) return;
-
     SetThreadExecutionState(ES_CONTINUOUS);
-
-    active = false;
 }
 
 #else
 
 // No sleep-prevention API hooked up for this platform yet.
-void SleepGuard::preventSleep() { active = true; }
-void SleepGuard::allowSleep() { active = false; }
+void SleepGuard::activate() { }
+void SleepGuard::deactivate() { }
 
 #endif

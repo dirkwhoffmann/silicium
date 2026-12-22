@@ -422,6 +422,8 @@ SiAmController::windowDidOpen()
 void
 SiAmController::windowDidClose()
 {
+    SleepGuard::allowSleep(this);
+
     stopRenderer();
 
     inputManager.removeDelegate(this);
@@ -1216,7 +1218,7 @@ void
 SiAmController::didPowerOff()
 {
     setInfoMessage("");
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::OFF);
 }
 
@@ -1233,21 +1235,21 @@ void
 SiAmController::didRun()
 {
     setInfoMessage("");
-    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep();
+    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep(this);
     setState(VMState::RUNNING);
 }
 
 void
 SiAmController::didPause()
 {
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::PAUSED);
 }
 
 void
 SiAmController::didShutdown()
 {
-    SleepGuard::allowSleep();
+    SleepGuard::allowSleep(this);
     setState(VMState::HALTED);
 }
 

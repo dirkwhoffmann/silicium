@@ -9,22 +9,30 @@
 
 #pragma once
 
+#include <set>
+
 /* Keeps the host machine from going to sleep while an emulator is running.
- * Intended usage: call preventSleep() when an emulator instance enters the
- * RUNNING state, and allowSleep() when it enters the PAUSED or HALTED state
- * (or is powered off). Both functions are idempotent.
+ * Each emulator instance calls preventSleep() when it enters the RUNNING state,
+ * and allowSleep() when it leaves it or when its window is closed. The host
+ * stays awake as long as at least one instance has a pending request. Both
+ * functions are idempotent.
  */
 class SleepGuard {
 
 public:
 
-    // Requests that the host stays awake. Does nothing if already active.
-    static void preventSleep();
+    // Requests that the host stays awake on behalf of the given instance
+    static void preventSleep(const void *owner);
 
-    // Withdraws a previous preventSleep() request. Does nothing if inactive.
-    static void allowSleep();
+    // Withdraws the request of the given instance, if there is one
+    static void allowSleep(const void *owner);
 
 private:
 
-    static bool active;
+    // Informs the host about a change
+    static void activate();
+    static void deactivate();
+
+    // The instances with a pending request
+    static std::set<const void *> owners;
 };
