@@ -449,6 +449,9 @@ private:
 
 signals:
 
+    // Breakpoints, watchpoints, or beam traps have changed
+    void guardsChanged();
+
     void stateChanged();
     void retroShellChanged();
     void debugPanelChanged();

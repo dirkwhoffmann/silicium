@@ -9,11 +9,18 @@
 
 #include "Si2600InspectorController.h"
 #include "Si2600Controller.h"
+#include "Tiara.h"
+
+using tiara::GuardType;
+using tiara::Texture;
 
 Si2600InspectorController::Si2600InspectorController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
-
+    // Guards may be changed elsewhere, e.g., in RetroShell
+    connect(parent, &Si2600Controller::guardsChanged, this, [this] {
+        if (m_active) refreshBreakAt();
+    });
 }
 
 void
@@ -55,7 +62,69 @@ Si2600InspectorController::refresh()
         .arg(formatNumber(info.hpos, 3));
     emit beamPositionChanged();
 
+    refreshBreakAt();
     refreshData();
+}
+
+void
+Si2600InspectorController::refreshBreakAt()
+{
+    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+
+    // The controls show the first trap. They keep their position without one
+    m_breakAtEnabled = !traps.empty() && traps[0].enabled;
+    if (!traps.empty()) {
+
+        m_breakAtLine = int(traps[0].addr >> 16);
+        m_breakAtCycle = int(traps[0].addr & 0xFFFF);
+    }
+
+    // Emitted even without a change to discard rejected input
+    emit breakAtChanged();
+}
+
+std::optional<u32>
+Si2600InspectorController::parsePosition(const QString &line, const QString &cycle) const
+{
+    int base = parent->isHex() ? 16 : 10;
+    bool lineOk = false, cycleOk = false;
+
+    auto v = line.toUInt(&lineOk, base);
+    auto h = cycle.toUInt(&cycleOk, base);
+
+    if (!lineOk || !cycleOk || v >= Texture::height || h >= Texture::width) return { };
+
+    return u32(v << 16 | h);
+}
+
+void
+Si2600InspectorController::enableBreakAt(bool value, const QString &line, const QString &cycle)
+{
+    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+
+    if (!traps.empty()) {
+
+        if (traps[0].enabled != value) Si2600Controller::core().toggleGuardAsync(GuardType::BEAMTRAP, 0);
+
+    } else if (auto addr = parsePosition(line, cycle); value && addr) {
+
+        Si2600Controller::core().setGuardAtAsync(GuardType::BEAMTRAP, *addr);
+    }
+}
+
+void
+Si2600InspectorController::moveBreakAt(const QString &line, const QString &cycle)
+{
+    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+
+    if (auto addr = parsePosition(line, cycle); !traps.empty() && addr && *addr != traps[0].addr) {
+
+        Si2600Controller::core().moveGuardAsync(GuardType::BEAMTRAP, 0, *addr);
+
+    } else {
+
+        refreshBreakAt();
+    }
 }
 
 QString

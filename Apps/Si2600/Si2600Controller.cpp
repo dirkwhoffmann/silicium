@@ -1076,6 +1076,11 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
             m_infoController->setMute(msg.value != 0);
             break;
 
+        case Msg::GUARD_UPDATED:
+
+            emit guardsChanged();
+            break;
+
         case Msg::RESET:
         case Msg::WARP:
         case Msg::TRACK:

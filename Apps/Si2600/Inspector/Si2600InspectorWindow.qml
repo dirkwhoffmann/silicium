@@ -42,9 +42,6 @@ SiWindow {
     // shown/hidden without either subtype needing to repeat that wiring.
     required property var currentController
 
-    // A line of text shown in the toolbar (see the toolbar's 'info')
-    property string toolbarInfo: ""
-
     onVisibleChanged: currentController.active = visible
     Component.onCompleted: currentController.active = visible
 
@@ -58,6 +55,5 @@ SiWindow {
 
         actions: root.actions
         inspectorController: root.currentController
-        info: root.toolbarInfo
     }
 }
