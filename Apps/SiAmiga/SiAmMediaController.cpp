@@ -346,6 +346,40 @@ SiAmMediaController::exportHd(int nr, const QUrl &url)
     }
 }
 
+bool
+SiAmMediaController::isDiscImage(const QUrl &url) const
+{
+    return url.isLocalFile() && CdDriveAPI::isDiscImage(url.toLocalFile().toStdWString());
+}
+
+void
+SiAmMediaController::insertDisc(const QUrl &url)
+{
+    try {
+
+        if (url.isLocalFile()) {
+            SiAmController::core().cd0.insert(url.toLocalFile().toStdWString());
+        }
+
+    } catch (const std::exception &e) {
+
+        showError("Failed to insert disc.", e.what());
+    }
+}
+
+void
+SiAmMediaController::ejectDisc()
+{
+    try {
+
+        SiAmController::core().cd0.eject();
+
+    } catch (const std::exception &e) {
+
+        showError("Failed to eject disc.", e.what());
+    }
+}
+
 QByteArray
 SiAmMediaController::readRomResource(const QString &resourcePath)
 {

@@ -87,7 +87,21 @@ public:
     // Exports the current drive a file
     Q_INVOKABLE void exportHd(int nr, const QUrl &url);
 
-private:
+
+    //
+    // CD-ROM drive (cd0)
+    //
+
+public:
+
+    // Checks whether a file can be inserted (ISO, CUE, or a BIN file with raw sectors)
+    Q_INVOKABLE bool isDiscImage(const QUrl &url) const;
+
+    /* Inserts a disc. The image is not copied into the virtual machine. The
+     * machine remembers where it is.
+     */
+    Q_INVOKABLE void insertDisc(const QUrl &url);
+    Q_INVOKABLE void ejectDisc();
 
 public:
 

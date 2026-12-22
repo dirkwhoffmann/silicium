@@ -38,7 +38,8 @@ public:
     static QuickStart &instance();
 
     /* Analyzes the dragged files. Returns a map with the keys 'amiga',
-     * 'c64' and 'atari' (the number of media for each platform), 'machines'
+     * 'c64' and 'atari' (the number of media for each platform), 'discs' (the
+     * number of compact discs among the Amiga media), 'machines'
      * (the number of virtual machines among them) and 'names' (the file names
      * of the media, sorted).
      */
@@ -67,9 +68,10 @@ public:
     /* Returns the machine a quick start creates for a platform: a map with the
      * keys 'model' and 'rom' (the Roms that are actually installed), and
      * 'modelText' and 'romText' (the same for display). A model can be given
-     * to override the setting's model.
+     * to override the setting's model. A compact disc always starts on a CD32
+     * with its original Roms.
      */
-    Q_INVOKABLE QVariantMap launchSetting(const QString &platform, const QString &model = "") const;
+    Q_INVOKABLE QVariantMap launchSetting(const QString &platform, const QString &model = "", bool disc = false) const;
 
     // Scans the Rom libraries, so that newly added original Roms are found
     Q_INVOKABLE void scanRoms();

@@ -36,6 +36,7 @@ Assets::getIconUrl(Icon icon)
         case Icon::Drop525:             return QUrl("qrc:/icons/drop-525.png");
         case Icon::Drop35:              return QUrl("qrc:/icons/drop-35.png");
         case Icon::DropHd:              return QUrl("qrc:/icons/drop-hd.png");
+        case Icon::DropCd:              return QUrl("qrc:/icons/drop-cd.png");
         case Icon::DropMem:             return QUrl("qrc:/icons/drop-mem.png");
         case Icon::DropCrt:             return QUrl("qrc:/icons/drop-crt.png");
         case Icon::DropTape:            return QUrl("qrc:/icons/drop-tape.png");

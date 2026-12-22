@@ -35,7 +35,7 @@
 // exact subsystem list -- the Amiga's chipset doesn't map onto
 // CPU/CIA/SID/VIC/MEM/DRIVE/DATASETTE/CARTRIDGE at all. What's here instead:
 // CPU, CIA (both chips), AGNUS, DENISE, PAULA, MEMORY, DRIVE (df0..df3),
-// HD (hd0..hd3), AMIGA (the frame/vpos/hpos beam position, C64Info's
+// HD (hd0..hd3), CD (cd0), AMIGA (the frame/vpos/hpos beam position, C64Info's
 // counterpart). No DATASETTE or CARTRIDGE component -- an Amiga has
 // neither -- and no server-state properties yet, since vAmiga's
 // RemoteServers haven't been ported to Silicium (see the RemoteServers
@@ -65,12 +65,13 @@ class SiAmInfoController : public Controller {
     vamiga::MemConfig m_memConfig = { };
     vamiga::FloppyDriveInfo m_driveInfo[4] = { };
     vamiga::HardDriveInfo m_hdInfo[4] = { };
+    vamiga::CdDriveInfo m_cdInfo = { };
     vamiga::AmigaInfo m_amigaInfo = { };
     vamiga::CopperInfo m_copperInfo = { };
     vamiga::BlitterInfo m_blitterInfo = { };
 
     // Number of samplable components (see the Component flags below).
-    static constexpr int NumComponents = 11;
+    static constexpr int NumComponents = 12;
 
     // Per-component wall-clock time of the last sample. Indexed by the bit
     // position of the Component flags below, so each subsystem is throttled
@@ -96,7 +97,8 @@ class SiAmInfoController : public Controller {
         AMIGA  = 1 << 8,
         COPPER = 1 << 9,
         BLITTER = 1 << 10,
-        ALL    = CPU | CIA | AGNUS | DENISE | PAULA | MEMORY | DRIVE | HD | AMIGA | COPPER | BLITTER
+        CD     = 1 << 11,
+        ALL    = CPU | CIA | AGNUS | DENISE | PAULA | MEMORY | DRIVE | HD | AMIGA | COPPER | BLITTER | CD
     };
 
     // Asks for the given 'components' to be no older than 'interval'
@@ -121,6 +123,7 @@ class SiAmInfoController : public Controller {
     const vamiga::MemConfig &memConfig() const { return m_memConfig; }
     const vamiga::FloppyDriveInfo &driveInfo(int nr) const { return m_driveInfo[nr]; }
     const vamiga::HardDriveInfo &hdInfo(int nr) const { return m_hdInfo[nr]; }
+    const vamiga::CdDriveInfo &cdInfo() const { return m_cdInfo; }
     const vamiga::AmigaInfo &amigaInfo() const { return m_amigaInfo; }
     const vamiga::CopperInfo &copperInfo() const { return m_copperInfo; }
     const vamiga::BlitterInfo &blitterInfo() const { return m_blitterInfo; }
@@ -241,6 +244,15 @@ class SiAmInfoController : public Controller {
     Q_PROPERTY(bool hdHasDisk3 READ hdHasDisk3 NOTIFY infoChanged)
     Q_PROPERTY(bool hdProtected3 READ hdProtected3 NOTIFY infoChanged)
 
+    //
+    // CD-ROM drive (cd0)
+    //
+
+    Q_PROPERTY(bool cdConnected READ cdConnected NOTIFY infoChanged)
+    Q_PROPERTY(bool cdHasDisc READ cdHasDisc NOTIFY infoChanged)
+    Q_PROPERTY(bool cdLed READ cdLed NOTIFY infoChanged)
+    Q_PROPERTY(int cdTrack READ cdTrack NOTIFY infoChanged)
+
   private:
 
     // Samples the given single component's structs from the core (no signal).
@@ -338,6 +350,13 @@ class SiAmInfoController : public Controller {
     int hdCylinder3() const { return (int)m_hdInfo[3].head.cylinder; }
     bool hdHasDisk3() const { return m_hdInfo[3].hasDisk; }
     bool hdProtected3() const { return m_hdInfo[3].hasProtectedDisk; }
+
+    // CD-ROM drive state, read from the cached CdDriveInfo. 'cdTrack' is the
+    // track being read or played (0 = none).
+    bool cdConnected() const { return m_cdInfo.isConnected; }
+    bool cdHasDisc() const { return m_cdInfo.hasDisc; }
+    bool cdLed() const { return m_cdInfo.led; }
+    int cdTrack() const { return (int)m_cdInfo.track; }
 
   signals:
 

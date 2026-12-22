@@ -34,6 +34,7 @@ Item {
     readonly property string disk35:   "qrc:/icons/disk-35.png"
     readonly property string disk35wp: "qrc:/icons/disk-35-wp.png"
     readonly property string hardDisk: "qrc:/icons/hd.png"
+    readonly property string disc:     "qrc:/icons/disc.png"
 
     /* Drive state comes from the info controller, which the core tells when
      * something moves (Msg::DRIVE_MOTOR and friends) and which samples the
@@ -711,6 +712,19 @@ Item {
                         size: Style.mediumSpacing
                     }
                 }
+            }
+
+            //
+            // CD-ROM drive
+            //
+
+            // The number is the track being read or played
+            HardDriveObserver {
+
+                visible: root.info.cdConnected
+                ledIcon: root.info.cdLed ? root.ledGreen : root.ledGray
+                hdIcon: root.info.cdHasDisc ? root.disc : ""
+                cylinder: root.info.cdTrack
             }
         }
 

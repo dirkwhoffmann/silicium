@@ -25,7 +25,7 @@ SiAmInfoController::requestUpdate(int components, double interval)
     // past the interval. Independent per-component timers mean several
     // inspectors interested in different subsystems each get fresh data
     // without dragging in the others or resetting each other's throttle.
-    static constexpr Component all[NumComponents] = { CPU, CIA, AGNUS, DENISE, PAULA, MEMORY, DRIVE, HD, AMIGA, COPPER, BLITTER };
+    static constexpr Component all[NumComponents] = { CPU, CIA, AGNUS, DENISE, PAULA, MEMORY, DRIVE, HD, AMIGA, COPPER, BLITTER, CD };
 
     auto now = utl::Time::now();
     bool changed = false;
@@ -46,7 +46,7 @@ SiAmInfoController::requestUpdate(int components, double interval)
 void
 SiAmInfoController::refresh()
 {
-    static constexpr Component all[NumComponents] = { CPU, CIA, AGNUS, DENISE, PAULA, MEMORY, DRIVE, HD, AMIGA, COPPER, BLITTER };
+    static constexpr Component all[NumComponents] = { CPU, CIA, AGNUS, DENISE, PAULA, MEMORY, DRIVE, HD, AMIGA, COPPER, BLITTER, CD };
 
     auto now = utl::Time::now();
     for (int i = 0; i < NumComponents; i++) {
@@ -133,6 +133,11 @@ SiAmInfoController::grab(Component component)
         case HD:
 
             for (int i = 0; i < 4; i++) m_hdInfo[i] = core.hd[i]->getInfo();
+            break;
+
+        case CD:
+
+            m_cdInfo = core.cd0.getInfo();
             break;
 
         case AMIGA:

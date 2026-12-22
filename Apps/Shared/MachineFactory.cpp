@@ -156,9 +156,38 @@ isAtariCartridge(const fs::path &path)
     } catch (...) { return false; }
 }
 
+/* Checks for the image of a compact disc (as CdImage::isCompatible() does, which
+ * is out of reach for the Hub). BIN files are used by many other programs, too.
+ * They have to start with the sync pattern of a raw sector or contain an ISO 9660
+ * file system.
+ */
+static bool
+isDiscImage(const fs::path &path)
+{
+    const auto suffix = utl::lowercased(path.extension().string());
+
+    if (fs::is_directory(path)) return false;
+    if (suffix == ".iso" || suffix == ".cue") return true;
+    if (suffix != ".bin") return false;
+
+    std::ifstream is(path, std::ios::binary);
+
+    char sync[12] = { };
+    is.read(sync, sizeof(sync));
+    if (std::string_view(sync, 12) == std::string_view("\x00\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\x00", 12)) return true;
+
+    char id[5] = { };
+    is.clear();
+    is.seekg(16 * 2048 + 1);
+    is.read(id, sizeof(id));
+    return std::string_view(id, 5) == "CD001";
+}
+
 MachineFactory::MediaKind
 MachineFactory::classify(const fs::path &path)
 {
+    if (isDiscImage(path)) return MediaKind::AMIGA_CD;
+
     // Ask the image library first. It looks at the contents, not the name.
     try {
 
@@ -205,7 +234,8 @@ MachineFactory::platformOf(MediaKind kind)
     switch (kind) {
 
         case MediaKind::AMIGA_FLOPPY:
-        case MediaKind::AMIGA_HARDDRIVE:    return Platform::AMIGA;
+        case MediaKind::AMIGA_HARDDRIVE:
+        case MediaKind::AMIGA_CD:           return Platform::AMIGA;
 
         case MediaKind::C64_DISK:
         case MediaKind::C64_TAPE:
@@ -234,7 +264,8 @@ const std::map<std::string, const char *> amigaPresets = {
     { "a600",  "A600"  },
     { "a1200", "A1200" },
     { "a3000", "A3000" },
-    { "a4000", "A4000" }
+    { "a4000", "A4000" },
+    { "cd32",  "CD32"  }
 };
 
 // Returns the checksums of the Roms an Amiga model shipped with, in order of preference
@@ -295,6 +326,14 @@ MachineFactory::nativeRoms(Platform platform, const std::string &model)
         auto path = first(shippedRoms(model), [&](u32 crc) { return manager.getRomCRC32(crc); });
         if (!path) return {};
         result.push_back(*path);
+
+        // The CD32 doesn't start without its extended Rom
+        if (model == "cd32") {
+
+            auto ext = manager.getRomCRC32(CRC32_CD32_EXT_ROM_40_060);
+            if (!ext) return {};
+            result.push_back(*ext);
+        }
 
     } else {
 
@@ -422,8 +461,9 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
 
     if (spec.rom == "native") {
 
-        // The model's own Kickstart (or boot Rom), taken from SiAmiga's Rom library
-        for (auto crc : installNativeRoms(spec, folder)) roms.push_back({ crc, "rom" });
+        // The model's own Kickstart (or boot Rom), taken from SiAmiga's Rom library.
+        // A second Rom is an extended Rom (see nativeRoms).
+        for (auto crc : installNativeRoms(spec, folder)) roms.push_back({ crc, roms.empty() ? "rom" : "ext" });
 
     } else {
 
@@ -495,6 +535,22 @@ MachineFactory::writeAmigaModel(std::ostream &os, const Spec &spec)
     os << std::endl;
 }
 
+// Quotes a path for RetroShell. A brace group is taken literally, so only paths containing
+// braces themselves need escape characters (see Amiga::saveWorkspace).
+static std::string
+quotePath(const fs::path &path)
+{
+    const auto name = path.string();
+    if (name.find_first_of("{}\\") == std::string::npos) return "{" + name + "}";
+
+    std::string result = "\"";
+    for (auto c : name) {
+        if (c == '"' || c == '{' || c == '}') result += '\\';
+        result += c;
+    }
+    return result + "\"";
+}
+
 void
 MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::path &folder)
 {
@@ -505,7 +561,7 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
      * save. For the same reason, only as many media are taken as there are
      * drives.
      */
-    isize floppies = 0, hardDrives = 0;
+    isize floppies = 0, hardDrives = 0, discs = 0;
 
     for (const auto &medium : spec.media) {
 
@@ -523,7 +579,10 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
                 auto file = drive + suffix;
                 copyMedium(medium, folder / file);
 
+                // All models except the CD32 have an internal drive. RetroShell offers
+                // the connect command for the other drives only.
                 if (drive != "df0") os << drive << " connect" << std::endl;
+                else if (spec.model == "cd32") os << "df0 set CONNECT true" << std::endl;
                 os << drive << " insert " << file << std::endl;
                 break;
             }
@@ -538,6 +597,17 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
                 copyMedium(medium, folder / file);
 
                 os << drive << " attach " << file << std::endl;
+                break;
+            }
+            case MediaKind::AMIGA_CD:
+            {
+                if (discs++ > 0) {
+                    qCWarning(siLog) << "No free drive for" << medium.c_str();
+                    break;
+                }
+                // Written as Amiga::saveWorkspace() does. The machine starts without a
+                // disc if the image has been moved.
+                os << "try { cd0 insert " << quotePath(fs::absolute(medium)) << " }" << std::endl;
                 break;
             }
             default:
@@ -771,7 +841,7 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
 const std::vector<std::string> &
 MachineFactory::quickStartModels(Platform platform)
 {
-    static const std::vector<std::string> amiga = { "a500", "a1000", "a2000", "a500+", "a600", "a1200", "a3000", "a4000" };
+    static const std::vector<std::string> amiga = { "a500", "a1000", "a2000", "a500+", "a600", "a1200", "a3000", "a4000", "cd32" };
     static const std::vector<std::string> c64 = { "early", "c64", "c64ii" };
     static const std::vector<std::string> atari = { "auto", "ntsc", "pal", "secam" };
 
@@ -841,14 +911,34 @@ MachineFactory::quickStartSpec(Platform platform, const std::string &model)
 MachineFactory::Spec
 MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files, const std::string &model)
 {
-    // Original Roms may have been added to the libraries since the last scan
-    if (quickStartRom(platform) == "native") scanRomLibraries();
-
-    auto spec = quickStartSpec(platform, model);
-
     // Collect the files that belong to the platform
+    std::vector<fs::path> media, discs;
     for (const auto &file : files) {
-        if (platformOf(classify(file)) == platform) spec.media.push_back(file);
+
+        const auto kind = classify(file);
+        if (platformOf(kind) == platform) (kind == MediaKind::AMIGA_CD ? discs : media).push_back(file);
+    }
+
+    // Original Roms may have been added to the libraries since the last scan
+    if (!discs.empty() || quickStartRom(platform) == "native") scanRomLibraries();
+
+    auto spec = quickStartSpec(platform, discs.empty() ? model : "cd32");
+    spec.media = media;
+
+    if (!discs.empty()) {
+
+        // Only a CD32 with its original Roms can start from a disc
+        spec.rom = "native";
+        if (!nativeRoms(platform, spec.model)) {
+            throw std::runtime_error("Compact discs need an Amiga CD32 with its original ROMs. Add Kickstart 3.1 "
+                                     "(Rev 40.060) and the CD32 Extended ROM to the Amiga Rom library first.");
+        }
+
+        // There is a single drive. Prefer a CUE sheet, as it names the other files.
+        auto it = std::ranges::find_if(discs, [](const fs::path &disc) {
+            return utl::lowercased(disc.extension().string()) == ".cue";
+        });
+        spec.media.push_back(it != discs.end() ? *it : discs.front());
     }
     if (spec.media.empty()) {
         throw std::runtime_error("None of the files can be used with this machine.");

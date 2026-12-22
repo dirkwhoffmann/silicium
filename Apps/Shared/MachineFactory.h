@@ -37,6 +37,7 @@ public:
         UNKNOWN,
         AMIGA_FLOPPY,       // ADF, ADZ, EADF, DMS, EXE
         AMIGA_HARDDRIVE,    // HDF, HDZ
+        AMIGA_CD,           // ISO, CUE, BIN
         C64_DISK,           // D64, G64, T64
         C64_TAPE,           // TAP
         C64_CARTRIDGE,      // CRT
@@ -50,7 +51,7 @@ public:
         Platform platform = Platform::C64;
         std::string name = "Untitled";
 
-        // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000. C64: early, c64, c64ii.
+        // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000, cd32. C64: early, c64, c64ii.
         // Atari: auto (the TV standard is detected from the game), ntsc, pal, secam.
         std::string model;
 
@@ -60,7 +61,9 @@ public:
          */
         std::string rom = "aros";
 
-        // Media to copy into the machine and insert
+        /* Media to copy into the machine and insert. Compact discs are too large
+         * for a copy. They are inserted from where they are.
+         */
         std::vector<utl::fs::path> media;
 
         // Atari: attaches the built-in test cartridge if the media hold no cartridge
@@ -110,7 +113,8 @@ public:
     static void scanRomLibraries();
 
     /* Returns the files holding the Roms the model shipped with, one per Rom
-     * the machine needs: the Kickstart (or boot Rom) of an Amiga, and Basic,
+     * the machine needs: the Kickstart (or boot Rom) of an Amiga (followed by the
+     * extended Rom of a CD32), and Basic,
      * Kernal, Character and VC1541 Rom of a C64. Returns nothing if the Rom
      * libraries lack one of them.
      */
@@ -152,6 +156,9 @@ public:
      * belonging to the platform become the media, sorted naturally, so that
      * "Disk 2" comes before "Disk 10". The machine is named after the first.
      * Throws if none of the files belongs to the platform.
+     *
+     * A compact disc always creates a CD32 with its original Roms, because no
+     * other machine can read it. Throws if the Roms are missing.
      */
     static Spec quickStart(Platform platform, const std::vector<utl::fs::path> &files, const std::string &model = "");
 

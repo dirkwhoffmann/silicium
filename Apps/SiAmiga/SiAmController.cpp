@@ -190,7 +190,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("SiAmiga - Amiga emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.adf, .hdf, ...) to run in a new one.", "[files...]");
+    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.adf, .hdf, .iso, ...) to run in a new one.", "[files...]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -1396,6 +1396,9 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
         case Msg::DISK_PROTECTED:
         case Msg::HDC_CONNECT:
         case Msg::HDC_STATE:
+        case Msg::CD_INSERT:
+        case Msg::CD_EJECT:
+        case Msg::CD_STATE:
 
             m_infoIsDirty = true;
             break;

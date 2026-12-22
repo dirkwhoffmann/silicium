@@ -43,6 +43,7 @@ Item {
     required property var exportDiskDialogRef
     required property var attachHdDialogRef
     required property var exportHdDialogRef
+    required property var insertDiscDialogRef
     required property var canvasOverlayRef
     required property var chromeRef
     required property var aboutWindowRef
@@ -231,6 +232,12 @@ Item {
 
         exportHdDialogRef.driveNr = driveNr
         exportHdDialogRef.open()
+    }
+
+    // Asks for a compact disc to insert
+    function insertDiscAction() {
+
+        insertDiscDialogRef.open()
     }
 
     Action {

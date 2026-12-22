@@ -53,6 +53,9 @@ DropOverlay {
     readonly property bool isFloppyImage: floppyExtensions.includes(extension)
     readonly property bool isHardDiskImage: hdExtensions.includes(extension)
 
+    // The contents of a BIN file decide whether it is a disc
+    readonly property bool isDiscImage: path !== "" && controller.media.isDiscImage(path)
+
     function insertDroppedDisk(driveNr, url) {
 
         controller.media.insertDisk(driveNr, url)
@@ -82,7 +85,7 @@ DropOverlay {
 
     // One Action per drive, built once and rebound into 'actions' below
     // depending on what's being dragged -- df0..df3 for a floppy image,
-    // hd0..hd3 for a hard disk image. Both action sets exist the whole
+    // hd0..hd3 for a hard disk image, cd0 for a compact disc. All action sets exist the whole
     // time (rather than being created/destroyed per drag) so their
     // enabled/icon/text bindings stay live even while hidden.
 
@@ -156,7 +159,18 @@ DropOverlay {
         onTriggered: root.attachDroppedHd(3, root.path)
     }
 
-    actions: root.isHardDiskImage
+    // The disc is inserted right away. There is nothing on it that could be lost.
+    Action {
+        id: cd0Action
+        text: "Cd0"
+        icon.source: Assets.iconUrl(Assets.DropCd)
+        enabled: root.isDiscImage && root.controller.info.cdConnected
+        onTriggered: root.controller.media.insertDisc(root.path)
+    }
+
+    actions: root.isDiscImage
+        ? [cd0Action]
+        : root.isHardDiskImage
         ? [hd0Action, hd1Action, hd2Action, hd3Action]
         : [df0Action, df1Action, df2Action, df3Action]
 }

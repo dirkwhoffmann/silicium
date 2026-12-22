@@ -37,11 +37,11 @@ Item {
 
             id: grid
 
-            // Tiles shrink if the page is too narrow for four of them
-            readonly property real tileSize: Math.min(136, (root.width - 40 - 3 * columnSpacing) / 4)
+            // Tiles shrink if the page is too narrow for five of them
+            readonly property real tileSize: Math.min(136, (root.width - 40 - 4 * columnSpacing) / 5)
 
             Layout.alignment: Qt.AlignHCenter
-            columns: 4
+            columns: 5
             columnSpacing: 20
             rowSpacing: 20
 
@@ -55,7 +55,8 @@ Item {
                     { model: "a600",  text: "A600"  },
                     { model: "a1200", text: "A1200" },
                     { model: "a3000", text: "A3000" },
-                    { model: "a4000", text: "A4000" }
+                    { model: "a4000", text: "A4000" },
+                    { model: "cd32",  text: "CD32"  }
                 ]
 
                 delegate: OnboardingOption {

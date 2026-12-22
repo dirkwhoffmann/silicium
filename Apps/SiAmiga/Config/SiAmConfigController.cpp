@@ -562,7 +562,7 @@ SiAmConfigController::summary() const
         bool pal = value(Opt::AMIGA_VIDEO_FORMAT) == i64(TV::PAL);
 
         // The video format is not part of the model (see setupModel)
-        auto model = currentPreset(core, ModelPreset::A4000, Opt::AMIGA_VIDEO_FORMAT);
+        auto model = currentPreset(core, ModelPreset::CD32, Opt::AMIGA_VIDEO_FORMAT);
 
         result["modelPreset"]   = model;
         result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
@@ -593,7 +593,7 @@ SiAmConfigController::summary() const
 
             // Highlight a Rom that none of the models shipped with
             bool original = false;
-            for (long i = 0; i <= long(ModelPreset::A4000); i++) {
+            for (long i = 0; i <= long(ModelPreset::CD32); i++) {
                 for (auto crc : VAmiga::shippedRoms(ModelPreset(i))) original |= crc == rom.crc;
             }
             add(QString::fromUtf8(rom.title), !original);

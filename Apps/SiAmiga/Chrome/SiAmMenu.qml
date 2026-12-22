@@ -325,12 +325,29 @@ SuMenuBar {
         }
     }
 
+    //
+    // CD-ROM Drive Menu
+    //
+
+    component DiscMenu: SuMenu {
+
+        SuMenuItem {
+            text: qsTr("Insert...")
+            onTriggered: window.actions.insertDiscAction()
+        }
+        SuMenuItem {
+            text: qsTr("Eject")
+            enabled: amiga.info.cdHasDisc
+            onTriggered: amiga.media.ejectDisc()
+        }
+    }
+
     // The drive/hard-drive menus are added to / removed from the bar
     // explicitly via insertMenu()/removeMenu(): MenuBar doesn't react to a
     // child Menu's own `visible` property (see SiC64Menu.qml, which hit the
-    // same thing). df0 is always present -- it's the Amiga's built-in drive,
-    // not something a user unplugs -- while df1..df3 and hd0..hd3 come and
-    // go with their DRIVE_CONNECT/HDC_CONNECT config state.
+    // same thing). df0..df3 and hd0..hd3 come and go with their
+    // DRIVE_CONNECT/HDC_CONNECT config state (df0 is built into all models
+    // except the CD32), cd0 with the selected model.
 
     Component { id: df0Component; DriveMenu { title: qsTr("Df&0"); driveNr: 0; connected: config.DF0_CONNECTED } }
     Component { id: df1Component; DriveMenu { title: qsTr("Df&1"); driveNr: 1; connected: config.DF1_CONNECTED } }
@@ -340,6 +357,7 @@ SuMenuBar {
     Component { id: hd1Component; HardDriveMenu { title: qsTr("Hd&1"); driveNr: 1; connected: config.HD1_CONNECTED } }
     Component { id: hd2Component; HardDriveMenu { title: qsTr("Hd&2"); driveNr: 2; connected: config.HD2_CONNECTED } }
     Component { id: hd3Component; HardDriveMenu { title: qsTr("Hd&3"); driveNr: 3; connected: config.HD3_CONNECTED } }
+    Component { id: cd0Component; DiscMenu { title: qsTr("&Cd0") } }
 
     property Menu df0MenuItem: null
     property Menu df1MenuItem: null
@@ -349,10 +367,11 @@ SuMenuBar {
     property Menu hd1MenuItem: null
     property Menu hd2MenuItem: null
     property Menu hd3MenuItem: null
+    property Menu cd0MenuItem: null
 
     // Amiga, Edit and View always precede these menus, so the peripheral
     // menus occupy consecutive slots starting here in the order Df0..Df3,
-    // Hd0..Hd3. insertMenu() shifts whatever's at/after an index up by one,
+    // Hd0..Hd3, Cd0. insertMenu() shifts whatever's at/after an index up by one,
     // so inserting a missing menu at the running index keeps them ordered
     // without manual reindexing.
     readonly property int peripheralMenuBaseIndex: 3
@@ -361,22 +380,15 @@ SuMenuBar {
 
         let index = peripheralMenuBaseIndex
 
-        // Df0 -- always shown
-        if (!df0MenuItem) {
-            df0MenuItem = df0Component.createObject(root)
-            root.insertMenu(index, df0MenuItem)
-        }
-        index++
-
-        // Df1..Df3 -- shown while connected
-        const dfComponents = [df1Component, df2Component, df3Component]
-        for (let d = 1; d <= 3; d++) {
+        // Df0..Df3 -- shown while connected
+        const dfComponents = [df0Component, df1Component, df2Component, df3Component]
+        for (let d = 0; d <= 3; d++) {
 
             const show = config.driveConnected(d)
             const key = "df" + d + "MenuItem"
 
             if (show && !root[key]) {
-                root[key] = dfComponents[d - 1].createObject(root)
+                root[key] = dfComponents[d].createObject(root)
                 root.insertMenu(index, root[key])
             } else if (!show && root[key]) {
                 root.removeMenu(root[key]); root[key].destroy(); root[key] = null
@@ -399,7 +411,19 @@ SuMenuBar {
             }
             if (root[key]) index++
         }
+
+        // Cd0 -- shown if the model has a CD-ROM drive
+        if (cdConnected && !cd0MenuItem) {
+            cd0MenuItem = cd0Component.createObject(root)
+            root.insertMenu(index, cd0MenuItem)
+        } else if (!cdConnected && cd0MenuItem) {
+            root.removeMenu(cd0MenuItem); cd0MenuItem.destroy(); cd0MenuItem = null
+        }
     }
+
+    // Follows the info controller, which lags behind the config signal below
+    readonly property bool cdConnected: amiga.info.cdConnected
+    onCdConnectedChanged: updatePeripheralMenus()
 
     Component.onCompleted: updatePeripheralMenus()
 

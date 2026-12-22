@@ -53,6 +53,7 @@ public:
         Drop525,
         Drop35,
         DropHd,
+        DropCd,
         DropMem,
         DropCrt,
         DropTape,

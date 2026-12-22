@@ -193,6 +193,7 @@ VMWindow {
         exportDiskDialogRef: exportDiskDialog
         attachHdDialogRef: attachHdDialog
         exportHdDialogRef: exportHdDialog
+        insertDiscDialogRef: insertDiscDialog
         canvasOverlayRef: canvasOverlay
         chromeRef: chrome
     }
@@ -247,6 +248,15 @@ VMWindow {
         property int driveNr: 0
 
         onAccepted: root.amiga.media.exportHd(driveNr, selectedFile)
+    }
+
+    FileDialog {
+
+        id: insertDiscDialog
+        title: qsTr("Insert Disc")
+        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin)"), qsTr("All files (*)")]
+
+        onAccepted: root.amiga.media.insertDisc(selectedFile)
     }
 
     //

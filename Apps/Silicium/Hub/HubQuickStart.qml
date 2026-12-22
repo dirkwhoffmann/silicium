@@ -26,7 +26,7 @@ Item {
     id: root
 
     // What is being dragged (see QuickStart::classify)
-    property var info: ({ amiga: 0, c64: 0, atari: 0, machines: 0, names: [] })
+    property var info: ({ amiga: 0, c64: 0, atari: 0, discs: 0, machines: 0, names: [] })
 
     readonly property bool hasMedia: info.amiga + info.c64 + info.atari > 0
     readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
@@ -65,7 +65,7 @@ Item {
         GridLayout {
 
             Layout.alignment: Qt.AlignHCenter
-            columns: Math.min(repeater.count, 4)
+            columns: Math.min(repeater.count, root.columns)
             columnSpacing: 20
             rowSpacing: 20
 
@@ -110,20 +110,24 @@ Item {
     // The number of files belonging to other platforms, which a drop skips
     readonly property int skipped: info.amiga + info.c64 + info.atari - info[platform]
 
+    // A compact disc runs on a CD32 only, so there is no model to choose
+    readonly property bool hasDisc: platform === "amiga" && info.discs > 0
+
     // The machine a drop creates (see QuickStart::launchSetting)
     readonly property var setting: {
 
         QuickStart.revision
-        return QuickStart.launchSetting(platform, hovered ? hovered.model : "")
+        return QuickStart.launchSetting(platform, hovered ? hovered.model : "", hasDisc)
     }
 
-    // The number of tile rows shown while choosing
-    readonly property int rows: Math.ceil(modelsOf(platform).length / 4)
+    // The number of tile columns and rows shown while choosing
+    readonly property int columns: modelsOf(platform).length > 8 ? 5 : 4
+    readonly property int rows: Math.ceil(modelsOf(platform).length / columns)
 
     // Tiles shrink if the canvas is too small to show them all at full size.
     // The constant is the room taken by the texts and the spacing around them.
     readonly property real tileSize: Math.max(64, Math.min(136,
-        (Math.min(width - 40, 640) - 3 * 20) / 4,
+        (Math.min(width - 40, 640) - (columns - 1) * 20) / columns,
         (height - 260 - (rows - 1) * 20) / Math.max(rows, 1)))
 
     function monitorIcon(platform) {
@@ -150,7 +154,7 @@ Item {
     // Updates the hovered tile for a drag position
     function track(x, y) {
 
-        choosing = hasMedia && QuickStart.optionKeyDown()
+        choosing = hasMedia && !hasDisc && QuickStart.optionKeyDown()
         hovered = null
         if (!choosing) return
 
@@ -193,7 +197,7 @@ Item {
 
         onEntered: (drag) => {
 
-            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, atari: 0, machines: 0, names: [] }
+            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, atari: 0, discs: 0, machines: 0, names: [] }
             root.stopTracking()
 
             if (root.hasMedia || root.info.machines > 0) {
@@ -348,6 +352,7 @@ Item {
                 font.pixelSize: Style.small
                 color: "#88ffffff"
                 text: (root.choosing ? "Drop on a model to start " + (root.platform === "atari" ? "the game" : "with the " + root.setting.romText) + "."
+                      : root.hasDisc ? "Compact discs need an Amiga CD32 with its original ROMs."
                                      : "The machine can be changed in Settings > Emulators. Hold down Option to pick a different model.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
             }
