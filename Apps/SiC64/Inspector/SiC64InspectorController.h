@@ -67,7 +67,7 @@ class SiC64InspectorController : public Controller {
 
     explicit SiC64InspectorController(SiC64Controller *parent = nullptr);
 
-    // Called once per rendered frame from SiC64Renderer::tick(). No-op
+    // Called by SiC64Controller::tick(). No-op
     // unless active; otherwise refreshes once per refreshInterval().
     void tick();
 

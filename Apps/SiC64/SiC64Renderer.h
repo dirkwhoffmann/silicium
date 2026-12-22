@@ -34,6 +34,12 @@ class SiC64Renderer : public Renderer {
     // Frame counter
     isize frame = 0;
 
+  public:
+
+    isize frameCount() const { return frame; }
+
+  private:
+
     // Frame parameters
     isize nr     = 0;
     isize width  = 0;

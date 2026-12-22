@@ -74,7 +74,7 @@ class SiAmInspectorController : public Controller {
 
     explicit SiAmInspectorController(SiAmController *parent = nullptr);
 
-    // Called once per rendered frame (see SiAmRenderer::tick()). No-op
+    // Called by SiAmController::tick(). No-op
     // unless active; otherwise refreshes at most once per refreshInterval().
     void tick();
 

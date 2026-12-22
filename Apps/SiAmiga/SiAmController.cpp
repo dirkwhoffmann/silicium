@@ -63,6 +63,7 @@ SiAmController::SiAmController()
     // input manager, which owns the actual capture state.
     connect(&inputManager, &InputManager::captureMouseChanged,    this, &SiAmController::captureChanged);
     connect(&inputManager, &InputManager::captureKeyboardChanged, this, &SiAmController::captureChanged);
+    connect(&m_tickTimer, &QTimer::timeout, this, &SiAmController::tick);
 
     // Connect control port 0 to the mouse (device 1, see
     // InputManager::updateDevices()), the usual setup on an Amiga
@@ -417,6 +418,9 @@ SiAmController::windowDidOpen()
 
     m_audio.setDelegate(this);
     m_audio.start();
+
+    // About once per frame
+    m_tickTimer.start(16);
 }
 
 void
@@ -424,6 +428,7 @@ SiAmController::windowDidClose()
 {
     SleepGuard::allowSleep(this);
 
+    m_tickTimer.stop();
     stopRenderer();
 
     inputManager.removeDelegate(this);
@@ -1483,6 +1488,30 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
 
             break;
     }
+}
+
+void
+SiAmController::tick()
+{
+    auto &cpuInfo = core().cpu.getInfo();
+    auto &amigaInfo = core().amiga.getInfo();
+
+    update();
+    getActivityController()->update(cpuInfo.clock, amigaInfo.frame,
+                                    m_renderer ? m_renderer->frameCount() : 0);
+    getInspectorController()->tick();
+    getCIAController()->tick();
+    getEventController()->tick();
+    getMemoryController()->tick();
+    getCopperController()->tick();
+    getBlitterController()->tick();
+    getPaulaController()->tick();
+    getLogicAnalyzerController()->tick();
+    getXrayController()->tick();
+    getCPUController()->tick();
+    getDeniseController()->tick();
+    getPortController()->tick();
+    getAgnusController()->tick();
 }
 
 void

@@ -91,25 +91,6 @@ SiAmRenderer::tick()
     frame++;
 
     auto &core = controller->core();
-    auto &cpuInfo = core.cpu.getInfo();
-    auto &amigaInfo = core.amiga.getInfo();
-
-    controller->update();
-    controller->getActivityController()->update(cpuInfo.clock, amigaInfo.frame, frame);
-    controller->getInspectorController()->tick();
-    controller->getCIAController()->tick();
-    controller->getEventController()->tick();
-    controller->getMemoryController()->tick();
-    controller->getCopperController()->tick();
-    controller->getBlitterController()->tick();
-    controller->getPaulaController()->tick();
-    controller->getLogicAnalyzerController()->tick();
-    controller->getXrayController()->tick();
-    controller->getCPUController()->tick();
-    controller->getDeniseController()->tick();
-    controller->getPortController()->tick();
-    controller->getAgnusController()->tick();
-
     // Grab the current frame
     updateTexture();
 

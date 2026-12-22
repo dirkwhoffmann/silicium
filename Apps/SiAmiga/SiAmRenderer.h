@@ -27,6 +27,12 @@ class SiAmRenderer : public Renderer {
     // Frame counter
     isize frame = 0;
 
+  public:
+
+    isize frameCount() const { return frame; }
+
+  private:
+
     /* Long and short frame buffers (raw emulator data). Which one a frame
      * lands in is decided by its LOF flag. While the machine isn't
      * interlacing every frame carries the same flag and one buffer holds the

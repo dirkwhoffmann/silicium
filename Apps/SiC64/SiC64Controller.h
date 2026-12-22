@@ -11,6 +11,7 @@
 
 #include "VirtualC64.h"
 #include "Controller.h"
+#include <QTimer>
 #include "AudioController.h"
 #include "RVMFile.h"
 #include "SiC64ConfigController.h"
@@ -121,6 +122,12 @@ class SiC64Controller : public Controller {
     bool m_configIsDirty = false;
     bool m_infoIsDirty = false;
     bool m_retroShellIsDirty = false;
+
+    /* Triggers tick() while the window is open. The frames of the emulator
+     * window can't be used for this, because the system draws them rarely or
+     * not at all while other windows cover it.
+     */
+    QTimer m_tickTimer;
 
 
     //
@@ -445,6 +452,9 @@ public:
 
 
     void update();
+
+    // Updates the user interface. Called periodically by a timer
+    void tick();
 
 private:
 

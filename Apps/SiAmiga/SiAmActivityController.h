@@ -16,7 +16,7 @@
 
 //
 // Port of Silicium's SiC64ActivityController. update(cycle, emuFrame, gpuFrame)
-// -- called once per rendered frame by SiAmRenderer::tick() -- samples
+// -- called by SiAmController::tick() -- samples
 // SiAmController::core() and smooths the results into the properties below.
 //
 
@@ -53,7 +53,7 @@ class SiAmActivityController : public Controller {
     explicit SiAmActivityController(SiAmController *parent = nullptr);
 
     // Samples SiAmController::core() and smooths cia/fps/load/audio-fill
-    // metrics. Called once per rendered frame from SiAmRenderer::tick().
+    // metrics. Called by SiAmController::tick().
     void update(i64 cycle, i64 emuFrame, i64 gpuFrame);
 
     Q_PROPERTY(double overclocking READ overclocking NOTIFY activityChanged)

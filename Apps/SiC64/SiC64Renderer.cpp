@@ -112,20 +112,6 @@ SiC64Renderer::tick()
     frame++;
 
     auto &core = controller->core();
-    auto &cpuInfo = core.cpu.getInfo();
-    auto &c64Info = core.c64.getInfo();
-
-    controller->update();
-    controller->getActivityController()->update(cpuInfo.cycle, c64Info.frame, frame);
-    controller->getEventController()->tick();
-    controller->getCIAController()->tick();
-    controller->getXrayController()->tick();
-    controller->getLogicAnalyzerController()->tick();
-    controller->getCPUController()->tick();
-    controller->getMemoryController()->tick();
-    controller->getVICController()->tick();
-    controller->getSIDController()->tick();
-
     /* Find out whether the xray texture is blended into the picture by the
      * GPU. The weights are those of XRay::computeOverlay() in the core,
      * which does the same if the compositor is the CPU.

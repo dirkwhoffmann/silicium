@@ -66,6 +66,7 @@ SiC64Controller::SiC64Controller()
     // input manager, which owns the actual capture state.
     connect(&inputManager, &InputManager::captureMouseChanged,    this, &SiC64Controller::captureChanged);
     connect(&inputManager, &InputManager::captureKeyboardChanged, this, &SiC64Controller::captureChanged);
+    connect(&m_tickTimer, &QTimer::timeout, this, &SiC64Controller::tick);
 
     m_configController    = make_unique<SiC64ConfigController>(this);
     m_infoController      = make_unique<SiC64InfoController>(this);
@@ -508,6 +509,9 @@ SiC64Controller::windowDidOpen()
     // Setup the audio backend
     m_audio.setDelegate(this);
     m_audio.start();
+
+    // About once per frame
+    m_tickTimer.start(16);
 }
 
 void
@@ -515,6 +519,7 @@ SiC64Controller::windowDidClose()
 {
     SleepGuard::allowSleep(this);
 
+    m_tickTimer.stop();
     stopRenderer();
 
     inputManager.removeDelegate(this);
@@ -1475,6 +1480,25 @@ SiC64Controller::loadSnapshot(const utl::UUID &uuid)
 
         showError("Failed to load snapshot.", e.what());
     }
+}
+
+void
+SiC64Controller::tick()
+{
+    auto &cpuInfo = core().cpu.getInfo();
+    auto &c64Info = core().c64.getInfo();
+
+    update();
+    getActivityController()->update(cpuInfo.cycle, c64Info.frame,
+                                    m_renderer ? m_renderer->frameCount() : 0);
+    getEventController()->tick();
+    getCIAController()->tick();
+    getXrayController()->tick();
+    getLogicAnalyzerController()->tick();
+    getCPUController()->tick();
+    getMemoryController()->tick();
+    getVICController()->tick();
+    getSIDController()->tick();
 }
 
 void
