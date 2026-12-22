@@ -126,8 +126,6 @@ Si2600Renderer::tick()
 
     auto &core = controller->core();
 
-    controller->tick();
-
     // Proceed with the zoom animation
     if (zoomOut.isFading()) {
 

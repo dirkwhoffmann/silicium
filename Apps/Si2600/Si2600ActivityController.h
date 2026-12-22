@@ -15,8 +15,8 @@
 
 class Si2600Controller;
 
-/* Measures the speed of the machine. update() is called once per rendered
- * frame by Si2600Renderer::tick().
+/* Measures the speed of the machine. update() is called by
+ * Si2600Controller::tick().
  */
 class Si2600ActivityController : public Controller {
 

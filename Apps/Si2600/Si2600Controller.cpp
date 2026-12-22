@@ -47,6 +47,7 @@ Si2600Controller::Si2600Controller()
     LogTask task("Creating Si2600Controller...");
 
     connect(&inputManager, &InputManager::captureMouseChanged, this, &Si2600Controller::captureChanged);
+    connect(&m_tickTimer, &QTimer::timeout, this, &Si2600Controller::tick);
 
     m_configController    = std::make_unique<Si2600ConfigController>(this);
     m_infoController      = std::make_unique<Si2600InfoController>(this);
@@ -282,6 +283,9 @@ Si2600Controller::windowDidOpen()
     m_audio.start();
 
     m_configIsDirty = m_infoIsDirty = m_retroShellIsDirty = true;
+
+    // About once per frame
+    m_tickTimer.start(16);
 }
 
 void
@@ -290,6 +294,8 @@ Si2600Controller::windowDidClose()
     qCDebug(siLog) << "Closing the emulator window...";
 
     SleepGuard::allowSleep(this);
+
+    m_tickTimer.stop();
 
     // The window is gone, together with the renderer
     m_window = nullptr;
