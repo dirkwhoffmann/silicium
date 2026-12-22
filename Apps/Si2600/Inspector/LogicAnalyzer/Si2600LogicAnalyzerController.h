@@ -27,7 +27,7 @@ class Si2600LogicAnalyzerController : public Si2600InspectorController {
 
   public:
 
-    explicit Si2600LogicAnalyzerController(AtariController *parent = nullptr);
+    explicit Si2600LogicAnalyzerController(Si2600Controller *parent = nullptr);
 
     // The entries of the probe menu: { name, separator, hasAddress }
     Q_INVOKABLE QVariantList presetModel() const;

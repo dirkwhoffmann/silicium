@@ -13,13 +13,13 @@
 #include <QStringList>
 #include <QUrl>
 
-class C64Controller;
+class SiC64Controller;
 
-class C64MediaController : public Controller {
+class SiC64MediaController : public Controller {
 
     Q_OBJECT
 
-    C64Controller *parent = nullptr;
+    SiC64Controller *parent = nullptr;
 
     // Recent media
     QStringList m_recentDisks;
@@ -28,7 +28,7 @@ class C64MediaController : public Controller {
 
 public:
 
-    explicit C64MediaController(C64Controller *parent = nullptr);
+    explicit SiC64MediaController(SiC64Controller *parent = nullptr);
 
 
     //
@@ -89,7 +89,7 @@ public:
     // than a parameterized getter, since Q_INVOKABLE methods aren't reactive
     // QML bindings and the menu needs to redraw as disks are
     // inserted/ejected/protected. Refreshed alongside the rest of the polled
-    // "info" state -- see C64Controller::update().
+    // "info" state -- see SiC64Controller::update().
     Q_PROPERTY(bool drive8HasDisk READ drive8HasDisk NOTIFY driveStateChanged)
     Q_PROPERTY(bool drive9HasDisk READ drive9HasDisk NOTIFY driveStateChanged)
     Q_PROPERTY(bool drive8WriteProtected READ drive8WriteProtected NOTIFY driveStateChanged)

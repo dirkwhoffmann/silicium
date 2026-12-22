@@ -17,7 +17,7 @@ DropOverlay {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     required property SiC64Window window
 
     readonly property SiC64ConfigController config: controller.configController

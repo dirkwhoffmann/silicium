@@ -43,7 +43,7 @@ class Si2600MemoryController : public Si2600InspectorController {
 
   public:
 
-    explicit Si2600MemoryController(AtariController *parent = nullptr);
+    explicit Si2600MemoryController(Si2600Controller *parent = nullptr);
 
     Q_PROPERTY(int displayedBlock READ displayedBlock WRITE setDisplayedBlock NOTIFY memChanged)
     Q_PROPERTY(int selectedRow READ selectedRow NOTIFY selectionChanged)

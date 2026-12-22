@@ -7,25 +7,25 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#include "C64MediaController.h"
-#include "C64Controller.h"
+#include "SiC64MediaController.h"
+#include "SiC64Controller.h"
 #include <QTimer>
 
 using namespace vc64;
 
-C64MediaController::C64MediaController(C64Controller *parent)
+SiC64MediaController::SiC64MediaController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
 
 }
 
 void
-C64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
+SiC64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
 
         if (drive == 8) core.drive8.insert(path, wp);
         if (drive == 9) core.drive9.insert(path, wp);
@@ -39,12 +39,12 @@ C64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
 }
 
 void
-C64MediaController::flash(const QUrl &url)
+SiC64MediaController::flash(const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
 
         core.c64.flash(path);
         core.keyboard.autoType("run\n");
@@ -56,7 +56,7 @@ C64MediaController::flash(const QUrl &url)
 }
 
 void
-C64MediaController::noteRecentlyInsertedDisk(const QUrl &url)
+SiC64MediaController::noteRecentlyInsertedDisk(const QUrl &url)
 {
     static constexpr int maxRecentDisks = 10;
 
@@ -70,13 +70,13 @@ C64MediaController::noteRecentlyInsertedDisk(const QUrl &url)
 }
 
 void
-C64MediaController::newDisk(int drive, int fsFormat, const QString &name)
+SiC64MediaController::newDisk(int drive, int fsFormat, const QString &name)
 {
     try {
 
         auto fmt = FSFormat(fsFormat);
         auto n = name.toStdString();
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
 
         if (drive == 8) core.drive8.insertBlankDisk(fmt, n);
         if (drive == 9) core.drive9.insertBlankDisk(fmt, n);
@@ -88,9 +88,9 @@ C64MediaController::newDisk(int drive, int fsFormat, const QString &name)
 }
 
 bool
-C64MediaController::hasModifiedDisk(int drive) const
+SiC64MediaController::hasModifiedDisk(int drive) const
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     return drive == 8 ?
         core.drive8.getInfo().hasModifiedDisk :
@@ -98,12 +98,12 @@ C64MediaController::hasModifiedDisk(int drive) const
 }
 
 void
-C64MediaController::exportDisk(int drive, const QUrl &url)
+SiC64MediaController::exportDisk(int drive, const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
         int slot = drive == 8 ? 0 : 1;
 
         if (drive == 8) core.drive8.save(path);
@@ -118,12 +118,12 @@ C64MediaController::exportDisk(int drive, const QUrl &url)
 }
 
 void
-C64MediaController::exportDiskFolder(int drive, const QUrl &url)
+SiC64MediaController::exportDiskFolder(int drive, const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
         int slot = drive == 8 ? 0 : 1;
 
         if (drive == 8) core.drive8.saveFiles(path);
@@ -138,11 +138,11 @@ C64MediaController::exportDiskFolder(int drive, const QUrl &url)
 }
 
 void
-C64MediaController::ejectDisk(int drive)
+SiC64MediaController::ejectDisk(int drive)
 {
     try {
 
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
 
         if (drive == 8) core.drive8.ejectDisk();
         if (drive == 9) core.drive9.ejectDisk();
@@ -154,14 +154,14 @@ C64MediaController::ejectDisk(int drive)
 }
 
 void
-C64MediaController::toggleWriteProtection(int drive)
+SiC64MediaController::toggleWriteProtection(int drive)
 {
     int slot = drive == 8 ? 0 : 1;
-    C64Controller::core().putAsync(Cmd::DSK_TOGGLE_WP, slot);
+    SiC64Controller::core().putAsync(Cmd::DSK_TOGGLE_WP, slot);
 }
 
 void
-C64MediaController::toggleUnsavedState(int drive)
+SiC64MediaController::toggleUnsavedState(int drive)
 {
     // Unlike DSK_TOGGLE_WP, the core has no single "toggle" command for the
     // modification flag -- DSK_MODIFIED and DSK_UNMODIFIED set it explicitly
@@ -169,11 +169,11 @@ C64MediaController::toggleUnsavedState(int drive)
     // state.
     int slot = drive == 8 ? 0 : 1;
     bool modified = drive == 8 ? drive8Modified() : drive9Modified();
-    C64Controller::core().putAsync(modified ? Cmd::DSK_UNMODIFIED : Cmd::DSK_MODIFIED, slot);
+    SiC64Controller::core().putAsync(modified ? Cmd::DSK_UNMODIFIED : Cmd::DSK_MODIFIED, slot);
 }
 
 void
-C64MediaController::toggleDrivePower(int drive)
+SiC64MediaController::toggleDrivePower(int drive)
 {
     if (drive == 8) {
         parent->getConfigController()->setDrive8PowerSwitch(!parent->getConfigController()->drive8PowerSwitch());
@@ -182,22 +182,22 @@ C64MediaController::toggleDrivePower(int drive)
     }
 }
 
-bool C64MediaController::drive8HasDisk() const { return C64Controller::core().drive8.getInfo().hasDisk; }
-bool C64MediaController::drive9HasDisk() const { return C64Controller::core().drive9.getInfo().hasDisk; }
-bool C64MediaController::drive8WriteProtected() const { return C64Controller::core().drive8.getInfo().hasProtectedDisk; }
-bool C64MediaController::drive9WriteProtected() const { return C64Controller::core().drive9.getInfo().hasProtectedDisk; }
-bool C64MediaController::drive8Modified() const { return C64Controller::core().drive8.getInfo().hasModifiedDisk; }
-bool C64MediaController::drive9Modified() const { return C64Controller::core().drive9.getInfo().hasModifiedDisk; }
-bool C64MediaController::drive8PoweredOn() const { return C64Controller::core().get(vc64::Opt::DRV_POWER_SWITCH, 0); }
-bool C64MediaController::drive9PoweredOn() const { return C64Controller::core().get(vc64::Opt::DRV_POWER_SWITCH, 1); }
+bool SiC64MediaController::drive8HasDisk() const { return SiC64Controller::core().drive8.getInfo().hasDisk; }
+bool SiC64MediaController::drive9HasDisk() const { return SiC64Controller::core().drive9.getInfo().hasDisk; }
+bool SiC64MediaController::drive8WriteProtected() const { return SiC64Controller::core().drive8.getInfo().hasProtectedDisk; }
+bool SiC64MediaController::drive9WriteProtected() const { return SiC64Controller::core().drive9.getInfo().hasProtectedDisk; }
+bool SiC64MediaController::drive8Modified() const { return SiC64Controller::core().drive8.getInfo().hasModifiedDisk; }
+bool SiC64MediaController::drive9Modified() const { return SiC64Controller::core().drive9.getInfo().hasModifiedDisk; }
+bool SiC64MediaController::drive8PoweredOn() const { return SiC64Controller::core().get(vc64::Opt::DRV_POWER_SWITCH, 0); }
+bool SiC64MediaController::drive9PoweredOn() const { return SiC64Controller::core().get(vc64::Opt::DRV_POWER_SWITCH, 1); }
 
 void
-C64MediaController::insertTape(const QUrl &url)
+SiC64MediaController::insertTape(const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        C64Controller::core().datasette.insertTape(path);
+        SiC64Controller::core().datasette.insertTape(path);
 
         noteRecentlyInsertedTape(url);
 
@@ -208,7 +208,7 @@ C64MediaController::insertTape(const QUrl &url)
 }
 
 void
-C64MediaController::noteRecentlyInsertedTape(const QUrl &url)
+SiC64MediaController::noteRecentlyInsertedTape(const QUrl &url)
 {
     static constexpr int maxRecentTapes = 10;
 
@@ -222,11 +222,11 @@ C64MediaController::noteRecentlyInsertedTape(const QUrl &url)
 }
 
 void
-C64MediaController::ejectTape()
+SiC64MediaController::ejectTape()
 {
     try {
 
-        C64Controller::core().datasette.ejectTape();
+        SiC64Controller::core().datasette.ejectTape();
 
     } catch (const std::exception &e) {
 
@@ -235,12 +235,12 @@ C64MediaController::ejectTape()
 }
 
 void
-C64MediaController::exportTape(const QUrl &url)
+SiC64MediaController::exportTape(const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        C64Controller::core().datasette.exportTape(path);
+        SiC64Controller::core().datasette.exportTape(path);
 
     } catch (const std::exception &e) {
 
@@ -249,27 +249,27 @@ C64MediaController::exportTape(const QUrl &url)
 }
 
 void
-C64MediaController::rewindTape()
+SiC64MediaController::rewindTape()
 {
-    C64Controller::core().putAsync(Cmd::DATASETTE_REWIND);
+    SiC64Controller::core().putAsync(Cmd::DATASETTE_REWIND);
 }
 
 void
-C64MediaController::playOrStopTape()
+SiC64MediaController::playOrStopTape()
 {
-    C64Controller::core().putAsync(C64Controller::core().datasette.getInfo().playKey ? Cmd::DATASETTE_STOP : Cmd::DATASETTE_PLAY);
+    SiC64Controller::core().putAsync(SiC64Controller::core().datasette.getInfo().playKey ? Cmd::DATASETTE_STOP : Cmd::DATASETTE_PLAY);
 }
 
-bool C64MediaController::tapeInserted() const { return C64Controller::core().datasette.getInfo().hasTape; }
-bool C64MediaController::tapePlaying() const { return C64Controller::core().datasette.getInfo().playKey; }
+bool SiC64MediaController::tapeInserted() const { return SiC64Controller::core().datasette.getInfo().hasTape; }
+bool SiC64MediaController::tapePlaying() const { return SiC64Controller::core().datasette.getInfo().playKey; }
 
 void
-C64MediaController::attachCartridge(const QUrl &url)
+SiC64MediaController::attachCartridge(const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        C64Controller::core().expansionPort.attachCartridge(path);
+        SiC64Controller::core().expansionPort.attachCartridge(path);
 
         noteRecentlyAttachedCartridge(url);
 
@@ -280,7 +280,7 @@ C64MediaController::attachCartridge(const QUrl &url)
 }
 
 void
-C64MediaController::noteRecentlyAttachedCartridge(const QUrl &url)
+SiC64MediaController::noteRecentlyAttachedCartridge(const QUrl &url)
 {
     static constexpr int maxRecentCartridges = 10;
 
@@ -294,18 +294,18 @@ C64MediaController::noteRecentlyAttachedCartridge(const QUrl &url)
 }
 
 void
-C64MediaController::detachCartridge()
+SiC64MediaController::detachCartridge()
 {
-    C64Controller::core().expansionPort.detachCartridge();
-    C64Controller::core().hardResetAsync();
+    SiC64Controller::core().expansionPort.detachCartridge();
+    SiC64Controller::core().hardResetAsync();
 }
 
 void
-C64MediaController::attachReu(int capacity)
+SiC64MediaController::attachReu(int capacity)
 {
     try {
 
-        C64Controller::core().expansionPort.attachReu(capacity);
+        SiC64Controller::core().expansionPort.attachReu(capacity);
 
     } catch (const std::exception &e) {
 
@@ -314,11 +314,11 @@ C64MediaController::attachReu(int capacity)
 }
 
 void
-C64MediaController::attachGeoRam(int capacity)
+SiC64MediaController::attachGeoRam(int capacity)
 {
     try {
 
-        C64Controller::core().expansionPort.attachGeoRam(capacity);
+        SiC64Controller::core().expansionPort.attachGeoRam(capacity);
 
     } catch (const std::exception &e) {
 
@@ -327,18 +327,18 @@ C64MediaController::attachGeoRam(int capacity)
 }
 
 void
-C64MediaController::attachIsepic()
+SiC64MediaController::attachIsepic()
 {
-    C64Controller::core().expansionPort.attachIsepicCartridge();
+    SiC64Controller::core().expansionPort.attachIsepicCartridge();
 }
 
 void
-C64MediaController::exportCartridge(const QUrl &url)
+SiC64MediaController::exportCartridge(const QUrl &url)
 {
     try {
 
         auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        C64Controller::core().expansionPort.exportCRT(path);
+        SiC64Controller::core().expansionPort.exportCRT(path);
 
     } catch (const std::exception &e) {
 
@@ -347,19 +347,19 @@ C64MediaController::exportCartridge(const QUrl &url)
 }
 
 void
-C64MediaController::pressCartridgeButton(int nr)
+SiC64MediaController::pressCartridgeButton(int nr)
 {
-    C64Controller::core().putAsync(Cmd::CRT_BUTTON_PRESS, nr);
+    SiC64Controller::core().putAsync(Cmd::CRT_BUTTON_PRESS, nr);
 
     QTimer::singleShot(500, this, [nr]() {
-        C64Controller::core().putAsync(Cmd::CRT_BUTTON_RELEASE, nr);
+        SiC64Controller::core().putAsync(Cmd::CRT_BUTTON_RELEASE, nr);
     });
 }
 
 void
-C64MediaController::setCartridgeSwitch(int pos)
+SiC64MediaController::setCartridgeSwitch(int pos)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     if (pos < 0) core.putAsync(Cmd::CRT_SWITCH_LEFT);
     else if (pos > 0) core.putAsync(Cmd::CRT_SWITCH_RIGHT);
@@ -370,17 +370,17 @@ C64MediaController::setCartridgeSwitch(int pos)
     emit driveStateChanged();
 }
 
-bool C64MediaController::cartridgeAttached() const { return C64Controller::core().expansionPort.getCartridgeTraits().type != vc64::CartridgeType::NONE; }
-bool C64MediaController::cartridgeIsReu() const { return C64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::REU; }
-bool C64MediaController::cartridgeIsGeoRam() const { return C64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::GEO_RAM; }
-bool C64MediaController::cartridgeIsIsepic() const { return C64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::ISEPIC; }
-int C64MediaController::cartridgeMemory() const { return (int)(C64Controller::core().expansionPort.getCartridgeTraits().memory / 1024); }
-int C64MediaController::cartridgeButtons() const { return (int)C64Controller::core().expansionPort.getCartridgeTraits().buttons; }
-int C64MediaController::cartridgeSwitches() const { return (int)C64Controller::core().expansionPort.getCartridgeTraits().switches; }
-int C64MediaController::cartridgeSwitchPos() const { return (int)C64Controller::core().expansionPort.getInfo().switchPos; }
+bool SiC64MediaController::cartridgeAttached() const { return SiC64Controller::core().expansionPort.getCartridgeTraits().type != vc64::CartridgeType::NONE; }
+bool SiC64MediaController::cartridgeIsReu() const { return SiC64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::REU; }
+bool SiC64MediaController::cartridgeIsGeoRam() const { return SiC64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::GEO_RAM; }
+bool SiC64MediaController::cartridgeIsIsepic() const { return SiC64Controller::core().expansionPort.getCartridgeTraits().type == vc64::CartridgeType::ISEPIC; }
+int SiC64MediaController::cartridgeMemory() const { return (int)(SiC64Controller::core().expansionPort.getCartridgeTraits().memory / 1024); }
+int SiC64MediaController::cartridgeButtons() const { return (int)SiC64Controller::core().expansionPort.getCartridgeTraits().buttons; }
+int SiC64MediaController::cartridgeSwitches() const { return (int)SiC64Controller::core().expansionPort.getCartridgeTraits().switches; }
+int SiC64MediaController::cartridgeSwitchPos() const { return (int)SiC64Controller::core().expansionPort.getInfo().switchPos; }
 
 void
-C64MediaController::insertRecentDisk(int drive, int index)
+SiC64MediaController::insertRecentDisk(int drive, int index)
 {
     if (index < 0 || index >= m_recentDisks.size()) return;
 
@@ -388,14 +388,14 @@ C64MediaController::insertRecentDisk(int drive, int index)
 }
 
 void
-C64MediaController::clearRecentlyInsertedDisks()
+SiC64MediaController::clearRecentlyInsertedDisks()
 {
     m_recentDisks.clear();
     emit recentDisksChanged();
 }
 
 void
-C64MediaController::insertRecentTape(int index)
+SiC64MediaController::insertRecentTape(int index)
 {
     if (index < 0 || index >= m_recentTapes.size()) return;
 
@@ -403,14 +403,14 @@ C64MediaController::insertRecentTape(int index)
 }
 
 void
-C64MediaController::clearRecentlyInsertedTapes()
+SiC64MediaController::clearRecentlyInsertedTapes()
 {
     m_recentTapes.clear();
     emit recentTapesChanged();
 }
 
 void
-C64MediaController::attachRecentCartridge(int index)
+SiC64MediaController::attachRecentCartridge(int index)
 {
     if (index < 0 || index >= m_recentCartridges.size()) return;
 
@@ -418,7 +418,7 @@ C64MediaController::attachRecentCartridge(int index)
 }
 
 void
-C64MediaController::clearRecentlyAttachedCartridges()
+SiC64MediaController::clearRecentlyAttachedCartridges()
 {
     m_recentCartridges.clear();
     emit recentCartridgesChanged();

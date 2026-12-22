@@ -165,7 +165,7 @@ public:
 
     /* The Rom library: a fixed, app-private folder that only this class and
      * SiAmConfigController::copyToLibrary() ever write to (mirrors
-     * C64Controller::romLibraryDir()). Since nothing else can change its
+     * SiC64Controller::romLibraryDir()). Since nothing else can change its
      * contents, RomManager needs pointing here and scanning exactly once, at
      * startup -- no watching, no rescanning.
      */

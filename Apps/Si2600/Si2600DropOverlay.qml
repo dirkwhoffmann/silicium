@@ -16,7 +16,7 @@ DropOverlay {
 
     id: root
 
-    readonly property AtariController atari: AtariController
+    readonly property Si2600Controller atari: Si2600Controller
 
     Action {
 

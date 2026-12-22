@@ -19,14 +19,14 @@
 // envelope and gate/test/sync/ring bits), the master volume, paddle
 // potentiometers, the filter, and the host audio buffer statistics.
 //
-// Numeric fields honour the shared format setting (C64Controller::format).
+// Numeric fields honour the shared format setting (SiC64Controller::format).
 // The live waveform visualization is drawn separately by SiC64Waveform.
 //
 // The shared active flag, tick throttle and beam-position readout come from
 // SiC64InspectorController.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64SIDController : public SiC64InspectorController {
 
@@ -53,7 +53,7 @@ class SiC64SIDController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64SIDController(C64Controller *parent = nullptr);
+    explicit SiC64SIDController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(int selectedSID READ selectedSID WRITE setSelectedSID NOTIFY sidChanged)
     Q_PROPERTY(int waveformSource READ waveformSource WRITE setWaveformSource NOTIFY sidChanged)

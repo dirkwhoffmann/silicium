@@ -23,7 +23,7 @@
 // specifics and overrides refreshData() to sample them.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64CIAController : public SiC64InspectorController {
 
@@ -72,7 +72,7 @@ class SiC64CIAController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64CIAController(C64Controller *parent = nullptr);
+    explicit SiC64CIAController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(int selectedCia READ selectedCia WRITE setSelectedCia NOTIFY ciaChanged)
     Q_PROPERTY(QString title READ title NOTIFY ciaChanged)

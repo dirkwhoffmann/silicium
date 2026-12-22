@@ -228,6 +228,7 @@ Headless::process(Message msg)
 
             {   std::lock_guard<std::mutex> lock(jobLock);
                 aborted = true;
+                returnCode = int(msg.value);
             }
             wakeUp();
             break;
@@ -259,6 +260,7 @@ Headless::reportSize()
     printf("       ControlPort : %zu bytes\n", sizeof(ControlPort));
     printf("         VideoPort : %zu bytes\n", sizeof(VideoPort));
     printf("           Monitor : %zu bytes\n", sizeof(Monitor));
+    printf("  RegressionTester : %zu bytes\n", sizeof(RegressionTester));
     printf("        RetroShell : %zu bytes\n", sizeof(RetroShell));
     printf("          MsgQueue : %zu bytes\n", sizeof(MsgQueue));
     printf("          CmdQueue : %zu bytes\n", sizeof(CmdQueue));
@@ -431,6 +433,10 @@ Headless::smokeTestScript[] = {
     "host",
     "config",
     "config diff",
+
+    "regression",
+    "regression set WATCHDOG 1000000",
+    "regression set WATCHDOG 0",
 
     "shutdown",
 

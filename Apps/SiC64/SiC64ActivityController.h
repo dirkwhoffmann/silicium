@@ -16,16 +16,16 @@
 //
 // Port of Silicium's C64ActivityController. update(cycle, emuFrame, gpuFrame)
 // -- called once per rendered frame by SiC64Renderer::tick() -- samples
-// C64Controller::core() and smooths the results into the properties below.
+// SiC64Controller::core() and smooths the results into the properties below.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64ActivityController : public Controller {
 
     Q_OBJECT
 
-    C64Controller *parent = nullptr;
+    SiC64Controller *parent = nullptr;
 
     // Activity
     double m_cia1      = 0.0; // CIA1 activity
@@ -49,9 +49,9 @@ class SiC64ActivityController : public Controller {
 
   public:
 
-    explicit SiC64ActivityController(C64Controller *parent = nullptr);
+    explicit SiC64ActivityController(SiC64Controller *parent = nullptr);
 
-    // Samples C64Controller::core() and smooths cia/fps/load/audio-fill
+    // Samples SiC64Controller::core() and smooths cia/fps/load/audio-fill
     // metrics. Called once per rendered frame from SiC64Renderer::tick().
     void update(i64 cycle, i64 emuFrame, i64 gpuFrame);
 

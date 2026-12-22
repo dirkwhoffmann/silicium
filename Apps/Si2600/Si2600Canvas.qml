@@ -10,7 +10,7 @@ Rectangle {
 
     id: canvas
 
-    property AtariController controller: AtariController
+    property Si2600Controller controller: Si2600Controller
 
     anchors.fill: parent
     color: "black"

@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64SIDController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
 using namespace vc64;
 
-SiC64SIDController::SiC64SIDController(C64Controller *parent)
+SiC64SIDController::SiC64SIDController(SiC64Controller *parent)
     : SiC64InspectorController(parent)
 {
 

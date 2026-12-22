@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "SiC64Renderer.h"
 #include "Logger.h"
 #include "OpenRoms.h"
@@ -50,7 +50,7 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
      */
     if (!QCoreApplication::instance()) return;
 
-    auto *con = static_cast<C64Controller *>(const_cast<void *>(listener));
+    auto *con = static_cast<SiC64Controller *>(const_cast<void *>(listener));
 
     // Process message on the GUI thread
     QMetaObject::invokeMethod(con, [con, msg, exception, att = std::string(msg.str ? msg.str : "")] {
@@ -58,14 +58,14 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
     }, Qt::QueuedConnection);
 }
 
-C64Controller::C64Controller()
+SiC64Controller::SiC64Controller()
 {
-    LogTask task("Creating C64Controller...");
+    LogTask task("Creating SiC64Controller...");
 
     // Keep the mouseCaptured/keyboardCaptured properties in sync with the
     // input manager, which owns the actual capture state.
-    connect(&inputManager, &InputManager::captureMouseChanged,    this, &C64Controller::captureChanged);
-    connect(&inputManager, &InputManager::captureKeyboardChanged, this, &C64Controller::captureChanged);
+    connect(&inputManager, &InputManager::captureMouseChanged,    this, &SiC64Controller::captureChanged);
+    connect(&inputManager, &InputManager::captureKeyboardChanged, this, &SiC64Controller::captureChanged);
 
     m_configController    = make_unique<SiC64ConfigController>(this);
     m_infoController      = make_unique<SiC64InfoController>(this);
@@ -79,7 +79,7 @@ C64Controller::C64Controller()
     m_memoryController    = make_unique<SiC64MemoryController>(this);
     m_vicController       = make_unique<SiC64VICController>(this);
     m_sidController       = make_unique<SiC64SIDController>(this);
-    m_mediaController     = make_unique<C64MediaController>(this);
+    m_mediaController     = make_unique<SiC64MediaController>(this);
 
     /* The window is handed this controller and nothing else, so what the
      * ones above report -- a disk that will not insert, a ROM that will not
@@ -92,7 +92,7 @@ C64Controller::C64Controller()
 }
 
 void
-C64Controller::setFormat(int value)
+SiC64Controller::setFormat(int value)
 {
     if (m_format != value) {
 
@@ -114,22 +114,22 @@ C64Controller::setFormat(int value)
     }
 }
 
-C64Controller &
-C64Controller::instance()
+SiC64Controller &
+SiC64Controller::instance()
 {
-    static C64Controller controller;
+    static SiC64Controller controller;
     return controller;
 }
 
 VirtualC64 &
-C64Controller::core()
+SiC64Controller::core()
 {
     static VirtualC64 core;
     return core;
 }
 
 void
-C64Controller::initialize()
+SiC64Controller::initialize()
 {
     // Registering the listener and starting the emulator thread happen together
     core().launch(this, ::process);
@@ -147,13 +147,13 @@ C64Controller::initialize()
 }
 
 QString
-C64Controller::romLibraryDir()
+SiC64Controller::romLibraryDir()
 {
     return AppController::romLibraryDir(Platform::C64);
 }
 
 void
-C64Controller::installOpenRomFiles(const QString &dir)
+SiC64Controller::installOpenRomFiles(const QString &dir)
 {
     auto write = [&](const unsigned char *data, utl::isize size) {
 
@@ -170,25 +170,25 @@ C64Controller::installOpenRomFiles(const QString &dir)
 }
 
 bool
-C64Controller::getReadOnly() const
+SiC64Controller::getReadOnly() const
 {
     return rvm ? rvm->manifest.isReadOnly() : false;
 }
 
 QString
-C64Controller::getUUID() const
+SiC64Controller::getUUID() const
 {
     return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
 }
 
 QString
-C64Controller::getName() const
+SiC64Controller::getName() const
 {
     return rvm ? QString::fromStdString(rvm->manifest.name) : "";
 }
 
 bool
-C64Controller::parseArguments(const QCoreApplication &app)
+SiC64Controller::parseArguments(const QCoreApplication &app)
 {
     /* SiC64 [options] [files...]
      *
@@ -278,19 +278,19 @@ C64Controller::parseArguments(const QCoreApplication &app)
 }
 
 void
-C64Controller::start()
+SiC64Controller::start()
 {
-    qCDebug(siLog) << "Starting C64Controller...";
+    qCDebug(siLog) << "Starting SiC64Controller...";
 }
 
 void
-C64Controller::stop()
+SiC64Controller::stop()
 {
-    qCDebug(siLog) << "Stopping C64Controller...";
+    qCDebug(siLog) << "Stopping SiC64Controller...";
 }
 
 void
-C64Controller::setState(VMState state)
+SiC64Controller::setState(VMState state)
 {
     if (m_state != state) {
 
@@ -300,31 +300,31 @@ C64Controller::setState(VMState state)
 }
 
 bool
-C64Controller::mouseCaptured()
+SiC64Controller::mouseCaptured()
 {
     return inputManager.getCaptureMouse();
 }
 
 bool
-C64Controller::keyboardCaptured()
+SiC64Controller::keyboardCaptured()
 {
     return inputManager.getCaptureKeyboard();
 }
 
 void
-C64Controller::captureMouse()
+SiC64Controller::captureMouse()
 {
     inputManager.setCaptureMouse(true);
 }
 
 void
-C64Controller::releaseMouse()
+SiC64Controller::releaseMouse()
 {
     inputManager.setCaptureMouse(false);
 }
 
 void
-C64Controller::attachWindow(QQuickWindow *window)
+SiC64Controller::attachWindow(QQuickWindow *window)
 {
     m_window = window;
     inputManager.setCaptureWindow(window);
@@ -354,7 +354,7 @@ C64Controller::attachWindow(QQuickWindow *window)
 }
 
 void
-C64Controller::updateKeyboardCapture()
+SiC64Controller::updateKeyboardCapture()
 {
     /* Decides who owns the keyboard: the virtual machine, or the app.
      *
@@ -372,7 +372,7 @@ C64Controller::updateKeyboardCapture()
 }
 
 void
-C64Controller::setRetroShell(bool value)
+SiC64Controller::setRetroShell(bool value)
 {
     if (m_retroShell != value) {
 
@@ -383,7 +383,7 @@ C64Controller::setRetroShell(bool value)
 }
 
 void
-C64Controller::setDebugPanel(bool value)
+SiC64Controller::setDebugPanel(bool value)
 {
     if (m_debugPanel != value) {
 
@@ -393,7 +393,7 @@ C64Controller::setDebugPanel(bool value)
 }
 
 void
-C64Controller::warpToCenter()
+SiC64Controller::warpToCenter()
 {
     if (m_window) {
 
@@ -409,20 +409,20 @@ C64Controller::warpToCenter()
 }
 
 QString
-C64Controller::getRetroShellText()
+SiC64Controller::getRetroShellText()
 {
     return QString::fromStdString(core().retroShell.text());
 }
 
 int
-C64Controller::getCursorPos()
+SiC64Controller::getCursorPos()
 {
     const auto &info = core().retroShell.getInfo();
     return (int)info.cursorRel;
 }
 
 void
-C64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
+SiC64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
 {
     const bool shift = modifiers & Qt::ShiftModifier;
     const bool ctrl  = modifiers & Qt::ControlModifier;
@@ -468,7 +468,7 @@ C64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
 }
 
 void
-C64Controller::windowDidOpen()
+SiC64Controller::windowDidOpen()
 {
     // Power on the emulator
     core().c64.installOpenRoms();
@@ -511,7 +511,7 @@ C64Controller::windowDidOpen()
 }
 
 void
-C64Controller::windowDidClose()
+SiC64Controller::windowDidClose()
 {
     stopRenderer();
 
@@ -527,7 +527,7 @@ C64Controller::windowDidClose()
 }
 
 void
-C64Controller::setRenderer(SiC64Renderer *ptr)
+SiC64Controller::setRenderer(SiC64Renderer *ptr)
 {
     if (m_renderer != ptr) {
 
@@ -537,19 +537,19 @@ C64Controller::setRenderer(SiC64Renderer *ptr)
 }
 
 void
-C64Controller::startRenderer()
+SiC64Controller::startRenderer()
 {
     if (m_renderer) m_renderer->start();
 }
 
 void
-C64Controller::stopRenderer()
+SiC64Controller::stopRenderer()
 {
     if (m_renderer) m_renderer->stop();
 }
 
 void
-C64Controller::shakeDetected()
+SiC64Controller::shakeDetected()
 {
     if (preferences().getReleaseMouseByShaking()) {
         inputManager.setCaptureMouse(false);
@@ -557,7 +557,7 @@ C64Controller::shakeDetected()
 }
 
 void
-C64Controller::keyDown(QKeyEvent *event, KeyModifier modifiers)
+SiC64Controller::keyDown(QKeyEvent *event, KeyModifier modifiers)
 {
     if (keyboardCaptured()) {
         m_keyboardController->keyDown(event, modifiers);
@@ -565,7 +565,7 @@ C64Controller::keyDown(QKeyEvent *event, KeyModifier modifiers)
 }
 
 void
-C64Controller::keyUp(QKeyEvent *event, KeyModifier modifiers)
+SiC64Controller::keyUp(QKeyEvent *event, KeyModifier modifiers)
 {
     if (keyboardCaptured()) {
         m_keyboardController->keyUp(event, modifiers);
@@ -573,7 +573,7 @@ C64Controller::keyUp(QKeyEvent *event, KeyModifier modifiers)
 }
 
 void
-C64Controller::keyCombo(KeyCombo combo, int count)
+SiC64Controller::keyCombo(KeyCombo combo, int count)
 {
     if (mouseCaptured()) {
         m_keyboardController->keyCombo(combo, count);
@@ -581,7 +581,7 @@ C64Controller::keyCombo(KeyCombo combo, int count)
 }
 
 void
-C64Controller::capsLock(bool state)
+SiC64Controller::capsLock(bool state)
 {
     switch (preferences().getCapsLockAction()) {
 
@@ -595,7 +595,7 @@ C64Controller::capsLock(bool state)
 }
 
 void
-C64Controller::mouseDxDy(int port, u64 timestamp, float dx, float dy)
+SiC64Controller::mouseDxDy(int port, u64 timestamp, float dx, float dy)
 {
     auto &cp = port == 0 ? core().controlPort1 : core().controlPort2;
 
@@ -603,7 +603,7 @@ C64Controller::mouseDxDy(int port, u64 timestamp, float dx, float dy)
 }
 
 void
-C64Controller::mouseButton(int port, u64 timestamp, int button, bool down)
+SiC64Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 {
     auto &cp = port == 0 ? core().controlPort1 : core().controlPort2;
     auto action = button == 0 ? GamePadAction::PRESS_LEFT : GamePadAction::PRESS_RIGHT;
@@ -612,7 +612,7 @@ C64Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 }
 
 void
-C64Controller::joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5])
+SiC64Controller::joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5])
 {
     auto &cp = port == 0 ? core().controlPort1 : core().controlPort2;
 
@@ -621,7 +621,7 @@ C64Controller::joystickMotion(int port, u64 timestamp, bool state[5], bool prev[
 }
 
 void
-C64Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
+SiC64Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 {
     auto sampleRate = format.sampleRate();
     m_configController->setHostSampleRate(sampleRate);
@@ -634,7 +634,7 @@ C64Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 }
 
 void
-C64Controller::run()
+SiC64Controller::run()
 {
     try {
         core().runAsync();
@@ -644,20 +644,20 @@ C64Controller::run()
 }
 
 void
-C64Controller::pause()
+SiC64Controller::pause()
 {
     core().pauseAsync();
 }
 
 void
-C64Controller::reset()
+SiC64Controller::reset()
 {
     core().hardResetAsync();
     core().runAsync();
 }
 
 void
-C64Controller::powerOn()
+SiC64Controller::powerOn()
 {
     try {
         core().runAsync();
@@ -667,13 +667,13 @@ C64Controller::powerOn()
 }
 
 void
-C64Controller::powerOff()
+SiC64Controller::powerOff()
 {
     core().powerOffAsync();
 }
 
 void
-C64Controller::stopAndGo()
+SiC64Controller::stopAndGo()
 {
     if (core().isRunning()) {
         core().pauseAsync();
@@ -683,19 +683,19 @@ C64Controller::stopAndGo()
 }
 
 void
-C64Controller::softReset()
+SiC64Controller::softReset()
 {
     core().softResetAsync();
 }
 
 void
-C64Controller::brk()
+SiC64Controller::brk()
 {
     core().putAsync(Cmd::CPU_BRK);
 }
 
 void
-C64Controller::step(const std::function<void()> &action)
+SiC64Controller::step(const std::function<void()> &action)
 {
     try {
 
@@ -715,37 +715,37 @@ C64Controller::step(const std::function<void()> &action)
 }
 
 void
-C64Controller::stepOver()
+SiC64Controller::stepOver()
 {
     step([] { core().stepOver(); });
 }
 
 void
-C64Controller::stepInto()
+SiC64Controller::stepInto()
 {
     step([] { core().stepInto(); });
 }
 
 void
-C64Controller::stepCycle()
+SiC64Controller::stepCycle()
 {
     step([] { core().stepCycle(); });
 }
 
 void
-C64Controller::finishLine()
+SiC64Controller::finishLine()
 {
     step([] { core().finishLine(); });
 }
 
 void
-C64Controller::finishFrame()
+SiC64Controller::finishFrame()
 {
     step([] { core().finishFrame(); });
 }
 
 void
-C64Controller::toggleWarp()
+SiC64Controller::toggleWarp()
 {
     // Ported from the Mac app's warpAction(_:) -- cycles the warp mode
     // AUTO -> NEVER -> ALWAYS -> AUTO.
@@ -758,7 +758,7 @@ C64Controller::toggleWarp()
 }
 
 void
-C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
+SiC64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 {
     /* The emulator thread reports the snapshot as soon as it is saved (see
      * snapshotDidSave) and the whole at the end (see hibernateDidFinish). hibernated() is emitted when that has been dealt
@@ -794,7 +794,7 @@ C64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 }
 
 void
-C64Controller::hibernateDidFinish(std::exception_ptr exception)
+SiC64Controller::hibernateDidFinish(std::exception_ptr exception)
 {
     if (!m_hibernating) {
 
@@ -834,32 +834,32 @@ C64Controller::hibernateDidFinish(std::exception_ptr exception)
 }
 
 bool
-C64Controller::isSnapshotStorageFull() const
+SiC64Controller::isSnapshotStorageFull() const
 {
     return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 void
-C64Controller::refreshRVM()
+SiC64Controller::refreshRVM()
 {
     if (auto info = core().c64.getRVMInfo()) rvm = std::move(info);
     emit rvmChanged();
 }
 
 void
-C64Controller::applySnapshotLimit()
+SiC64Controller::applySnapshotLimit()
 {
     core().c64.setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
 }
 
 bool
-C64Controller::makeRoomForSnapshot()
+SiC64Controller::makeRoomForSnapshot()
 {
     return makeRoomForSnapshot(preferences().getAutoDeleteSnapshots());
 }
 
 bool
-C64Controller::makeRoomForSnapshot(bool autoDelete)
+SiC64Controller::makeRoomForSnapshot(bool autoDelete)
 {
     // The core makes room itself. Ask the user first if the preferences say so.
     if (!isSnapshotStorageFull() || autoDelete) return true;
@@ -869,7 +869,7 @@ C64Controller::makeRoomForSnapshot(bool autoDelete)
 }
 
 bool
-C64Controller::saveWorkspaceAsync()
+SiC64Controller::saveWorkspaceAsync()
 {
     if (busy()) return false;
 
@@ -897,13 +897,13 @@ C64Controller::saveWorkspaceAsync()
 }
 
 QUrl
-C64Controller::saveAsUrl() const
+SiC64Controller::saveAsUrl() const
 {
     return proposeSaveAsUrl(rvm ? rvm->path : fs::path(), getName(), getReadOnly());
 }
 
 bool
-C64Controller::saveAsAsync(const QUrl &url)
+SiC64Controller::saveAsAsync(const QUrl &url)
 {
     if (busy()) return false;
 
@@ -933,7 +933,7 @@ C64Controller::saveAsAsync(const QUrl &url)
 }
 
 bool
-C64Controller::saveSnapshotAsync()
+SiC64Controller::saveSnapshotAsync()
 {
     if (!makeRoomForSnapshot()) return false;
 
@@ -961,7 +961,7 @@ C64Controller::saveSnapshotAsync()
 }
 
 void
-C64Controller::snapshotDidSave(std::exception_ptr exception)
+SiC64Controller::snapshotDidSave(std::exception_ptr exception)
 {
     // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
     if (!m_savingSnapshot) return;
@@ -985,7 +985,7 @@ C64Controller::snapshotDidSave(std::exception_ptr exception)
 }
 
 void
-C64Controller::browseSnapshots()
+SiC64Controller::browseSnapshots()
 {
     try {
 
@@ -1004,7 +1004,7 @@ C64Controller::browseSnapshots()
 }
 
 void
-C64Controller::revertSnapshot()
+SiC64Controller::revertSnapshot()
 {
     qCDebug(siLog) << "Reverting to latest snapshot...";
 
@@ -1029,7 +1029,7 @@ C64Controller::revertSnapshot()
 }
 
 void
-C64Controller::shrinkSnapshotStorage(int count)
+SiC64Controller::shrinkSnapshotStorage(int count)
 {
     // Delete the oldest snapshots (the list is ordered newest first)
     try {
@@ -1050,7 +1050,7 @@ C64Controller::shrinkSnapshotStorage(int count)
 }
 
 void
-C64Controller::notifyFatalError(const QString &title, const QString &text)
+SiC64Controller::notifyFatalError(const QString &title, const QString &text)
 {
     // Same fire-and-forget notification pattern as the packets above, but
     // with an object payload -- the Hub needs both halves of the message.
@@ -1075,7 +1075,7 @@ C64Controller::notifyFatalError(const QString &title, const QString &text)
 }
 
 void
-C64Controller::didPowerOn()
+SiC64Controller::didPowerOn()
 {
     // Updating the state and refreshing the ROM info is bookkeeping. It used to share a try block with the run() call below, so
     // a throw from either of them skipped "release brakes" and left the
@@ -1105,35 +1105,35 @@ C64Controller::didPowerOn()
 }
 
 void
-C64Controller::didPowerOff()
+SiC64Controller::didPowerOff()
 {
     SleepGuard::allowSleep();
     setState(VMState::OFF);
 }
 
 void
-C64Controller::didRun()
+SiC64Controller::didRun()
 {
     if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep();
     setState(VMState::RUNNING);
 }
 
 void
-C64Controller::didPause()
+SiC64Controller::didPause()
 {
     SleepGuard::allowSleep();
     setState(VMState::PAUSED);
 }
 
 void
-C64Controller::didShutdown()
+SiC64Controller::didShutdown()
 {
     SleepGuard::allowSleep();
     setState(VMState::HALTED);
 }
 
 void
-C64Controller::process(const Message &msg, const string &attachment, std::exception_ptr exception)
+SiC64Controller::process(const Message &msg, const string &attachment, std::exception_ptr exception)
 {
     auto value = [&msg]() -> int { return static_cast<int>(msg.value); };
 
@@ -1409,7 +1409,7 @@ C64Controller::process(const Message &msg, const string &attachment, std::except
 }
 
 void
-C64Controller::reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception)
+SiC64Controller::reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception)
 {
     const QString detail = cfg.option < 0 ?
         tr("configuration scheme") :
@@ -1420,7 +1420,7 @@ C64Controller::reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr 
 }
 
 void
-C64Controller::rpcReceive(const string &payload)
+SiC64Controller::rpcReceive(const string &payload)
 {
     if (payload.empty()) return;
 
@@ -1452,7 +1452,7 @@ C64Controller::rpcReceive(const string &payload)
 }
 
 void
-C64Controller::rpcSend(const string &payload)
+SiC64Controller::rpcSend(const string &payload)
 {
     if (payload.empty()) return;
 
@@ -1461,7 +1461,7 @@ C64Controller::rpcSend(const string &payload)
 }
 
 void
-C64Controller::loadSnapshot(const utl::UUID &uuid)
+SiC64Controller::loadSnapshot(const utl::UUID &uuid)
 {
     // The core looks the snapshot up in the machine's RVM. The outcome is
     // reported with a SNAPSHOT_RESTORED message.
@@ -1476,7 +1476,7 @@ C64Controller::loadSnapshot(const utl::UUID &uuid)
 }
 
 void
-C64Controller::update()
+SiC64Controller::update()
 {
     if (m_retroShellIsDirty) {
 

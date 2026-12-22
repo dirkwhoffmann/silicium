@@ -16,7 +16,7 @@ SiWindow {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     readonly property var kc: controller.keyboardController
 
     readonly property int nativeWidth: panel.implicitWidth + 2 * Style.largeSpacing

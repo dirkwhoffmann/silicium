@@ -8,12 +8,12 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64CIAController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "CIA.h"
 
 using namespace vc64;
 
-SiC64CIAController::SiC64CIAController(C64Controller *parent)
+SiC64CIAController::SiC64CIAController(SiC64Controller *parent)
     : SiC64InspectorController(parent)
 {
 

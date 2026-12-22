@@ -24,7 +24,7 @@ SiChrome {
 
     id: root
 
-    property C64Controller c64: C64Controller
+    property SiC64Controller c64: SiC64Controller
 
     // Visual style, from the appearance preferences
     overlayed: Preferences.chromePlacement === 1

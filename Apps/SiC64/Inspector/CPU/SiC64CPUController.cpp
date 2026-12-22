@@ -8,12 +8,12 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64CPUController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "CPU.h"
 
 using namespace vc64;
 
-SiC64CPUController::SiC64CPUController(C64Controller *parent)
+SiC64CPUController::SiC64CPUController(SiC64Controller *parent)
     : SiC64InspectorController(parent)
 {
     // The CPU's recorded-instruction log (the Trace table) is only filled
@@ -21,8 +21,8 @@ SiC64CPUController::SiC64CPUController(C64Controller *parent)
     // enables it while the CPU inspector is open and disables it on close --
     // here keyed to this panel's active flag.
     connect(this, &SiC64InspectorController::activeChanged, this, [this]() {
-        if (isActive()) C64Controller::core().trackOnAsync(SiC64InspectorController::trackSource);
-        else C64Controller::core().trackOffAsync(SiC64InspectorController::trackSource);
+        if (isActive()) SiC64Controller::core().trackOnAsync(SiC64InspectorController::trackSource);
+        else SiC64Controller::core().trackOffAsync(SiC64InspectorController::trackSource);
     });
 }
 
@@ -50,7 +50,7 @@ SiC64CPUController::refreshData()
 QVector<SiC64InstructionModel::Row>
 SiC64CPUController::disassembleWindow(int base, int pc0, int &pcRow) const
 {
-    auto &cpu = C64Controller::core().cpu;
+    auto &cpu = SiC64Controller::core().cpu;
 
     QVector<SiC64InstructionModel::Row> rows;
     rows.reserve(256);
@@ -108,7 +108,7 @@ SiC64CPUController::rebuildInstructions(int pc0, bool allowReanchor)
 void
 SiC64CPUController::rebuildTrace()
 {
-    auto &cpu = C64Controller::core().cpu;
+    auto &cpu = SiC64Controller::core().cpu;
 
     QVector<SiC64TraceModel::Row> rows;
     isize count = cpu.debugger.loggedInstructions();
@@ -134,7 +134,7 @@ SiC64CPUController::rebuildTrace()
 void
 SiC64CPUController::rebuildGuards()
 {
-    auto &cpu = C64Controller::core().cpu;
+    auto &cpu = SiC64Controller::core().cpu;
 
     auto collect = [&](auto guardAt) {
 
@@ -175,7 +175,7 @@ SiC64CPUController::jumpTo(int addr)
 void
 SiC64CPUController::cycleBreakpoint(int addr)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     if (auto guard = core.cpu.breakpoints.guardAt(u16(addr))) {
         if (guard->enabled) core.cpu.breakpoints.disableAtAsync(addr); else core.cpu.breakpoints.enableAtAsync(addr);
@@ -188,7 +188,7 @@ SiC64CPUController::cycleBreakpoint(int addr)
 void
 SiC64CPUController::toggleBreakpoint(int addr)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     if (core.cpu.breakpoints.guardAt(u16(addr))) {
         core.cpu.breakpoints.removeAtAsync(addr);
@@ -201,14 +201,14 @@ SiC64CPUController::toggleBreakpoint(int addr)
 void
 SiC64CPUController::addBreakpoint(int addr)
 {
-    C64Controller::core().cpu.breakpoints.setAtAsync(addr);
+    SiC64Controller::core().cpu.breakpoints.setAtAsync(addr);
     refresh();
 }
 
 void
 SiC64CPUController::toggleBreakpointNr(int nr)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     if (core.cpu.breakpoints.guardNr(nr)) {
         core.cpu.breakpoints.toggleAsync(nr);
@@ -219,28 +219,28 @@ SiC64CPUController::toggleBreakpointNr(int nr)
 void
 SiC64CPUController::removeBreakpointNr(int nr)
 {
-    C64Controller::core().cpu.breakpoints.removeAsync(nr);
+    SiC64Controller::core().cpu.breakpoints.removeAsync(nr);
     refresh();
 }
 
 void
 SiC64CPUController::moveBreakpointNr(int nr, int addr)
 {
-    C64Controller::core().cpu.breakpoints.moveToAsync(nr, addr);
+    SiC64Controller::core().cpu.breakpoints.moveToAsync(nr, addr);
     refresh();
 }
 
 void
 SiC64CPUController::addWatchpoint(int addr)
 {
-    C64Controller::core().cpu.watchpoints.setAtAsync(addr);
+    SiC64Controller::core().cpu.watchpoints.setAtAsync(addr);
     refresh();
 }
 
 void
 SiC64CPUController::toggleWatchpointNr(int nr)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     if (core.cpu.watchpoints.guardNr(nr)) {
         core.cpu.watchpoints.toggleAsync(nr);
@@ -251,20 +251,20 @@ SiC64CPUController::toggleWatchpointNr(int nr)
 void
 SiC64CPUController::removeWatchpointNr(int nr)
 {
-    C64Controller::core().cpu.watchpoints.removeAsync(nr);
+    SiC64Controller::core().cpu.watchpoints.removeAsync(nr);
     refresh();
 }
 
 void
 SiC64CPUController::moveWatchpointNr(int nr, int addr)
 {
-    C64Controller::core().cpu.watchpoints.moveToAsync(nr, addr);
+    SiC64Controller::core().cpu.watchpoints.moveToAsync(nr, addr);
     refresh();
 }
 
 void
 SiC64CPUController::clearTrace()
 {
-    C64Controller::core().cpu.debugger.clearLog();
+    SiC64Controller::core().cpu.debugger.clearLog();
     refresh();
 }

@@ -19,7 +19,7 @@ SuMenuBar {
 
     id: root
 
-    readonly property C64Controller c64: C64Controller
+    readonly property SiC64Controller c64: SiC64Controller
     required property SiC64Window window
     readonly property SiC64ConfigController config: c64.configController
     readonly property var kb: c64.keyboardController

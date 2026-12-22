@@ -17,7 +17,7 @@
 #include "SiC64MergeNode.h"
 
 void
-SiC64Renderer::setController(C64Controller *ptr)
+SiC64Renderer::setController(SiC64Controller *ptr)
 {
     if (controller != ptr) {
 

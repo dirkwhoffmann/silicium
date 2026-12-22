@@ -12,7 +12,7 @@
 #include "Assets.h"
 #include "Logger.h"
 #include "Preferences.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "SiC64Renderer.h"
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
@@ -85,24 +85,24 @@ main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
     qmlRegisterSingletonInstance("Silicium.Components", 1, 0, "Logger", Logger::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "AppController", &AppController::instance());
-    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "C64Controller", &C64Controller::instance());
+    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "SiC64Controller", &SiC64Controller::instance());
     qmlRegisterSingletonInstance("Silicium.Preferences", 1, 0, "Preferences", &Preferences::instance());
 
     // Parse the command line and open the RVM it names
-    bool ok = C64Controller::instance().parseArguments(app);
+    bool ok = SiC64Controller::instance().parseArguments(app);
 
     // Choose between the native and the custom menu bar (see parseArguments)
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, AppController::instance().getCustomMenu());
 
     // Launch the emulator core
-    C64Controller::instance().initialize();
+    SiC64Controller::instance().initialize();
 
     /* Detach the core before Qt goes away.
      *
      * 'app' is a stack object in this function, so QGuiApplication is
      * destroyed as soon as main() returns -- while the emulator, reached
-     * through two function-local statics (C64Controller::instance() and
-     * C64Controller::core()), is not destroyed until afterwards. The core
+     * through two function-local statics (SiC64Controller::instance() and
+     * SiC64Controller::core()), is not destroyed until afterwards. The core
      * keeps posting messages throughout its own shutdown, and every one of
      * them lands in process(), which marshals onto a Qt event loop that no
      * longer exists.
@@ -121,8 +121,8 @@ main(int argc, char *argv[])
      */
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] {
 
-        C64Controller::core().removeListener();
-        C64Controller::core().halt();
+        SiC64Controller::core().removeListener();
+        SiC64Controller::core().halt();
     });
 
     // Load the main window, or an alert window if the RVM couldn't be opened
@@ -143,9 +143,9 @@ main(int argc, char *argv[])
             if (url != objUrl) return;
             if (!ok) return;
 
-            // Wire the main window's lifetime to the C64Controller
+            // Wire the main window's lifetime to the SiC64Controller
             if (auto *window = qobject_cast<QQuickWindow *>(obj)) {
-                C64Controller::instance().attachWindow(window);
+                SiC64Controller::instance().attachWindow(window);
             }
         });
 
@@ -155,8 +155,8 @@ main(int argc, char *argv[])
             { "appName", "SiC64" },
             { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppVc) },
             { "tagline", QObject::tr("C64 Virtual Machine") },
-            { "errorMessage", C64Controller::instance().getErrorMessage() },
-            { "errorDetails", C64Controller::instance().getErrorDetails() }
+            { "errorMessage", SiC64Controller::instance().getErrorMessage() },
+            { "errorDetails", SiC64Controller::instance().getErrorDetails() }
         });
     }
     engine.load(url);

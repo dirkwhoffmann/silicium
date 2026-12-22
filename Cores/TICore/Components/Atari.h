@@ -38,6 +38,7 @@
 // Misc
 #include "Host.h"
 #include "LogicAnalyzer.h"
+#include "RegressionTester.h"
 #include "RetroShell.h"
 #include "RemoteManager.h"
 #include "utl/types/UUID.h"
@@ -117,6 +118,7 @@ public:
 
     // Misc
     LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
+    RegressionTester regressionTester = RegressionTester(*this);
     RetroShell retroShell = RetroShell(*this, 0);
     RetroShell rshShell = RetroShell(*this, 1);
     RetroShell rpcShell = RetroShell(*this, 2);

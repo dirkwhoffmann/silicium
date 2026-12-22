@@ -12,7 +12,7 @@
 #include "Assets.h"
 #include "Logger.h"
 #include "Preferences.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include "Si2600Renderer.h"
 #include "Si2600ConfigController.h"
 #include "Si2600InfoController.h"
@@ -80,17 +80,17 @@ main(int argc, char *argv[])
     qmlRegisterSingletonInstance("Silicium.Assets", 1, 0, "Assets", Assets::instance());
     qmlRegisterSingletonInstance("Silicium.Components", 1, 0, "Logger", Logger::instance());
     qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "AppController", &AppController::instance());
-    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "AtariController", &AtariController::instance());
+    qmlRegisterSingletonInstance("Silicium.Controllers", 1, 0, "Si2600Controller", &Si2600Controller::instance());
     qmlRegisterSingletonInstance("Silicium.Preferences", 1, 0, "Preferences", &Preferences::instance());
 
     // Parse the command line
-    bool ok = AtariController::instance().parseArguments(app);
+    bool ok = Si2600Controller::instance().parseArguments(app);
 
     // Choose between the native and the custom menu bar (see parseArguments)
     QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, AppController::instance().getCustomMenu());
 
     // Launch the emulator core
-    AtariController::instance().initialize();
+    Si2600Controller::instance().initialize();
 
     /* Detach the core before Qt goes away. The core is a static object, so it
      * outlives 'app'. While it terminates, it posts a message, which must not
@@ -99,8 +99,8 @@ main(int argc, char *argv[])
      */
     QObject::connect(&app, &QCoreApplication::aboutToQuit, &app, [] {
 
-        AtariController::core().removeListener();
-        AtariController::core().halt();
+        Si2600Controller::core().removeListener();
+        Si2600Controller::core().halt();
     });
 
     // Load the main window, or an alert window if the arguments are invalid
@@ -121,9 +121,9 @@ main(int argc, char *argv[])
             if (url != objUrl) return;
             if (!ok) return;
 
-            // Wire the main window's lifetime to the AtariController
+            // Wire the main window's lifetime to the Si2600Controller
             if (auto *window = qobject_cast<QQuickWindow *>(obj)) {
-                AtariController::instance().attachWindow(window);
+                Si2600Controller::instance().attachWindow(window);
             }
         });
 
@@ -133,8 +133,8 @@ main(int argc, char *argv[])
             { "appName", "Si2600" },
             { "iconSource", Assets::instance()->iconUrl(Assets::Icon::AppTiara) },
             { "tagline", QObject::tr("Atari 2600 Virtual Machine") },
-            { "errorMessage", AtariController::instance().getErrorMessage() },
-            { "errorDetails", AtariController::instance().getErrorDetails() }
+            { "errorMessage", Si2600Controller::instance().getErrorMessage() },
+            { "errorDetails", Si2600Controller::instance().getErrorDetails() }
         });
     }
     engine.load(url);

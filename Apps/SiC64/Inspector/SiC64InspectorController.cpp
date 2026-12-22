@@ -8,14 +8,14 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64InspectorController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 // Internal core headers rely on the name lookup that vcconfig.h provides
 #include "vcconfig.h"
 #include "C64.h"
 
 using namespace vc64;
 
-SiC64InspectorController::SiC64InspectorController(C64Controller *parent)
+SiC64InspectorController::SiC64InspectorController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -31,7 +31,7 @@ SiC64InspectorController::setActive(bool value)
 
         // Turn auto inspection on with the first panel and off with the last
         numActive += value ? 1 : -1;
-        if (numActive == (value ? 1 : 0)) C64Controller::core().c64.setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
+        if (numActive == (value ? 1 : 0)) SiC64Controller::core().c64.setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
 
         // Show up-to-date data the instant the window opens, rather than
         // waiting for the next throttled tick()

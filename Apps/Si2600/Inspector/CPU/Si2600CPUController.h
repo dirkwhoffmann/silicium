@@ -41,7 +41,7 @@ class Si2600CPUController : public Si2600InspectorController {
 
   public:
 
-    explicit Si2600CPUController(AtariController *parent = nullptr);
+    explicit Si2600CPUController(Si2600Controller *parent = nullptr);
 
     Q_PROPERTY(QObject *instructions READ instructions CONSTANT)
     Q_PROPERTY(int pcRow READ pcRow NOTIFY cpuChanged)

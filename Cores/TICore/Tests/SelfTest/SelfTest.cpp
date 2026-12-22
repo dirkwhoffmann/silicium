@@ -106,7 +106,8 @@ makeRom(isize size)
     return result;
 }
 
-const fs::path folder = fs::temp_directory_path() / "TiaraSelfTest";
+// The name is unique, because several test runs may be active at once
+const fs::path folder = fs::temp_directory_path() / ("TiaraSelfTest-" + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()));
 
 //
 // Helpers
@@ -710,6 +711,9 @@ testSound()
     auto amplitude = [&](isize nr) { return m.tiara.drawWaveform(pixels.data(), 200, 100, 1.0f, 0xFFFFFFFF, nr); };
     EXPECT(std::abs(amplitude(2) - 8.0f / 15.0f) < 0.01f);
     EXPECT(amplitude(3) <= 0.001f);
+
+    // Reading the samples may have emptied the output buffer. Let it fill again.
+    EXPECT(m.waitForFrames(10));
     EXPECT(amplitude(0) > 0.01f && amplitude(1) > 0.01f);
     for (isize i = 0; i < 20; i++) {
 

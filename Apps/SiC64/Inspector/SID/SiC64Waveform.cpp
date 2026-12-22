@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64Waveform.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "VirtualC64.h"
 
 #include <QQuickWindow>
@@ -79,7 +79,7 @@ SiC64Waveform::grab()
     // The gray drawing color, in the same ARGB32 layout the texture uses.
     const u32 color = 0xFF808080;
 
-    maxAmp = C64Controller::core().sid.draw(buffer.data(), texW, texH, maxAmp, color, m_sid);
+    maxAmp = SiC64Controller::core().sid.draw(buffer.data(), texW, texH, maxAmp, color, m_sid);
 }
 
 QSGNode *

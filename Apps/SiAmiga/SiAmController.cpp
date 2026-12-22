@@ -381,7 +381,7 @@ void
 SiAmController::updateKeyboardCapture()
 {
     // Decides who owns the keyboard: the virtual machine, or the app. See
-    // C64Controller::updateKeyboardCapture() for the full rationale --
+    // SiC64Controller::updateKeyboardCapture() for the full rationale --
     // derived from window-active/RetroShell state rather than tracked as
     // its own flag, so it cannot fall out of step with either.
     inputManager.setCaptureKeyboard(m_window && m_window->isActive() && !m_retroShell);
@@ -1050,7 +1050,7 @@ void
 SiAmController::toggleWarp()
 {
     // Cycles the warp mode AUTO -> NEVER -> ALWAYS -> AUTO, mirroring
-    // C64Controller::toggleWarp().
+    // SiC64Controller::toggleWarp().
     switch (Warp(m_configController->warpMode())) {
 
         case Warp::AUTO:   m_configController->setWarpMode(int(Warp::NEVER));  break;
@@ -1487,7 +1487,7 @@ void
 SiAmController::update()
 {
     // Coalesced per-frame UI updates (config/info/retroShell dirty flags),
-    // following the same rhythm as C64Controller::update().
+    // following the same rhythm as SiC64Controller::update().
     // Warping is the one piece of state so far that changes on its own
     // (AUTO mode kicks in without any user action), so it's sampled here
     // rather than read straight off the core -- see the warping property.

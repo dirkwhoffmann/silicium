@@ -38,6 +38,7 @@ Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
         &port2,
         &monitor,
         &logicAnalyzer,
+        &regressionTester,
         &retroShell,
         &rshShell,
         &rpcShell,

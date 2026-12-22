@@ -33,7 +33,7 @@
 // position first, then calls refreshData().
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64InspectorController : public Controller {
 
@@ -48,7 +48,7 @@ class SiC64InspectorController : public Controller {
 
   protected:
 
-    C64Controller *parent = nullptr;
+    SiC64Controller *parent = nullptr;
 
     bool m_active = false;
 
@@ -57,7 +57,7 @@ class SiC64InspectorController : public Controller {
      */
     static inline int numActive = 0;
 
-    // frame:vpos:hpos readout, formatted per C64Controller::format
+    // frame:vpos:hpos readout, formatted per SiC64Controller::format
     QString m_beamPosition;
 
     // Wall-clock time of the last refresh, used to throttle tick()
@@ -65,14 +65,14 @@ class SiC64InspectorController : public Controller {
 
   public:
 
-    explicit SiC64InspectorController(C64Controller *parent = nullptr);
+    explicit SiC64InspectorController(SiC64Controller *parent = nullptr);
 
     // Called once per rendered frame from SiC64Renderer::tick(). No-op
     // unless active; otherwise refreshes once per refreshInterval().
     void tick();
 
     // Updates the shared beam position, then the derived controller's own
-    // data (refreshData()). Public so C64Controller::setFormat() can force
+    // data (refreshData()). Public so SiC64Controller::setFormat() can force
     // an immediate reformat.
     void refresh();
 
@@ -93,7 +93,7 @@ class SiC64InspectorController : public Controller {
     // Called by refresh() after the shared beam position has been updated.
     virtual void refreshData() { };
 
-    // Formats a value per C64Controller's shared format setting (hex/decimal,
+    // Formats a value per SiC64Controller's shared format setting (hex/decimal,
     // zero-padded or not -- see SiC64InspectorToolbar's format combo box).
     // 'digits' is the field's natural width (e.g. 2 for a byte, 4 for a
     // word), used as the zero-padding width when padding is on and ignored

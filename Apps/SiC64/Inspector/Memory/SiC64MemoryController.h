@@ -26,12 +26,12 @@
 //   - rows:  a 256-row hex/ASCII dump of the displayed bank.
 //   - the processor-port mode flags (EXROM/GAME/CHAREN/HIRAM/LORAM).
 //
-// Numeric output honours the shared format setting (C64Controller::format).
+// Numeric output honours the shared format setting (SiC64Controller::format).
 // The shared active flag, tick throttle and beam-position readout come from
 // SiC64InspectorController.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64MemoryController : public SiC64InspectorController {
 
@@ -60,7 +60,7 @@ class SiC64MemoryController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64MemoryController(C64Controller *parent = nullptr);
+    explicit SiC64MemoryController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(int source READ source WRITE setSource NOTIFY memChanged)
     Q_PROPERTY(int displayedBank READ displayedBank WRITE setDisplayedBank NOTIFY memChanged)

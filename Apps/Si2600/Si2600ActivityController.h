@@ -13,7 +13,7 @@
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
 
-class AtariController;
+class Si2600Controller;
 
 /* Measures the speed of the machine. update() is called once per rendered
  * frame by Si2600Renderer::tick().
@@ -22,7 +22,7 @@ class Si2600ActivityController : public Controller {
 
     Q_OBJECT
 
-    AtariController *parent = nullptr;
+    Si2600Controller *parent = nullptr;
 
     double m_atariMhz  = 0.0; // Emulator frequency
     double m_atariFps  = 0.0; // Emulator refresh rate
@@ -37,7 +37,7 @@ class Si2600ActivityController : public Controller {
 
   public:
 
-    explicit Si2600ActivityController(AtariController *parent = nullptr);
+    explicit Si2600ActivityController(Si2600Controller *parent = nullptr);
 
     void update();
 

@@ -24,7 +24,7 @@ SiChrome {
 
     id: root
 
-    property AtariController atari: AtariController
+    property Si2600Controller atari: Si2600Controller
 
     // Visual style, from the appearance preferences
     overlayed: Preferences.chromePlacement === 1

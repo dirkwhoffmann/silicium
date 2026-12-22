@@ -13,14 +13,14 @@
 #include "utl/common.h"
 #include <QImage>
 
-class AtariController;
+class Si2600Controller;
 
 class Si2600Renderer : public Renderer {
 
     Q_OBJECT
-    Q_MOC_INCLUDE("AtariController.h")
+    Q_MOC_INCLUDE("Si2600Controller.h")
 
-    AtariController *controller = nullptr;
+    Si2600Controller *controller = nullptr;
 
     // Copy of the most recent frame
     QImage picture;
@@ -39,14 +39,14 @@ class Si2600Renderer : public Renderer {
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
 
-    Q_PROPERTY(AtariController *controller READ getController WRITE setController NOTIFY controllerChanged)
+    Q_PROPERTY(Si2600Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
 
   public:
 
     Si2600Renderer(QQuickItem *parent = nullptr);
 
-    AtariController *getController() const { return controller; }
-    void setController(AtariController *ptr);
+    Si2600Controller *getController() const { return controller; }
+    void setController(Si2600Controller *ptr);
 
     void start() override;
     void stop() override;

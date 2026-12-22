@@ -24,9 +24,9 @@
 //   - trace:        the CPU's recorded-instruction log (needs track mode)
 //   - breakpoints / watchpoints: the guard lists
 //
-// Numeric fields honour the shared format setting (C64Controller::format);
+// Numeric fields honour the shared format setting (SiC64Controller::format);
 // the disassembler picks it up from the core's DASM_NUMBERS option, which
-// C64Controller::setFormat keeps in sync. Track mode (which fills the trace
+// SiC64Controller::setFormat keeps in sync. Track mode (which fills the trace
 // log) is switched on only while this panel is active -- see the activeChanged
 // hook wired up in the constructor.
 //
@@ -34,7 +34,7 @@
 // SiC64InspectorController.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64CPUController : public SiC64InspectorController {
 
@@ -62,7 +62,7 @@ class SiC64CPUController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64CPUController(C64Controller *parent = nullptr);
+    explicit SiC64CPUController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(QObject* instructions READ instructions CONSTANT)
     Q_PROPERTY(int pcRow READ pcRow NOTIFY cpuChanged)

@@ -12,7 +12,7 @@
 #include "Tiara.h"
 #include "Controller.h"
 #include "AudioController.h"
-#include "AtariMediaController.h"
+#include "Si2600MediaController.h"
 #include "Si2600ActivityController.h"
 #include "Si2600ConfigController.h"
 #include "Si2600InfoController.h"
@@ -36,7 +36,7 @@ class QCoreApplication;
  * with a cartridge, a snapshot, or without anything. Such a machine is lost when
  * the window is closed, unless it has been saved as an RVM.
  */
-class AtariController : public Controller {
+class Si2600Controller : public Controller {
 
     Q_OBJECT
 
@@ -79,7 +79,7 @@ class AtariController : public Controller {
     std::unique_ptr<Si2600XRayController> m_xrayController;
     std::unique_ptr<Si2600LogicAnalyzerController> m_logicAnalyzerController;
     std::unique_ptr<Si2600EventController> m_eventController;
-    std::unique_ptr<AtariMediaController> m_mediaController;
+    std::unique_ptr<Si2600MediaController> m_mediaController;
 
 
     //
@@ -122,9 +122,9 @@ class AtariController : public Controller {
 
 public:
 
-    AtariController();
+    Si2600Controller();
 
-    static AtariController &instance();
+    static Si2600Controller &instance();
     static tiara::Tiara &core();
 
     // Launches the emulator thread
@@ -296,7 +296,7 @@ public:
     Q_PROPERTY(Si2600XRayController *xrayController READ getXRayController CONSTANT)
     Q_PROPERTY(Si2600LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(Si2600EventController *eventController READ getEventController CONSTANT)
-    Q_PROPERTY(AtariMediaController *media READ media CONSTANT)
+    Q_PROPERTY(Si2600MediaController *media READ media CONSTANT)
     Q_PROPERTY(Si2600Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
 
     Si2600ConfigController *getConfigController() const { return m_configController.get(); }
@@ -310,7 +310,7 @@ public:
     Si2600XRayController *getXRayController() const { return m_xrayController.get(); }
     Si2600LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     Si2600EventController *getEventController() const { return m_eventController.get(); }
-    AtariMediaController *media() const { return m_mediaController.get(); }
+    Si2600MediaController *media() const { return m_mediaController.get(); }
 
     Si2600Renderer *getRenderer() const { return m_renderer; }
     void setRenderer(Si2600Renderer *ptr);

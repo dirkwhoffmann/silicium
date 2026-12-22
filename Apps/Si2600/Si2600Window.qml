@@ -19,7 +19,7 @@ VMWindow {
 
     id: root
 
-    property AtariController atari: AtariController
+    property Si2600Controller atari: Si2600Controller
 
     // The canvas is the screen of a TV (the zoom settings stretch the picture)
     property real aspectRatio: 4.0 / 3.0

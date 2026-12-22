@@ -7,8 +7,8 @@ target_include_directories(SiC64 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/Keyboard)
 
 target_sources(SiC64 PRIVATE
-        C64Controller.cpp
-        C64MediaController.cpp
+        SiC64Controller.cpp
+        SiC64MediaController.cpp
         SiC64Renderer.cpp
         SiC64MergeNode.cpp
         Config/SiC64ConfigController.cpp

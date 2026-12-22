@@ -8,16 +8,16 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600TIARegController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using namespace tiara;
 
 void
 Si2600TIARegController::refreshData()
 {
-    m_info = AtariController::core().getTIAInfo();
-    m_lockMask = AtariController::core().get(Opt::TIA_REG_LOCK);
-    m_watchMask = AtariController::core().get(Opt::TIA_REG_WATCH);
+    m_info = Si2600Controller::core().getTIAInfo();
+    m_lockMask = Si2600Controller::core().get(Opt::TIA_REG_LOCK);
+    m_watchMask = Si2600Controller::core().get(Opt::TIA_REG_WATCH);
 }
 
 QVariantList
@@ -42,7 +42,7 @@ Si2600TIARegController::toggle(Opt opt, int nr)
     if (nr < 0 || nr >= registerCount()) return;
 
     // Ask the core, because another inspector may have changed the mask
-    auto mask = AtariController::core().get(opt) ^ (1LL << nr);
-    AtariController::core().set(opt, mask);
+    auto mask = Si2600Controller::core().get(opt) ^ (1LL << nr);
+    Si2600Controller::core().set(opt, mask);
     refresh();
 }

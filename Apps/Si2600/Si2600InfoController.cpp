@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600InfoController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using namespace tiara;
 
-Si2600InfoController::Si2600InfoController(AtariController *parent)
+Si2600InfoController::Si2600InfoController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -27,7 +27,7 @@ Si2600InfoController::requestUpdate(double interval)
 void
 Si2600InfoController::refresh()
 {
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
 
     m_lastUpdate = utl::Time::now();
     m_emuInfo = core.getInfo();

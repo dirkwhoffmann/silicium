@@ -20,7 +20,7 @@ Item {
 
     id: root
 
-    readonly property AtariController atari: AtariController
+    readonly property Si2600Controller atari: Si2600Controller
     required property var configWindowRef
     required property var piaInspectorRef
     required property var cpuInspectorRef
@@ -354,7 +354,7 @@ Item {
     }
 
     // Inspector number format (Si2600InspectorToolbar's format menu). Values
-    // mirror AtariController.format: 0 = hex, 1 = hex padded, 2 = decimal,
+    // mirror Si2600Controller.format: 0 = hex, 1 = hex padded, 2 = decimal,
     // 3 = decimal padded.
     Action {
 

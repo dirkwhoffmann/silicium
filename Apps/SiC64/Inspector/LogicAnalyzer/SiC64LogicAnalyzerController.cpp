@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64LogicAnalyzerController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
 using vc64::Opt;
 using vc64::Probe;
@@ -48,12 +48,12 @@ const std::vector<SiC64LogicAnalyzerController::Preset> SiC64LogicAnalyzerContro
     { "Processor Port",     Probe::MEMORY, 0x0001 }
 };
 
-SiC64LogicAnalyzerController::SiC64LogicAnalyzerController(C64Controller *parent)
+SiC64LogicAnalyzerController::SiC64LogicAnalyzerController(SiC64Controller *parent)
     : SiC64InspectorController(parent)
 {
     // Record the signals while the panel is open
     connect(this, &SiC64InspectorController::activeChanged, this, [this]() {
-        C64Controller::core().setAsync(Opt::LA_CONNECT, isActive());
+        SiC64Controller::core().setAsync(Opt::LA_CONNECT, isActive());
     });
 }
 
@@ -116,13 +116,13 @@ SiC64LogicAnalyzerController::selectAddress(int channel, const QString &hex)
 Probe
 SiC64LogicAnalyzerController::probe(int channel)
 {
-    return Probe(C64Controller::core().get(Opt(long(Opt::LA_PROBE0) + channel)));
+    return Probe(SiC64Controller::core().get(Opt(long(Opt::LA_PROBE0) + channel)));
 }
 
 int
 SiC64LogicAnalyzerController::address(int channel)
 {
-    return int(C64Controller::core().get(Opt(long(Opt::LA_ADDR0) + channel)));
+    return int(SiC64Controller::core().get(Opt(long(Opt::LA_ADDR0) + channel)));
 }
 
 void
@@ -130,7 +130,7 @@ SiC64LogicAnalyzerController::connectProbe(int channel, Probe probe, int addr)
 {
     if (channel < 0 || channel >= vc64::LA_CHANNEL_COUNT) return;
 
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
     if (addr >= 0) core.setAsync(Opt(long(Opt::LA_ADDR0) + channel), addr);
     core.setAsync(Opt(long(Opt::LA_PROBE0) + channel), (i64)probe);
 }

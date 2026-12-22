@@ -10,7 +10,7 @@
 #include "SiC64ConfigController.h"
 #include "vcconfig.h"
 #include "Assets.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "Preferences.h"
 #include "RomFile.h"
 #include "Roms/RomManager.h"
@@ -43,7 +43,7 @@ romName(RomType type)
                                     : QString::fromUtf8(RomTypeEnum::help(type));
 }
 
-SiC64ConfigController::SiC64ConfigController(C64Controller *parent)
+SiC64ConfigController::SiC64ConfigController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
     connect(this, &SiC64ConfigController::configChanged,
@@ -78,7 +78,7 @@ SiC64ConfigController::loadRom(const QUrl &url)
             auto path = fs::path(url.toLocalFile().toStdWString());
             auto type = RomFile::romType(path);
 
-            C64Controller::core().c64.loadRom(url.toLocalFile().toStdWString());
+            SiC64Controller::core().c64.loadRom(url.toLocalFile().toStdWString());
             queryRoms();
             copyToLibrary(path);
 
@@ -104,7 +104,7 @@ SiC64ConfigController::loadRom(const QUrl &url, RomType type)
         if (url.isLocalFile()) {
 
             auto path = fs::path(url.toLocalFile().toStdWString());
-            C64Controller::core().c64.loadRom(url.toLocalFile().toStdWString(), type);
+            SiC64Controller::core().c64.loadRom(url.toLocalFile().toStdWString(), type);
             queryRoms();
             copyToLibrary(path);
             rememberRomPath(url, type);
@@ -161,7 +161,7 @@ SiC64ConfigController::installOpenRoms()
 
         // Unlike loadRom(), there's no file behind these -- they're baked
         // into the core -- so there's no path worth remembering either.
-        C64Controller::core().c64.installOpenRoms();
+        SiC64Controller::core().c64.installOpenRoms();
         queryRoms();
 
     } catch (std::exception &e) {
@@ -175,7 +175,7 @@ SiC64ConfigController::deleteRom(RomType type)
 {
     try {
 
-        C64Controller::core().c64.deleteRom(type);
+        SiC64Controller::core().c64.deleteRom(type);
         queryRoms();
 
     } catch (std::exception &e) {
@@ -187,7 +187,7 @@ SiC64ConfigController::deleteRom(RomType type)
 void
 SiC64ConfigController::queryRoms()
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     basicRom  = core.c64.getRomTraits(RomType::C64_BASIC);
     kernalRom = core.c64.getRomTraits(RomType::C64_KERNAL);
@@ -268,7 +268,7 @@ SiC64ConfigController::copyToLibrary(const fs::path &path) const
 
     // C64 Roms are named by FNV-1a (the Rom manager also knows their CRC32)
     auto checksum = QString::number(traits->fnv, 16);
-    auto dest = fs::path(C64Controller::romLibraryDir().toStdString()) / (checksum.toStdString() + ".rom");
+    auto dest = fs::path(SiC64Controller::romLibraryDir().toStdString()) / (checksum.toStdString() + ".rom");
 
     // Already there -- e.g. installRom() reinstalling a library Rom, which
     // loads straight from this same file
@@ -281,13 +281,13 @@ SiC64ConfigController::copyToLibrary(const fs::path &path) const
 i64
 SiC64ConfigController::get(vc64::Opt opt) const
 {
-    try { return C64Controller::core().get(opt); } catch (...) { return 0; }
+    try { return SiC64Controller::core().get(opt); } catch (...) { return 0; }
 }
 
 i64
 SiC64ConfigController::get(vc64::Opt opt, long id) const
 {
-    try { return C64Controller::core().get(opt, id); } catch (...) { return 0; }
+    try { return SiC64Controller::core().get(opt, id); } catch (...) { return 0; }
 }
 
 void
@@ -299,8 +299,8 @@ SiC64ConfigController::set(vc64::Opt opt, i64 newValue)
      * machine) would be refused and reported as an error. Skip it.
      */
     try {
-        if (C64Controller::core().get(opt) == newValue) return;
-        C64Controller::core().setAsync(opt, newValue);
+        if (SiC64Controller::core().get(opt) == newValue) return;
+        SiC64Controller::core().setAsync(opt, newValue);
     } catch (...) { }
 }
 
@@ -308,15 +308,15 @@ void
 SiC64ConfigController::set(vc64::Opt opt, i64 newValue, long id)
 {
     try {
-        if (C64Controller::core().get(opt, id) == newValue) return;
-        C64Controller::core().setAsync(opt, newValue, id);
+        if (SiC64Controller::core().get(opt, id) == newValue) return;
+        SiC64Controller::core().setAsync(opt, newValue, id);
     } catch (...) { }
 }
 
 void
 SiC64ConfigController::restoreDefaults(Opt opt, std::vector<isize> objids)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
     auto &defaults = VirtualC64::defaults;
 
     // Erasing the user's entry makes get() report the factory fallback again.
@@ -563,7 +563,7 @@ SiC64ConfigController::summary() const
 
     try {
 
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
         auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
         bool pal = isPal(core);
         auto model = currentModel(core);
@@ -736,7 +736,7 @@ SiC64ConfigController::setupModel(int model)
 
     try {
 
-        auto &core = C64Controller::core();
+        auto &core = SiC64Controller::core();
         core.set(models[model][isPal(core) ? 0 : 1]);
 
     } catch (const std::exception &e) {
@@ -751,7 +751,7 @@ SiC64ConfigController::setupMonitor(int monitor)
 {
     try {
 
-        C64Controller::core().set(MonitorPreset(monitor));
+        SiC64Controller::core().set(MonitorPreset(monitor));
 
     } catch (const std::exception &e) {
 
@@ -765,7 +765,7 @@ SiC64ConfigController::setupProfile(int profile)
 {
     try {
 
-        C64Controller::core().set(ProfilePreset(profile));
+        SiC64Controller::core().set(ProfilePreset(profile));
 
     } catch (const std::exception &e) {
 
@@ -779,7 +779,7 @@ SiC64ConfigController::setupStandardConfig()
 {
     try {
 
-        C64Controller::core().set(ModelPreset::PAL);
+        SiC64Controller::core().set(ModelPreset::PAL);
 
     } catch (const std::exception &e) {
 

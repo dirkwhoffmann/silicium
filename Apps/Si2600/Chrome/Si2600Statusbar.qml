@@ -19,7 +19,7 @@ Item {
 
     id: root
 
-    readonly property AtariController atari: AtariController
+    readonly property Si2600Controller atari: Si2600Controller
     readonly property Si2600InfoController info: atari.info
     readonly property Si2600ConfigController config: atari.configController
     readonly property Si2600ActivityController activity: atari.activityController

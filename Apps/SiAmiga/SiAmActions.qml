@@ -643,7 +643,7 @@ Item {
     }
 
     // Inspector number format (SiAmInspectorToolbar's format menu). Unlike
-    // C64Controller's single 0..3 'format' enum, SiAmInspectorController
+    // SiC64Controller's single 0..3 'format' enum, SiAmInspectorController
     // keeps hex/decimal and padded/unpadded as two independent booleans
     // (see that class), so each of these sets both rather than one enum.
     Action {

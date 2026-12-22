@@ -30,7 +30,7 @@ SiWindow {
 
     id: root
 
-    readonly property AtariController controller: AtariController
+    readonly property Si2600Controller controller: Si2600Controller
 
     // The main window's shared action set (Si2600Window.actions), forwarded
     // to the toolbar so its buttons trigger the same actions as the main

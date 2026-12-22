@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600TIAController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include <QColor>
 
 using namespace tiara;
@@ -17,7 +17,7 @@ using namespace tiara;
 static QColor
 color(int nr)
 {
-    return QColor::fromRgb(QRgb(AtariController::core().getColor(nr)));
+    return QColor::fromRgb(QRgb(Si2600Controller::core().getColor(nr)));
 }
 
 void
@@ -165,6 +165,6 @@ Si2600TIAController::setColor(int nr, int color)
 {
     if (nr < TIA_COLUP0 || nr > TIA_COLUBK || color < 0 || color > 127) return;
 
-    AtariController::core().forceRegister(TIARegister(nr), u8(color << 1));
+    Si2600Controller::core().forceRegister(TIARegister(nr), u8(color << 1));
     refresh();
 }

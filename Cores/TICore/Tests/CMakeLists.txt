@@ -17,3 +17,5 @@ endif()
 # of the repository
 add_executable(TiaraCompare EXCLUDE_FROM_ALL Compare/Compare.cpp Compare/TiaraMachine.cpp)
 target_link_libraries(TiaraCompare TICore Jigo2600 utlib rvlib)
+
+add_subdirectory(AudioCompare)

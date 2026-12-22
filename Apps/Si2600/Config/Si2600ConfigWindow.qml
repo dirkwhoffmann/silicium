@@ -30,7 +30,7 @@ SiWindow {
         Server
     }
 
-    readonly property AtariController controller: AtariController
+    readonly property Si2600Controller controller: Si2600Controller
     readonly property var cc: controller.configController
     property int currentIndex: 0
 

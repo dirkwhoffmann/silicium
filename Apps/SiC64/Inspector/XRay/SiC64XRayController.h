@@ -21,7 +21,7 @@
 // them through here.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64XRayController : public SiC64InspectorController {
 
@@ -29,5 +29,5 @@ class SiC64XRayController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64XRayController(C64Controller *parent = nullptr);
+    explicit SiC64XRayController(SiC64Controller *parent = nullptr);
 };

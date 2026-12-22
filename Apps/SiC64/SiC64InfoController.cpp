@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64InfoController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
 using namespace vc64;
 
-SiC64InfoController::SiC64InfoController(C64Controller *parent)
+SiC64InfoController::SiC64InfoController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -60,7 +60,7 @@ SiC64InfoController::refresh()
 void
 SiC64InfoController::grab(Component component)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     /* Snapshots while the machine runs, live values while it is paused, as in
      * VirtualC64's and vAmiga's panels. Snapshots are recorded by the emulator
@@ -139,7 +139,7 @@ SiC64InfoController::grab(Component component)
 bool
 SiC64InfoController::pcWarning() const
 {
-    return m_cpuInfo.next != 0 && !C64Controller::core().isRunning();
+    return m_cpuInfo.next != 0 && !SiC64Controller::core().isRunning();
 }
 
 int
@@ -163,7 +163,7 @@ SiC64InfoController::serverState() const
         }
     };
 
-    auto &srv = C64Controller::core().remoteManager.getInfo();
+    auto &srv = SiC64Controller::core().remoteManager.getInfo();
     auto worst = SrvState::OFF;
 
     for (auto s : { srv.rshInfo.state, srv.rpcInfo.state,
@@ -239,14 +239,14 @@ bool
 SiC64InfoController::tracking() const
 {
     // Track mode is on (fills the CPU trace log while an inspector needs it).
-    return C64Controller::core().isTracking();
+    return SiC64Controller::core().isTracking();
 }
 
 bool
 SiC64InfoController::mute() const
 {
     // Audio is muted (both master volumes are zero).
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
     return core.get(Opt::AUD_VOL_L) == 0 && core.get(Opt::AUD_VOL_R) == 0;
 }
 
@@ -254,29 +254,29 @@ bool
 SiC64InfoController::warping() const
 {
     // The emulator is currently running in warp (turbo) mode.
-    return C64Controller::core().isWarping();
+    return SiC64Controller::core().isWarping();
 }
 
 int
 SiC64InfoController::rshServerState() const
 {
-    return int(C64Controller::core().remoteManager.getInfo().rshInfo.state);
+    return int(SiC64Controller::core().remoteManager.getInfo().rshInfo.state);
 }
 
 int
 SiC64InfoController::rpcServerState() const
 {
-    return int(C64Controller::core().remoteManager.getInfo().rpcInfo.state);
+    return int(SiC64Controller::core().remoteManager.getInfo().rpcInfo.state);
 }
 
 int
 SiC64InfoController::dapServerState() const
 {
-    return int(C64Controller::core().remoteManager.getInfo().dapInfo.state);
+    return int(SiC64Controller::core().remoteManager.getInfo().dapInfo.state);
 }
 
 int
 SiC64InfoController::promServerState() const
 {
-    return int(C64Controller::core().remoteManager.getInfo().promInfo.state);
+    return int(SiC64Controller::core().remoteManager.getInfo().promInfo.state);
 }

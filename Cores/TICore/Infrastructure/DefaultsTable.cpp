@@ -99,6 +99,8 @@ Defaults::registerFallbacks()
     registerFallback(Opt::MON_DISALIGNMENT_H,        250);
     registerFallback(Opt::MON_DISALIGNMENT_V,        250);
 
+    registerFallback(Opt::DBG_WATCHDOG,              0);
+
     registerFallback(Opt::MEM_INIT_PATTERN,          (i64)RamPattern::RANDOM);
     registerFallback(Opt::MEM_HEATMAP,               false);
 

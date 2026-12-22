@@ -20,7 +20,7 @@ Item {
 
     id: root
 
-    readonly property C64Controller c64: C64Controller
+    readonly property SiC64Controller c64: SiC64Controller
     required property var configWindowRef
     required property var keyboardSheetRef
     required property var keyboardWindowRef
@@ -433,7 +433,7 @@ Item {
     }
 
     // Inspector number format (SiC64InspectorToolbar's format menu). Values
-    // mirror C64Controller.format: 0 = hex, 1 = hex padded, 2 = decimal,
+    // mirror SiC64Controller.format: 0 = hex, 1 = hex padded, 2 = decimal,
     // 3 = decimal padded.
     Action {
 

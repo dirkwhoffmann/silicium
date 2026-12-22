@@ -25,7 +25,7 @@ import Sulfur
 //    a plain cycle counter, not a real-time clock (see CIAController's
 //    'todValue'/'todLatch'/'todAlarm').
 //  - Number formatting reads controller.inspectorController's hex/padded
-//    booleans instead of C64Controller's single 0..3 'format' enum (see
+//    booleans instead of SiC64Controller's single 0..3 'format' enum (see
 //    SiAmInspectorController).
 SiAmInspectorWindow {
 

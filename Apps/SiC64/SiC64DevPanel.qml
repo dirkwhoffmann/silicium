@@ -20,7 +20,7 @@ Rectangle {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
 
     property real startX: 0
     property real startY: 0

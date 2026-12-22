@@ -18,20 +18,20 @@
 
 //
 // Port of Silicium's C64ConfigController, retyped for SiC64's own core
-// (C64Controller::core(), a static VirtualC64 singleton) instead of the
+// (SiC64Controller::core(), a static VirtualC64 singleton) instead of the
 // Hub-managed per-VM core the original controller was handed. The Q_PROPERTY
 // surface matches the original one-for-one, so the ported config panels bind
 // unchanged.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64ConfigController : public Controller {
 
     Q_OBJECT
 
     // Owning virtual machine controller
-    C64Controller *parent = nullptr;
+    SiC64Controller *parent = nullptr;
 
     // Drive selectors (mirrors vc64::DRIVE8 / vc64::DRIVE9)
     static constexpr long Drive8 = 0;
@@ -45,7 +45,7 @@ class SiC64ConfigController : public Controller {
 
   public:
 
-    explicit SiC64ConfigController(C64Controller *parent = nullptr);
+    explicit SiC64ConfigController(SiC64Controller *parent = nullptr);
     ~SiC64ConfigController();
 
 
@@ -277,7 +277,7 @@ signals:
 
     // Number format used by the disassembler/inspector panels: 0 = hex,
     // 1 = hex padded, 2 = decimal, 3 = decimal padded (mirrors
-    // C64Controller::format).
+    // SiC64Controller::format).
     Q_PROPERTY(int DASM_NUMBERS READ dasmNumbers WRITE setDasmNumbers NOTIFY configChanged)
 
     int dasmNumbers() const { return (int)get(vc64::Opt::DASM_NUMBERS); }

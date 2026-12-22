@@ -8,13 +8,13 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600AudioController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 void
 Si2600AudioController::refreshData()
 {
     Si2600TIARegController::refreshData();
-    m_metrics = AtariController::core().getAudioMetrics();
+    m_metrics = Si2600Controller::core().getAudioMetrics();
 
     emit tiaChanged();
 }

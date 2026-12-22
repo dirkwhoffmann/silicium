@@ -368,7 +368,7 @@ qt_add_qml_module(SiC64
 #
 # Stub only: proves VACore links and runs inside a standalone app, and that
 # the build chain accommodates a third executable alongside silicium and
-# SiC64. The real Amiga backend (an equivalent of C64Controller and friends)
+# SiC64. The real Amiga backend (an equivalent of SiC64Controller and friends)
 # is built out in a later step, once the Amiga UI work begins in earnest.
 qt_add_executable(SiAmiga
         MACOSX_BUNDLE

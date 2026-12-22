@@ -19,7 +19,7 @@ SettingsPage {
 
     id: root
 
-    readonly property AtariController controller: AtariController
+    readonly property Si2600Controller controller: Si2600Controller
     readonly property var cc: controller.configController
 
     FileDialog {

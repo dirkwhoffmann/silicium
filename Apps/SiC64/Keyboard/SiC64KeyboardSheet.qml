@@ -23,7 +23,7 @@ Item {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     property bool shown: false
 
     // Top edge the sheet slides down from. Set to the canvas top (below the

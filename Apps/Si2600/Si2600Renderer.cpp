@@ -9,7 +9,7 @@
 
 #include "Si2600Renderer.h"
 #include "Si2600MergeNode.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include "AppServices.h"
 #include "Logger.h"
 #include <QQuickWindow>
@@ -36,7 +36,7 @@ Si2600Renderer::Si2600Renderer(QQuickItem *parent) : Renderer(parent)
 }
 
 void
-Si2600Renderer::setController(AtariController *ptr)
+Si2600Renderer::setController(Si2600Controller *ptr)
 {
     if (controller != ptr) {
 

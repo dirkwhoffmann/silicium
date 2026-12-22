@@ -143,13 +143,16 @@ enum class Opt : long
     SRV_TRANSPORT,          ///< Server transport protocol
     SRV_VERBOSE,            ///< Verbose mode
 
+    // Regression tester
+    DBG_WATCHDOG,           ///< Watchdog delay in CPU cycles
+
     COUNT                   ///< Sentinel: the number of options (not an option)
 };
 
 struct OptEnum : utl::Reflectable<OptEnum, Opt> {
 
     static constexpr long minVal = 0;
-    static constexpr long maxVal = long(Opt::SRV_VERBOSE);
+    static constexpr long maxVal = long(Opt::DBG_WATCHDOG);
 
     static const char *_key(Opt value)
     {
@@ -260,6 +263,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::SRV_PORT:                 return "SRV.PORT";
             case Opt::SRV_TRANSPORT:            return "SRV.TRANSPORT";
             case Opt::SRV_VERBOSE:              return "SRV.VERBOSE";
+
+            case Opt::DBG_WATCHDOG:             return "DBG.WATCHDOG";
 
             case Opt::COUNT:                    return "???";
         }
@@ -375,6 +380,8 @@ struct OptEnum : utl::Reflectable<OptEnum, Opt> {
             case Opt::SRV_PORT:                 return "Server port";
             case Opt::SRV_TRANSPORT:            return "Server transport protocol";
             case Opt::SRV_VERBOSE:              return "Show received packets";
+
+            case Opt::DBG_WATCHDOG:             return "Watchdog delay in CPU cycles";
 
             case Opt::COUNT:                    return "???";
         }

@@ -8,12 +8,12 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64KeyboardController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
 using namespace vc64;
 
-SiC64KeyboardController::SiC64KeyboardController(C64Controller *parent)
-        : Controller(parent), parent(parent), core(C64Controller::core()), keyboard(core.keyboard)
+SiC64KeyboardController::SiC64KeyboardController(SiC64Controller *parent)
+        : Controller(parent), parent(parent), core(SiC64Controller::core()), keyboard(core.keyboard)
 {
     m_keyModel = new C64KeyModel(this);
 }

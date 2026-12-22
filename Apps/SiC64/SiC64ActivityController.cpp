@@ -8,9 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64ActivityController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
-SiC64ActivityController::SiC64ActivityController(C64Controller *parent)
+SiC64ActivityController::SiC64ActivityController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -19,7 +19,7 @@ SiC64ActivityController::SiC64ActivityController(C64Controller *parent)
 void
 SiC64ActivityController::update(i64 cycle, i64 emuFrame, i64 gpuFrame)
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
     auto now   = utl::Time::now();
     bool changed = false;
 

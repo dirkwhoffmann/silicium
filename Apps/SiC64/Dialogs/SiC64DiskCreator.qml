@@ -18,7 +18,7 @@ SuDialog {
 
     id: root
 
-    readonly property C64Controller c64: C64Controller
+    readonly property SiC64Controller c64: SiC64Controller
     property int driveNr: 8
     readonly property int labelWidth: 90
     readonly property bool cbmSelected: fsCombo.currentIndex === 1

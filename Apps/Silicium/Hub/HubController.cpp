@@ -1044,7 +1044,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
     if (method == "rvmChanged") {
 
         // Set only for a snapshot save, and names the snapshot that appeared
-        // (see C64Controller::notifyRVMChanged).
+        // (see SiC64Controller::notifyRVMChanged).
         const QJsonObject params = rpc["params"].toObject();
         const QString kind = params["kind"].toString();
 
@@ -1135,7 +1135,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
 
         // An emulator instance hit something it cannot carry on from and handed
         // us the message to show, because its own window is in no state to
-        // show it (see C64Controller::notifyFatalError).
+        // show it (see SiC64Controller::notifyFatalError).
         const QJsonObject params = rpc["params"].toObject();
         const QString title = params["title"].toString();
         const QString text = params["text"].toString();
@@ -1260,7 +1260,7 @@ HubController::notifyRVMChanged(UUID vUUID)
      * that is no longer full.
      *
      * This is the mirror image of the notification the emulator sends the other
-     * way after it writes (see C64Controller::notifyRVMChanged), and it
+     * way after it writes (see SiC64Controller::notifyRVMChanged), and it
      * carries no params for the same reason that one carries a kind: there is
      * nothing to reveal or select here, the receiver simply re-reads.
      */

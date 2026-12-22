@@ -19,7 +19,7 @@ Item {
 
     id: root
 
-    readonly property C64Controller c64: C64Controller
+    readonly property SiC64Controller c64: SiC64Controller
     // Whether the logger is shown. RetroShell is up to the controller. The
     // window actions open and close the logger.
     property bool loggerOpen: false

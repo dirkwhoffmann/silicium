@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600Waveform.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include <QQuickWindow>
 #include <QSGSimpleTextureNode>
 
@@ -57,7 +57,7 @@ Si2600Waveform::grab()
 
     // The color is white with full opacity
     buffer.resize(size_t(texW) * size_t(texH));
-    maxAmp = AtariController::core().drawWaveform(buffer.data(), texW, texH, maxAmp, 0xFFFFFFFF, m_channel);
+    maxAmp = Si2600Controller::core().drawWaveform(buffer.data(), texW, texH, maxAmp, 0xFFFFFFFF, m_channel);
 }
 
 QSGNode *

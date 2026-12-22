@@ -18,20 +18,20 @@
 #include <QVariantMap>
 #include <QVariantList>
 
-class AtariController;
+class Si2600Controller;
 
 /* Connects the configuration options of the core with the user interface. The
- * core holds the settings. A request that fails is reported by AtariController.
+ * core holds the settings. A request that fails is reported by Si2600Controller.
  */
 class Si2600ConfigController : public Controller {
 
     Q_OBJECT
 
-    AtariController *parent = nullptr;
+    Si2600Controller *parent = nullptr;
 
   public:
 
-    explicit Si2600ConfigController(AtariController *parent = nullptr);
+    explicit Si2600ConfigController(Si2600Controller *parent = nullptr);
 
 
     //

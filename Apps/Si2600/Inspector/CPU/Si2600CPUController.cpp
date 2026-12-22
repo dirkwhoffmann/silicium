@@ -8,20 +8,20 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600CPUController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using namespace tiara;
 
-Si2600CPUController::Si2600CPUController(AtariController *parent)
+Si2600CPUController::Si2600CPUController(Si2600Controller *parent)
     : Si2600InspectorController(parent)
 {
     // Executed instructions are only recorded while the inspector is open
     connect(this, &Si2600InspectorController::activeChanged, this, [this]() {
 
         if (isActive()) {
-            AtariController::core().trackOnAsync(trackSource);
+            Si2600Controller::core().trackOnAsync(trackSource);
         } else {
-            AtariController::core().trackOffAsync(trackSource);
+            Si2600Controller::core().trackOffAsync(trackSource);
         }
     });
 }
@@ -45,7 +45,7 @@ Si2600CPUController::disassembleWindow(int base, int pc0, int &pcRow) const
     QVector<Si2600InstructionModel::Row> rows;
     pcRow = -1;
 
-    for (auto &line : AtariController::core().disassemble(u16(base), 256)) {
+    for (auto &line : Si2600Controller::core().disassemble(u16(base), 256)) {
 
         Si2600InstructionModel::Row row;
         row.addrValue = int(line.addr);
@@ -89,7 +89,7 @@ Si2600CPUController::rebuildTrace()
 {
     QVector<Si2600TraceModel::Row> rows;
 
-    for (auto &line : AtariController::core().getTrace()) {
+    for (auto &line : Si2600Controller::core().getTrace()) {
 
         rows.append({
             .addrValue = int(line.addr),
@@ -105,8 +105,8 @@ Si2600CPUController::rebuildTrace()
 void
 Si2600CPUController::rebuildGuards()
 {
-    m_breakpoints = AtariController::core().getGuards(GuardType::BREAKPOINT);
-    m_watchpoints = AtariController::core().getGuards(GuardType::WATCHPOINT);
+    m_breakpoints = Si2600Controller::core().getGuards(GuardType::BREAKPOINT);
+    m_watchpoints = Si2600Controller::core().getGuards(GuardType::WATCHPOINT);
 }
 
 int
@@ -166,62 +166,62 @@ Si2600CPUController::toggleBreakpoint(int addr)
 void
 Si2600CPUController::addBreakpoint(int addr)
 {
-    AtariController::core().setGuardAtAsync(GuardType::BREAKPOINT, u16(addr));
+    Si2600Controller::core().setGuardAtAsync(GuardType::BREAKPOINT, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::toggleBreakpointNr(int nr)
 {
-    AtariController::core().toggleGuardAsync(GuardType::BREAKPOINT, nr);
+    Si2600Controller::core().toggleGuardAsync(GuardType::BREAKPOINT, nr);
     refresh();
 }
 
 void
 Si2600CPUController::removeBreakpointNr(int nr)
 {
-    AtariController::core().removeGuardAsync(GuardType::BREAKPOINT, nr);
+    Si2600Controller::core().removeGuardAsync(GuardType::BREAKPOINT, nr);
     refresh();
 }
 
 void
 Si2600CPUController::moveBreakpointNr(int nr, int addr)
 {
-    AtariController::core().moveGuardAsync(GuardType::BREAKPOINT, nr, u16(addr));
+    Si2600Controller::core().moveGuardAsync(GuardType::BREAKPOINT, nr, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::addWatchpoint(int addr)
 {
-    AtariController::core().setGuardAtAsync(GuardType::WATCHPOINT, u16(addr));
+    Si2600Controller::core().setGuardAtAsync(GuardType::WATCHPOINT, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::toggleWatchpointNr(int nr)
 {
-    AtariController::core().toggleGuardAsync(GuardType::WATCHPOINT, nr);
+    Si2600Controller::core().toggleGuardAsync(GuardType::WATCHPOINT, nr);
     refresh();
 }
 
 void
 Si2600CPUController::removeWatchpointNr(int nr)
 {
-    AtariController::core().removeGuardAsync(GuardType::WATCHPOINT, nr);
+    Si2600Controller::core().removeGuardAsync(GuardType::WATCHPOINT, nr);
     refresh();
 }
 
 void
 Si2600CPUController::moveWatchpointNr(int nr, int addr)
 {
-    AtariController::core().moveGuardAsync(GuardType::WATCHPOINT, nr, u16(addr));
+    Si2600Controller::core().moveGuardAsync(GuardType::WATCHPOINT, nr, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::clearTrace()
 {
-    AtariController::core().clearTrace();
+    Si2600Controller::core().clearTrace();
     refresh();
 }

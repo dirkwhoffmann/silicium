@@ -1409,6 +1409,93 @@ Console::initCommanderCommands(RSCommand &root)
         }
     });
 
+    root.add({
+
+        .tokens = { "screenshot", "set" },
+        .ghelp  = { "Configure the regression test image" },
+        .flags  = releaseBuild ? rs::hidden : 0
+    });
+
+    root.add({
+
+        .tokens = { "screenshot", "set", "filename" },
+        .chelp  = { "Assign the test image directory" },
+        .args   = { { .name = { "path", "File path" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            regressionTester.screenshotPath = host.makeAbsolute(args.at("path"));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "screenshot", "set", "cutout" },
+        .chelp  = { "Adjust the texture cutout of the test image" },
+        .args   = {
+            { .name = { "x1", "Left x coordinate" }, .flags = rs::keyval },
+            { .name = { "x2", "Right x coordinate" }, .flags = rs::keyval },
+            { .name = { "y1", "Lower y coordinate" }, .flags = rs::keyval },
+            { .name = { "y2", "Upper y coordinate" }, .flags = rs::keyval }
+        },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            regressionTester.x1 = parseNum(args.at("x1"));
+            regressionTester.y1 = parseNum(args.at("y1"));
+            regressionTester.x2 = parseNum(args.at("x2"));
+            regressionTester.y2 = parseNum(args.at("y2"));
+        }
+    });
+
+
+    //
+    // Regression tester
+    //
+
+    RSCommand::currentGroup = "Regression testing";
+
+    registerComponent(regressionTester, releaseBuild ? rs::hidden : 0);
+
+    root.add({
+
+        .tokens = { "regression", "setup" },
+        .ghelp  = { "Initializes the test environment" }
+    });
+
+    for (auto &it : RegressionSchemeEnum::elements()) {
+
+        root.add({
+
+            .tokens = { "regression", "setup", RegressionSchemeEnum::key(it) },
+            .chelp  = { RegressionSchemeEnum::help(it) },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+                regressionTester.prepare(RegressionScheme(values[0]));
+            }, .payload = { isize(it) }
+        });
+    }
+
+    root.add({
+
+        .tokens = { "regression", "run" },
+        .chelp  = { "Launches a regression test" },
+        .args   = { { .name = { "path", "Test cartridge" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            regressionTester.run(host.makeAbsolute(args.at("path")));
+        }
+    });
+
+    root.add({
+
+        .tokens = { "regression", "save" },
+        .chelp  = { "Saves a test image and exits the emulator" },
+        .args   = { { .name = { "path", "File path" } } },
+        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+
+            regressionTester.dumpTexture(host.makeAbsolute(args.at("path")));
+        }
+    });
+
 
     //
     // Workspace management

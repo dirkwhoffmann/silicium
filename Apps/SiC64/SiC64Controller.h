@@ -16,7 +16,7 @@
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
 #include "SiC64ActivityController.h"
-#include "C64MediaController.h"
+#include "SiC64MediaController.h"
 #include "SiC64Renderer.h"
 #include "Keyboard/SiC64KeyboardController.h"
 #include "Inspector/Events/SiC64EventController.h"
@@ -32,7 +32,7 @@ class QCoreApplication;
 using vc64::VirtualC64;
 using retro::vault::RVMFile;
 
-class C64Controller : public Controller {
+class SiC64Controller : public Controller {
 
     Q_OBJECT
 
@@ -75,7 +75,7 @@ class C64Controller : public Controller {
     std::unique_ptr<SiC64EventController> m_eventController;
     std::unique_ptr<SiC64InfoController> m_infoController;
     std::unique_ptr<SiC64KeyboardController> m_keyboardController;
-    std::unique_ptr<C64MediaController> m_mediaController;
+    std::unique_ptr<SiC64MediaController> m_mediaController;
 
 
     //
@@ -129,9 +129,9 @@ class C64Controller : public Controller {
 
 public:
 
-    C64Controller();
+    SiC64Controller();
 
-    static C64Controller &instance();
+    static SiC64Controller &instance();
     static VirtualC64 &core();
 
     void initialize();
@@ -266,7 +266,7 @@ public:
     Q_PROPERTY(SiC64InfoController *info READ getInfoController CONSTANT)
     Q_PROPERTY(SiC64KeyboardController *keyboardController READ getKeyboardController CONSTANT)
     Q_PROPERTY(SiC64Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
-    Q_PROPERTY(C64MediaController *media READ media CONSTANT)
+    Q_PROPERTY(SiC64MediaController *media READ media CONSTANT)
 
     SiC64ActivityController *getActivityController() const { return m_activityController.get(); }
     SiC64XRayController *getXrayController() const { return m_xrayController.get(); }
@@ -284,7 +284,7 @@ public:
     class SiC64Renderer *getRenderer() const { return m_renderer; }
     void setRenderer(class SiC64Renderer *ptr);
 
-    C64MediaController *media() const { return m_mediaController.get(); }
+    SiC64MediaController *media() const { return m_mediaController.get(); }
 
 
     //

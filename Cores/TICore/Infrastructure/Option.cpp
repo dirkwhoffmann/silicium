@@ -144,6 +144,8 @@ OptionParser::create(Opt opt, i64 arg)
         case Opt::SRV_TRANSPORT:             return enumParser.template operator()<TransportProtocolEnum,TransportProtocol>();
         case Opt::SRV_VERBOSE:               return boolParser();
 
+        case Opt::DBG_WATCHDOG:              return numParser();
+
         default:
             fatalError;
     }

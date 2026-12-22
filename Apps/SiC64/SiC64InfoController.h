@@ -17,23 +17,23 @@
 //
 // Stand-in for Silicium's C64InfoController. Acts as the single, shared proxy
 // to the emulator's info structs: the inspectors read their data from here
-// rather than querying C64Controller::core() individually.
+// rather than querying SiC64Controller::core() individually.
 //
 // Freshness is demand-driven and coalesced. An inspector calls requestUpdate()
 // while it's on screen to ask for data no older than a given interval; the
 // controller itself decides when to actually sample the core, throttling so
 // that several open inspectors don't each trigger a separate query. refresh()
-// -- called by C64Controller::update() whenever process() marks the info
+// -- called by SiC64Controller::update() whenever process() marks the info
 // state dirty -- forces an immediate, event-driven sample.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64InfoController : public Controller {
 
     Q_OBJECT
 
-    C64Controller *parent = nullptr;
+    SiC64Controller *parent = nullptr;
 
     // Cached copies of the emulator's info structs. CIA (both chips) and SID
     // (all four) are indexed; the panels pick the one their selector points
@@ -66,7 +66,7 @@ class SiC64InfoController : public Controller {
 
   public:
 
-    explicit SiC64InfoController(C64Controller *parent = nullptr);
+    explicit SiC64InfoController(SiC64Controller *parent = nullptr);
 
     // Which emulator subsystems to sample. Bit flags so a caller can request
     // several at once (e.g. the SID panel wants SID | AUDIO).

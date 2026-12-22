@@ -20,7 +20,7 @@ Rectangle {
 
     id: root
 
-    readonly property AtariController controller: AtariController
+    readonly property Si2600Controller controller: Si2600Controller
 
     property real startX: 0
     property real startY: 0

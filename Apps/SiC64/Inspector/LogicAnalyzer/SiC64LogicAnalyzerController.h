@@ -27,7 +27,7 @@ class SiC64LogicAnalyzerController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64LogicAnalyzerController(C64Controller *parent = nullptr);
+    explicit SiC64LogicAnalyzerController(SiC64Controller *parent = nullptr);
 
     // The entries of the probe menu: { name, separator, hasAddress }
     Q_INVOKABLE QVariantList presetModel() const;

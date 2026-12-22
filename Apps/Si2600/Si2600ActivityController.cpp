@@ -8,9 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600ActivityController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
-Si2600ActivityController::Si2600ActivityController(AtariController *parent)
+Si2600ActivityController::Si2600ActivityController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -23,7 +23,7 @@ Si2600ActivityController::update()
     auto elapsed = (now - latchedTime).asSeconds();
     if (elapsed < 0.5) return;
 
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
     auto metrics = core.getMetrics();
 
     // The info controller holds the latest values after this call

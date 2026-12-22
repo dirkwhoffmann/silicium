@@ -17,7 +17,7 @@ ToolBar {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     required property SiC64InspectorController inspectorController
 
     // The main window's shared action set (SiC64Window.actions) -- buttons

@@ -18,12 +18,12 @@
 // video chip's counters, display/memory state, interrupt and lightpen
 // registers and the currently selected sprite's attributes.
 //
-// Numeric fields honour the shared format setting (C64Controller::format).
+// Numeric fields honour the shared format setting (SiC64Controller::format).
 // The shared active flag, tick throttle and beam-position readout come from
 // SiC64InspectorController.
 //
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64VICController : public SiC64InspectorController {
 
@@ -65,7 +65,7 @@ class SiC64VICController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64VICController(C64Controller *parent = nullptr);
+    explicit SiC64VICController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(int selectedSprite READ selectedSprite WRITE setSelectedSprite NOTIFY vicChanged)
 

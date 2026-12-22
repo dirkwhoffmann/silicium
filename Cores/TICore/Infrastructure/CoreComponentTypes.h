@@ -48,7 +48,10 @@ enum class Class : long
     Joystick,
     Keypad,
     Monitor,
-    Paddle
+    Paddle,
+
+    // Misc
+    RegressionTester
 };
 
 }

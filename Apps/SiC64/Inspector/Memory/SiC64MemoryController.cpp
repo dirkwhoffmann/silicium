@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64MemoryController.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 
 using namespace vc64;
 
-SiC64MemoryController::SiC64MemoryController(C64Controller *parent)
+SiC64MemoryController::SiC64MemoryController(SiC64Controller *parent)
     : SiC64InspectorController(parent), m_rowModel(this)
 {
 }
@@ -108,7 +108,7 @@ SiC64MemoryController::rebuildBanks()
 void
 SiC64MemoryController::rebuildRows()
 {
-    auto &mem = C64Controller::core().mem;
+    auto &mem = SiC64Controller::core().mem;
     bool hex = parent->isHex();
     MemType src = m_bankTypes[m_displayedBank];
     int base = m_displayedBank * 0x1000;

@@ -19,7 +19,7 @@ Rectangle {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     property alias blinkingCursor: fakeCursor.isAnimated
 
     color: "transparent"

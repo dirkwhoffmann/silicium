@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64LogicView.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include <QFontDatabase>
 #include <QFontMetricsF>
 #include <QPainter>
@@ -27,7 +27,7 @@ SiC64LogicView::SiC64LogicView(QQuickItem *parent) : QQuickPaintedItem(parent)
 bool
 SiC64LogicView::refresh()
 {
-    auto &core = C64Controller::core();
+    auto &core = SiC64Controller::core();
 
     auto latest = samples.empty() ? -1 : samples.back().cycle;
 
@@ -40,7 +40,7 @@ SiC64LogicView::refresh()
         bits[i] = int(ProbeEnum::bits(Probe(core.get(Opt(long(Opt::LA_PROBE0) + i - 2)))));
     }
 
-    xrayColors = C64Controller::instance().getConfigController()->xrayColors();
+    xrayColors = SiC64Controller::instance().getConfigController()->xrayColors();
 
     update();
     return !samples.empty() && samples.back().cycle != latest;

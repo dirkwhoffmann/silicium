@@ -13,7 +13,7 @@
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
 
-class AtariController;
+class Si2600Controller;
 
 /* Base class of the inspector controllers.
  *
@@ -32,7 +32,7 @@ class Si2600InspectorController : public Controller {
 
   protected:
 
-    AtariController *parent = nullptr;
+    Si2600Controller *parent = nullptr;
 
     bool m_active = false;
 
@@ -49,7 +49,7 @@ class Si2600InspectorController : public Controller {
 
   public:
 
-    explicit Si2600InspectorController(AtariController *parent = nullptr);
+    explicit Si2600InspectorController(Si2600Controller *parent = nullptr);
 
     // Called once per rendered frame
     void tick();

@@ -19,7 +19,7 @@ VMWindow {
 
     id: root
 
-    property C64Controller c64: C64Controller
+    property SiC64Controller c64: SiC64Controller
     // The canvas is the screen of a TV (the zoom settings stretch the picture)
     property real aspectRatio: 4.0 / 3.0
     property alias actions: siActions

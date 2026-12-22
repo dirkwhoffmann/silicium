@@ -19,7 +19,7 @@ Item {
 
     id: root
 
-    readonly property AtariController atari: AtariController
+    readonly property Si2600Controller atari: Si2600Controller
     // Whether the logger is shown. RetroShell is up to the controller. The
     // window actions open and close the logger.
     property bool loggerOpen: false

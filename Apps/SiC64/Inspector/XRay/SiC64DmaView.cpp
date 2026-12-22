@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "SiC64DmaView.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "VirtualC64.h"
 
 #include <QQuickWindow>
@@ -57,7 +57,7 @@ SiC64DmaView::disconnectFromWindow()
 void
 SiC64DmaView::grab()
 {
-    auto &videoPort = C64Controller::core().videoPort;
+    auto &videoPort = SiC64Controller::core().videoPort;
 
     videoPort.lockTexture();
     const u32 *tex = videoPort.getXrayTexture();

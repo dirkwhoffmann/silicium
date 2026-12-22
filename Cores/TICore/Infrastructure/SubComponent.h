@@ -31,6 +31,7 @@ public:
     class Memory &mem;
     class Monitor &monitor;
     class MsgQueue &msgQueue;
+    class RegressionTester &regressionTester;
     class PIA &pia;
     class RetroShell &retroShell;
     class RetroShell &rshShell;

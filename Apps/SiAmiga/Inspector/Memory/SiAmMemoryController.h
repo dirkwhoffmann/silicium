@@ -39,7 +39,7 @@
 //    scale up accordingly (4096 dump rows per bank instead of 256).
 //  - The core's own MemoryDebuggerAPI (core().mem.debugger) only ever
 //    formats memory dumps in hex (hexDump()/ascDump()/memDump() -- no
-//    decimal mode the way C64Controller::isHex() switches vc64's
+//    decimal mode the way SiC64Controller::isHex() switches vc64's
 //    mem.debugger.hexDump()/decDump()), so the dump grid always shows hex regardless of the
 //    shared hex/decimal display setting; that setting still governs every
 //    other numeric field on the panel (addresses, register-style values).

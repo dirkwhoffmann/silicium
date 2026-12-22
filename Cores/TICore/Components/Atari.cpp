@@ -892,6 +892,7 @@ Atari::endFrame()
     retroShell.endFrame();
     rshShell.endFrame();
     rpcShell.endFrame();
+    regressionTester.endFrame();
 }
 
 void

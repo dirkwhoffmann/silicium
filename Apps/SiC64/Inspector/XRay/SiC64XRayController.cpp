@@ -9,7 +9,7 @@
 
 #include "SiC64XRayController.h"
 
-SiC64XRayController::SiC64XRayController(C64Controller *parent)
+SiC64XRayController::SiC64XRayController(SiC64Controller *parent)
     : SiC64InspectorController(parent)
 {
 

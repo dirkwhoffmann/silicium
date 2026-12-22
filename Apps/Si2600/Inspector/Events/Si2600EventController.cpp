@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600EventController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using namespace tiara;
 

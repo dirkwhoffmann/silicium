@@ -12,7 +12,7 @@
 #include "Inspector/SiC64InspectorController.h"
 #include "SiC64EventTableModel.h"
 
-class C64Controller;
+class SiC64Controller;
 
 class SiC64EventController : public SiC64InspectorController {
 
@@ -26,7 +26,7 @@ class SiC64EventController : public SiC64InspectorController {
 
   public:
 
-    explicit SiC64EventController(C64Controller *parent = nullptr);
+    explicit SiC64EventController(SiC64Controller *parent = nullptr);
 
     Q_PROPERTY(qint64 cpuProgress READ cpuProgress NOTIFY eventsChanged)
     Q_PROPERTY(qint64 vicProgress READ vicProgress NOTIFY eventsChanged)

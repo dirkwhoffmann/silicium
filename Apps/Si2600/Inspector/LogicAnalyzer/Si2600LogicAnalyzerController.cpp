@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600LogicAnalyzerController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using tiara::Opt;
 using tiara::Probe;
@@ -56,12 +56,12 @@ const std::vector<Si2600LogicAnalyzerController::Preset> Si2600LogicAnalyzerCont
     { "INSTAT",     Probe::MEMORY, 0x285 }
 };
 
-Si2600LogicAnalyzerController::Si2600LogicAnalyzerController(AtariController *parent)
+Si2600LogicAnalyzerController::Si2600LogicAnalyzerController(Si2600Controller *parent)
     : Si2600InspectorController(parent)
 {
     // Record the signals while the panel is open
     connect(this, &Si2600InspectorController::activeChanged, this, [this]() {
-        AtariController::core().setAsync(Opt::LA_CONNECT, isActive());
+        Si2600Controller::core().setAsync(Opt::LA_CONNECT, isActive());
     });
 }
 
@@ -124,13 +124,13 @@ Si2600LogicAnalyzerController::selectAddress(int channel, const QString &hex)
 Probe
 Si2600LogicAnalyzerController::probe(int channel)
 {
-    return Probe(AtariController::core().get(Opt(long(Opt::LA_PROBE0) + channel)));
+    return Probe(Si2600Controller::core().get(Opt(long(Opt::LA_PROBE0) + channel)));
 }
 
 int
 Si2600LogicAnalyzerController::address(int channel)
 {
-    return int(AtariController::core().get(Opt(long(Opt::LA_ADDR0) + channel)));
+    return int(Si2600Controller::core().get(Opt(long(Opt::LA_ADDR0) + channel)));
 }
 
 void
@@ -138,7 +138,7 @@ Si2600LogicAnalyzerController::connectProbe(int channel, Probe probe, int addr)
 {
     if (channel < 0 || channel >= tiara::LA_CHANNEL_COUNT) return;
 
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
     if (addr >= 0) core.setAsync(Opt(long(Opt::LA_ADDR0) + channel), addr);
     core.setAsync(Opt(long(Opt::LA_PROBE0) + channel), (i64)probe);
 }

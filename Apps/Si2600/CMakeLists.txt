@@ -5,8 +5,8 @@ target_include_directories(Si2600 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}/Inspector)
 
 target_sources(Si2600 PRIVATE
-        AtariController.cpp
-        AtariMediaController.cpp
+        Si2600Controller.cpp
+        Si2600MediaController.cpp
         Si2600MergeNode.cpp
         Si2600Renderer.cpp
         Si2600InfoController.cpp

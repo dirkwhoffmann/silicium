@@ -30,7 +30,7 @@ SiWindow {
 
     id: root
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
 
     // The main window's shared action set (SiC64Window.actions), forwarded
     // to the toolbar so its buttons trigger the same actions as the main

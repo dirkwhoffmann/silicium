@@ -23,13 +23,13 @@
  * single one.
  */
 
-class AtariController;
+class Si2600Controller;
 
 class Si2600InfoController : public Controller {
 
     Q_OBJECT
 
-    AtariController *parent = nullptr;
+    Si2600Controller *parent = nullptr;
 
     tiara::EmulatorInfo m_emuInfo { };
     tiara::AtariInfo m_atariInfo { };
@@ -44,7 +44,7 @@ class Si2600InfoController : public Controller {
 
   public:
 
-    explicit Si2600InfoController(AtariController *parent = nullptr);
+    explicit Si2600InfoController(Si2600Controller *parent = nullptr);
 
     void requestUpdate(double interval);
     void refresh();

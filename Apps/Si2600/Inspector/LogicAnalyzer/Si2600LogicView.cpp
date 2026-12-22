@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600LogicView.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include <QFontDatabase>
 #include <QFontMetricsF>
 #include <QPainter>
@@ -27,7 +27,7 @@ Si2600LogicView::Si2600LogicView(QQuickItem *parent) : QQuickPaintedItem(parent)
 bool
 Si2600LogicView::refresh()
 {
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
 
     auto latest = samples.empty() ? -1 : samples.back().cycle;
 
@@ -41,7 +41,7 @@ Si2600LogicView::refresh()
         bits[i] = int(ProbeEnum::bits(Probe(core.get(Opt(long(Opt::LA_PROBE0) + i - 2)))));
     }
 
-    xrayColors = AtariController::instance().getConfigController()->xrayColors();
+    xrayColors = Si2600Controller::instance().getConfigController()->xrayColors();
 
     update();
     return !samples.empty() && samples.back().cycle != latest;

@@ -15,16 +15,16 @@
 #include <QUrl>
 #include <filesystem>
 
-class AtariController;
+class Si2600Controller;
 
 /* Attaches and detaches cartridges and remembers the most recent ones. The
  * properties reflect the state of the core. They are renewed by refresh().
  */
-class AtariMediaController : public Controller {
+class Si2600MediaController : public Controller {
 
     Q_OBJECT
 
-    AtariController *parent = nullptr;
+    Si2600Controller *parent = nullptr;
 
     // State of the cartridge port
     tiara::CartPortInfo m_info;
@@ -36,7 +36,7 @@ class AtariMediaController : public Controller {
 
   public:
 
-    explicit AtariMediaController(AtariController *parent = nullptr);
+    explicit Si2600MediaController(Si2600Controller *parent = nullptr);
 
     // Attaches a cartridge and starts the console. Returns false on failure
     Q_INVOKABLE bool attachCartridge(const QUrl &url);

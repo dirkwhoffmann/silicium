@@ -8,9 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600InspectorController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
-Si2600InspectorController::Si2600InspectorController(AtariController *parent)
+Si2600InspectorController::Si2600InspectorController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
 
@@ -26,7 +26,7 @@ Si2600InspectorController::setActive(bool value)
 
         // Turn auto inspection on with the first panel and off with the last
         numActive += value ? 1 : -1;
-        if (numActive == (value ? 1 : 0)) AtariController::core().setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
+        if (numActive == (value ? 1 : 0)) Si2600Controller::core().setAutoInspectionMaskAsync(value ? ~u64(0) : 0);
 
         // Show the latest data as soon as the window opens
         if (m_active) refresh();

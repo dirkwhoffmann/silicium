@@ -8,11 +8,11 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600MemoryController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
 using namespace tiara;
 
-Si2600MemoryController::Si2600MemoryController(AtariController *parent)
+Si2600MemoryController::Si2600MemoryController(Si2600Controller *parent)
     : Si2600InspectorController(parent), m_rowModel(this)
 {
 
@@ -75,7 +75,7 @@ Si2600MemoryController::blocks() const
 void
 Si2600MemoryController::refreshData()
 {
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
 
     m_info = core.getMemInfo();
     m_bank = int(core.getBank());

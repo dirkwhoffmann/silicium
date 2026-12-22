@@ -10,7 +10,7 @@ Rectangle {
 
     id: canvas
 
-    property C64Controller controller: C64Controller
+    property SiC64Controller controller: SiC64Controller
 
     anchors.fill: parent
     color: "black"

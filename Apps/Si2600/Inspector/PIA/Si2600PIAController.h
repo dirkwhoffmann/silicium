@@ -23,7 +23,7 @@ class Si2600PIAController : public Si2600InspectorController {
 
   public:
 
-    explicit Si2600PIAController(AtariController *parent = nullptr);
+    explicit Si2600PIAController(Si2600Controller *parent = nullptr);
 
     Q_PROPERTY(int portAReg READ portAReg NOTIFY piaChanged)
     Q_PROPERTY(int portADir READ portADir NOTIFY piaChanged)

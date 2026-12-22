@@ -19,7 +19,7 @@ import Sulfur
 SettingsPage {
 
     id: root
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     readonly property var cc: controller.configController
 
     readonly property string basicRomTitle: !cc ? "" : !cc.hasBasicRom ? "None" : cc.basicRomTitle
@@ -50,7 +50,7 @@ SettingsPage {
     /* The ROMs are what the machine booted from, so swapping one underneath a
      * live machine is not meaningful -- the lock is tied to power, not to
      * RUNNING, because a paused machine holds exactly the same ROMs (see
-     * C64Controller::isPoweredOn). ConfigLock's button powers down, which is
+     * SiC64Controller::isPoweredOn). ConfigLock's button powers down, which is
      * what unlocks the panel.
      */
     readonly property bool locked: controller.isPoweredOn

@@ -30,7 +30,7 @@ SiWindow {
         Server
     }
 
-    readonly property C64Controller controller: C64Controller
+    readonly property SiC64Controller controller: SiC64Controller
     readonly property var config: controller.configController
     readonly property var cc: controller.configController
     property int currentIndex: 0

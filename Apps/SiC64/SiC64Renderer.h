@@ -10,7 +10,7 @@
 #pragma once
 
 #include "Renderer.h"
-#include "C64Controller.h"
+#include "SiC64Controller.h"
 #include "utl/common.h"
 #include <QImage>
 
@@ -22,7 +22,7 @@ class SiC64Renderer : public Renderer {
     // Members
     //
 
-    class C64Controller *controller = nullptr;
+    class SiC64Controller *controller = nullptr;
     u32 *tex                        = nullptr;
 
     // The xray texture of the same frame, and how it is blended into the
@@ -43,7 +43,7 @@ class SiC64Renderer : public Renderer {
     QMetaObject::Connection m_configConnection;
 
     Q_PROPERTY(
-        C64Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
+        SiC64Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
 
     //
     // Methods
@@ -53,8 +53,8 @@ class SiC64Renderer : public Renderer {
 
     using Renderer::Renderer;
 
-    C64Controller *getController() const { return controller; }
-    void setController(C64Controller *ptr);
+    SiC64Controller *getController() const { return controller; }
+    void setController(SiC64Controller *ptr);
 
     void start() override;
     void stop() override;

@@ -23,7 +23,7 @@ Item {
 
     id: root
 
-    readonly property AtariController atari: AtariController
+    readonly property Si2600Controller atari: Si2600Controller
 
     // The owning window supplies its single "actions" property (see
     // Si2600Window), which the toolbar buttons drive via window.actions.reset,

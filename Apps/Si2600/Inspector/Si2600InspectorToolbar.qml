@@ -17,7 +17,7 @@ ToolBar {
 
     id: root
 
-    readonly property AtariController controller: AtariController
+    readonly property Si2600Controller controller: Si2600Controller
     required property Si2600InspectorController inspectorController
 
     // The main window's shared action set (Si2600Window.actions) -- buttons

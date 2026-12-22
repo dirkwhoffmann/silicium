@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600XRayView.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include <QQuickWindow>
 #include <QSGSimpleTextureNode>
 
@@ -44,7 +44,7 @@ Si2600XRayView::grab()
     // Nothing to show if X-Ray is off
     if (!isVisible()) return;
 
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
 
     // Skip the lines the TV standard does not use
     auto height = std::min(isize(Texture::height), isize(core.getVideoTraits().height));

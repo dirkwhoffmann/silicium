@@ -23,7 +23,7 @@ class SiC64KeyboardController : public Controller {
 
 Q_OBJECT
 
-    class C64Controller *parent = nullptr;
+    class SiC64Controller *parent = nullptr;
     VirtualC64 &core;
     KeyboardAPI &keyboard;
 
@@ -34,7 +34,7 @@ protected:
 
 public:
 
-    explicit SiC64KeyboardController(C64Controller *parent = nullptr);
+    explicit SiC64KeyboardController(SiC64Controller *parent = nullptr);
     ~SiC64KeyboardController();
 
     static std::vector<C64Key> keySequence(QKeyEvent *event, KeyModifier modifier);
@@ -54,7 +54,7 @@ public:
 
 public:
 
-    // Called by C64Controller for every Msg::KB_PRESS / KB_RELEASE the core
+    // Called by SiC64Controller for every Msg::KB_PRESS / KB_RELEASE the core
     // reports. Fans the raw key number out to the signals below -- the
     // keyboard's own state changes don't go through the info controller's
     // coalesced infoChanged(), since they must land immediately and

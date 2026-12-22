@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include "AppController.h"
 #include "MachineFactory.h"
 #include "Logger.h"
@@ -35,18 +35,18 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
     // Don't crash if the application has gone
     if (!QCoreApplication::instance()) return;
 
-    auto *con = static_cast<AtariController *>(const_cast<void *>(listener));
+    auto *con = static_cast<Si2600Controller *>(const_cast<void *>(listener));
 
     QMetaObject::invokeMethod(con, [con, msg, exception, attachment = std::string(msg.str ? msg.str : "")] {
         con->process(msg, attachment, exception);
     }, Qt::QueuedConnection);
 }
 
-AtariController::AtariController()
+Si2600Controller::Si2600Controller()
 {
-    LogTask task("Creating AtariController...");
+    LogTask task("Creating Si2600Controller...");
 
-    connect(&inputManager, &InputManager::captureMouseChanged, this, &AtariController::captureChanged);
+    connect(&inputManager, &InputManager::captureMouseChanged, this, &Si2600Controller::captureChanged);
 
     m_configController    = std::make_unique<Si2600ConfigController>(this);
     m_infoController      = std::make_unique<Si2600InfoController>(this);
@@ -59,31 +59,31 @@ AtariController::AtariController()
     m_xrayController      = std::make_unique<Si2600XRayController>(this);
     m_logicAnalyzerController = std::make_unique<Si2600LogicAnalyzerController>(this);
     m_eventController = std::make_unique<Si2600EventController>(this);
-    m_mediaController     = std::make_unique<AtariMediaController>(this);
+    m_mediaController     = std::make_unique<Si2600MediaController>(this);
 
-    connect(m_mediaController.get(), &AtariMediaController::cartridgeChanged,
+    connect(m_mediaController.get(), &Si2600MediaController::cartridgeChanged,
             m_configController.get(), &Si2600ConfigController::romConfigChanged);
 
     // Let the window know what the subcontrollers report
     for (auto *child : findChildren<Controller *>(Qt::FindDirectChildrenOnly)) adopt(child);
 }
 
-AtariController &
-AtariController::instance()
+Si2600Controller &
+Si2600Controller::instance()
 {
-    static AtariController controller;
+    static Si2600Controller controller;
     return controller;
 }
 
 Tiara &
-AtariController::core()
+Si2600Controller::core()
 {
     static Tiara core;
     return core;
 }
 
 void
-AtariController::initialize()
+Si2600Controller::initialize()
 {
     // Registers the listener, too
     core().launch(this, ::process);
@@ -98,7 +98,7 @@ AtariController::initialize()
 }
 
 bool
-AtariController::parseArguments(const QCoreApplication &app)
+Si2600Controller::parseArguments(const QCoreApplication &app)
 {
     /* Si2600 [options] [files...]
      *
@@ -207,7 +207,7 @@ AtariController::parseArguments(const QCoreApplication &app)
 }
 
 void
-AtariController::attachWindow(QQuickWindow *window)
+Si2600Controller::attachWindow(QQuickWindow *window)
 {
     m_window = window;
     inputManager.setCaptureWindow(window);
@@ -226,7 +226,7 @@ AtariController::attachWindow(QQuickWindow *window)
 }
 
 void
-AtariController::setState(VMState state)
+Si2600Controller::setState(VMState state)
 {
     if (m_state != state) {
 
@@ -243,7 +243,7 @@ AtariController::setState(VMState state)
 }
 
 void
-AtariController::windowDidOpen()
+Si2600Controller::windowDidOpen()
 {
     qCDebug(siLog) << "Opening the emulator window...";
 
@@ -285,7 +285,7 @@ AtariController::windowDidOpen()
 }
 
 void
-AtariController::windowDidClose()
+Si2600Controller::windowDidClose()
 {
     qCDebug(siLog) << "Closing the emulator window...";
 
@@ -302,7 +302,7 @@ AtariController::windowDidClose()
 }
 
 void
-AtariController::notifyFatalError(const QString &title, const QString &text)
+Si2600Controller::notifyFatalError(const QString &title, const QString &text)
 {
     const QJsonObject rpc {
         { "jsonrpc", "2.0" },
@@ -322,19 +322,19 @@ AtariController::notifyFatalError(const QString &title, const QString &text)
 }
 
 QString
-AtariController::getUUID() const
+Si2600Controller::getUUID() const
 {
     return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
 }
 
 QString
-AtariController::getName() const
+Si2600Controller::getName() const
 {
     return rvm ? QString::fromStdString(rvm->manifest.name) : "";
 }
 
 void
-AtariController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
+Si2600Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 {
     /* hibernated() is emitted at the end, whatever happens, and at once if there
      * is nothing to do. A full snapshot storage loses its oldest snapshot
@@ -368,7 +368,7 @@ AtariController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
 }
 
 void
-AtariController::hibernateDidFinish(std::exception_ptr exception)
+Si2600Controller::hibernateDidFinish(std::exception_ptr exception)
 {
     if (!m_hibernating) {
 
@@ -408,26 +408,26 @@ AtariController::hibernateDidFinish(std::exception_ptr exception)
 }
 
 bool
-AtariController::isSnapshotStorageFull() const
+Si2600Controller::isSnapshotStorageFull() const
 {
     return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
 }
 
 void
-AtariController::refreshRVM()
+Si2600Controller::refreshRVM()
 {
     if (auto info = core().getRVMInfo()) rvm = std::move(info);
     emit rvmChanged();
 }
 
 void
-AtariController::applySnapshotLimit()
+Si2600Controller::applySnapshotLimit()
 {
     core().setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
 }
 
 bool
-AtariController::saveWorkspaceAsync()
+Si2600Controller::saveWorkspaceAsync()
 {
     if (busy()) return false;
 
@@ -455,7 +455,7 @@ AtariController::saveWorkspaceAsync()
 }
 
 QUrl
-AtariController::saveAsUrl() const
+Si2600Controller::saveAsUrl() const
 {
     // A machine without an RVM is named after the game
     auto name = getName();
@@ -466,7 +466,7 @@ AtariController::saveAsUrl() const
 }
 
 bool
-AtariController::saveAsAsync(const QUrl &url)
+Si2600Controller::saveAsAsync(const QUrl &url)
 {
     if (busy()) return false;
 
@@ -496,7 +496,7 @@ AtariController::saveAsAsync(const QUrl &url)
 }
 
 bool
-AtariController::saveSnapshotAsync()
+Si2600Controller::saveSnapshotAsync()
 {
     if (busy()) return false;
 
@@ -529,7 +529,7 @@ AtariController::saveSnapshotAsync()
 }
 
 void
-AtariController::snapshotDidSave(std::exception_ptr exception)
+Si2600Controller::snapshotDidSave(std::exception_ptr exception)
 {
     // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
     if (!m_savingSnapshot) return;
@@ -549,7 +549,7 @@ AtariController::snapshotDidSave(std::exception_ptr exception)
 }
 
 void
-AtariController::browseSnapshots()
+Si2600Controller::browseSnapshots()
 {
     try {
 
@@ -568,7 +568,7 @@ AtariController::browseSnapshots()
 }
 
 void
-AtariController::revertSnapshot()
+Si2600Controller::revertSnapshot()
 {
     qCDebug(siLog) << "Reverting to latest snapshot...";
 
@@ -585,7 +585,7 @@ AtariController::revertSnapshot()
 }
 
 void
-AtariController::shrinkSnapshotStorage(int count)
+Si2600Controller::shrinkSnapshotStorage(int count)
 {
     // Delete the oldest snapshots (the list is ordered newest first)
     try {
@@ -606,7 +606,7 @@ AtariController::shrinkSnapshotStorage(int count)
 }
 
 void
-AtariController::rpcReceive(const string &payload)
+Si2600Controller::rpcReceive(const string &payload)
 {
     if (payload.empty()) return;
 
@@ -638,13 +638,13 @@ AtariController::rpcReceive(const string &payload)
 }
 
 void
-AtariController::powerOnOrOff()
+Si2600Controller::powerOnOrOff()
 {
     isPoweredOn() ? core().powerOffAsync() : run();
 }
 
 void
-AtariController::run()
+Si2600Controller::run()
 {
     try {
 
@@ -657,89 +657,89 @@ AtariController::run()
 }
 
 void
-AtariController::pause()
+Si2600Controller::pause()
 {
     core().pauseAsync();
 }
 
 void
-AtariController::reset()
+Si2600Controller::reset()
 {
     core().hardResetAsync();
     run();
 }
 
 void
-AtariController::softReset()
+Si2600Controller::softReset()
 {
     core().softResetAsync();
 }
 
 void
-AtariController::brk()
+Si2600Controller::brk()
 {
     core().breakAsync();
 }
 
 void
-AtariController::stepOver()
+Si2600Controller::stepOver()
 {
     if (isPaused()) core().stepOverAsync();
 }
 
 void
-AtariController::stepInto()
+Si2600Controller::stepInto()
 {
     if (isPaused()) core().stepIntoAsync();
 }
 
 void
-AtariController::stepCycle()
+Si2600Controller::stepCycle()
 {
     if (isPaused()) core().stepCycleAsync();
 }
 
 void
-AtariController::finishLine()
+Si2600Controller::finishLine()
 {
     if (isPaused()) core().finishLineAsync();
 }
 
 void
-AtariController::finishFrame()
+Si2600Controller::finishFrame()
 {
     if (isPaused()) core().finishFrameAsync();
 }
 
 void
-AtariController::toggleWarp()
+Si2600Controller::toggleWarp()
 {
     auto always = Warp(m_configController->warpMode()) == Warp::ALWAYS;
     m_configController->setWarpMode(int(always ? Warp::NEVER : Warp::ALWAYS));
 }
 
 void
-AtariController::setSwitch(PanelSwitch s, bool value)
+Si2600Controller::setSwitch(PanelSwitch s, bool value)
 {
     core().setSwitchAsync(s, value);
     m_infoIsDirty = true;
 }
 
 void
-AtariController::pressButton(PanelSwitch s)
+Si2600Controller::pressButton(PanelSwitch s)
 {
     setSwitch(s, true);
     QTimer::singleShot(100, this, [this, s] { setSwitch(s, false); });
 }
 
 void
-AtariController::toggleSwitch(PanelSwitch s)
+Si2600Controller::toggleSwitch(PanelSwitch s)
 {
     setSwitch(s, !core().getSwitch(s));
 }
 
 void
-AtariController::setRenderer(Si2600Renderer *ptr)
+Si2600Controller::setRenderer(Si2600Renderer *ptr)
 {
     if (m_renderer != ptr) {
 
@@ -749,7 +749,7 @@ AtariController::setRenderer(Si2600Renderer *ptr)
 }
 
 void
-AtariController::setRetroShell(bool value)
+Si2600Controller::setRetroShell(bool value)
 {
     if (m_retroShell != value) {
 
@@ -760,7 +760,7 @@ AtariController::setRetroShell(bool value)
 }
 
 void
-AtariController::setDebugPanel(bool value)
+Si2600Controller::setDebugPanel(bool value)
 {
     if (m_debugPanel != value) {
 
@@ -770,7 +770,7 @@ AtariController::setDebugPanel(bool value)
 }
 
 void
-AtariController::setFormat(int value)
+Si2600Controller::setFormat(int value)
 {
     if (m_format != value) {
 
@@ -785,7 +785,7 @@ AtariController::setFormat(int value)
 }
 
 void
-AtariController::refreshInspectors()
+Si2600Controller::refreshInspectors()
 {
     for (auto *child : findChildren<Si2600InspectorController *>(Qt::FindDirectChildrenOnly)) {
         if (child->isActive()) child->refresh();
@@ -793,7 +793,7 @@ AtariController::refreshInspectors()
 }
 
 void
-AtariController::updateKeyboardCapture()
+Si2600Controller::updateKeyboardCapture()
 {
     /* The machine gets the keyboard if the window is active and RetroShell is
      * closed. Otherwise, a typed command would control the console, too.
@@ -802,19 +802,19 @@ AtariController::updateKeyboardCapture()
 }
 
 QString
-AtariController::getRetroShellText() const
+Si2600Controller::getRetroShellText() const
 {
     return QString::fromStdString(core().shellText());
 }
 
 int
-AtariController::getCursorPos() const
+Si2600Controller::getCursorPos() const
 {
     return int(core().shellCursor());
 }
 
 void
-AtariController::pressRetroShellKey(int key, int modifiers, const QString &text)
+Si2600Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
 {
     const bool shift = modifiers & Qt::ShiftModifier;
     const bool ctrl  = modifiers & Qt::ControlModifier;
@@ -863,13 +863,13 @@ AtariController::pressRetroShellKey(int key, int modifiers, const QString &text)
 }
 
 ControlPortDevice
-AtariController::connectedDevice(int port) const
+Si2600Controller::connectedDevice(int port) const
 {
     return ControlPortDevice(core().get(Opt::PORT_DEVICE, port));
 }
 
 void
-AtariController::keyEvent(QKeyEvent *event, bool down)
+Si2600Controller::keyEvent(QKeyEvent *event, bool down)
 {
     switch (event->key()) {
 
@@ -910,7 +910,7 @@ AtariController::keyEvent(QKeyEvent *event, bool down)
 }
 
 void
-AtariController::capsLock(bool state)
+Si2600Controller::capsLock(bool state)
 {
     if (preferences().getCapsLockAction() == 1) {
         m_configController->setWarpMode(int(state ? Warp::ALWAYS : Warp::NEVER));
@@ -918,14 +918,14 @@ AtariController::capsLock(bool state)
 }
 
 void
-AtariController::mouseDxDy(int port, u64 timestamp, float dx, float dy)
+Si2600Controller::mouseDxDy(int port, u64 timestamp, float dx, float dy)
 {
     // 500 points turn the knob from one end to the other
     if (connectedDevice(port) == ControlPortDevice::PADDLES) core().movePaddleAsync(port, 0, dx / 250.0);
 }
 
 void
-AtariController::shakeDetected()
+Si2600Controller::shakeDetected()
 {
     if (preferences().getReleaseMouseByShaking()) {
         inputManager.setCaptureMouse(false);
@@ -933,7 +933,7 @@ AtariController::shakeDetected()
 }
 
 void
-AtariController::mouseButton(int port, u64 timestamp, int button, bool down)
+Si2600Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 {
     switch (connectedDevice(port)) {
 
@@ -953,7 +953,7 @@ AtariController::mouseButton(int port, u64 timestamp, int button, bool down)
 }
 
 void
-AtariController::joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5])
+Si2600Controller::joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5])
 {
     auto bits = [](bool s[5]) { return u8(s[0] | s[1] << 1 | s[2] << 2 | s[3] << 3 | s[4] << 4); };
 
@@ -976,7 +976,7 @@ AtariController::joystickMotion(int port, u64 timestamp, bool state[5], bool pre
 }
 
 void
-AtariController::movePaddles()
+Si2600Controller::movePaddles()
 {
     if (!isRunning()) return;
 
@@ -992,13 +992,13 @@ AtariController::movePaddles()
 }
 
 void
-AtariController::warpToCenter()
+Si2600Controller::warpToCenter()
 {
     if (m_window) QCursor::setPos(m_window->mapToGlobal(QPoint(m_window->width() / 2, m_window->height() / 2)));
 }
 
 void
-AtariController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
+Si2600Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 {
     core().setAsync(Opt::HOST_SAMPLE_RATE, format.sampleRate());
 
@@ -1008,7 +1008,7 @@ AtariController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 }
 
 void
-AtariController::process(const Message &msg, const std::string &attachment, std::exception_ptr exception)
+Si2600Controller::process(const Message &msg, const std::string &attachment, std::exception_ptr exception)
 {
     switch (msg.type) {
 
@@ -1158,7 +1158,7 @@ AtariController::process(const Message &msg, const std::string &attachment, std:
 }
 
 void
-AtariController::reportConfigError(const ConfigMsg &cfg, std::exception_ptr exception)
+Si2600Controller::reportConfigError(const ConfigMsg &cfg, std::exception_ptr exception)
 {
     const QString detail = cfg.option < 0 ?
         tr("configuration scheme") :
@@ -1169,7 +1169,7 @@ AtariController::reportConfigError(const ConfigMsg &cfg, std::exception_ptr exce
 }
 
 void
-AtariController::tick()
+Si2600Controller::tick()
 {
     if (m_retroShellIsDirty) {
 

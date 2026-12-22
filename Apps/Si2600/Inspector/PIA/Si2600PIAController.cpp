@@ -8,9 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600PIAController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 
-Si2600PIAController::Si2600PIAController(AtariController *parent)
+Si2600PIAController::Si2600PIAController(Si2600Controller *parent)
     : Si2600InspectorController(parent)
 {
 
@@ -19,7 +19,7 @@ Si2600PIAController::Si2600PIAController(AtariController *parent)
 void
 Si2600PIAController::refreshData()
 {
-    m_info = AtariController::core().getPIAInfo();
+    m_info = Si2600Controller::core().getPIAInfo();
     emit piaChanged();
 }
 

@@ -8,7 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600ConfigController.h"
-#include "AtariController.h"
+#include "Si2600Controller.h"
 #include "AppController.h"
 #include "Carts/CartDetector.h"
 #include "Carts/CartManager.h"
@@ -64,7 +64,7 @@ splitName(const CartPortInfo &info)
 
 }
 
-Si2600ConfigController::Si2600ConfigController(AtariController *parent)
+Si2600ConfigController::Si2600ConfigController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
     connect(this, &Si2600ConfigController::configChanged,
@@ -209,7 +209,7 @@ Si2600ConfigController::copyToLibrary(const QUrl &url)
 i64
 Si2600ConfigController::get(Opt opt, isize id) const
 {
-    try { return AtariController::core().get(opt, id); } catch (...) { return 0; }
+    try { return Si2600Controller::core().get(opt, id); } catch (...) { return 0; }
 }
 
 void
@@ -219,19 +219,19 @@ Si2600ConfigController::set(Opt opt, i64 value)
      * told, e.g., a combo box whose index is bound to the option. Such a write
      * changes nothing. Skip it.
      */
-    if (get(opt) != value) AtariController::core().setAsync(opt, value);
+    if (get(opt) != value) Si2600Controller::core().setAsync(opt, value);
 }
 
 void
 Si2600ConfigController::set(Opt opt, i64 value, isize id)
 {
-    if (get(opt, id) != value) AtariController::core().setAsync(opt, value, id);
+    if (get(opt, id) != value) Si2600Controller::core().setAsync(opt, value, id);
 }
 
 void
 Si2600ConfigController::restoreDefaults(std::initializer_list<Opt> options)
 {
-    for (auto opt : options) AtariController::core().setAsync(opt, Tiara::getDefault(opt));
+    for (auto opt : options) Si2600Controller::core().setAsync(opt, Tiara::getDefault(opt));
 }
 
 QVariantList
@@ -240,7 +240,7 @@ Si2600ConfigController::colorPalette() const
     // The core delivers the colors in the texture format (ARGB)
     QVariantList result;
     for (int i = 0; i < 128; i++) {
-        result.append(QColor::fromRgb(QRgb(AtariController::core().getColor(i))));
+        result.append(QColor::fromRgb(QRgb(Si2600Controller::core().getColor(i))));
     }
     return result;
 }
@@ -248,25 +248,25 @@ Si2600ConfigController::colorPalette() const
 int
 Si2600ConfigController::fps() const
 {
-    return (int)AtariController::core().getVideoTraits().fps;
+    return (int)Si2600Controller::core().getVideoTraits().fps;
 }
 
 double
 Si2600ConfigController::cpuFrequency() const
 {
-    return double(AtariController::core().getVideoTraits().cpuFrequency);
+    return double(Si2600Controller::core().getVideoTraits().cpuFrequency);
 }
 
 int
 Si2600ConfigController::scanlines() const
 {
-    return (int)AtariController::core().getVideoTraits().height;
+    return (int)Si2600Controller::core().getVideoTraits().height;
 }
 
 int
 Si2600ConfigController::uniqueColors() const
 {
-    switch (AtariController::core().getVideoTraits().palette) {
+    switch (Si2600Controller::core().getVideoTraits().palette) {
 
         case TIAPalette::NTSC:  return 128;
         case TIAPalette::PAL:   return 104;
@@ -351,7 +351,7 @@ Si2600ConfigController::restoreVideoDefaults()
 void
 Si2600ConfigController::restoreServerDefaults()
 {
-    auto &core = AtariController::core();
+    auto &core = Si2600Controller::core();
 
     for (auto server : { ServerType::RSH, ServerType::RPC, ServerType::PROM, ServerType::MCP }) {
 
@@ -460,7 +460,7 @@ Si2600ConfigController::summary() const
 
     try {
 
-        auto &core = AtariController::core();
+        auto &core = Si2600Controller::core();
         auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
         auto revision = TIARevision(value(Opt::TIA_REVISION));
         bool pal = is50Hz(revision);
@@ -590,7 +590,7 @@ Si2600ConfigController::setupConsole(int revision)
 {
     try {
 
-        AtariController::core().set(Opt::TIA_REVISION, i64(revision));
+        Si2600Controller::core().set(Opt::TIA_REVISION, i64(revision));
 
     } catch (const std::exception &e) {
 
@@ -604,7 +604,7 @@ Si2600ConfigController::setupMonitor(int monitor)
 {
     try {
 
-        AtariController::core().set(MonitorPreset(monitor));
+        Si2600Controller::core().set(MonitorPreset(monitor));
 
     } catch (const std::exception &e) {
 
@@ -618,7 +618,7 @@ Si2600ConfigController::setupProfile(int profile)
 {
     try {
 
-        AtariController::core().set(ProfilePreset(profile));
+        Si2600Controller::core().set(ProfilePreset(profile));
 
     } catch (const std::exception &e) {
 
