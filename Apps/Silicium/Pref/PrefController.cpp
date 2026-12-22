@@ -105,7 +105,7 @@ void
 PrefController::setJoyKeyset(int joyNr, int nr, int key, int virtualKey)
 {
     assert(joyNr == 0 || joyNr == 1);
-    assert(nr >= 0 && nr < 5);
+    assert(nr >= 0 && nr < 11);
 
     /* Write the preference, not the device.
      *
@@ -113,10 +113,17 @@ PrefController::setJoyKeyset(int joyNr, int nr, int key, int virtualKey)
      * to the Gamepad directly (as this used to do) was undone by the very call
      * that was meant to publish it -- recording a key appeared to work and then
      * vanished. Mirror setMouseKeyset() instead. Slot order follows
-     * InputManager::updateDevices(): up, down, left, right, fire.
+     * InputManager::updateDevices(): up, down, left, right, fire,
+     * followed by the additional buttons of a CD32 pad (see PadButton).
      */
     EmulationKey k { key, virtualKey };
     auto &p = preferences();
+
+    if (nr >= 5) {
+
+        p.setPadKey(joyNr, nr - 5, k);
+        return;
+    }
 
     if (joyNr == 0) {
 

@@ -44,13 +44,14 @@ struct Gamepad {
      */
     QString defaultMapping;
 
-    // Emulation keys
-    std::array<std::optional<EmulationKey>, 5> keys {};
+    // Emulation keys (up, down, left, right, fire, additional CD32 pad buttons)
+    std::array<std::optional<EmulationKey>, 11> keys {};
 
     // Current joystick state (keyboard emulated devices)
     bool state[5] {};
 
-    // Current state of the sticks and buttons (devices managed by SDL)
+    // Current state of the sticks and buttons (devices managed by SDL). Keyboard
+    // emulated devices only use the additional CD32 pad buttons.
     struct {
 
         bool stick[4] {};   // Up, down, left, right

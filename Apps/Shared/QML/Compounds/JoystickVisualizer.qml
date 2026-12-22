@@ -22,8 +22,8 @@ Item {
     readonly property var port: AppController.inputManager.port0Info
     property int activeKey: -1
 
-    implicitWidth: grid.implicitWidth
-    implicitHeight: grid.implicitHeight
+    implicitWidth: layout.implicitWidth
+    implicitHeight: layout.implicitHeight
 
     component JoystickRecordButton: RecordButton {
 
@@ -43,98 +43,147 @@ Item {
         }
     }
 
-    GridLayout {
+    // A key for one of the additional buttons of a CD32 pad
+    component PadRecordButton: JoystickRecordButton {
 
-        id: grid
-        columns: 3
-        rows: 3
+        required property string name
+
+        topLabel: name
+        bottomLabel: root.port["keyname" + nr] ?? ""
+        centerLabel: root.port["keycodename" + nr] >= 0 ? root.port["keycodename" + nr] : ""
+    }
+
+    RowLayout {
+
+        id: layout
         anchors.centerIn: parent
-        columnSpacing: 4
-        rowSpacing: 4
+        spacing: 48
 
-        //
-        // Row 1: . / Up / .
-        //
+        GridLayout {
 
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+            id: grid
+            // Keep space for the label of the left key
+            Layout.leftMargin: controller.keymap != -1 ? 28 : 0
+            columns: 3
+            rows: 3
+            columnSpacing: 4
+            rowSpacing: 4
 
-        JoystickRecordButton {
+            //
+            // Row 1: . / Up / .
+            //
 
-            nr: 0
-            topLabel: root.port.keyname0 ? root.port.keyname0 : ""
-            centerLabel: root.port.keycodename0 >= 0 ? root.port.keycodename0 : ""
-            triggered: controller.joyUp
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+
+            JoystickRecordButton {
+
+                nr: 0
+                topLabel: root.port.keyname0 ? root.port.keyname0 : ""
+                centerLabel: root.port.keycodename0 >= 0 ? root.port.keycodename0 : ""
+                triggered: controller.joyUp
+            }
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+
+            //
+            // Row 2: Left / . / Right
+            //
+
+            JoystickRecordButton {
+
+                nr: 2
+                leftLabel: root.port.keyname2 ? root.port.keyname2 : ""
+                centerLabel: root.port.keycodename2 >= 0 ? root.port.keycodename2 : ""
+                triggered: controller.joyLeft
+            }
+
+            Item {
+
+                Layout.preferredWidth: 40
+                Layout.preferredHeight: 40
+
+                SuText {
+                    anchors.centerIn: parent
+                    text: "gamepad"
+                    font.family: Fonts.symbols
+                    font.pixelSize: 40
+                    color: Palette.secondary
+                }
+            }
+
+            JoystickRecordButton {
+
+                nr: 3
+                rightLabel: root.port.keyname3 ? root.port.keyname3 : ""
+                centerLabel: root.port.keycodename3 >= 0 ? root.port.keycodename3 : ""
+                triggered: controller.joyRight
+            }
+
+            //
+            // Row 3: . / Down / .
+            //
+
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+            JoystickRecordButton {
+
+                nr: 1
+                bottomLabel: root.port.keyname1 ? root.port.keyname1 : ""
+                centerLabel: root.port.keycodename1 >= 0 ? root.port.keycodename1 : ""
+                triggered: controller.joyDown
+            }
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+
+            // Vertical space
+            Item {
+                Layout.preferredHeight: 40
+                Layout.columnSpan: 3
+            }
+
+            //
+            // Row 3: . / Fire / .
+            //
+
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
+
+            JoystickRecordButton {
+
+                nr: 4
+                bottomLabel: root.port.keyname4 ? root.port.keyname4 : ""
+                centerLabel: root.port.keycodename4 >= 0 ? root.port.keycodename4 : ""
+                triggered: controller.joyFire
+            }
+
+            Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
         }
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
 
         //
-        // Row 2: Left / . / Right
+        // Additional buttons of a CD32 pad (keyboard joysticks only)
         //
 
-        JoystickRecordButton {
+        ColumnLayout {
 
-            nr: 2
-            leftLabel: root.port.keyname2 ? root.port.keyname2 : ""
-            centerLabel: root.port.keycodename2 >= 0 ? root.port.keycodename2 : ""
-            triggered: controller.joyLeft
-        }
-
-        Item {
-
-            Layout.preferredWidth: 40
-            Layout.preferredHeight: 40
+            visible: controller.keymap != -1
+            spacing: 24
 
             SuText {
-                anchors.centerIn: parent
-                text: "gamepad"
-                font.family: Fonts.symbols
-                font.pixelSize: 40
+
+                text: "CD32 pad"
                 color: Palette.secondary
+                Layout.alignment: Qt.AlignHCenter
+            }
+
+            GridLayout {
+
+                columns: 2
+                columnSpacing: 12
+                rowSpacing: 48
+
+                PadRecordButton { nr: 5; name: "Blue" }
+                PadRecordButton { nr: 6; name: "Green" }
+                PadRecordButton { nr: 7; name: "Yellow" }
+                PadRecordButton { nr: 10; name: "Play" }
+                PadRecordButton { nr: 8; name: "Rewind" }
+                PadRecordButton { nr: 9; name: "Forward" }
             }
         }
-
-        JoystickRecordButton {
-
-            nr: 3
-            rightLabel: root.port.keyname3 ? root.port.keyname3 : ""
-            centerLabel: root.port.keycodename3 >= 0 ? root.port.keycodename3 : ""
-            triggered: controller.joyRight
-        }
-
-        //
-        // Row 3: . / Down / .
-        //
-
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
-        JoystickRecordButton {
-
-            nr: 1
-            bottomLabel: root.port.keyname1 ? root.port.keyname1 : ""
-            centerLabel: root.port.keycodename1 >= 0 ? root.port.keycodename1 : ""
-            triggered: controller.joyDown
-        }
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
-
-        // Vertical space
-        Item {
-            Layout.preferredHeight: 40
-            Layout.columnSpan: 3
-        }
-
-        //
-        // Row 3: . / Fire / .
-        //
-
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
-
-        JoystickRecordButton {
-
-            nr: 4
-            bottomLabel: root.port.keyname4 ? root.port.keyname4 : ""
-            centerLabel: root.port.keycodename4 >= 0 ? root.port.keycodename4 : ""
-            triggered: controller.joyFire
-        }
-
-        Item { Layout.preferredWidth: 40; Layout.preferredHeight: 40 }
     }
 }

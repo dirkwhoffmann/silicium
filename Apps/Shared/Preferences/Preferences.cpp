@@ -294,6 +294,9 @@ Preferences::isMapped(int nr) const
     return std::any_of(c64KeyMap.constBegin(), c64KeyMap.constEnd(), [nr](int value) { return value == nr; });
 }
 
+// Names of the additional CD32 pad buttons in the settings file (PadButton order)
+static constexpr std::array padKeyNames = { "Blue", "Green", "Yellow", "Rewind", "Forward", "Play" };
+
 void
 Preferences::loadDevicesSettings()
 {
@@ -324,6 +327,13 @@ Preferences::loadDevicesSettings()
     keyset2Left  = loadKey("keyset2Left",  { Qt::Key_A,   0 });
     keyset2Right = loadKey("keyset2Right", { Qt::Key_S,   1 });
     keyset2Fire  = loadKey("keyset2Fire",  { Qt::Key_D,   2 });
+
+    // Not assigned by default
+    for (size_t i = 0; i < padKeyNames.size(); i++) {
+
+        keyset1Pad[i] = loadKey(qPrintable(QString("keyset1") + padKeyNames[i]), { -1, -1 });
+        keyset2Pad[i] = loadKey(qPrintable(QString("keyset2") + padKeyNames[i]), { -1, -1 });
+    }
 
     mbutton1Key = loadKey("mbutton1Key", { -1, -1 });
     mbutton2Key = loadKey("mbutton2Key", { -1, -1 });
@@ -543,6 +553,12 @@ Preferences::saveDevicesSettings()
     s.setValue("keyset2Left",  QVariant::fromValue(keyset2Left));
     s.setValue("keyset2Right", QVariant::fromValue(keyset2Right));
     s.setValue("keyset2Fire",  QVariant::fromValue(keyset2Fire));
+
+    for (size_t i = 0; i < padKeyNames.size(); i++) {
+
+        s.setValue(QString("keyset1") + padKeyNames[i], QVariant::fromValue(keyset1Pad[i]));
+        s.setValue(QString("keyset2") + padKeyNames[i], QVariant::fromValue(keyset2Pad[i]));
+    }
 
     s.setValue("mbutton1Key",  QVariant::fromValue(mbutton1Key));
     s.setValue("mbutton2Key",  QVariant::fromValue(mbutton2Key));

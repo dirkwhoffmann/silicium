@@ -490,6 +490,7 @@ InputManager::updateDevices()
     pad.keys[2] = preferences().getKeyset1Left();
     pad.keys[3] = preferences().getKeyset1Right();
     pad.keys[4] = preferences().getKeyset1Fire();
+    for (int i = 0; i < 6; i++) pad.keys[5 + i] = preferences().getPadKey(0, i);
     m_devices.push_back(pad);
 
     // Add second keyboard joystick
@@ -500,6 +501,7 @@ InputManager::updateDevices()
     pad.keys[2] = preferences().getKeyset2Left();
     pad.keys[3] = preferences().getKeyset2Right();
     pad.keys[4] = preferences().getKeyset2Fire();
+    for (int i = 0; i < 6; i++) pad.keys[5 + i] = preferences().getPadKey(1, i);
     m_devices.push_back(pad);
 
     //
@@ -588,7 +590,7 @@ InputManager::getDeviceInfo(int deviceIndex)
                 !preferences().getGamepadMapping(dev->guidString).isEmpty();
         }
 
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < int(dev->keys.size()); ++i) {
 
             /* An engaged optional is not proof of an assignment: the slots are
              * filled from the preferences, which may well hold an unassigned
@@ -910,9 +912,18 @@ InputManager::emulationKeyFilter(int port, QKeyEvent *event, bool down)
 
                     // printf("JOYSTICK EMULATION KEY %d hit\n", *nr);
 
-                    assert(*nr <= 4);
-                    device->state[*nr] = down;
-                    recordJoystickEvent(port, time, device->state);
+                    if (*nr <= 4) {
+
+                        device->state[*nr] = down;
+
+                    } else {
+
+                        device->pad.buttons[*nr - 5] = down;
+
+                        // Other joysticks don't have these buttons. The key remains usable.
+                        if (!isCD32Pad(port)) return false;
+                    }
+                    recordJoystickEvent(port, time, device->state, device->pad.buttons);
                     break;
 
                 default:
@@ -999,12 +1010,13 @@ InputManager::recordMouseButtonEvent(int port, u64 timestamp, int button, bool d
 }
 
 void
-InputManager::recordJoystickEvent(int port, u64 timestamp, const bool state[5])
+InputManager::recordJoystickEvent(int port, u64 timestamp, const bool state[5], const bool buttons[6])
 {
     std::copy(state, state + 5, m_portState[port].joy);
 
-    // Only CD32 pads have more buttons. Release them if the device has changed.
-    std::fill(std::begin(m_portState[port].pad), std::end(m_portState[port].pad), false);
+    // Only CD32 pads have more buttons
+    bool cd32 = isCD32Pad(port);
+    for (int i = 0; i < 6; i++) m_portState[port].pad[i] = cd32 && buttons[i];
 
     dispatch(timestamp);
 }
@@ -1019,23 +1031,12 @@ InputManager::recordGamepadEvent(u64 timestamp, const Gamepad &device)
         auto *connected = port == 0 ? getPort0Device() : getPort1Device();
         if (connected != &device) continue;
 
-        bool cd32 = m_delegate && m_delegate->isCD32Pad(port);
-
         // The stick and the direction pad can both be used
         bool joy[5];
         for (int i = 0; i < 4; i++) joy[i] = pad.stick[i] || pad.dpad[i];
-        joy[4] = cd32 ? pad.red : pad.fire;
+        joy[4] = isCD32Pad(port) ? pad.red : pad.fire;
 
-        if (cd32) {
-
-            std::copy(joy, joy + 5, m_portState[port].joy);
-            std::copy(std::begin(pad.buttons), std::end(pad.buttons), m_portState[port].pad);
-            dispatch(timestamp);
-
-        } else {
-
-            recordJoystickEvent(port, timestamp, joy);
-        }
+        recordJoystickEvent(port, timestamp, joy, pad.buttons);
     }
 }
 

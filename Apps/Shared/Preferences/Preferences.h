@@ -10,6 +10,7 @@
 #pragma once
 
 #include "EmulationKey.h"
+#include <array>
 #include "utl/common.h"
 #include <QtQml>
 #include <QUrl>
@@ -107,6 +108,10 @@ class Preferences : public QObject {
     EmulationKey keyset1Up;
     EmulationKey keyset1Down;
     EmulationKey keyset1Fire;
+
+    // Additional buttons of a CD32 pad (indexed by PadButton)
+    std::array<EmulationKey, 6> keyset1Pad;
+    std::array<EmulationKey, 6> keyset2Pad;
 
     EmulationKey keyset2Left;
     EmulationKey keyset2Right;
@@ -508,6 +513,10 @@ private:
     EmulationKey getKeyset2Up() const { return keyset2Up; }
     EmulationKey getKeyset2Down() const { return keyset2Down; }
     EmulationKey getKeyset2Fire() const { return keyset2Fire; }
+
+    // Additional buttons of a CD32 pad (set = 0 or 1, nr = PadButton)
+    EmulationKey getPadKey(int set, int nr) const { return (set == 0 ? keyset1Pad : keyset2Pad)[nr]; }
+    void setPadKey(int set, int nr, EmulationKey key) { setDevicesProperty((set == 0 ? keyset1Pad : keyset2Pad)[nr], key); }
 
     EmulationKey getMButton1Key() const { return mbutton1Key; }
     EmulationKey getMButton2Key() const { return mbutton2Key; }
