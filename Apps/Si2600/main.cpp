@@ -61,7 +61,10 @@ main(int argc, char *argv[])
 
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
+#ifndef Q_OS_MACOS
+    // On macOS, this call would replace the bundle icon in the Dock
     app.setWindowIcon(QIcon(":/icons/app-tiara.png"));
+#endif
 
     // Register types
     qmlRegisterType<Si2600ConfigController>("Silicium.Controllers", 1, 0, "Si2600ConfigController");

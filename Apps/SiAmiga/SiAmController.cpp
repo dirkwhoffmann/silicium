@@ -1494,6 +1494,11 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
             break;
 
         case Msg::RSH_CLOSE:
+
+            // The value identifies the shell (0 = main shell)
+            if (msg.value == 0) setRetroShell(false);
+            break;
+
         case Msg::RSH_UPDATE:
         case Msg::RSH_SWITCH:
         case Msg::RSH_WAIT:

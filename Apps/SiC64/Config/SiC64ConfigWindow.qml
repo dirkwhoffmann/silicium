@@ -105,7 +105,7 @@ SiWindow {
                     {name: "Roms", symbol: "memory_alt"},
                     {name: "Hardware", symbol: "developer_board"},
                     {name: "Devices", symbol: "flowchart"},
-                    {name: "Peformance", symbol: "sprint"},
+                    {name: "Performance", symbol: "sprint"},
                     {name: "Audio", symbol: "music_note_2"}, //"discover_tune"},
                     {name: "Video", symbol: "monitor"},
                     {name: "Server", symbol: "nest_remote_comfort_sensor"},

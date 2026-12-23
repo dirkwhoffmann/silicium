@@ -369,7 +369,13 @@ SiC64Controller::updateKeyboardCapture()
      * Derived here from the two states rather than tracked as its own flag, so
      * it cannot fall out of step with either.
      */
-    inputManager.setCaptureKeyboard(m_window && m_window->isActive() && !m_retroShell);
+    const bool capture = m_window && m_window->isActive() && !m_retroShell;
+
+    // Lift all keys when the keyboard is taken away. The machine won't see
+    // their releases any more, which would leave them stuck.
+    if (keyboardCaptured() && !capture) core().keyboard.releaseAll();
+
+    inputManager.setCaptureKeyboard(capture);
 }
 
 void
@@ -582,7 +588,7 @@ SiC64Controller::keyUp(QKeyEvent *event, KeyModifier modifiers)
 void
 SiC64Controller::keyCombo(KeyCombo combo, int count)
 {
-    if (mouseCaptured()) {
+    if (keyboardCaptured()) {
         m_keyboardController->keyCombo(combo, count);
     }
 }
@@ -613,9 +619,12 @@ void
 SiC64Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 {
     auto &cp = port == 0 ? core().controlPort1 : core().controlPort2;
-    auto action = button == 0 ? GamePadAction::PRESS_LEFT : GamePadAction::PRESS_RIGHT;
 
-    cp.mouse.trigger(action);
+    if (button == 0) {
+        cp.mouse.trigger(down ? GamePadAction::PRESS_LEFT : GamePadAction::RELEASE_LEFT);
+    } else {
+        cp.mouse.trigger(down ? GamePadAction::PRESS_RIGHT : GamePadAction::RELEASE_RIGHT);
+    }
 }
 
 void
@@ -1255,7 +1264,12 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
             break;
         }
 
-        case Msg::RSH_CLOSE:
+        case Msg::RSH_CLOSE: {
+
+            setRetroShell(false);
+            break;
+        }
+
         case Msg::RSH_UPDATE:
         case Msg::RSH_SWITCH:
         case Msg::RSH_DEBUGGER:

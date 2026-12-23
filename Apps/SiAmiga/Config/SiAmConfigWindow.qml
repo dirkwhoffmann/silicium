@@ -112,7 +112,7 @@ SiWindow {
                     {name: "Hardware", symbol: "developer_board"},
                     {name: "Memory", symbol: "stacks"},
                     {name: "Devices", symbol: "flowchart"},
-                    {name: "Peformance", symbol: "sprint"},
+                    {name: "Performance", symbol: "sprint"},
                     {name: "Compatibility", symbol: "tune"},
                     {name: "Audio", symbol: "music_note_2"},
                     {name: "Video", symbol: "monitor"},
