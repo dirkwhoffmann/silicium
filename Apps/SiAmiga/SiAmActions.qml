@@ -267,7 +267,6 @@ Item {
 
         id: openCPUInspectorAction
         text: qsTr("CPU...")
-        icon.name: "memory"
         onTriggered: {
 
             cpuInspectorRef.show()
@@ -280,7 +279,6 @@ Item {
 
         id: openLogicAnalyzerAction
         text: qsTr("Logic Analyzer...")
-        icon.name: "cable"
         onTriggered: {
 
             logicAnalyzerRef.show()
@@ -293,7 +291,6 @@ Item {
 
         id: openXRayScannerAction
         text: qsTr("XRay...")
-        icon.name: "stack"
         onTriggered: {
 
             xrayScannerRef.show()
@@ -306,7 +303,6 @@ Item {
 
         id: openCIAInspectorAction
         text: qsTr("CIA...")
-        icon.name: "developer_board"
         onTriggered: {
 
             ciaInspectorRef.show()
@@ -319,7 +315,6 @@ Item {
 
         id: openMemoryInspectorAction
         text: qsTr("Memory...")
-        icon.name: "memory_alt"
         onTriggered: {
 
             memoryInspectorRef.show()
@@ -332,7 +327,6 @@ Item {
 
         id: openAgnusInspectorAction
         text: qsTr("Agnus...")
-        icon.name: "hub"
         onTriggered: {
 
             agnusInspectorRef.show()
@@ -345,7 +339,6 @@ Item {
 
         id: openCopperInspectorAction
         text: qsTr("Copper...")
-        icon.name: "content_copy"
         onTriggered: {
 
             copperInspectorRef.show()
@@ -358,7 +351,6 @@ Item {
 
         id: openBlitterInspectorAction
         text: qsTr("Blitter...")
-        icon.name: "bolt"
         onTriggered: {
 
             blitterInspectorRef.show()
@@ -371,7 +363,6 @@ Item {
 
         id: openPaulaInspectorAction
         text: qsTr("Paula...")
-        icon.name: "music_note_2"
         onTriggered: {
 
             paulaInspectorRef.show()
@@ -384,7 +375,6 @@ Item {
 
         id: openDeniseInspectorAction
         text: qsTr("Denise...")
-        icon.name: "monitor"
         onTriggered: {
 
             deniseInspectorRef.show()
@@ -397,7 +387,6 @@ Item {
 
         id: openPortInspectorAction
         text: qsTr("Ports...")
-        icon.name: "usb"
         onTriggered: {
 
             portInspectorRef.show()
@@ -410,7 +399,6 @@ Item {
 
         id: openEventsInspectorAction
         text: qsTr("Events...")
-        icon.name: "schedule"
         onTriggered: {
 
             eventsInspectorRef.show()

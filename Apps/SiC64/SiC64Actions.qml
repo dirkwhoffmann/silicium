@@ -171,7 +171,6 @@ Item {
 
         id: openXRayScannerAction
         text: qsTr("XRay...")
-        icon.name: "stack"
         onTriggered: {
 
             xrayScannerRef.show()

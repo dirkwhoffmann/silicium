@@ -108,7 +108,7 @@ SiC64LogicView::accessDescription(int column) const
 {
     static const char *vicii[] = {
 
-        "VICII refresh", "VICII idle access", "VICII c-access",
+        "VICII refresh", "VICII idle", "VICII c-access",
         "VICII g-access", "VICII p-access", "VICII s-access"
     };
 
@@ -121,7 +121,7 @@ SiC64LogicView::accessDescription(int column) const
         case BusOwner::CPU:     return s->read ? "CPU read" : "CPU write";
 
         default:
-            return !isPhi1(column) && !(s->lines & LA::BA) ? "CPU waits" : "";
+            return !isPhi1(column) && !(s->lines & LA::BA) ? "CPU wait" : "";
     }
 }
 

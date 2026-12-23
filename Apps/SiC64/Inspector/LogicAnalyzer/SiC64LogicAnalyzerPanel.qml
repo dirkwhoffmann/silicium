@@ -33,8 +33,9 @@ SiC64InspectorWindow {
 
         let result = "%1:%2:%3:%4".arg(formatNumber(h.frame, 0)).arg(formatNumber(h.vpos, 3))
                                   .arg(formatNumber(h.hpos, 3)).arg(h.phase === 1 ? "φ1" : "φ2")
-        if (h.access !== undefined) result += "   " + h.access
-        if (h.value !== undefined) result += qsTr("   Value: %1").arg(h.value)
+        // if (h.access !== undefined) result += "   " + h.access
+        if (h.value !== undefined) result += qsTr(" Value: %1").arg(h.value)
+        else if (h.access !== undefined) result += " " + h.access
         return result
     }
 
