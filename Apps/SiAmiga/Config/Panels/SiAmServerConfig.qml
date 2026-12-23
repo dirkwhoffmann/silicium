@@ -68,8 +68,6 @@ SettingsPage {
 
         required property string name
         required property string description
-        // SrvState of this server (see SiAmInfoController), drives row 2's
-        // icon and label.
         required property int serverState
         property string endPoint
 
@@ -163,6 +161,7 @@ SettingsPage {
             readOnly: true
             background: null
             text: description
+            color: Palette.secondary
             wrapMode: TextEdit.Wrap
         }
     }
@@ -171,25 +170,6 @@ SettingsPage {
 
         header: "REMOTE SERVERS"
         size: 2 * root.sectionWidth
-
-        Server {
-
-            name: "Remote Shell Server"
-            description: "Provides TCP access to RetroShell for interactive command execution. Connect easily using Telnet or Netcat to control and monitor the emulator remotely."
-            isItemEnabled: function(itemText, index) {
-                return itemText === "TCP";
-            }
-            serverState: info.rshServerState
-
-            enable: config.SRV_RSH_ENABLE
-            onEnableChanged: config.SRV_RSH_ENABLE = enable
-            transport: config.SRV_RSH_TRANSPORT
-            onTransportChanged: config.SRV_RSH_TRANSPORT = transport
-            port: config.SRV_RSH_PORT
-            onPortEdited: (value) => config.SRV_RSH_PORT = value
-        }
-
-        VSpacer { size: Style.largeSpacing }
 
         Server {
 
@@ -212,19 +192,19 @@ SettingsPage {
 
         Server {
 
-            name: "GDB Server"
-            description: "Offers the GDB Remote Serial Protocol for connecting an external debugger (gdb, lldb, or a compatible IDE) to inspect and control the running 68000 CPU."
+            name: "Remote Shell Server"
+            description: "Provides TCP access to RetroShell for interactive command execution. Connect easily using Telnet or Netcat to control and monitor the emulator remotely."
             isItemEnabled: function(itemText, index) {
                 return itemText === "TCP";
             }
-            serverState: info.gdbServerState
+            serverState: info.rshServerState
 
-            enable: config.SRV_GDB_ENABLE
-            onEnableChanged: config.SRV_GDB_ENABLE = enable
-            transport: config.SRV_GDB_TRANSPORT
-            onTransportChanged: config.SRV_GDB_TRANSPORT = transport
-            port: config.SRV_GDB_PORT
-            onPortEdited: (value) => config.SRV_GDB_PORT = value
+            enable: config.SRV_RSH_ENABLE
+            onEnableChanged: config.SRV_RSH_ENABLE = enable
+            transport: config.SRV_RSH_TRANSPORT
+            onTransportChanged: config.SRV_RSH_TRANSPORT = transport
+            port: config.SRV_RSH_PORT
+            onPortEdited: (value) => config.SRV_RSH_PORT = value
         }
 
         VSpacer { size: Style.largeSpacing }

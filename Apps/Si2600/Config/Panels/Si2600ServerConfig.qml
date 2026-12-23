@@ -68,9 +68,6 @@ SettingsPage {
         SuLabeledCheckBox {
 
             id: checkBox
-            // Layout.preferredWidth: 150
-            // Layout.fillWidth: false
-            // Layout.alignment: Qt.AlignTop
             Layout.alignment: Qt.AlignVCenter
             r: name
             rwidth: 150
@@ -81,7 +78,6 @@ SettingsPage {
             SuLabeledComboBox {
 
                 id: comboBox
-                // Layout.fillWidth: false
                 controlWidth: 96
                 model: [ "STDIO", "TCP", "HTTP" ]
             }
@@ -89,8 +85,6 @@ SettingsPage {
             SuLabeledNumberInput {
 
                 id: numberBox
-                // Layout.fillWidth: false
-                // Layout.alignment: Qt.AlignTop
                 Layout.alignment: Qt.AlignVCenter
                 l: "Port:"
                 controlWidth: 48

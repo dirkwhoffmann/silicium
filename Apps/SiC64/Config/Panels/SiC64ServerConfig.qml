@@ -51,8 +51,6 @@ SettingsPage {
 
         required property string name
         required property string description
-        // SrvState of this server (see SiC64InfoController), drives row 2's
-        // icon and label.
         required property int serverState
         property string endPoint
 
@@ -77,9 +75,6 @@ SettingsPage {
         SuLabeledCheckBox {
 
             id: checkBox
-            // Layout.preferredWidth: 150
-            // Layout.fillWidth: false
-            // Layout.alignment: Qt.AlignTop
             Layout.alignment: Qt.AlignVCenter
             r: name
             rwidth: 150
@@ -90,7 +85,6 @@ SettingsPage {
             SuLabeledComboBox {
 
                 id: comboBox
-                // Layout.fillWidth: false
                 controlWidth: 96
                 model: [ "STDIO", "TCP", "HTTP" ]
             }
@@ -98,8 +92,6 @@ SettingsPage {
             SuLabeledNumberInput {
 
                 id: numberBox
-                // Layout.fillWidth: false
-                // Layout.alignment: Qt.AlignTop
                 Layout.alignment: Qt.AlignVCenter
                 l: "Port:"
                 controlWidth: 48
@@ -152,6 +144,7 @@ SettingsPage {
             readOnly: true
             background: null
             text: description
+            color: Palette.secondary
             wrapMode: TextEdit.Wrap
         }
     }
@@ -223,20 +216,20 @@ SettingsPage {
 
         Server {
 
-            visible: false
-            name: "DAP Adapter"
-            description: "Offers a Debug Adapter Protocol interface for connecting external debug clients, enabling source-level debugging and runtime inspection of the emulated system."
+            name: "MCP Server"
+            description: "Speaks the Model Context Protocol, so AI assistants can operate the emulator. They can run RetroShell commands, take screenshots, inspect and modify memory, and attach cartridges."
             isItemEnabled: function(itemText, index) {
-                return itemText === "STDIO" || itemText === "TCP";
+                return true;
             }
-            serverState: info.dapServerState
+            endPoint: "mcp"
+            serverState: info.mcpServerState
 
-            enable: config.SRV_DAP_ENABLE
-            onEnableChanged: config.SRV_DAP_ENABLE = enable
-            transport: config.SRV_DAP_TRANSPORT
-            onTransportChanged: config.SRV_DAP_TRANSPORT = transport
-            port: config.SRV_DAP_PORT
-            onPortEdited: (value) => config.SRV_DAP_PORT = value
+            enable: config.SRV_MCP_ENABLE
+            onEnableChanged: config.SRV_MCP_ENABLE = enable
+            transport: config.SRV_MCP_TRANSPORT
+            onTransportChanged: config.SRV_MCP_TRANSPORT = transport
+            port: config.SRV_MCP_PORT
+            onPortEdited: (value) => config.SRV_MCP_PORT = value
         }
     }
 }
