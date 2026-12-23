@@ -10,8 +10,9 @@ ApplicationWindow {
 
     id: root
 
-    /* The default size, the same in all apps. It leaves room for a 4:3 canvas
-     * of 800 x 600 below the command bar and above the status bar.
+    /* The default size, the same in all apps. It leaves room for a canvas of
+     * the default height below the command bar and above the status bar. The
+     * exact value is computed when the window opens (see setCanvasHeight).
      */
     width: 800
     height: 652
@@ -92,20 +93,16 @@ ApplicationWindow {
     // The item the emulator texture is drawn on (a CanvasWrapper)
     property var canvasRef: null
 
-    /* Resizes the window such that a line of the emulator texture is a fixed
-     * number of lines on the screen, i.e. a fixed number of physical pixels.
-     */
-    function adjustWindowSize() {
+    // The height of the canvas in a new window. As the canvas is 4:3 in all
+    // apps, all windows open with the same size (800 x 600 plus the chrome).
+    readonly property int defaultCanvasHeight: 600
 
-        if (!canvasRef || !controllerRef || !controllerRef.renderer) return
+    // Resizes the window such that the canvas gets a certain height
+    function setCanvasHeight(canvasHeight) {
+
+        if (!canvasRef) return
         if (visibility !== Window.Windowed && visibility !== Window.Hidden) return
 
-        // Use 4 physical pixels per line on a hires display, 2 on a regular one
-        const pixelRatio = screen ? screen.devicePixelRatio : 1
-        const pixelsPerLine = pixelRatio > 1 ? 4 : 2
-        const lines = pixelsPerLine * controllerRef.renderer.visibleLines()
-
-        const canvasHeight = lines / pixelRatio
         const canvasWidth = canvasHeight * canvasRef.aspectRatio
 
         const extraWidth = width - canvasRef.width
@@ -117,6 +114,21 @@ ApplicationWindow {
 
         width = Math.min(Math.round(canvasWidth + extraWidth), maxWidth)
         height = Math.min(Math.round(canvasHeight + extraHeight), maxHeight)
+    }
+
+    /* Resizes the window such that a line of the emulator texture is a fixed
+     * number of lines on the screen, i.e. a fixed number of physical pixels.
+     */
+    function adjustWindowSize() {
+
+        if (!controllerRef || !controllerRef.renderer) return
+
+        // Use 4 physical pixels per line on a hires display, 2 on a regular one
+        const pixelRatio = screen ? screen.devicePixelRatio : 1
+        const pixelsPerLine = pixelRatio > 1 ? 4 : 2
+        const lines = pixelsPerLine * controllerRef.renderer.visibleLines()
+
+        setCanvasHeight(lines / pixelRatio)
     }
 
     // Set once the window has been sized for the first time (see below)
@@ -135,7 +147,7 @@ ApplicationWindow {
 
             // Not inside the signal, as the render loop is waiting for us
             Qt.callLater(function () {
-                root.adjustWindowSize()
+                root.setCanvasHeight(root.defaultCanvasHeight)
                 root.opacity = 1
                 root.sized = true
             })
