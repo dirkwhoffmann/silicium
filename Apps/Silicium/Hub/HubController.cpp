@@ -23,6 +23,7 @@
 #include <QGuiApplication>
 #include <QFileInfo>
 #include <QProcess>
+#include <csignal>
 
 using retro::vault::ImageError;
 using retro::vault::PlatformEnum;
@@ -935,6 +936,7 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
         qCDebug(siLog) << "Emulator finished with exit code" << exitCode
                        << "status" << (exitStatus == QProcess::NormalExit ? "NormalExit" : "CrashExit");
 
+        reportFailure(process, exitCode, exitStatus == QProcess::CrashExit);
         removeProcess(process);
     });
 
@@ -945,9 +947,45 @@ HubController::createProcess(UUID vUUID, UUID sUUID)
      * actually up: the binding still held the value it read at startup.
      */
     m_processes.push_back({ process, vUUID, VMState::HIBERNATED });
+    m_processes.back().uptime.start();
     emit openChanged();
 
     return process;
+}
+
+void
+HubController::reportFailure(QProcess *process, int exitCode, bool crashed)
+{
+    auto *proc = findProcess(process);
+
+    // Only proceed if something went wrong the user doesn't know about yet
+    if (!proc || proc->closing || proc->failed || (!crashed && exitCode == 0)) return;
+
+    // Show the app bundle rather than the executable inside of it
+    QString path = process->program();
+    if (auto pos = path.lastIndexOf(".app/Contents/MacOS/"); pos >= 0) path.truncate(pos + 4);
+
+    const QString name = QFileInfo(path).completeBaseName();
+    const bool launching = proc->uptime.elapsed() < 5000;
+
+    QString text = crashed ?
+        tr("%1 has crashed (signal %2).").arg(name).arg(exitCode) :
+        tr("%1 has ended with error code %2.").arg(name).arg(exitCode);
+
+#ifdef Q_OS_MACOS
+
+    // macOS kills programs with a missing or broken code signature on launch
+    if (crashed && launching && exitCode == SIGKILL) {
+        text = tr("%1 was stopped right after it was started. "
+                  "macOS does this if an app is not signed correctly.").arg(name);
+    }
+
+#endif
+
+    text += "\n\n" + QDir::toNativeSeparators(path);
+
+    qCWarning(siLog).noquote() << "Emulator failed:" << text;
+    emit showError(launching ? tr("Failed to launch the emulator") : tr("The emulator quit unexpectedly"), text);
 }
 
 void
@@ -1141,6 +1179,7 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
         const QString text = params["text"].toString();
 
         qCCritical(siLog).noquote() << "Emulator reported a fatal error:" << title << "-" << text;
+        if (auto *proc = findProcess(process)) proc->failed = true;
         emit showError(title, text);
         return;
     }
@@ -1287,6 +1326,7 @@ HubController::shutdown(UUID uuid)
         // No openChanged here: nothing has changed yet. The process is still
         // in the vector at this point and only leaves it when the kill lands
         // and the finished handler runs, which is where the signal belongs.
+        findProcess(proc->process)->closing = true;
         proc->process->kill();
 
     } else {

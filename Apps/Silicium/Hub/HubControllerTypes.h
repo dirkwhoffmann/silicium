@@ -11,6 +11,7 @@
 
 #include "SiTypes.h"
 #include "utl/types/UUID.h"
+#include <QElapsedTimer>
 
 class QProcess;
 
@@ -29,4 +30,13 @@ struct VMProcess {
     utl::UUID vUUID;
 
     VMState state = VMState::HIBERNATED;
+
+    // Measures the time since the launch
+    QElapsedTimer uptime;
+
+    // Indicates that the Hub has asked the process to go away
+    bool closing = false;
+
+    // Indicates that the emulator has reported a fatal error of its own
+    bool failed = false;
 };

@@ -84,6 +84,9 @@ class HubController : public Controller {
     const VMProcess *findProcess(UUID uuid) const;
     VMProcess *findProcess(const QProcess *process);
 
+    // Shows an error if an emulator has crashed or ended with an error code
+    void reportFailure(QProcess *process, int exitCode, bool crashed);
+
 
     //
     // Methods from Controller
