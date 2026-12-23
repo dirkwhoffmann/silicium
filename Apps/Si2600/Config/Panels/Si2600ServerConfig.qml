@@ -36,6 +36,10 @@ SettingsPage {
         ]
 
         HSpacer { }
+
+        ConfigLock {
+            onClicked: controller.powerOnOrOff()
+        }
     }
 
     component Server: GridLayout {

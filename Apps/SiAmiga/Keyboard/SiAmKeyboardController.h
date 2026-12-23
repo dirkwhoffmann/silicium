@@ -14,6 +14,7 @@
 #include "InputManager.h"
 #include "AmigaKeyModel.h"
 #include <QQuickWindow>
+#include <QSet>
 
 using vamiga::VAmiga;
 using vamiga::KeyboardAPI;
@@ -90,6 +91,18 @@ public:
     void keyDown(QKeyEvent *event, KeyModifier modifiers) override;
     void keyUp(QKeyEvent *event, KeyModifier modifiers) override;
     void keyCombo(KeyCombo combo, int count) override;
+
+    // Releases all keys held down on the host keyboard. Keys toggled on the
+    // on-screen keyboard, such as Caps Lock, are left alone.
+    void releaseHeldKeys();
+
+private:
+
+    // The Amiga keys currently held down on the host keyboard
+    QSet<int> m_heldKeys;
+
+    void pressHeldKey(int key);
+    void releaseHeldKey(int key);
 
 
     //

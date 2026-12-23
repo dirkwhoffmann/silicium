@@ -25,11 +25,11 @@ SuMenuBar {
     readonly property var kb: c64.keyboardController
 
     //
-    // C64 menu
+    // Machine menu
     //
 
     SuMenu {
-        title: qsTr("C64")
+        title: qsTr("Machine")
 
         SuMenuItem {
             action: window.actions.showAbout

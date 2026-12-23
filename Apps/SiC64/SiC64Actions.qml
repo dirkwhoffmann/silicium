@@ -79,7 +79,6 @@ Item {
     property alias power: powerAction
     property alias debug: debugAction
     property alias captureOrReleaseMouse: captureOrReleaseMouseAction
-    property alias stopAndGo: stopAndGoAction
     property alias hardReset: hardResetAction
     property alias softReset: softResetAction
     property alias brk: brkAction
@@ -353,14 +352,6 @@ Item {
         enabled: c64.mouseCaptured ? Preferences.releaseMouseByPressing
                                      : Preferences.retainMouseByPressing
         onTriggered: c64.captureOrReleaseMouse()
-    }
-
-    Action {
-
-        id: stopAndGoAction
-        text: qsTr("Pause")
-        shortcut: "Ctrl+Meta+Y"
-        onTriggered: c64.stopAndGo()
     }
 
     Action {

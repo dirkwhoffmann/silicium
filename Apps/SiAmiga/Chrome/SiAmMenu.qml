@@ -51,11 +51,8 @@ SuMenuBar {
             action: window.actions.saveAs
         }
 
-        SuMenuSeparator {
-        }
-
         SuMenu {
-            title: qsTr("Open Inspector")
+            title: qsTr("Inspector")
 
             SuMenuItem {
                 action: window.actions.openCPUInspector
@@ -113,19 +110,6 @@ SuMenuBar {
         SuMenuItem {
             action: window.actions.quit
         }
-
-        SuMenuSeparator {
-        }
-
-        SuMenuItem {
-            action: window.actions.saveSnapshot
-        }
-        SuMenuItem {
-            action: window.actions.loadSnapshot
-        }
-        SuMenuItem {
-            action: window.actions.browseSnapshots
-        }
     }
 
     //
@@ -173,6 +157,18 @@ SuMenuBar {
 
         SuMenuItem {
             action: window.actions.toggleWarp
+        }
+
+        SuMenuSeparator { }
+
+        SuMenuItem {
+            action: window.actions.saveSnapshot
+        }
+        SuMenuItem {
+            action: window.actions.loadSnapshot
+        }
+        SuMenuItem {
+            action: window.actions.browseSnapshots
         }
     }
 

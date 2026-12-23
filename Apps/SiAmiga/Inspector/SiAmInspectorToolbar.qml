@@ -139,7 +139,7 @@ ToolBar {
                 enabled: root.inspectorController.breakAtEnabled
                 onCommitted: root.inspectorController.moveBreakAt(lineField.text, cycleField.text)
                 ToolTip.visible: hovered
-                ToolTip.text: qsTr("Scanline")
+                ToolTip.text: qsTr("Rasterline")
             }
 
             SuText {

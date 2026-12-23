@@ -287,7 +287,7 @@ SiAmKeyboardController::keyDown(QKeyEvent *event, KeyModifier modifiers)
 
     if (auto it = map.constFind(scanCode); it != map.constEnd()) {
 
-        keyboard.press((KeyCode)it.value());
+        pressHeldKey(it.value());
     }
 }
 
@@ -299,7 +299,7 @@ SiAmKeyboardController::keyUp(QKeyEvent *event, KeyModifier modifiers)
 
     if (auto it = map.constFind(scanCode); it != map.constEnd()) {
 
-        keyboard.release((KeyCode)it.value());
+        releaseHeldKey(it.value());
     }
 }
 
@@ -336,7 +336,27 @@ SiAmKeyboardController::keyCombo(KeyCombo combo, int count)
 
     if (!key) return;
 
-    count ? keyboard.press((KeyCode)*key) : keyboard.release((KeyCode)*key);
+    count ? pressHeldKey(*key) : releaseHeldKey(*key);
+}
+
+void
+SiAmKeyboardController::releaseHeldKeys()
+{
+    for (auto key : std::exchange(m_heldKeys, {})) keyboard.release((KeyCode)key);
+}
+
+void
+SiAmKeyboardController::pressHeldKey(int key)
+{
+    m_heldKeys.insert(key);
+    keyboard.press((KeyCode)key);
+}
+
+void
+SiAmKeyboardController::releaseHeldKey(int key)
+{
+    m_heldKeys.remove(key);
+    keyboard.release((KeyCode)key);
 }
 
 void

@@ -689,16 +689,6 @@ SiC64Controller::powerOff()
 }
 
 void
-SiC64Controller::stopAndGo()
-{
-    if (core().isRunning()) {
-        core().pauseAsync();
-    } else {
-        core().runAsync();
-    }
-}
-
-void
 SiC64Controller::softReset()
 {
     core().softResetAsync();

@@ -394,7 +394,13 @@ SiAmController::updateKeyboardCapture()
     // SiC64Controller::updateKeyboardCapture() for the full rationale --
     // derived from window-active/RetroShell state rather than tracked as
     // its own flag, so it cannot fall out of step with either.
-    inputManager.setCaptureKeyboard(m_window && m_window->isActive() && !m_retroShell);
+    const bool capture = m_window && m_window->isActive() && !m_retroShell;
+
+    // Lift all keys when the keyboard is taken away. The machine won't see
+    // their releases any more, which would leave them stuck.
+    if (keyboardCaptured() && !capture) m_keyboardController->releaseHeldKeys();
+
+    inputManager.setCaptureKeyboard(capture);
 }
 
 void

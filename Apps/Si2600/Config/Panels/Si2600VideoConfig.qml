@@ -37,6 +37,10 @@ SettingsPage {
         ]
 
         HSpacer { }
+
+        ConfigLock {
+            onClicked: controller.powerOnOrOff()
+        }
     }
 
     component VideoKnob: SuKnob {

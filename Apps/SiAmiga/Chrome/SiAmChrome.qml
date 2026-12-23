@@ -28,7 +28,7 @@ SiChrome {
     // The height of the title bar row, as the window reports it
     titleBarInset: window.contentItem.SafeArea.margins.top
 
-    titleText: "SiAmiga"
+    titleText: amiga.name + (Preferences.developerMode ? " - " + amiga.uuid : "")
     paused: amiga.isPaused
 
     // The menu bar is part of the chrome only if it is not native

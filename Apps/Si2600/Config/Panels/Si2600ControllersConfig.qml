@@ -38,6 +38,10 @@ SettingsPage {
         ]
 
         HSpacer { }
+
+        ConfigLock {
+            onClicked: controller.powerOnOrOff()
+        }
     }
 
     ConfigGrid {

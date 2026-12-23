@@ -23,11 +23,11 @@ SuMenuBar {
     readonly property Si2600ConfigController config: atari.configController
 
     //
-    // Atari menu
+    // Machine menu
     //
 
     SuMenu {
-        title: qsTr("Atari")
+        title: qsTr("Machine")
 
         SuMenuItem { action: window.actions.showAbout }
         SuMenuSeparator { }
@@ -55,6 +55,7 @@ SuMenuBar {
             SuMenuItem { action: window.actions.openXRayInspector }
         }
 
+        SuMenuSeparator { }
         SuMenuItem { action: window.actions.retroShell }
         SuMenuItem { action: window.actions.logger }
         SuMenuSeparator { }

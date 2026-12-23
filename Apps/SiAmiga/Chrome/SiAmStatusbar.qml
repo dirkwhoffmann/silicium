@@ -726,6 +726,23 @@ Item {
                 hdIcon: root.info.cdHasDisc ? root.disc : ""
                 cylinder: root.info.cdTrack
             }
+
+            //
+            // Icons
+            //
+
+            Pictogram {
+                state: info.halt
+                symbol: "back_hand"
+            }
+            Pictogram {
+                state: info.tracking
+                symbol: "bug_report"
+            }
+            Pictogram {
+                state: info.mute
+                symbol: "volume_off"
+            }
         }
 
         HSpacer {

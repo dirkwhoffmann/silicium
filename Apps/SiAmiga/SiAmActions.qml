@@ -108,7 +108,6 @@ Item {
     property alias captureOrReleaseMouse: captureOrReleaseMouseAction
     property alias hardReset: hardResetAction
     property alias softReset: softResetAction
-    property alias brk: brkAction
     property alias stepOver: stepOverAction
     property alias stepInto: stepIntoAction
     property alias finishLine: finishLineAction
@@ -621,13 +620,6 @@ Item {
         id: softResetAction
         text: qsTr("Soft Reset")
         onTriggered: amiga.softReset()
-    }
-
-    Action {
-
-        id: brkAction
-        text: qsTr("BRK")
-        onTriggered: amiga.brk()
     }
 
     Action {
