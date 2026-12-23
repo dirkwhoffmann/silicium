@@ -65,6 +65,7 @@ main(int argc, char *argv[])
     qmlRegisterType<SiAmRenderer>("Silicium.Controllers", 1, 0, "SiAmRenderer");
     qmlRegisterType<SiAmActivityController>("Silicium.Controllers", 1, 0, "SiAmActivityController");
     qmlRegisterType<SiAmConfigController>("Silicium.Controllers", 1, 0, "SiAmConfigController");
+    qmlRegisterUncreatableType<SiAmRemoteController>("Silicium.Controllers", 1, 0, "SiAmRemoteController", "Provided by SiAmController");
     qmlRegisterType<SiAmInfoController>("Silicium.Controllers", 1, 0, "SiAmInfoController");
     qmlRegisterType<SiAmLogicView>("Silicium.Components", 1, 0, "SiAmLogicView");
     qmlRegisterType<SiAmSpriteView>("Silicium.Components", 1, 0, "SiAmSpriteView");

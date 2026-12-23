@@ -340,6 +340,34 @@ SuMenuBar {
             enabled: amiga.info.cdHasDisc
             onTriggered: amiga.media.ejectDisc()
         }
+
+        // The CDTV has media keys and a remote control
+        SuMenuSeparator {
+            visible: config.isCDTV
+        }
+        SuMenuItem {
+            action: window.actions.mediaPlay
+            visible: config.isCDTV
+        }
+        SuMenuItem {
+            action: window.actions.mediaStop
+            visible: config.isCDTV
+        }
+        SuMenuItem {
+            action: window.actions.mediaPrev
+            visible: config.isCDTV
+        }
+        SuMenuItem {
+            action: window.actions.mediaNext
+            visible: config.isCDTV
+        }
+        SuMenuSeparator {
+            visible: config.isCDTV
+        }
+        SuMenuItem {
+            action: window.actions.remoteControl
+            visible: config.isCDTV
+        }
     }
 
     // The drive/hard-drive menus are added to / removed from the bar

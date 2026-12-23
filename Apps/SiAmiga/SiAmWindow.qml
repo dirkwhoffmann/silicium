@@ -174,6 +174,7 @@ VMWindow {
         configWindowRef: configWindow
         keyboardSheetRef: keyboardSheet
         keyboardWindowRef: keyboardWindow
+        remoteWindowRef: remoteWindow
         cpuInspectorRef: cpuInspectorWindow
         logicAnalyzerRef: logicAnalyzerWindow
         xrayScannerRef: xrayScannerWindow
@@ -298,6 +299,11 @@ VMWindow {
     SiAmKeyboardWindow {
 
         id: keyboardWindow
+    }
+
+    SiAmRemoteWindow {
+
+        id: remoteWindow
     }
 
     SiAmCPUPanel {

@@ -19,6 +19,7 @@
 #include "SiAmMediaController.h"
 #include "Config/SiAmConfigController.h"
 #include "Keyboard/SiAmKeyboardController.h"
+#include "Remote/SiAmRemoteController.h"
 #include "Inspector/SiAmInspectorController.h"
 #include "Inspector/CIA/SiAmCIAController.h"
 #include "Inspector/Events/SiAmEventController.h"
@@ -72,6 +73,7 @@ class SiAmController : public Controller {
     std::unique_ptr<SiAmActivityController> m_activityController;
     std::unique_ptr<SiAmConfigController> m_configController;
     std::unique_ptr<SiAmKeyboardController> m_keyboardController;
+    std::unique_ptr<SiAmRemoteController> m_remoteController;
     std::unique_ptr<SiAmInspectorController> m_inspectorController;
     std::unique_ptr<SiAmInfoController> m_infoController;
     std::unique_ptr<SiAmCIAController> m_ciaController;
@@ -356,6 +358,7 @@ public:
     Q_PROPERTY(SiAmActivityController *activityController READ getActivityController CONSTANT)
     Q_PROPERTY(SiAmConfigController *configController READ getConfigController CONSTANT)
     Q_PROPERTY(SiAmKeyboardController *keyboardController READ getKeyboardController CONSTANT)
+    Q_PROPERTY(SiAmRemoteController *remoteController READ getRemoteController CONSTANT)
     Q_PROPERTY(SiAmInspectorController *inspectorController READ getInspectorController CONSTANT)
     Q_PROPERTY(SiAmInfoController *info READ getInfoController CONSTANT)
     Q_PROPERTY(SiAmCIAController *ciaController READ getCIAController CONSTANT)
@@ -376,6 +379,7 @@ public:
     SiAmActivityController *getActivityController() const { return m_activityController.get(); }
     SiAmConfigController *getConfigController() const { return m_configController.get(); }
     SiAmKeyboardController *getKeyboardController() const { return m_keyboardController.get(); }
+    SiAmRemoteController *getRemoteController() const { return m_remoteController.get(); }
     SiAmInspectorController *getInspectorController() const { return m_inspectorController.get(); }
     SiAmInfoController *getInfoController() const { return m_infoController.get(); }
     SiAmCIAController *getCIAController() const { return m_ciaController.get(); }

@@ -24,6 +24,7 @@ Item {
     required property var configWindowRef
     required property var keyboardSheetRef
     required property var keyboardWindowRef
+    required property var remoteWindowRef
     required property var cpuInspectorRef
     required property var logicAnalyzerRef
     required property var xrayScannerRef
@@ -68,6 +69,10 @@ Item {
     readonly property var quitShortcut: StandardKey.Quit
     readonly property var saveShortcut: StandardKey.Save
     readonly property string saveAsShortcut: "Ctrl+Shift+S"
+    readonly property string mediaPlayShortcut: "Ctrl+Meta+P"
+    readonly property string mediaStopShortcut: "Ctrl+Meta+."
+    readonly property string mediaPrevShortcut: "Ctrl+Meta+Left"
+    readonly property string mediaNextShortcut: "Ctrl+Meta+Right"
 
     property alias config: configAction
     property alias openCPUInspector: openCPUInspectorAction
@@ -86,6 +91,11 @@ Item {
     property alias logger: loggerAction
     property alias keyboard: keyboardAction
     property alias keyboardWindowAction: kbdWindowAction
+    property alias remoteControl: remoteControlAction
+    property alias mediaPlay: mediaPlayAction
+    property alias mediaStop: mediaStopAction
+    property alias mediaPrev: mediaPrevAction
+    property alias mediaNext: mediaNextAction
     property alias saveWorkspace: saveWorkspaceAction
     property alias saveAs: saveAsAction
     property alias saveSnapshot: saveSnapshotAction
@@ -472,6 +482,64 @@ Item {
             keyboardWindowRef.raise()
             keyboardWindowRef.requestActivate()
         }
+    }
+
+    //
+    // CDTV
+    //
+
+    // Opens the remote control. The window doesn't take the keyboard focus.
+    Action {
+
+        id: remoteControlAction
+        text: qsTr("Remote Control...")
+        enabled: amiga.configController.isCDTV
+        onTriggered: {
+
+            remoteWindowRef.show()
+            remoteWindowRef.raise()
+        }
+    }
+
+    // Presses a media key. The number is the key code (see the core's MediaKey enum).
+    component MediaAction: Action {
+
+        property int key
+
+        enabled: amiga.isRunning && amiga.configController.isCDTV
+        onTriggered: amiga.remoteController.tapMediaKey(key)
+    }
+
+    MediaAction {
+
+        id: mediaPlayAction
+        text: qsTr("Play/Pause")
+        shortcut: root.mediaPlayShortcut
+        key: 0x73
+    }
+
+    MediaAction {
+
+        id: mediaStopAction
+        text: qsTr("Stop")
+        shortcut: root.mediaStopShortcut
+        key: 0x72
+    }
+
+    MediaAction {
+
+        id: mediaPrevAction
+        text: qsTr("Previous Track")
+        shortcut: root.mediaPrevShortcut
+        key: 0x74
+    }
+
+    MediaAction {
+
+        id: mediaNextAction
+        text: qsTr("Next Track")
+        shortcut: root.mediaNextShortcut
+        key: 0x75
     }
 
     Action {

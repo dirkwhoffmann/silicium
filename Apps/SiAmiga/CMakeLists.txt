@@ -10,6 +10,7 @@ target_sources(SiAmiga PRIVATE
         Config/SiAmConfigController.cpp
         Keyboard/AmigaKeyModel.cpp
         Keyboard/SiAmKeyboardController.cpp
+        Remote/SiAmRemoteController.cpp
         Inspector/SiAmInspectorController.cpp
         Inspector/CIA/SiAmCIAController.cpp
         Inspector/Events/SiAmEventController.cpp

@@ -72,6 +72,7 @@ SiAmController::SiAmController()
     m_activityController = make_unique<SiAmActivityController>(this);
     m_configController = make_unique<SiAmConfigController>(this);
     m_keyboardController = make_unique<SiAmKeyboardController>(this);
+    m_remoteController = make_unique<SiAmRemoteController>(this);
     m_inspectorController = make_unique<SiAmInspectorController>(this);
     m_infoController = make_unique<SiAmInfoController>(this);
     m_ciaController = make_unique<SiAmCIAController>(this);

@@ -226,6 +226,7 @@ class SiAmConfigController : public Controller {
     Q_PROPERTY(int CPU_RESET_VAL READ cpuResetVal WRITE setCpuResetVal NOTIFY configChanged)
     Q_PROPERTY(int RTC_MODEL READ rtcModel WRITE setRtcModel NOTIFY configChanged)
     Q_PROPERTY(int MOBO_MODEL READ motherboard WRITE setMotherboard NOTIFY configChanged)
+    Q_PROPERTY(bool isCDTV READ isCDTV NOTIFY configChanged)
     Q_PROPERTY(int MEM_CHIP_RAM READ chipRam WRITE setChipRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_SLOW_RAM READ slowRam WRITE setSlowRam NOTIFY configChanged)
     Q_PROPERTY(int MEM_FAST_RAM READ fastRam WRITE setFastRam NOTIFY configChanged)
@@ -326,6 +327,7 @@ public:
     void setCpuResetVal(int value) { set(vamiga::Opt::CPU_RESET_VAL, (i64)value); }
     int rtcModel() const { return (int)get(vamiga::Opt::RTC_MODEL); }
     void setRtcModel(int value) { set(vamiga::Opt::RTC_MODEL, (i64)value); }
+    bool isCDTV() const { return motherboard() == int(vamiga::MotherboardModel::CDTV); }
     int motherboard() const { return (int)get(vamiga::Opt::MOBO_MODEL); }
     void setMotherboard(int value) { set(vamiga::Opt::MOBO_MODEL, (i64)value); }
     int chipRam() const { return (int)get(vamiga::Opt::MEM_CHIP_RAM); }
