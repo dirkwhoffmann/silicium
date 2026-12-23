@@ -39,7 +39,7 @@ SettingsPage {
 
     function cpuInfo(rev) {
         switch (rev) {
-            case 0: return ["Motorola MC68000", "A500, A1000, A2000"]
+            case 0: return ["Motorola MC68000", "A500, A1000, A2000, CDTV"]
             case 1: return ["Motorola MC68010", "CPU upgrade"]
             case 2: return ["Motorola MC68EC020", "A1200, CD32"]
             case 3: return ["Motorola MC68020", "A2620 accelerator"]
@@ -65,7 +65,7 @@ SettingsPage {
         switch (rev) {
             case 0: return [pal ? "MOS 8367" : "MOS 8361", "A1000, A2000A"]
             case 1: return [pal ? "MOS 8371" : "MOS 8370", "Early A500, A2000"]
-            case 2: return ["MOS 8372A", "Later A500, A2000"]
+            case 2: return ["MOS 8372A", "Later A500, A2000, CDTV"]
             case 3: return ["MOS 8375", "A500+, A600"]
             case 4: return ["MOS 8374 (Alice)", "A1200, CD32, A4000"]
             default: return ["Invalid", ""]
@@ -74,7 +74,7 @@ SettingsPage {
 
     function deniseInfo(rev) {
         switch (rev) {
-            case 0: return ["MOS 8362R8", "A500, A1000, A2000"]
+            case 0: return ["MOS 8362R8", "A500, A1000, A2000, CDTV"]
             case 1: return ["MOS 8373R4", "A500+, A600"]
             case 2: return ["MOS 5721 (Lisa)", "A1200, CD32, A4000"]
             default: return ["Invalid", ""]
@@ -83,7 +83,7 @@ SettingsPage {
 
     function ciaInfo(rev) {
         switch (rev) {
-            case 0: return ["MOS 8520", "A500, A1000, A2000, A500+"]
+            case 0: return ["MOS 8520", "A500, A1000, A2000, A500+, CDTV"]
             case 1: return ["MOS 8520PL", "A600"]
             default: return ["Invalid", ""]
         }
@@ -92,7 +92,7 @@ SettingsPage {
     function rtcInfo(rev) {
         switch (rev) {
             case 0: return ["", ""]
-            case 1: return ["MSM6242B", "A2000, A500+"]
+            case 1: return ["MSM6242B", "A2000, A500+, CDTV"]
             case 2: return ["RF5C01A", "A3000, A4000"]
             default: return ["Invalid", ""]
         }
@@ -102,7 +102,7 @@ SettingsPage {
     readonly property var models: [
         "Amiga 500", "Amiga 1000", "Amiga 2000", "Amiga 500+",
         "Amiga 600", "Amiga 1200", "Amiga 3000", "Amiga 4000",
-        "Amiga CD32"
+        "Amiga CD32", "Commodore CDTV"
     ]
 
     // Sets the machine up as the given model (the index into 'models'). The
@@ -164,6 +164,11 @@ SettingsPage {
                 text: root.models[8]
                 enabled: !root.locked
                 onTriggered: root.applyModel(8)
+            },
+            SuMenuItem {
+                text: root.models[9]
+                enabled: !root.locked
+                onTriggered: root.applyModel(9)
             }
         ]
 
@@ -325,7 +330,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 model: ["Amiga 500", "Amiga 500+", "Amiga 600", "Amiga 1000",
                         "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200",
-                        "Amiga 3000", "Amiga 4000", "Amiga CD32"]
+                        "Amiga 3000", "Amiga 4000", "Amiga CD32", "Commodore CDTV"]
                 currentIndex: config.MOBO_MODEL
                 onCurrentIndexChanged: config.MOBO_MODEL = currentIndex
             }

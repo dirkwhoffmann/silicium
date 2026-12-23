@@ -32,6 +32,7 @@
 #include <iterator>
 #include <map>
 #include <span>
+#include <sstream>
 #include <string_view>
 #include <unordered_map>
 #include <utility>
@@ -183,6 +184,115 @@ isDiscImage(const fs::path &path)
     return std::string_view(id, 5) == "CD001";
 }
 
+/* Returns the binary file holding the first track of a disc image. This is the
+ * image itself, except for CUE sheets, which refer to other files. Returns an
+ * empty path if the file can't be found.
+ */
+static fs::path
+discData(const fs::path &path)
+{
+    if (utl::lowercased(path.extension().string()) != ".cue") return path;
+
+    std::ifstream sheet(path);
+
+    for (string line; std::getline(sheet, line);) {
+
+        // Skip the byte order mark which some programs write
+        if (line.starts_with("\xEF\xBB\xBF")) line.erase(0, 3);
+
+        std::istringstream ss(line);
+        string cmd, name;
+        ss >> cmd >> std::ws;
+        if (utl::lowercased(cmd) != "file") continue;
+
+        // The name is enclosed in quotes if it contains spaces
+        if (ss.peek() == '"') {
+            ss.get();
+            std::getline(ss, name, '"');
+        } else {
+            ss >> name;
+        }
+
+        const auto folder = path.parent_path();
+
+        std::error_code ec;
+        if (fs::is_regular_file(folder / name, ec)) return folder / name;
+
+        // Ignore the folder and the case (as CdImage::locate() does)
+        const auto pos = name.find_last_of("/\\");
+        const auto file = utl::lowercased(pos == string::npos ? name : name.substr(pos + 1));
+
+        for (const auto &it : fs::directory_iterator(folder.empty() ? "." : folder, ec)) {
+            if (utl::lowercased(it.path().filename().string()) == file) return it.path();
+        }
+        break;
+    }
+    return {};
+}
+
+/* Checks if a disc was made for the CDTV. Most of these discs have a file named
+ * CDTV.TM in the root folder. The Extended Rom of the CDTV looks for it.
+ */
+static bool
+isCdtvDisc(const fs::path &path)
+{
+    static constexpr isize blockSize = 2048;
+
+    std::ifstream is(discData(path), std::ios::binary);
+    if (!is) return false;
+
+    // Determine whether the file contains raw sectors or the user data only
+    char header[16] = { };
+    is.read(header, sizeof(header));
+    const bool raw = std::string_view(header, 12) == std::string_view("\x00\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\xFF\x00", 12);
+    const isize sectorSize = raw ? 2352 : blockSize;
+    const isize offset = !raw ? 0 : header[15] == 2 ? 24 : 16;
+
+    u8 block[blockSize];
+    auto read = [&](isize nr) {
+
+        is.clear();
+        is.seekg(std::streamoff(nr) * sectorSize + offset);
+        is.read((char *)block, blockSize);
+        return is.gcount() == blockSize;
+    };
+    auto read32 = [&](isize pos) {
+
+        return u32(block[pos]) | u32(block[pos + 1]) << 8 | u32(block[pos + 2]) << 16 | u32(block[pos + 3]) << 24;
+    };
+
+    // The primary volume descriptor contains the location of the root folder
+    if (!read(16) || std::string_view((char *)block + 1, 5) != "CD001") return false;
+    const isize start = read32(156 + 2);
+    const isize count = std::min(isize(64), (isize(read32(156 + 10)) + blockSize - 1) / blockSize);
+
+    for (isize i = 0; i < count && read(start + i); i++) {
+
+        // Each entry starts with its size. A size of zero ends the block.
+        for (isize pos = 0; pos + 33 < blockSize && block[pos]; pos += block[pos]) {
+
+            const auto length = std::min(isize(block[pos + 32]), blockSize - pos - 33);
+            const auto name = utl::lowercased(string((char *)block + pos + 33, usize(length)));
+
+            // The name may be followed by a version number
+            if (name.substr(0, name.find(';')) == "cdtv.tm") return true;
+        }
+    }
+    return false;
+}
+
+string
+MachineFactory::discModel(const std::vector<fs::path> &discs)
+{
+    return std::ranges::any_of(discs, isCdtvDisc) ? "cdtv" : "cd32";
+}
+
+bool
+MachineFactory::playsDiscs(const string &model)
+{
+    return model == "cd32" || model == "cdtv";
+}
+
 MachineFactory::MediaKind
 MachineFactory::classify(const fs::path &path)
 {
@@ -265,14 +375,24 @@ const std::map<std::string, const char *> amigaPresets = {
     { "a1200", "A1200" },
     { "a3000", "A3000" },
     { "a4000", "A4000" },
-    { "cd32",  "CD32"  }
+    { "cd32",  "CD32"  },
+    { "cdtv",  "CDTV"  }
 };
 
 // Returns the checksums of the Roms an Amiga model shipped with, in order of preference
 std::vector<u32> shippedRoms(const std::string &model)
 {
-    auto it = amigaPresets.find(model);
+    // The CDTV and the A500 share the same Kickstart
+    auto it = amigaPresets.find(model == "cdtv" ? "a500" : model);
     return it != amigaPresets.end() ? RomManager::shippedAmigaRoms(it->second) : std::vector<u32>{};
+}
+
+// Returns the checksums of the extended Roms an Amiga model can start with, in order of preference
+std::vector<u32> extendedRoms(const std::string &model)
+{
+    if (model == "cd32") return { CRC32_CD32_EXT_ROM_40_060 };
+    if (model == "cdtv") return { CRC32_CDTV_EXT_ROM_1_0, CRC32_CDTV_EXT_ROM_2_3, CRC32_CDTV_EXT_ROM_2_7 };
+    return { };
 }
 
 /* The original Commodore Roms of a C64, identified by FNV-1a (see
@@ -327,10 +447,10 @@ MachineFactory::nativeRoms(Platform platform, const std::string &model)
         if (!path) return {};
         result.push_back(*path);
 
-        // The CD32 doesn't start without its extended Rom
-        if (model == "cd32") {
+        // The CD32 and the CDTV don't start a disc without their extended Rom
+        if (const auto crcs = extendedRoms(model); !crcs.empty()) {
 
-            auto ext = manager.getRomCRC32(CRC32_CD32_EXT_ROM_40_060);
+            auto ext = first(crcs, [&](u32 crc) { return manager.getRomCRC32(crc); });
             if (!ext) return {};
             result.push_back(*ext);
         }
@@ -516,6 +636,9 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
     for (auto [crc, kind] : roms) {
         os << "mem load " << kind << " crc=" << std::format("{:08X}", crc) << std::endl;
     }
+
+    // Aros needs its extension at the standard location. The CDTV uses a different one.
+    if (spec.rom == "aros" && spec.model == "cdtv") os << "mem set EXT_START 0xE0" << std::endl;
     os << std::endl;
 
     //
@@ -579,10 +702,10 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
                 auto file = drive + suffix;
                 copyMedium(medium, folder / file);
 
-                // All models except the CD32 have an internal drive. RetroShell offers
+                // All models except the CD32 and the CDTV have an internal drive. RetroShell offers
                 // the connect command for the other drives only.
                 if (drive != "df0") os << drive << " connect" << std::endl;
-                else if (spec.model == "cd32") os << "df0 set CONNECT true" << std::endl;
+                else if (playsDiscs(spec.model)) os << "df0 set CONNECT true" << std::endl;
                 os << drive << " insert " << file << std::endl;
                 break;
             }
@@ -841,7 +964,7 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
 const std::vector<std::string> &
 MachineFactory::quickStartModels(Platform platform)
 {
-    static const std::vector<std::string> amiga = { "a500", "a1000", "a2000", "a500+", "a600", "a1200", "a3000", "a4000", "cd32" };
+    static const std::vector<std::string> amiga = { "a500", "a1000", "a2000", "a500+", "a600", "a1200", "a3000", "a4000", "cd32", "cdtv" };
     static const std::vector<std::string> c64 = { "early", "c64", "c64ii" };
     static const std::vector<std::string> atari = { "auto", "ntsc", "pal", "secam" };
 
@@ -922,15 +1045,19 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
     // Original Roms may have been added to the libraries since the last scan
     if (!discs.empty() || quickStartRom(platform) == "native") scanRomLibraries();
 
-    auto spec = quickStartSpec(platform, discs.empty() ? model : "cd32");
+    auto spec = quickStartSpec(platform, discs.empty() || playsDiscs(model) ? model : discModel(discs));
     spec.media = media;
 
     if (!discs.empty()) {
 
-        // Only a CD32 with its original Roms can start from a disc
+        // Only a CD32 or CDTV with its original Roms can start from a disc
         spec.rom = "native";
         if (!nativeRoms(platform, spec.model)) {
-            throw std::runtime_error("Compact discs need an Amiga CD32 with its original ROMs. Add Kickstart 3.1 "
+            if (spec.model == "cdtv") {
+                throw std::runtime_error("This disc needs a Commodore CDTV with its original ROMs. Add Kickstart 1.3 "
+                                         "and a CDTV Extended ROM to the Amiga Rom library first.");
+            }
+            throw std::runtime_error("This disc needs an Amiga CD32 with its original ROMs. Add Kickstart 3.1 "
                                      "(Rev 40.060) and the CD32 Extended ROM to the Amiga Rom library first.");
         }
 

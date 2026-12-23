@@ -112,6 +112,7 @@ QString
 OnboardingController::modelName() const
 {
     // The Amiga models are named after their number ("a500+", "a1200", ...)
+    if (m_platform == "amiga" && m_modelAmiga == "cdtv") return "Commodore CDTV";
     if (m_platform == "amiga") return "Amiga " + (m_modelAmiga == "cd32" ? "CD32" : m_modelAmiga.mid(1));
 
     if (m_platform == "atari") return "Atari 2600";

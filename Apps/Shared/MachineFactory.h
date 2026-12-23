@@ -51,7 +51,8 @@ public:
         Platform platform = Platform::C64;
         std::string name = "Untitled";
 
-        // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000, cd32. C64: early, c64, c64ii.
+        // Amiga: a500, a1000, a2000, a500+, a600, a1200, a3000, a4000, cd32, cdtv.
+        // C64: early, c64, c64ii.
         // Atari: auto (the TV standard is detected from the game), ntsc, pal, secam.
         std::string model;
 
@@ -104,6 +105,14 @@ public:
     // Determines what kind of medium a file is
     static MediaKind classify(const utl::fs::path &path);
 
+    /* Returns the model a set of compact discs was made for ("cd32" or "cdtv").
+     * Discs that can't be told apart are assigned to the CD32.
+     */
+    static std::string discModel(const std::vector<utl::fs::path> &discs);
+
+    // Checks if an Amiga model has a CD-ROM drive
+    static bool playsDiscs(const std::string &model);
+
     // Returns the platform a medium belongs to
     static std::optional<Platform> platformOf(MediaKind kind);
 
@@ -114,7 +123,7 @@ public:
 
     /* Returns the files holding the Roms the model shipped with, one per Rom
      * the machine needs: the Kickstart (or boot Rom) of an Amiga (followed by the
-     * extended Rom of a CD32), and Basic,
+     * extended Rom of a CD32 or CDTV), and Basic,
      * Kernal, Character and VC1541 Rom of a C64. Returns nothing if the Rom
      * libraries lack one of them.
      */
@@ -157,8 +166,9 @@ public:
      * "Disk 2" comes before "Disk 10". The machine is named after the first.
      * Throws if none of the files belongs to the platform.
      *
-     * A compact disc always creates a CD32 with its original Roms, because no
-     * other machine can read it. Throws if the Roms are missing.
+     * A compact disc always creates a CD32 or a CDTV with its original Roms,
+     * because no other machine can read it. If the given model is neither of
+     * them, the disc decides (see discModel()). Throws if the Roms are missing.
      */
     static Spec quickStart(Platform platform, const std::vector<utl::fs::path> &files, const std::string &model = "");
 

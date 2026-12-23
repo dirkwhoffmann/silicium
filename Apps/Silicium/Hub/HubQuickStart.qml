@@ -25,8 +25,11 @@ Item {
 
     id: root
 
+    // The result of QuickStart::classify if nothing useful is being dragged
+    readonly property var nothing: ({ amiga: 0, c64: 0, atari: 0, discs: 0, discModel: "", machines: 0, names: [] })
+
     // What is being dragged (see QuickStart::classify)
-    property var info: ({ amiga: 0, c64: 0, atari: 0, discs: 0, machines: 0, names: [] })
+    property var info: root.nothing
 
     readonly property bool hasMedia: info.amiga + info.c64 + info.atari > 0
     readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
@@ -94,12 +97,13 @@ Item {
     property var hovered: null
 
     // The models a quick start can create (see QuickStart::models)
-    function modelsOf(platform) {
+    function modelsOf(platform, disc = false) {
 
-        return QuickStart.models(platform).map(m => ({ platform: platform, model: m.value, text: m.text }))
+        return QuickStart.models(platform, disc).map(m => ({ platform: platform, model: m.value, text: m.text }))
     }
 
     readonly property var amigaModels: modelsOf("amiga")
+    readonly property var discModels: modelsOf("amiga", true)
     readonly property var c64Models: modelsOf("c64")
     readonly property var atariModels: modelsOf("atari")
 
@@ -110,19 +114,24 @@ Item {
     // The number of files belonging to other platforms, which a drop skips
     readonly property int skipped: info.amiga + info.c64 + info.atari - info[platform]
 
-    // A compact disc runs on a CD32 only, so there is no model to choose
+    // A compact disc runs on a CD32 or a CDTV only
     readonly property bool hasDisc: platform === "amiga" && info.discs > 0
+
+    // The models to choose from
+    readonly property var choices: hasDisc ? discModels
+                                   : platform === "amiga" ? amigaModels
+                                   : platform === "atari" ? atariModels : c64Models
 
     // The machine a drop creates (see QuickStart::launchSetting)
     readonly property var setting: {
 
         QuickStart.revision
-        return QuickStart.launchSetting(platform, hovered ? hovered.model : "", hasDisc)
+        return QuickStart.launchSetting(platform, hovered ? hovered.model : hasDisc ? info.discModel : "", hasDisc)
     }
 
     // The number of tile columns and rows shown while choosing
-    readonly property int columns: modelsOf(platform).length > 8 ? 5 : 4
-    readonly property int rows: Math.ceil(modelsOf(platform).length / columns)
+    readonly property int columns: choices.length > 8 ? 5 : 4
+    readonly property int rows: Math.ceil(choices.length / columns)
 
     // Tiles shrink if the canvas is too small to show them all at full size.
     // The constant is the room taken by the texts and the spacing around them.
@@ -154,7 +163,7 @@ Item {
     // Updates the hovered tile for a drag position
     function track(x, y) {
 
-        choosing = hasMedia && !hasDisc && QuickStart.optionKeyDown()
+        choosing = hasMedia && QuickStart.optionKeyDown()
         hovered = null
         if (!choosing) return
 
@@ -197,7 +206,7 @@ Item {
 
         onEntered: (drag) => {
 
-            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : { amiga: 0, c64: 0, atari: 0, discs: 0, machines: 0, names: [] }
+            root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : root.nothing
             root.stopTracking()
 
             if (root.hasMedia || root.info.machines > 0) {
@@ -339,7 +348,7 @@ Item {
                 id: tiles
                 visible: root.hasMedia && root.choosing
                 header: root.platform === "amiga" ? "COMMODORE AMIGA" : root.platform === "atari" ? "ATARI 2600" : "COMMODORE 64"
-                model: root.platform === "amiga" ? root.amigaModels : root.platform === "atari" ? root.atariModels : root.c64Models
+                model: root.choices
                 target: root.hovered
                 tileSize: root.tileSize
             }
@@ -352,7 +361,7 @@ Item {
                 font.pixelSize: Style.small
                 color: "#88ffffff"
                 text: (root.choosing ? "Drop on a model to start " + (root.platform === "atari" ? "the game" : "with the " + root.setting.romText) + "."
-                      : root.hasDisc ? "Compact discs need an Amiga CD32 with its original ROMs."
+                      : root.hasDisc ? "The " + root.setting.modelText + " needs its original ROMs. Hold down Option to pick a different model."
                                      : "The machine can be changed in Settings > Emulators. Hold down Option to pick a different model.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
             }

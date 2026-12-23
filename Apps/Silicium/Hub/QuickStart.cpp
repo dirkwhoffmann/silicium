@@ -54,7 +54,8 @@ sortNaturally(QList<QUrl> &urls)
 QVariantMap
 QuickStart::classify(const QList<QUrl> &urls) const
 {
-    int amiga = 0, c64 = 0, atari = 0, discs = 0, machines = 0;
+    int amiga = 0, c64 = 0, atari = 0, machines = 0;
+    std::vector<utl::fs::path> discs;
     QStringList names;
 
     auto sorted = urls;
@@ -76,12 +77,20 @@ QuickStart::classify(const QList<QUrl> &urls) const
         if (!platform) continue;
 
         (*platform == Platform::AMIGA ? amiga : *platform == Platform::ATARI2600 ? atari : c64)++;
-        if (kind == MachineFactory::MediaKind::AMIGA_CD) discs++;
+        if (kind == MachineFactory::MediaKind::AMIGA_CD) discs.push_back(path.toStdString());
         names << url.fileName();
     }
 
     return {
-        { "amiga", amiga }, { "c64", c64 }, { "atari", atari }, { "discs", discs }, { "machines", machines }, { "names", names } };
+
+        { "amiga", amiga },
+        { "c64", c64 },
+        { "atari", atari },
+        { "discs", int(discs.size()) },
+        { "discModel", discs.empty() ? QString() : QString::fromStdString(MachineFactory::discModel(discs)) },
+        { "machines", machines },
+        { "names", names }
+    };
 }
 
 // The display names of the models (see MachineFactory::quickStartModels)
@@ -92,7 +101,7 @@ static const Choices amigaModels = {
     { "a500", "Amiga 500" }, { "a1000", "Amiga 1000" }, { "a2000", "Amiga 2000" },
     { "a500+", "Amiga 500+" }, { "a600", "Amiga 600" }, { "a1200", "Amiga 1200" },
     { "a3000", "Amiga 3000" }, { "a4000", "Amiga 4000" },
-    { "cd32", "Amiga CD32" }
+    { "cd32", "Amiga CD32" }, { "cdtv", "Commodore CDTV" }
 };
 
 static const Choices c64Models = {
@@ -162,10 +171,11 @@ QuickStart::romText(const QString &platform, const QString &model, const QString
 }
 
 QVariantList
-QuickStart::models(const QString &platform) const
+QuickStart::models(const QString &platform, bool disc) const
 {
     QVariantList result;
     for (const auto &[value, text] : modelChoices(platform)) {
+        if (disc && !MachineFactory::playsDiscs(value.toStdString())) continue;
         result << QVariantMap { { "value", value }, { "text", text } };
     }
     return result;
@@ -204,8 +214,8 @@ QuickStart::describe(const QString &platform, const QString &model, const QStrin
         if (platform == "amiga") {
 
             // Two Roms are needed. Either one may be missing.
-            if (model == "cd32" && !found) {
-                return line("The CD32 needs two ROMs from the Rom library. The Aros ROM is used instead.", true);
+            if (MachineFactory::playsDiscs(model.toStdString()) && !found) {
+                return line("The " + model.toUpper() + " needs two ROMs from the Rom library. The Aros ROM is used instead.", true);
             }
             return found ? line(name + " from the Rom library")
                          : line(name + " is not in the Rom library. The Aros ROM is used instead.", true);
@@ -223,7 +233,7 @@ QuickStart::describe(const QString &platform, const QString &model, const QStrin
 QVariantMap
 QuickStart::launchSetting(const QString &platform, const QString &model, bool disc) const
 {
-    const auto m = disc ? QString("cd32") : model.isEmpty() ? settingModel(platform) : model;
+    const auto m = model.isEmpty() ? settingModel(platform) : model;
     const auto r = disc ? QString("native") : effectiveRom(platform, m, settingRom(platform));
 
     return {

@@ -39,8 +39,8 @@ public:
 
     /* Analyzes the dragged files. Returns a map with the keys 'amiga',
      * 'c64' and 'atari' (the number of media for each platform), 'discs' (the
-     * number of compact discs among the Amiga media), 'machines'
-     * (the number of virtual machines among them) and 'names' (the file names
+     * number of compact discs among the Amiga media), 'discModel' (the model the
+     * discs were made for, see MachineFactory::discModel()), 'machines' (the number of virtual machines among them) and 'names' (the file names
      * of the media, sorted).
      */
     Q_INVOKABLE QVariantMap classify(const QList<QUrl> &urls) const;
@@ -53,8 +53,9 @@ public:
      */
     Q_INVOKABLE QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model = "");
 
-    // The models a quick start can create: a list of { value, text } maps
-    Q_INVOKABLE QVariantList models(const QString &platform) const;
+    // The models a quick start can create: a list of { value, text } maps. If
+    // 'disc' is set, the list is limited to the models with a CD-ROM drive.
+    Q_INVOKABLE QVariantList models(const QString &platform, bool disc = false) const;
 
     // The Roms a quick start can install: a list of { value, text } maps
     Q_INVOKABLE QVariantList roms(const QString &platform, const QString &model) const;
@@ -68,8 +69,8 @@ public:
     /* Returns the machine a quick start creates for a platform: a map with the
      * keys 'model' and 'rom' (the Roms that are actually installed), and
      * 'modelText' and 'romText' (the same for display). A model can be given
-     * to override the setting's model. A compact disc always starts on a CD32
-     * with its original Roms.
+     * to override the setting's model. A compact disc always starts with the
+     * original Roms. The model has to be given in this case.
      */
     Q_INVOKABLE QVariantMap launchSetting(const QString &platform, const QString &model = "", bool disc = false) const;
 

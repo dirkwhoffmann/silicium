@@ -12,6 +12,8 @@
 #include "MotherboardTypes.h"
 #include "SubComponent.h"
 #include "Akiko.h"
+#include "BatteryRam.h"
+#include "CdtvDmac.h"
 #include "FatGary.h"
 #include "Gayle.h"
 #include "Ramsey.h"
@@ -35,10 +37,11 @@ namespace vamiga {
  *
  *     (1) Following UAE, the A4000 provides the registers of Fat Gary.
  *
- * The CD32 is the only model with an Akiko chip. All other models carry none
- * of these chips. Furthermore, the model decides
- * about model specific details of the memory map and the width of the data
- * bus.
+ * The CD32 is the only model with an Akiko chip. The CDTV is the only model with
+ * battery-backed memory and the DMA controller for the CD drive, which is seen
+ * as a Zorro II board. All other models carry none of these chips.
+ * Furthermore, the model decides about model specific details of the memory map
+ * and the width of the data bus.
  *
  * On the A600 and the A1200, the $DE0000 bank belongs to Gayle (ID register).
  * Fat Gary and Ramsey share the $DE0000 bank. The motherboard decodes the bank
@@ -69,10 +72,15 @@ class Motherboard final : public SubComponent {
      */
     bool ovlLatch = true;
 
+    // The state of the CD-ROM drive as reported to the GUI
+    utl::Backed<CdDriveInfo> driveInfo;
+
 public:
 
     // Model specific chips
     Akiko akiko = Akiko(amiga);
+    BatteryRam batteryRam = BatteryRam(amiga);
+    CdtvDmac dmac = CdtvDmac(amiga);
     FatGary fatGary = FatGary(amiga);
     Gayle gayle = Gayle(amiga);
     Ramsey ramsey = Ramsey(amiga);
@@ -94,6 +102,8 @@ public:
     Motherboard& operator= (const Motherboard& other) {
 
         CLONE(akiko)
+        CLONE(batteryRam)
+        CLONE(dmac)
         CLONE(fatGary)
         CLONE(gayle)
         CLONE(ramsey)
@@ -138,6 +148,8 @@ private:
 
     void _dump(Category category, std::ostream &os) const override;
     void _didReset(bool hard) override;
+    void _didLoad() override;
+    void _powerOff() override;
 
 
     //
@@ -174,6 +186,15 @@ public:
     // Checks whether the machine is a CD32
     bool isCD32() const { return config.model == MotherboardModel::CD32; }
 
+    // Checks whether the machine is a CDTV
+    bool isCDTV() const { return config.model == MotherboardModel::CDTV; }
+
+    // Checks whether the machine has a CD-ROM drive
+    bool hasCdDrive() const { return isCD32() || isCDTV(); }
+
+    // Checks whether the machine has an internal floppy drive
+    bool hasInternalDrive() const { return !isCD32() && !isCDTV(); }
+
     // Checks whether the Gayle ID can be read at $DE1000 (A600, A1200, CD32)
     bool hasGayleId() const { return hasGayle() || isCD32(); }
 
@@ -199,12 +220,44 @@ public:
 
 
     //
+    // Managing the CD-ROM drive
+    //
+
+public:
+
+    /* Returns the inserted disc or nullptr. The disc is kept in all models. It is
+     * shared by the drives of the CD32 and the CDTV, but only one of them is
+     * connected.
+     */
+    const CdImage *getDisc() const { return akiko.getDisc(); }
+
+    // Inserts a disc. Throws an exception if the image can't be used.
+    void insertDisc(const fs::path &path);
+
+    // Removes the disc
+    void ejectDisc();
+
+    // Returns the most recently reported state of the drive
+    CdDriveInfo getDriveInfo() const;
+
+    // Determines the state of the drive and informs the GUI about a change
+    void updateDriveInfo();
+
+    /* Hands an audio sector over to the audio port. 'age' is the number of
+     * scanlines that have passed since the sector has reached the pickup. The
+     * volume changes gradually from 'vol1' to 'vol2'.
+     */
+    void playSector(const u8 *sector, double age, isize sectorsPerSecond,
+                    float vol1 = 1.0f, float vol2 = 1.0f);
+
+
+    //
     // Managing interrupts
     //
 
 public:
 
-    // Returns true if the IDE channel requests a level 2 interrupt
+    // Returns true if one of the model specific chips requests a level 2 interrupt
     bool int2Line() const;
 
     // Informs the IDE front end that the interrupt line of the ATA port has changed

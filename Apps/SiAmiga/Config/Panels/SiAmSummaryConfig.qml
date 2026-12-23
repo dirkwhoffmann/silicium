@@ -52,7 +52,7 @@ SettingsPage {
                 Repeater {
                     model: ["Amiga 500", "Amiga 1000", "Amiga 2000", "Amiga 500+",
                             "Amiga 600", "Amiga 1200", "Amiga 3000", "Amiga 4000",
-                            "Amiga CD32"]
+                            "Amiga CD32", "Commodore CDTV"]
                     PresetItem {
                         required property int index
                         required property string modelData

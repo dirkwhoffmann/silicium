@@ -136,6 +136,9 @@ SiAmController::initialize()
     const auto appData = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
     core().mem.setNvramPath(QDir(appData).filePath("cd32.nvr").toStdWString());
 
+    // Do the same with the bookmarks and preferences of the CDTV
+    core().mem.setBatteryRamPath(QDir(appData).filePath("cdtv.nvr").toStdWString());
+
     // There is no free, redistributable Kickstart ROM, so the stub plugs in
     // the AROS Kickstart replacement instead (open-source, bundled under
     // Assets/Roms and installed into the Rom library above just like

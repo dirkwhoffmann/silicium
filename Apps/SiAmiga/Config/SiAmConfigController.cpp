@@ -549,6 +549,45 @@ QString list(QStringList items)
     return items.join(", ") + " and " + last;
 }
 
+// Checks if a machine with a CD-ROM drive has a matching extended Rom. Returns a
+// description of the problem or an empty string if everything is fine.
+QString extRomProblem(VAmiga &core)
+{
+    using namespace retro::vault;
+
+    QString name;
+    std::vector<u32> crcs;
+    i64 start;
+
+    switch (MotherboardModel(core.get(Opt::MOBO_MODEL))) {
+
+        case MotherboardModel::CD32:
+
+            name = "CD32 Extended Rom";
+            crcs = { CRC32_CD32_EXT_ROM_40_060 };
+            start = 0xE0;
+            break;
+
+        case MotherboardModel::CDTV:
+
+            name = "CDTV Extended Rom";
+            crcs = { CRC32_CDTV_EXT_ROM_1_0, CRC32_CDTV_EXT_ROM_2_3, CRC32_CDTV_EXT_ROM_2_7 };
+            start = 0xF0;
+            break;
+
+        default:
+            return {};
+    }
+
+    if (std::ranges::find(crcs, core.mem.getExtTraits().crc) == crcs.end()) {
+        return "No " + name + " installed";
+    }
+    if (core.get(Opt::MEM_EXT_START) != start) {
+        return name + " not mapped to $" + QString::number(start, 16).toUpper() + "0000";
+    }
+    return {};
+}
+
 }
 
 QVariantMap
@@ -563,7 +602,7 @@ SiAmConfigController::summary() const
         bool pal = value(Opt::AMIGA_VIDEO_FORMAT) == i64(TV::PAL);
 
         // The video format is not part of the model (see setupModel)
-        auto model = currentPreset(core, ModelPreset::CD32, Opt::AMIGA_VIDEO_FORMAT);
+        auto model = currentPreset(core, ModelPreset::CDTV, Opt::AMIGA_VIDEO_FORMAT);
 
         result["modelPreset"]   = model;
         result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
@@ -594,7 +633,7 @@ SiAmConfigController::summary() const
 
             // Highlight a Rom that none of the models shipped with
             bool original = false;
-            for (long i = 0; i <= long(ModelPreset::CD32); i++) {
+            for (long i = 0; i <= long(ModelPreset::CDTV); i++) {
                 for (auto crc : VAmiga::shippedRoms(ModelPreset(i))) original |= crc == rom.crc;
             }
             add(QString::fromUtf8(rom.title), !original);
@@ -603,6 +642,9 @@ SiAmConfigController::summary() const
 
             add("No Kickstart Rom installed", true);
         }
+
+        // Highlight a missing extended Rom. Without it, the machine ignores all discs.
+        if (auto problem = extRomProblem(core); !problem.isEmpty()) add(problem, true);
 
         auto agnus = AgnusRevision(value(Opt::AGNUS_REVISION));
         auto denise = DeniseRev(value(Opt::DENISE_REVISION));

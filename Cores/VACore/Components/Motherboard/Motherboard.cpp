@@ -10,6 +10,7 @@
 #include "vaconfig.h"
 #include "Motherboard.h"
 #include "Amiga.h"
+#include "Emulator.h"
 #include "utl/io.h"
 
 namespace vamiga {
@@ -19,6 +20,8 @@ Motherboard::Motherboard(Amiga& ref) : SubComponent(ref)
     subComponents = std::vector<CoreComponent *> {
 
         &akiko,
+        &batteryRam,
+        &dmac,
         &fatGary,
         &gayle,
         &ramsey,
@@ -70,8 +73,8 @@ Motherboard::setOption(Opt option, i64 value)
             config.model = MotherboardModel(value);
             mem.updateMemSrcTables();
 
-            // All models except the CD32 have an internal floppy drive
-            if (!isCD32() && !df0.getConfig().connected) df0.setOption(Opt::DRIVE_CONNECT, true);
+            // Most models have an internal floppy drive
+            if (hasInternalDrive() && !df0.getConfig().connected) df0.setOption(Opt::DRIVE_CONNECT, true);
             return;
 
         default:
@@ -105,6 +108,10 @@ Motherboard::_dump(Category category, std::ostream &os) const
         os << (hasGayle() ? "Yes" : "-") << std::endl;
         os << tab("Akiko");
         os << (hasAkiko() ? "Yes" : "-") << std::endl;
+        os << tab("Battery-backed memory");
+        os << (isCDTV() ? "Yes" : "-") << std::endl;
+        os << tab("CDTV DMA controller");
+        os << (isCDTV() ? "Yes" : "-") << std::endl;
         os << tab("Zorro III");
         os << (hasZorro3() ? "Yes" : "-") << std::endl;
     }
@@ -114,6 +121,19 @@ void
 Motherboard::_didReset(bool hard)
 {
     ovlLatch = true;
+    updateDriveInfo();
+}
+
+void
+Motherboard::_didLoad()
+{
+    updateDriveInfo();
+}
+
+void
+Motherboard::_powerOff()
+{
+    updateDriveInfo();
 }
 
 bool
@@ -219,6 +239,78 @@ Motherboard::willPokeCIAA()
     }
 }
 
+void
+Motherboard::insertDisc(const fs::path &path)
+{
+    auto disc = std::make_shared<CdImage>(path);
+    akiko.setDisc(disc);
+    dmac.setDisc(disc);
+
+    // Have the run-ahead instance recreated, so that it sees the change
+    emulator.markAsDirty();
+
+    updateDriveInfo();
+    msgQueue.put(Msg::CD_INSERT);
+}
+
+void
+Motherboard::ejectDisc()
+{
+    if (!getDisc()) return;
+
+    akiko.setDisc(nullptr);
+    dmac.setDisc(nullptr);
+    emulator.markAsDirty();
+
+    updateDriveInfo();
+    msgQueue.put(Msg::CD_EJECT);
+}
+
+CdDriveInfo
+Motherboard::getDriveInfo() const
+{
+    auto result = driveInfo.backed();
+    result.isConnected = hasCdDrive();
+    return result;
+}
+
+void
+Motherboard::updateDriveInfo()
+{
+    if (isRunAheadInstance()) return;
+
+    auto old = driveInfo.value;
+    auto &now = driveInfo.value;
+
+    now.hasDisc = getDisc();
+    now.led = (isCDTV() ? dmac.getDrive().getLED() : akiko.getDrive().getLED()) && isPoweredOn();
+    now.state = isCDTV() ? dmac.pollDriveState() : akiko.pollDriveState();
+    if (now.hasDisc && isPoweredOff()) now.state = CdDriveState::IDLE;
+
+    auto active = now.hasDisc && now.state != CdDriveState::IDLE;
+    auto pos = isCDTV() ? dmac.getDrive().getHead() : akiko.getDrive().getPosition();
+    auto *track = active ? getDisc()->trackAt(pos) : nullptr;
+    now.track = track ? track->number : 0;
+
+    driveInfo.record();
+
+    if (now.led != old.led || now.state != old.state || now.track != old.track) {
+        msgQueue.put(Msg::CD_STATE, i64(now.state));
+    }
+}
+
+void
+Motherboard::playSector(const u8 *sector, double age, isize sectorsPerSecond, float vol1, float vol2)
+{
+    // Determine when the sector has reached the pickup and how long it takes
+    auto pal = agnus.isPAL();
+    auto cyclesPerLine = (pal ? 227.0 : 227.5) * double(DMA_CYCLES(1));
+    auto start = double(agnus.clock) - age * cyclesPerLine;
+    auto duration = double(pal ? 15625 : 15734) / double(sectorsPerSecond) * cyclesPerLine;
+
+    audioPort.cdSampler.append(start, duration, sector, vol1, vol2);
+}
+
 bool
 Motherboard::int2Line() const
 {
@@ -226,6 +318,7 @@ Motherboard::int2Line() const
     if (hasGayle()) return gayle.ideIrqActive();
     if (hasSdmac()) return sdmac.irqLine();
     if (hasAkiko()) return akiko.irqLine();
+    if (isCDTV()) return dmac.irqLine();
 
     return false;
 }

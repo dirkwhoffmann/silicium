@@ -347,7 +347,7 @@ SuMenuBar {
     // child Menu's own `visible` property (see SiC64Menu.qml, which hit the
     // same thing). df0..df3 and hd0..hd3 come and go with their
     // DRIVE_CONNECT/HDC_CONNECT config state (df0 is built into all models
-    // except the CD32), cd0 with the selected model.
+    // except the CD32 and the CDTV), cd0 with the selected model.
 
     Component { id: df0Component; DriveMenu { title: qsTr("Df&0"); driveNr: 0; connected: config.DF0_CONNECTED } }
     Component { id: df1Component; DriveMenu { title: qsTr("Df&1"); driveNr: 1; connected: config.DF1_CONNECTED } }

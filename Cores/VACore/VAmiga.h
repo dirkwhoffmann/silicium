@@ -1145,6 +1145,15 @@ public:
      */
     void setNvramPath(const std::filesystem::path &path);
 
+    /** @brief  Assigns a file to the battery-backed memory of the CDTV
+     *
+     *  The CDTV stores bookmarks and preferences in this memory. If the file
+     *  exists, its contents is read in. All later changes are written back at
+     *  the end of the current frame. Without a file, the contents is lost when
+     *  the emulator instance is deleted.
+     */
+    void setBatteryRamPath(const std::filesystem::path &path);
+
     /// @}
 };
 
@@ -1416,12 +1425,12 @@ public:
 // Peripherals (HardDrive)
 //
 
-/// API of the CD-ROM drive (CD32).
+/// API of the CD-ROM drive (CD32, CDTV).
 class CdDriveAPI : public API {
 
     friend class VAmiga;
 
-    class Akiko *akiko = nullptr;
+    class Motherboard *motherboard = nullptr;
 
 public:
 
@@ -1439,7 +1448,7 @@ public:
      *  @param  path    Path to a media file in ISO, BIN, or CUE format.
      *
      *  If a disc is inserted already, it is replaced. The disc is kept in all
-     *  models, but only the CD32 is able to read it.
+     *  models, but only the CD32 and the CDTV are able to read it.
      *
      *  @throw Error if the file cannot be read or does not contain valid data.
      */

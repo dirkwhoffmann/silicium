@@ -243,6 +243,7 @@ Headless::reportSize()
     printf("     RemoteManager : %zu bytes\n", sizeof(RemoteManager));
     printf("       Motherboard : %zu bytes\n", sizeof(Motherboard));
     printf("             Akiko : %zu bytes\n", sizeof(Akiko));
+    printf("          CdtvDmac : %zu bytes\n", sizeof(CdtvDmac));
     printf("           FatGary : %zu bytes\n", sizeof(FatGary));
     printf("             Gayle : %zu bytes\n", sizeof(Gayle));
     printf("            Ramsey : %zu bytes\n", sizeof(Ramsey));
@@ -340,6 +341,7 @@ Headless::smokeTestScript[] = {
     "amiga init A1200",
     "amiga init A3000",
     "amiga init A4000",
+    "amiga init CDTV",
     "amiga profile DEFAULT",
     "amiga profile GAMING",
     "amiga profile PRODUCTIVITY",
@@ -537,6 +539,7 @@ Headless::smokeTestScript[] = {
     "motherboard set MODEL A1200",
     "motherboard set MODEL A3000",
     "motherboard set MODEL A4000",
+    "motherboard set MODEL CDTV",
 
     "keyboard",
     "keyboard set ACCURACY 0",
@@ -768,6 +771,8 @@ Headless::smokeTestScript[] = {
     "? fatgary",
     "? gayle",
     "? akiko",
+    "? batram",
+    "? dmac",
 
     "",
     "? motherboard",
