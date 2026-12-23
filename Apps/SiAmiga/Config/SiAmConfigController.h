@@ -801,6 +801,10 @@ public:
     Q_PROPERTY(int SRV_SER_TRANSPORT READ serServerTransport WRITE setSerServerTransport NOTIFY configChanged)
     Q_PROPERTY(int SRV_SER_PORT READ serServerPort WRITE setSerServerPort NOTIFY configChanged)
     Q_PROPERTY(bool SRV_SER_VERBOSE READ serServerVerbose WRITE setSerServerVerbose NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_MCP_ENABLE READ mcpServerEnable WRITE setMcpServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_TRANSPORT READ mcpServerTransport WRITE setMcpServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_PORT READ mcpServerPort WRITE setMcpServerPort NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_MCP_VERBOSE READ mcpServerVerbose WRITE setMcpServerVerbose NOTIFY configChanged)
 
     bool rshServerEnable() const { return (bool)get(vamiga::Opt::SRV_ENABLE, Rsh); }
     void setRshServerEnable(bool value) { set(vamiga::Opt::SRV_ENABLE, (i64)value, Rsh); }
@@ -842,6 +846,14 @@ public:
     void setSerServerPort(int value) { set(vamiga::Opt::SRV_PORT, (i64)value, Ser); }
     bool serServerVerbose() const { return (bool)get(vamiga::Opt::SRV_VERBOSE, Ser); }
     void setSerServerVerbose(bool value) { set(vamiga::Opt::SRV_VERBOSE, (i64)value, Ser); }
+    bool mcpServerEnable() const { return (bool)get(vamiga::Opt::SRV_ENABLE, Mcp); }
+    void setMcpServerEnable(bool value) { set(vamiga::Opt::SRV_ENABLE, (i64)value, Mcp); }
+    int mcpServerTransport() const { return (int)get(vamiga::Opt::SRV_TRANSPORT, Mcp); }
+    void setMcpServerTransport(int value) { set(vamiga::Opt::SRV_TRANSPORT, (i64)value, Mcp); }
+    int mcpServerPort() const { return (int)get(vamiga::Opt::SRV_PORT, Mcp); }
+    void setMcpServerPort(int value) { set(vamiga::Opt::SRV_PORT, (i64)value, Mcp); }
+    bool mcpServerVerbose() const { return (bool)get(vamiga::Opt::SRV_VERBOSE, Mcp); }
+    void setMcpServerVerbose(bool value) { set(vamiga::Opt::SRV_VERBOSE, (i64)value, Mcp); }
 
     // Restores the factory settings for every option the Server panel
     // exposes (SiAmServerConfig.qml).
@@ -982,6 +994,7 @@ public:
     static constexpr long Gdb  = (long)vamiga::ServerType::GDB;
     static constexpr long Prom = (long)vamiga::ServerType::PROM;
     static constexpr long Ser  = (long)vamiga::ServerType::SER;
+    static constexpr long Mcp  = (long)vamiga::ServerType::MCP;
 
     i64 get(vamiga::Opt opt) const;
     i64 get(vamiga::Opt opt, long id) const;

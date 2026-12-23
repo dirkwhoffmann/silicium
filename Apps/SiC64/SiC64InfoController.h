@@ -161,6 +161,7 @@ class SiC64InfoController : public Controller {
     Q_PROPERTY(int rpcServerState READ rpcServerState NOTIFY infoChanged)
     Q_PROPERTY(int dapServerState READ dapServerState NOTIFY infoChanged)
     Q_PROPERTY(int promServerState READ promServerState NOTIFY infoChanged)
+    Q_PROPERTY(int mcpServerState READ mcpServerState NOTIFY infoChanged)
 
     // Presentation helpers for a SrvState value (the encoding above). Single
     // source of truth for how a server state reads in the UI, so the
@@ -259,6 +260,7 @@ class SiC64InfoController : public Controller {
     int rpcServerState() const;
     int dapServerState() const;
     int promServerState() const;
+    int mcpServerState() const;
 
     // Drive 8 / 9 state, read from the cached DriveInfo (index 0 = drive 8,
     // 1 = drive 9). 'track' is the current halftrack under the head.

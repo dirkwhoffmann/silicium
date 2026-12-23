@@ -434,10 +434,10 @@ void
 SiC64ConfigController::restoreServerDefaults()
 {
     // Every server option is registered per server (ServerType: 0 = RSH,
-    // 1 = RPC, 2 = DAP, 3 = PROM), matching the per-server accessors above.
+    // 1 = RPC, 2 = DAP, 3 = PROM, 4 = MCP), matching the per-server accessors above.
     // DAP is included even though its panel row is hidden -- the panel still
     // binds its options, so leaving it out would strand stale settings.
-    static const std::vector<isize> servers = { 0, 1, 2, 3 };
+    static const std::vector<isize> servers = { 0, 1, 2, 3, 4 };
 
     restoreDefaults(Opt::SRV_ENABLE,    servers);
     restoreDefaults(Opt::SRV_TRANSPORT, servers);

@@ -16,21 +16,21 @@ import Silicium.Preferences
 import Sulfur
 
 // Port of SiC64ServerConfig.qml for vAmiga's own remote-server set: RSH,
-// RPC, GDB and Prometheus, plus SerServer (the emulated serial/UART port's
+// RPC, Prometheus and MCP, plus SerServer (the emulated serial/UART port's
 // network bridge -- unique to vAmiga, no C64 counterpart). vAmiga's own DAP
 // server slot is a GDB Remote Serial Protocol server instead (GdbServer),
-// matching the Core's ServerType{RSH,RPC,GDB,PROM,SER} set one-for-one --
-// see SiAmConfigController's SRV_RSH_*/SRV_RPC_*/SRV_GDB_*/SRV_PROM_*/
-// SRV_SER_* properties and SiAmInfoController's matching rshServerState/
-// rpcServerState/gdbServerState/promServerState/serServerState (mirroring
-// SiC64InfoController's serverState machinery, now that vAmiga's Core has
-// the same Transport-based RemoteServers architecture C64 does).
+// matching the Core's ServerType{RSH,RPC,GDB,PROM,SER,MCP} set. It is not
+// offered in this panel. See SiAmConfigController's SRV_*_ENABLE,
+// SRV_*_TRANSPORT, and SRV_*_PORT properties and SiAmInfoController's
+// matching *ServerState properties (mirroring SiC64InfoController's
+// serverState machinery, now that vAmiga's Core has the same
+// Transport-based RemoteServers architecture C64 does).
 //
 // Each server's transport support matches what it's actually built on
-// (TcpTransport for RSH/RPC/GDB/SER, HttpTransport for PROM -- see
-// RemoteServer::isSupported() in Core/Misc/RemoteServers), so the STDIO
-// entry is disabled everywhere the same way SiC64ServerConfig disables it
-// for its own TCP-only servers.
+// (TcpTransport for RSH/RPC/GDB/SER, HttpTransport for PROM, all of them for
+// MCP -- see RemoteServer::isSupported() in Core/RemoteServers), so the STDIO
+// entry is disabled for the other servers the same way SiC64ServerConfig
+// disables it for its own TCP-only servers.
 SettingsPage {
 
     id: root
@@ -244,6 +244,26 @@ SettingsPage {
             onTransportChanged: config.SRV_SER_TRANSPORT = transport
             port: config.SRV_SER_PORT
             onPortEdited: (value) => config.SRV_SER_PORT = value
+        }
+
+        VSpacer { size: Style.largeSpacing }
+
+        Server {
+
+            name: "MCP Server"
+            description: "Speaks the Model Context Protocol, so AI assistants can operate the emulator. They can run RetroShell commands, take screenshots, inspect and modify memory, and insert media."
+            isItemEnabled: function(itemText, index) {
+                return true;
+            }
+            endPoint: "mcp"
+            serverState: info.mcpServerState
+
+            enable: config.SRV_MCP_ENABLE
+            onEnableChanged: config.SRV_MCP_ENABLE = enable
+            transport: config.SRV_MCP_TRANSPORT
+            onTransportChanged: config.SRV_MCP_TRANSPORT = transport
+            port: config.SRV_MCP_PORT
+            onPortEdited: (value) => config.SRV_MCP_PORT = value
         }
     }
 }

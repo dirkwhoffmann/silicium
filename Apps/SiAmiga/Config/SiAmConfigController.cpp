@@ -473,9 +473,9 @@ void
 SiAmConfigController::restoreServerDefaults()
 {
     // Every server option is registered per server (ServerType: 0 = RSH,
-    // 1 = RPC, 2 = GDB, 3 = PROM, 4 = SER), matching the per-server
-    // accessors above.
-    static const std::vector<isize> servers = { Rsh, Rpc, Gdb, Prom, Ser };
+    // 1 = RPC, 2 = GDB, 3 = PROM, 4 = SER, 5 = MCP), matching the per-server
+    // accessors above. GDB is included even though the panel doesn't show it.
+    static const std::vector<isize> servers = { Rsh, Rpc, Gdb, Prom, Ser, Mcp };
 
     restoreDefaults(Opt::SRV_ENABLE, servers);
     restoreDefaults(Opt::SRV_TRANSPORT, servers);

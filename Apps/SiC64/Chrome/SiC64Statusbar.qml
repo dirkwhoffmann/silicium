@@ -706,6 +706,11 @@ Item {
                         srvState: info.promServerState
                         onToggled: config.SRV_PROM_ENABLE = !config.SRV_PROM_ENABLE
                     }
+                    ServerRow {
+                        label: "MCP Server"
+                        srvState: info.mcpServerState
+                        onToggled: config.SRV_MCP_ENABLE = !config.SRV_MCP_ENABLE
+                    }
                 }
             }
         }

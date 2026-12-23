@@ -795,11 +795,6 @@ Item {
                         onToggled: config.SRV_RPC_ENABLE = !config.SRV_RPC_ENABLE
                     }
                     ServerRow {
-                        label: "GDB Server"
-                        srvState: info.gdbServerState
-                        onToggled: config.SRV_GDB_ENABLE = !config.SRV_GDB_ENABLE
-                    }
-                    ServerRow {
                         label: "Prometheus Server"
                         srvState: info.promServerState
                         onToggled: config.SRV_PROM_ENABLE = !config.SRV_PROM_ENABLE
@@ -808,6 +803,11 @@ Item {
                         label: "Serial Port Server"
                         srvState: info.serServerState
                         onToggled: config.SRV_SER_ENABLE = !config.SRV_SER_ENABLE
+                    }
+                    ServerRow {
+                        label: "MCP Server"
+                        srvState: info.mcpServerState
+                        onToggled: config.SRV_MCP_ENABLE = !config.SRV_MCP_ENABLE
                     }
                 }
             }

@@ -171,6 +171,7 @@ class SiAmInfoController : public Controller {
     Q_PROPERTY(int gdbServerState READ gdbServerState NOTIFY infoChanged)
     Q_PROPERTY(int promServerState READ promServerState NOTIFY infoChanged)
     Q_PROPERTY(int serServerState READ serServerState NOTIFY infoChanged)
+    Q_PROPERTY(int mcpServerState READ mcpServerState NOTIFY infoChanged)
 
     // Presentation helpers for a SrvState value (the encoding above). Single
     // source of truth for how a server state reads in the UI, so the
@@ -286,6 +287,7 @@ class SiAmInfoController : public Controller {
     int gdbServerState() const;
     int promServerState() const;
     int serServerState() const;
+    int mcpServerState() const;
 
     // Drive 0..3 state, read from the cached FloppyDriveInfo. 'track'
     // combines cylinder and head the same way SiAmController::driveTrack()

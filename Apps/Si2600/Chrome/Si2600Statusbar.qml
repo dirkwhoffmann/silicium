@@ -47,6 +47,67 @@ Item {
     }
 
     //
+    // Server status
+    //
+
+    component ServerRow: Rectangle {
+
+        required property string label
+        property int srvState: 0
+
+        signal toggled()
+
+        implicitWidth: Math.max(180, rowLayout.implicitWidth + 2 * Style.mediumSpacing)
+        implicitHeight: 28
+        radius: Style.radius
+        color: rowMouse.containsMouse ? Qt.alpha(Palette.accent, 0.15) : "transparent"
+
+        RowLayout {
+
+            id: rowLayout
+
+            anchors.fill: parent
+            anchors.leftMargin: Style.mediumSpacing
+            anchors.rightMargin: Style.mediumSpacing
+            spacing: Style.smallSpacing
+
+            Image {
+
+                source: info.serverStateLed(srvState)
+                sourceSize.width: 12
+                sourceSize.height: 12
+                Layout.preferredWidth: 12
+                Layout.preferredHeight: 12
+            }
+
+            SuText {
+
+                text: label
+                font.pixelSize: Style.small
+                color: Palette.primary
+                Layout.fillWidth: true
+            }
+
+            SuText {
+
+                text: info.serverStateName(srvState)
+                font.pixelSize: Style.tiny
+                color: Palette.tertiary
+            }
+        }
+
+        MouseArea {
+
+            id: rowMouse
+
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onClicked: toggled()
+        }
+    }
+
+    //
     // Speedometer
     //
 
@@ -354,6 +415,66 @@ Item {
         Speedometer {
 
             visible: !root.atari.isPaused
+        }
+
+        //
+        // Server status
+        //
+
+        Pictogram {
+
+            id: serverButton
+
+            state: true
+            phosphor: info.serverStateIcon(info.serverState)
+            onClicked: serverPopup.open()
+
+            Popup {
+
+                id: serverPopup
+
+                y: -height - Style.smallSpacing
+                x: serverButton.width - width
+                padding: Style.smallSpacing
+                modal: true
+                dim: false
+                focus: true
+                closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+
+                background: Rectangle {
+
+                    color: Qt.alpha(Palette.background, 0.96)
+                    radius: Style.radius
+                    border.color: Palette.surfaceBorder
+                    border.width: 1
+                }
+
+                contentItem: ColumnLayout {
+
+                    spacing: 0
+
+                    ServerRow {
+                        label: "RPC Server"
+                        srvState: info.rpcServerState
+                        onToggled: config.SRV_RPC_ENABLE = !config.SRV_RPC_ENABLE
+                    }
+                    ServerRow {
+                        label: "Remote Shell"
+                        srvState: info.rshServerState
+                        onToggled: config.SRV_RSH_ENABLE = !config.SRV_RSH_ENABLE
+                    }
+                    ServerRow {
+                        label: "Prometheus Server"
+                        srvState: info.promServerState
+                        onToggled: config.SRV_PROM_ENABLE = !config.SRV_PROM_ENABLE
+                    }
+                    ServerRow {
+                        label: "MCP Server"
+                        srvState: info.mcpServerState
+                        onToggled: config.SRV_MCP_ENABLE = !config.SRV_MCP_ENABLE
+                    }
+                }
+            }
         }
 
         HSpacer {

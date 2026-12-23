@@ -167,7 +167,8 @@ SiC64InfoController::serverState() const
     auto worst = SrvState::OFF;
 
     for (auto s : { srv.rshInfo.state, srv.rpcInfo.state,
-                    srv.dapInfo.state, srv.promInfo.state }) {
+                    srv.dapInfo.state, srv.promInfo.state,
+                    srv.mcpInfo.state }) {
 
         if (rank(s) > rank(worst)) worst = s;
     }
@@ -279,4 +280,10 @@ int
 SiC64InfoController::promServerState() const
 {
     return int(SiC64Controller::core().remoteManager.getInfo().promInfo.state);
+}
+
+int
+SiC64InfoController::mcpServerState() const
+{
+    return int(SiC64Controller::core().remoteManager.getInfo().mcpInfo.state);
 }

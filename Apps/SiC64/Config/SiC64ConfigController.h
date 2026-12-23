@@ -584,6 +584,9 @@ signals:
     Q_PROPERTY(bool SRV_PROM_ENABLE READ promServerEnable WRITE setPromServerEnable NOTIFY configChanged)
     Q_PROPERTY(int SRV_PROM_TRANSPORT READ promServerTransport WRITE setPromServerTransport NOTIFY configChanged)
     Q_PROPERTY(int SRV_PROM_PORT READ promServerPort WRITE setPromServerPort NOTIFY configChanged)
+    Q_PROPERTY(bool SRV_MCP_ENABLE READ mcpServerEnable WRITE setMcpServerEnable NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_TRANSPORT READ mcpServerTransport WRITE setMcpServerTransport NOTIFY configChanged)
+    Q_PROPERTY(int SRV_MCP_PORT READ mcpServerPort WRITE setMcpServerPort NOTIFY configChanged)
 
     bool rshServerEnable() const { return (bool)get(vc64::Opt::SRV_ENABLE, 0); }
     void setRshServerEnable(bool value) { set(vc64::Opt::SRV_ENABLE, (i64)value, 0); }
@@ -609,6 +612,12 @@ signals:
     void setPromServerTransport(int value) { set(vc64::Opt::SRV_TRANSPORT, (i64)value, 3); }
     int promServerPort() const { return (int)get(vc64::Opt::SRV_PORT, 3); }
     void setPromServerPort(int value) { set(vc64::Opt::SRV_PORT, (i64)value, 3); }
+    bool mcpServerEnable() const { return (bool)get(vc64::Opt::SRV_ENABLE, 4); }
+    void setMcpServerEnable(bool value) { set(vc64::Opt::SRV_ENABLE, (i64)value, 4); }
+    int mcpServerTransport() const { return (int)get(vc64::Opt::SRV_TRANSPORT, 4); }
+    void setMcpServerTransport(int value) { set(vc64::Opt::SRV_TRANSPORT, (i64)value, 4); }
+    int mcpServerPort() const { return (int)get(vc64::Opt::SRV_PORT, 4); }
+    void setMcpServerPort(int value) { set(vc64::Opt::SRV_PORT, (i64)value, 4); }
 
     // Restores the factory settings for every option the Server panel exposes
     // (SiC64ServerConfig.qml).

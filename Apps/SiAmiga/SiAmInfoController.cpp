@@ -186,7 +186,8 @@ SiAmInfoController::serverState() const
     auto worst = SrvState::OFF;
 
     for (auto s : { srv.rshInfo.state, srv.rpcInfo.state,
-                    srv.gdbInfo.state, srv.promInfo.state, srv.serInfo.state }) {
+                    srv.gdbInfo.state, srv.promInfo.state, srv.serInfo.state,
+                    srv.mcpInfo.state }) {
 
         if (rank(s) > rank(worst)) worst = s;
     }
@@ -305,4 +306,10 @@ int
 SiAmInfoController::serServerState() const
 {
     return int(SiAmController::core().remoteManager.getInfo().serInfo.state);
+}
+
+int
+SiAmInfoController::mcpServerState() const
+{
+    return int(SiAmController::core().remoteManager.getInfo().mcpInfo.state);
 }
