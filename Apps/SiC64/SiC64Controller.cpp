@@ -1113,6 +1113,7 @@ SiC64Controller::didPowerOn()
 void
 SiC64Controller::didPowerOff()
 {
+    setInfoMessage("");
     SleepGuard::allowSleep(this);
     setState(VMState::OFF);
 }
@@ -1120,6 +1121,7 @@ SiC64Controller::didPowerOff()
 void
 SiC64Controller::didRun()
 {
+    setInfoMessage("");
     if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep(this);
     setState(VMState::RUNNING);
 }
@@ -1136,6 +1138,46 @@ SiC64Controller::didShutdown()
 {
     SleepGuard::allowSleep(this);
     setState(VMState::HALTED);
+}
+
+void
+SiC64Controller::setInfoMessage(const QString &message)
+{
+    if (m_infoMessage == message) return;
+
+    m_infoMessage = message;
+    emit infoMessageChanged();
+}
+
+QString
+SiC64Controller::pauseReason(const Message &msg)
+{
+    auto hex = [](u16 addr) { return QString("$%1").arg(QString::number(addr, 16).toUpper(), 4, '0'); };
+
+    switch (msg.type) {
+
+        case Msg::STEP:                 return tr("Step completed");
+        case Msg::EOL_REACHED:          return tr("End of line reached");
+        case Msg::EOF_REACHED:          return tr("End of frame reached");
+        case Msg::BREAKPOINT_REACHED:   return tr("Breakpoint reached at %1").arg(hex(msg.cpu.pc));
+
+        // The core reports the accessing instruction, not the watched address
+        case Msg::WATCHPOINT_REACHED:   return tr("Watchpoint reached (PC = %1)").arg(hex(msg.cpu.pc));
+
+        case Msg::CPU_JAMMED:           return tr("CPU jammed");
+
+        case Msg::BEAMTRAP_REACHED: {
+
+            // The message has no payload. A single trap tells the position.
+            auto &traps = core().logicAnalyzer.beamtraps;
+            auto trap = traps.elements() == 1 ? traps.guardNr(0) : std::nullopt;
+            if (!trap) return tr("Beam trap reached");
+            return tr("Beam trap reached at (%1,%2)").arg(trap->addr >> 16).arg(trap->addr & 0xFFFF);
+        }
+
+        default:
+            return "";
+    }
 }
 
 void
@@ -1208,11 +1250,14 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
         case Msg::STEP: {
 
             emit cpuStateChanged();
+            setInfoMessage(pauseReason(msg));
+            break;
         }
 
         case Msg::EOL_REACHED:
         case Msg::EOF_REACHED: {
 
+            setInfoMessage(pauseReason(msg));
             break;
         }
 
@@ -1278,13 +1323,20 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
 
         case Msg::BREAKPOINT_REACHED:
         case Msg::WATCHPOINT_REACHED:
-        case Msg::BEAMTRAP_REACHED:
+        case Msg::BEAMTRAP_REACHED: {
+
+            setInfoMessage(pauseReason(msg));
+            break;
+        }
+
         case Msg::CPU_JUMPED: {
 
             break;
         }
 
         case Msg::CPU_JAMMED: {
+
+            setInfoMessage(pauseReason(msg));
 
             // The jammed state is now polled from CPUInfo::jammed; just
             // trigger a refresh so the statusbar picks it up promptly.

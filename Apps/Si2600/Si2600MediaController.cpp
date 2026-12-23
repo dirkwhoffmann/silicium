@@ -108,42 +108,6 @@ Si2600MediaController::clearRecentCartridges()
     emit recentCartridgesChanged();
 }
 
-void
-Si2600MediaController::saveSnapshot(const QUrl &url)
-{
-    try {
-
-        Si2600Controller::core().saveSnapshot(toPath(url));
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to save the snapshot."), e.what());
-    }
-}
-
-void
-Si2600MediaController::loadSnapshot(const QUrl &url)
-{
-    try {
-
-        // A snapshot can only be restored if the console is switched on
-        if (!Si2600Controller::core().isPoweredOn()) Si2600Controller::core().run();
-        Si2600Controller::core().loadSnapshot(toPath(url));
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to load the snapshot."), e.what());
-    }
-
-    refresh();
-}
-
-void
-Si2600MediaController::open(const QUrl &url)
-{
-    Snapshot::isCompatible(toPath(url)) ? loadSnapshot(url) : (void)attachCartridge(url);
-}
-
 QString
 Si2600MediaController::typeName() const
 {

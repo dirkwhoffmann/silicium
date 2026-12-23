@@ -12,6 +12,7 @@
 #include "Controller.h"
 #include "VAmiga.h"
 #include <QByteArray>
+#include <QStringList>
 #include <QUrl>
 #include <QVariantMap>
 
@@ -22,6 +23,9 @@ class SiAmMediaController : public Controller {
     Q_OBJECT
 
     SiAmController *parent = nullptr;
+
+    // Recently inserted floppy disks (shared by all drives, the latest one first)
+    QStringList m_recentDisks;
 
 public:
 
@@ -49,6 +53,19 @@ public:
     Q_INVOKABLE void ejectDisk(int nr);
     Q_INVOKABLE void exportDisk(int nr, const QUrl &url);
     Q_INVOKABLE void toggleWriteProtection(int nr);
+
+    // Inserts the recently used disk at the given position into a drive
+    Q_INVOKABLE void insertRecentDisk(int nr, int index);
+    Q_INVOKABLE void clearRecentlyInsertedDisks();
+
+    Q_PROPERTY(QStringList recentDisks READ recentDisks NOTIFY recentDisksChanged)
+
+    QStringList recentDisks() const { return m_recentDisks; }
+
+private:
+
+    // Remembers a disk. Called after every successful insertion.
+    void noteRecentlyInsertedDisk(const QUrl &url);
 
 
     //
@@ -119,4 +136,8 @@ private:
 
     // Reads an embedded Rom image into memory
     static QByteArray readRomResource(const QString &resourcePath);
+
+signals:
+
+    void recentDisksChanged();
 };

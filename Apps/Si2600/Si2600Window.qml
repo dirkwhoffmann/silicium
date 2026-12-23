@@ -153,8 +153,6 @@ VMWindow {
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
         attachCartridgeDialogRef: attachCartridgeDialog
-        exportSnapshotDialogRef: exportSnapshotDialog
-        importSnapshotDialogRef: importSnapshotDialog
         windowRef: root
     }
 
@@ -180,26 +178,6 @@ VMWindow {
         nameFilters: [qsTr("Cartridge images (*.a26 *.bin)"), qsTr("All files (*)")]
 
         onAccepted: root.atari.media.attachCartridge(selectedFile)
-    }
-
-    FileDialog {
-
-        id: exportSnapshotDialog
-        title: qsTr("Export Snapshot")
-        fileMode: FileDialog.SaveFile
-        nameFilters: [qsTr("Snapshots (*.tiasnap)")]
-        defaultSuffix: "tiasnap"
-
-        onAccepted: root.atari.media.saveSnapshot(selectedFile)
-    }
-
-    FileDialog {
-
-        id: importSnapshotDialog
-        title: qsTr("Open Snapshot File")
-        nameFilters: [qsTr("Snapshots (*.tiasnap)")]
-
-        onAccepted: root.atari.media.loadSnapshot(selectedFile)
     }
 
     //

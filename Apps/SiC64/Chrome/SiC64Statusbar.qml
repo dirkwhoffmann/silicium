@@ -648,6 +648,14 @@ Item {
             visible: !root.c64.isPaused
         }
 
+        // Tells what happened (in place of the speedometer)
+        SuLabel {
+
+            visible: root.c64.isPaused && root.c64.infoMessage !== ""
+            size: Size.small
+            text: root.c64.infoMessage
+        }
+
         //
         // Server status
         //

@@ -153,6 +153,14 @@ Item {
         })
     }
 
+    // Inserts a recently used disk, and warns first where changes are at stake
+    function insertRecentDiskAction(driveNr, index) {
+
+        proceedWithUnsavedFloppyDisk(driveNr, function () {
+            amiga.media.insertRecentDisk(driveNr, index)
+        })
+    }
+
     // Ejects the disk in a drive, and warns first where changes are at stake
     function ejectDiskAction(driveNr) {
 

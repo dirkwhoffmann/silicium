@@ -86,6 +86,13 @@ class SiC64Controller : public Controller {
     // Current state
     VMState m_state = VMState::HIBERNATED;
 
+    // Describes why the emulator has paused (empty if there is nothing to tell)
+    QString m_infoMessage;
+    void setInfoMessage(const QString &message);
+
+    // Translates a message of the core into such a description
+    static QString pauseReason(const vc64::Message &msg);
+
     // Indicates whether RetroShell is open
     bool m_retroShell = false;
 
@@ -213,6 +220,7 @@ public:
     Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
     Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
     Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
+    Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
     Q_PROPERTY(bool readOnly READ getReadOnly NOTIFY rvmChanged)
 
     Q_PROPERTY(QString uuid READ getUUID NOTIFY rvmChanged)
@@ -221,6 +229,9 @@ public:
     bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
     bool isRunning() { return m_state == VMState::RUNNING; }
     bool isPaused() { return m_state == VMState::PAUSED; }
+
+    // Describes the latest event reported by the core (e.g., why it paused)
+    QString infoMessage() const { return m_infoMessage; }
     bool getReadOnly() const;
     QString getUUID() const;
     QString getName() const;
@@ -506,6 +517,7 @@ signals:
     void guardsChanged();
 
     void stateChanged();
+    void infoMessageChanged();
     void retroShellChanged();
     void debugPanelChanged();
     void captureChanged();

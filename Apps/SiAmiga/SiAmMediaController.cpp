@@ -67,12 +67,42 @@ SiAmMediaController::insertDisk(int nr, const QUrl &url, bool wp)
 
         if (url.isLocalFile()) {
             SiAmController::core().df[nr]->insert(url.toLocalFile().toStdWString(), wp);
+            noteRecentlyInsertedDisk(url);
         }
 
     } catch (const std::exception &e) {
 
         showError("Failed to insert disk.", e.what());
     }
+}
+
+void
+SiAmMediaController::noteRecentlyInsertedDisk(const QUrl &url)
+{
+    static constexpr int maxRecentDisks = 10;
+
+    auto str = url.toString();
+    if (m_recentDisks.contains(str)) return;
+
+    if (m_recentDisks.size() >= maxRecentDisks) m_recentDisks.removeLast();
+    m_recentDisks.prepend(str);
+
+    emit recentDisksChanged();
+}
+
+void
+SiAmMediaController::insertRecentDisk(int nr, int index)
+{
+    if (index < 0 || index >= m_recentDisks.size()) return;
+
+    insertDisk(nr, QUrl(m_recentDisks.at(index)));
+}
+
+void
+SiAmMediaController::clearRecentlyInsertedDisks()
+{
+    m_recentDisks.clear();
+    emit recentDisksChanged();
 }
 
 QString

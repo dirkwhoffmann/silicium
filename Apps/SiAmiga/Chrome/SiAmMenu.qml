@@ -217,6 +217,34 @@ SuMenuBar {
             visible: connected
             onTriggered: window.actions.insertDiskAction(driveNr)
         }
+        SuMenu {
+
+            id: insertRecentMenu
+            title: qsTr("Insert Recent")
+
+            // Grayed out while the list is empty
+            enabled: amiga.media.recentDisks.length > 0
+
+            // One item per recently inserted disk. All drives share the list.
+            Instantiator {
+                model: amiga.media.recentDisks
+                delegate: SuMenuItem {
+                    required property string modelData
+                    required property int index
+
+                    text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
+                    onTriggered: window.actions.insertRecentDiskAction(driveNr, index)
+                }
+                onObjectAdded: (index, object) => insertRecentMenu.insertItem(index, object)
+                onObjectRemoved: (index, object) => insertRecentMenu.removeItem(object)
+            }
+
+            SuMenuSeparator { }
+            SuMenuItem {
+                text: qsTr("Clear Menu")
+                onTriggered: amiga.media.clearRecentlyInsertedDisks()
+            }
+        }
         SuMenuSeparator { visible: connected }
         SuMenuItem {
             text: qsTr("Eject")

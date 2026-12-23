@@ -417,6 +417,14 @@ Item {
             visible: !root.atari.isPaused
         }
 
+        // Tells what happened (in place of the speedometer)
+        SuLabel {
+
+            visible: root.atari.isPaused && root.atari.infoMessage !== ""
+            size: Size.small
+            text: root.atari.infoMessage
+        }
+
         //
         // Server status
         //

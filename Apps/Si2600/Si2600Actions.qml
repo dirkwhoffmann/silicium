@@ -34,8 +34,6 @@ Item {
     required property var canvasOverlayRef
     required property var aboutWindowRef
     required property var attachCartridgeDialogRef
-    required property var exportSnapshotDialogRef
-    required property var importSnapshotDialogRef
     required property var windowRef
 
     // Shortcuts of the View menu items
@@ -90,8 +88,6 @@ Item {
     property alias saveSnapshot: saveSnapshotAction
     property alias loadSnapshot: loadSnapshotAction
     property alias browseSnapshots: browseSnapshotsAction
-    property alias exportSnapshot: exportSnapshotAction
-    property alias importSnapshot: importSnapshotAction
 
     Action {
 
@@ -532,20 +528,5 @@ Item {
         text: qsTr("Browse Snapshots")
         enabled: atari.hasRVM
         onTriggered: atari.browseSnapshots()
-    }
-
-    Action {
-
-        id: exportSnapshotAction
-        text: qsTr("Export Snapshot...")
-        enabled: atari.isPoweredOn
-        onTriggered: exportSnapshotDialogRef.open()
-    }
-
-    Action {
-
-        id: importSnapshotAction
-        text: qsTr("Open Snapshot File...")
-        onTriggered: importSnapshotDialogRef.open()
     }
 }

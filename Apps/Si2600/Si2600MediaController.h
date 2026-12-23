@@ -44,13 +44,6 @@ class Si2600MediaController : public Controller {
     Q_INVOKABLE void attachRecentCartridge(int index);
     Q_INVOKABLE void clearRecentCartridges();
 
-    // Saves the machine state to a file or restores it
-    Q_INVOKABLE void saveSnapshot(const QUrl &url);
-    Q_INVOKABLE void loadSnapshot(const QUrl &url);
-
-    // Attaches a cartridge or restores a snapshot, depending on the file type
-    Q_INVOKABLE void open(const QUrl &url);
-
     Q_PROPERTY(bool cartridgeAttached READ cartridgeAttached NOTIFY cartridgeChanged)
     Q_PROPERTY(QString title READ title NOTIFY cartridgeChanged)
     Q_PROPERTY(QString typeName READ typeName NOTIFY cartridgeChanged)

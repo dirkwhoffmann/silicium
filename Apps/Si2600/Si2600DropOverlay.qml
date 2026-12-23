@@ -27,14 +27,5 @@ DropOverlay {
         onTriggered: root.atari.media.attachCartridge(root.path)
     }
 
-    Action {
-
-        id: snapshotAction
-        text: "Snapshot"
-        icon.source: Assets.iconUrl(Assets.DropMem)
-        enabled: root.extension === "tiasnap"
-        onTriggered: root.atari.media.loadSnapshot(root.path)
-    }
-
-    actions: [cartridgeAction, snapshotAction]
+    actions: [cartridgeAction]
 }

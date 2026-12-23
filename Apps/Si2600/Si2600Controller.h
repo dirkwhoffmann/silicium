@@ -34,15 +34,14 @@ class QCoreApplication;
 /* Controller of the emulator window.
  *
  * The machine is usually stored in an RVM. It is also possible to launch the app
- * with a cartridge, a snapshot, or without anything. Such a machine is lost when
- * the window is closed, unless it has been saved as an RVM.
+ * with a cartridge or without anything. Such a machine is lost when the window
+ * is closed, unless it has been saved as an RVM.
  */
 class Si2600Controller : public Controller {
 
     Q_OBJECT
 
-    // Command line arguments (the path of a cartridge, a snapshot, or an RVM)
-    QString path;
+    // Commands given on the command line
     std::vector<std::string> execCommands;
 
     /* The RVM this machine is stored in (if any): its path and a copy of its
@@ -89,6 +88,13 @@ class Si2600Controller : public Controller {
 
     // State of the virtual machine
     VMState m_state = VMState::OFF;
+
+    // Describes why the emulator has paused (empty if there is nothing to tell)
+    QString m_infoMessage;
+    void setInfoMessage(const QString &message);
+
+    // Translates a message of the core into such a description
+    static QString pauseReason(const tiara::Message &msg);
 
     // Indicates whether RetroShell is open
     bool m_retroShell = false;
@@ -254,10 +260,14 @@ public:
     Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
     Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
     Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
+    Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
 
     bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
     bool isRunning() const { return m_state == VMState::RUNNING; }
     bool isPaused() const { return m_state == VMState::PAUSED; }
+
+    // Describes the latest event reported by the core (e.g., why it paused)
+    QString infoMessage() const { return m_infoMessage; }
 
     Q_INVOKABLE void powerOnOrOff();
     Q_INVOKABLE void run();
@@ -453,6 +463,7 @@ signals:
     void guardsChanged();
 
     void stateChanged();
+    void infoMessageChanged();
     void retroShellChanged();
     void debugPanelChanged();
     void captureChanged();

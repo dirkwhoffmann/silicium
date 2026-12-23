@@ -87,9 +87,6 @@ SuMenuBar {
         SuMenuItem { action: window.actions.saveSnapshot }
         SuMenuItem { action: window.actions.loadSnapshot }
         SuMenuItem { action: window.actions.browseSnapshots }
-        SuMenuSeparator { }
-        SuMenuItem { action: window.actions.exportSnapshot }
-        SuMenuItem { action: window.actions.importSnapshot }
     }
 
     //

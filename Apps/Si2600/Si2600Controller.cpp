@@ -129,7 +129,7 @@ Si2600Controller::parseArguments(const QCoreApplication &app)
     QCommandLineParser parser;
     parser.setApplicationDescription("Si2600 - Atari 2600 emulator");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("files", "The virtual machine (.rvm), cartridges (.a26, .bin), or snapshot (.tiasnap) to load.", "[files...]");
+    parser.addPositionalArgument("files", "The virtual machine (.rvm) or cartridges (.a26, .bin) to load.", "[files...]");
     parser.addOption(execOption);
     parser.addOption(nativeOption);
 
@@ -170,25 +170,7 @@ Si2600Controller::parseArguments(const QCoreApplication &app)
 
     try {
 
-        std::filesystem::path file;
-        const std::filesystem::path first = files.value(0).toStdWString();
-
-        // A snapshot is the one file that is neither a machine nor a cartridge
-        const bool snapshot = files.size() == 1 && !RVMFile::about(first) &&
-        MachineFactory::classify(first) != MachineFactory::MediaKind::ATARI_CARTRIDGE;
-
-        if (snapshot) {
-
-            // Run a new machine and open the snapshot in it (see windowDidOpen)
-            path = files.first();
-            file = MachineFactory::createUntitled({ .platform = Platform::ATARI2600, .model = "auto" });
-
-        } else {
-
-            // Nothing left to open after loading the machine
-            path.clear();
-            file = MachineFactory::machineForArguments(Platform::ATARI2600, files);
-        }
+        const auto file = MachineFactory::machineForArguments(Platform::ATARI2600, files);
 
         // Opened here to check it. The core opens it again (see windowDidOpen)
         RVMFile machine(file);
@@ -265,9 +247,6 @@ Si2600Controller::windowDidOpen()
             emit showError(tr("Failed to load the virtual machine."), e.what());
         }
     }
-
-    // Open the cartridge or snapshot given instead of an RVM
-    if (!path.isEmpty()) m_mediaController->open(QUrl::fromLocalFile(path));
 
     for (const auto &command : execCommands) core().execScriptAsync(command);
 
@@ -1016,6 +995,46 @@ Si2600Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 }
 
 void
+Si2600Controller::setInfoMessage(const QString &message)
+{
+    if (m_infoMessage == message) return;
+
+    m_infoMessage = message;
+    emit infoMessageChanged();
+}
+
+QString
+Si2600Controller::pauseReason(const Message &msg)
+{
+    auto hex = [](u16 addr) { return QString("$%1").arg(QString::number(addr, 16).toUpper(), 4, '0'); };
+
+    switch (msg.type) {
+
+        case Msg::STEP:                 return tr("Step completed");
+        case Msg::EOL_REACHED:          return tr("End of line reached");
+        case Msg::EOF_REACHED:          return tr("End of frame reached");
+        case Msg::BREAKPOINT_REACHED:   return tr("Breakpoint reached at %1").arg(hex(msg.cpu.pc));
+
+        // The core reports the accessing instruction, not the watched address
+        case Msg::WATCHPOINT_REACHED:   return tr("Watchpoint reached (PC = %1)").arg(hex(msg.cpu.pc));
+
+        case Msg::CPU_JAMMED:           return tr("CPU jammed");
+
+        case Msg::BEAMTRAP_REACHED: {
+
+            // The message has no payload. A single trap tells the position.
+            auto &traps = core().logicAnalyzer.beamtraps;
+            auto trap = traps.elements() == 1 ? traps.guardNr(0) : std::nullopt;
+            if (!trap) return tr("Beam trap reached");
+            return tr("Beam trap reached at (%1,%2)").arg(trap->addr >> 16).arg(trap->addr & 0xFFFF);
+        }
+
+        default:
+            return "";
+    }
+}
+
+void
 Si2600Controller::process(const Message &msg, const std::string &attachment, std::exception_ptr exception)
 {
     switch (msg.type) {
@@ -1045,12 +1064,14 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
 
         case Msg::POWER:
 
+            if (!msg.value) setInfoMessage("");
             setState(msg.value ? VMState::PAUSED : VMState::OFF);
             m_infoIsDirty = true;
             break;
 
         case Msg::RUN:
 
+            setInfoMessage("");
             setState(VMState::RUNNING);
             m_infoIsDirty = true;
             break;
@@ -1084,8 +1105,23 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
         case Msg::RESET:
         case Msg::WARP:
         case Msg::TRACK:
+
+            m_infoIsDirty = true;
+            break;
+
+        case Msg::STEP:
+        case Msg::EOL_REACHED:
+        case Msg::EOF_REACHED:
+        case Msg::BREAKPOINT_REACHED:
+        case Msg::WATCHPOINT_REACHED:
+        case Msg::BEAMTRAP_REACHED:
+
+            setInfoMessage(pauseReason(msg));
+            break;
+
         case Msg::CPU_JAMMED:
 
+            setInfoMessage(pauseReason(msg));
             m_infoIsDirty = true;
             break;
 
