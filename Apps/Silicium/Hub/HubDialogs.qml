@@ -16,6 +16,8 @@ Item {
     property alias clone: cloneDialog
     property alias move: moveDialog
     property alias close: closeDialog
+    property alias trash: trashDialog
+    property alias reset: resetDialog
 
     SuUserDialog {
 
@@ -94,6 +96,40 @@ Item {
             window.closeApproved = true
             window.close()
         }
+    }
+
+    SuUserDialog {
+
+        id: trashDialog
+
+        property string uuid: ""
+        property string name: ""
+
+        parent: window.contentItem
+        titleText: "Move to Trash"
+        badgeSource: Assets.iconUrl(Assets.Help)
+        bodyText: "Do you want to move \"" + name + "\" to the Trash? This includes its snapshots and all disks stored inside."
+        buttons: Dialog.Cancel | Dialog.Ok
+
+        onAccepted: hc.removeVM(uuid)
+    }
+
+    SuUserDialog {
+
+        id: resetDialog
+
+        property string uuid: ""
+        property int count: 0
+
+        parent: window.contentItem
+        titleText: "Reset Library"
+        badgeSource: Assets.iconUrl(Assets.Help)
+        bodyText: (count === 1 ? "One virtual machine" : count + " virtual machines")
+            + " will be moved to the Trash, including all snapshots and disks stored inside."
+            + " Machines you have saved in other folders are only removed from the library."
+        buttons: Dialog.Cancel | Dialog.Ok
+
+        onAccepted: hc.resetLibrary(uuid)
     }
 
     Connections {

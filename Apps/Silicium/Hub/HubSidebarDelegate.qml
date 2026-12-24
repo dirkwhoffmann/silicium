@@ -46,6 +46,9 @@ ItemDelegate {
     property bool isSelected: uuid === HubController.selected
     property bool editing: false
 
+    // Silicium's own folder is out of sight. Its files don't stay behind.
+    readonly property bool isOwned: isVM && !readOnly && HubController.ownsVM(uuid)
+
     // Cancel editing when the user clicks on another item
     onIsSelectedChanged: if (!isSelected) { editing = false }
 
@@ -90,11 +93,30 @@ ItemDelegate {
 
     Action {
 
+        id: trashAction
+        icon.name: "delete"
+        text: "Move to Trash"
+        enabled: !readOnly
+
+        onTriggered: {
+
+            root.actions.trash.uuid = uuid
+            root.actions.trash.name = title
+            root.actions.trash.trigger()
+        }
+    }
+
+    Action {
+
         id: resetAction
         icon.name: "ink_eraser"
         text: "Reset library"
 
-        onTriggered: HubController.resetLibrary(uuid)
+        onTriggered: {
+
+            root.actions.reset.uuid = uuid
+            root.actions.reset.trigger()
+        }
     }
 
     Action {
@@ -209,8 +231,13 @@ ItemDelegate {
         }
 
         SuMenuItem {
-            visible: isVM && !readOnly
+            visible: isVM && !readOnly && !isOwned
             action: removeAction
+        }
+
+        SuMenuItem {
+            visible: isOwned
+            action: trashAction
         }
 
         SuMenuItem {

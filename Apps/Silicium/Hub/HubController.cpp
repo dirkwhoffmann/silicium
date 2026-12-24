@@ -12,6 +12,7 @@
 #include "AppController.h"
 #include "Backends.h"
 #include "Logger.h"
+#include "MachineFactory.h"
 #include "Images/ImageError.h"
 
 // #include <QGuiApplication>
@@ -20,6 +21,7 @@
 #include <QClipboard>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QGuiApplication>
 #include <QFileInfo>
 #include <QProcess>
@@ -27,6 +29,8 @@
 
 using retro::vault::ImageError;
 using retro::vault::PlatformEnum;
+
+namespace fs = std::filesystem;
 
 static QString
 emulatorExecutable(Platform platform)
@@ -680,6 +684,72 @@ HubController::renameVM(const QString &quuid, const QString &qname)
 }
 
 bool
+HubController::isOwned(const VirtualMachine &vm)
+{
+    if (vm.isPreinstalled()) return false;
+
+    const auto folder = fs::path(MachineFactory::defaultFolder().toStdU16String());
+
+    // Fails if the folder does not exist, in which case nothing is owned
+    std::error_code ec;
+    return fs::equivalent(vm.getSourcePath().parent_path(), folder, ec);
+}
+
+bool
+HubController::ownsVM(const QString &quuid) const
+{
+    auto *vm = library.lookupVirtualMachine(UUID::fromString(quuid.toStdString()));
+    return vm && isOwned(*vm);
+}
+
+std::vector<UUID>
+HubController::customVMs(const QString &section) const
+{
+    auto uuid = UUID::fromString(section.toStdString());
+
+    return library.collect([&](const VirtualMachine &vm) {
+
+        if (vm.isPreinstalled()) return false;
+        if (uuid == HubSidebarModel::UUID_C64) return vm.getManifest().isC64();
+        if (uuid == HubSidebarModel::UUID_AMIGA) return vm.getManifest().isAmiga();
+        if (uuid == HubSidebarModel::UUID_ATARI) return vm.getManifest().isAtari2600();
+        return true;
+    });
+}
+
+int
+HubController::numTrashedByReset(const QString &quuid) const
+{
+    return int(std::ranges::count_if(customVMs(quuid), [&](const auto &uuid) {
+
+        auto *vm = library.lookupVirtualMachine(uuid);
+        return vm && !isOpen(uuid) && isOwned(*vm);
+    }));
+}
+
+bool
+HubController::removeIdleVM(UUID uuid)
+{
+    auto *vm = library.lookupVirtualMachine(uuid);
+    if (!vm) return false;
+
+    const auto path = vm->getSourcePath();
+    std::error_code ec;
+
+    // Nothing to do on disk if the user has already deleted the file
+    if (isOwned(*vm) && fs::exists(path, ec)) {
+
+        QFile file(QString::fromStdU16String(path.u16string()));
+        if (!file.moveToTrash()) {
+            throw std::runtime_error("\"" + path.filename().string() + "\" could not be moved to the trash. " +
+                                     file.errorString().toStdString());
+        }
+        qCInfo(siLog).noquote() << "Moved to the trash:" << QString::fromStdU16String(path.u16string());
+    }
+    return library.removeVirtualMachine(uuid);
+}
+
+bool
 HubController::removeVM(const QString &quuid)
 {
     try {
@@ -702,7 +772,7 @@ HubController::removeVM(const QString &quuid)
                 if (isOpen(uuid)) throw ImageError(ImageError::VM_RUNNING);
 
                 // Remove virtual machine
-                success = library.removeVirtualMachine(uuid);
+                success = removeIdleVM(uuid);
             }
 
             m_sidebarController.validate();
@@ -726,24 +796,15 @@ HubController::resetLibrary(const QString &quuid)
 {
     try {
 
-        auto section = UUID::fromString(quuid.toStdString());
-
-        // Pick the custom machines that belong to the section
-        auto custom = library.collect([&](const VirtualMachine &vm) {
-
-            if (vm.isPreinstalled()) return false;
-            if (section == HubSidebarModel::UUID_C64) return vm.getManifest().isC64();
-            if (section == HubSidebarModel::UUID_AMIGA) return vm.getManifest().isAmiga();
-            if (section == HubSidebarModel::UUID_ATARI) return vm.getManifest().isAtari2600();
-            return true;
-        });
-
         isize open = 0;
+        std::exception_ptr failure;
 
-        for (auto uuid : custom) {
+        for (auto uuid : customVMs(quuid)) {
 
             if (isOpen(uuid)) { open++; continue; }
-            library.removeVirtualMachine(uuid);
+
+            // Carry on after an error. What has been removed must be persisted.
+            try { removeIdleVM(uuid); } catch (...) { if (!failure) failure = std::current_exception(); }
         }
 
         m_sidebarController.validate();
@@ -753,6 +814,7 @@ HubController::resetLibrary(const QString &quuid)
         commitLibrary();
 
         // Throw if not all machines could be deleted
+        if (failure) std::rethrow_exception(failure);
         if (open) throw ImageError(ImageError::VM_RUNNING);
 
         return true;

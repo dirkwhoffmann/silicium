@@ -215,10 +215,21 @@ class HubController : public Controller {
     // Renames a virtual machine or a snapshot
     Q_INVOKABLE void renameVM(const QString &quuid, const QString &name);
 
-    // Removes a virtual machine or a snapshot
+    /* Checks whether a virtual machine is stored in Silicium's own folder (see
+     * MachineFactory::defaultFolder()). The user has not chosen this place and
+     * hardly knows it, so the file has to go when the machine is removed.
+     */
+    Q_INVOKABLE bool ownsVM(const QString &quuid) const;
+
+    // Counts the machines resetLibrary() would move to the trash
+    Q_INVOKABLE int numTrashedByReset(const QString &quuid) const;
+
+    /* Removes a virtual machine or a snapshot. A machine in Silicium's own
+     * folder is moved to the trash. All others remain on disk.
+     */
     Q_INVOKABLE bool removeVM(const QString &quuid);
 
-    // Removes all custom virtual machines of a sidebar section
+    // Removes all custom virtual machines of a sidebar section (see removeVM)
     Q_INVOKABLE bool resetLibrary(const QString &quuid);
 
     /* Opens a virtual machine based on the current selection.
@@ -245,6 +256,15 @@ class HubController : public Controller {
   private:
 
     void open(UUID vUUID, UUID sUUID);
+
+    // Returns the custom virtual machines of a sidebar section
+    std::vector<UUID> customVMs(const QString &section) const;
+
+    // Checks whether a virtual machine is stored in Silicium's own folder
+    static bool isOwned(const VirtualMachine &vm);
+
+    // Removes an idle machine from the library, and from disk if it is owned
+    bool removeIdleVM(UUID uuid);
 
     // Launches a new virtual machine in a new emulator window
     void launch(UUID vUUID, UUID sUUID);
