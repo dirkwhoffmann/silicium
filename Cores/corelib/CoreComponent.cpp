@@ -19,6 +19,9 @@
 
 namespace corelib {
 
+using utl::read64;
+using utl::write64;
+
 bool
 CoreComponent::operator== (CoreComponent &other)
 {

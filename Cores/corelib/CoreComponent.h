@@ -13,8 +13,9 @@
 #pragma once
 
 #include "CoreObject.h"
+#include "Cloneable.h"
 #include "utl/wrappers.h"
-#include "Serializable.h"
+#include "utl/abilities/Serializable.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <functional>
@@ -22,6 +23,13 @@
 #include <vector>
 
 namespace corelib {
+
+using utl::Streamable;
+using utl::SerCounter;
+using utl::SerChecker;
+using utl::SerResetter;
+using utl::SerReader;
+using utl::SerWriter;
 
 /* Identifies the class of a component. The framework does not know the classes
  * of the emulators. It accepts the values of any enumeration.
@@ -81,11 +89,11 @@ public:
     bool operator!= (CoreComponent &other) { return !(other == *this); }
 
     // Serializers (to be implemented by the subclass)
-    virtual void operator << (class SerCounter &worker) = 0;
-    virtual void operator << (class SerChecker &worker) = 0;
-    virtual void operator << (class SerResetter &worker) = 0;
-    virtual void operator << (class SerReader &worker) = 0;
-    virtual void operator << (class SerWriter &worker) = 0;
+    virtual void operator << (SerCounter &worker) = 0;
+    virtual void operator << (SerChecker &worker) = 0;
+    virtual void operator << (SerResetter &worker) = 0;
+    virtual void operator << (SerReader &worker) = 0;
+    virtual void operator << (SerWriter &worker) = 0;
 
 
     //
@@ -220,3 +228,11 @@ public:
 };
 
 }
+
+// Implements the serialization operators of a component by calling a function
+#define SERIALIZERS(fn) \
+void operator << (utl::SerChecker &worker) override { fn(worker); } \
+void operator << (utl::SerCounter &worker) override { fn(worker); } \
+void operator << (utl::SerResetter &worker) override { fn(worker); } \
+void operator << (utl::SerReader &worker) override { fn(worker); } \
+void operator << (utl::SerWriter &worker) override { fn(worker); }
