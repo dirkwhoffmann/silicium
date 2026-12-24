@@ -306,7 +306,7 @@ SiAmMergeNode::renderEffects()
     const auto fieldSize = m_material.longFrame ? m_material.longFrame->textureSize() : QSize();
     shaderlib::ensureTexture(rhi, m_effects->merged, QSize(fieldSize.width(), 2 * fieldSize.height()));
 
-    const shaderlib::Context context { rhi, cb };
+    const shaderlib::Context context { rhi, cb, float(m_window->effectiveDevicePixelRatio()) };
     auto *merged = m_effects->merged.get();
     m_effects->merge.beginFrame();
     if (!m_effects->merge.run(context, inputs, { merged }, uniforms)) return nullptr;

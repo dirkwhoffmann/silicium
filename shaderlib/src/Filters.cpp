@@ -15,7 +15,7 @@
 namespace shaderlib {
 
 bool
-Blur::run(const Context &context, Type type, QSize size, QRhiTexture *input, QRhiTexture *output)
+Blur::run(const Context &context, Type type, QSizeF size, QRhiTexture *input, QRhiTexture *output)
 {
     if (!context.rhi || !input || !output) return false;
 
@@ -27,8 +27,8 @@ Blur::run(const Context &context, Type type, QSize size, QRhiTexture *input, QRh
         float sigma;
     };
 
-    Uniforms horizontal { { 1, 0 }, type, size.width() / 2, 1.0f };
-    Uniforms vertical { { 0, 1 }, type, size.height() / 2, 1.0f };
+    Uniforms horizontal { { 1, 0 }, type, int(size.width()) / 2, 1.0f };
+    Uniforms vertical { { 0, 1 }, type, int(size.height()) / 2, 1.0f };
 
     if (type == Gauss) {
 

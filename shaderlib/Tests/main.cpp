@@ -364,6 +364,71 @@ testSankara(Tester &tester)
 }
 
 static void
+testSimpleShaders(Tester &tester)
+{
+    const auto image = pattern(64, 48);
+
+    auto run = [&](const QImage &picture, const std::string &shader, std::vector<std::pair<const char *, float>> values,
+                   QSize size = QSize(64, 48)) {
+
+        Settings settings;
+        settings.setShader(shader);
+        for (auto &[key, value] : values) EXPECT(settings.set(key, value));
+        return tester.run(picture, settings, size);
+    };
+
+    // The color shaders don't change anything by default
+    EXPECT(difference(run(image, "colorfilter", { }), image) <= 1);
+    EXPECT(difference(run(image, "colorfilter", { { "COLORFILTER.FILTER_ENABLE", 1 } }), image) <= 3);
+
+    // The color space conversions are reversible
+    for (float space : { 0.0f, 1.0f, 2.0f, 3.0f }) {
+        EXPECT(difference(run(image, "colorsplitter", { { "COLORSPLITTER.COLOR_SPACE", space } }), image) <= 2);
+    }
+
+    // A black and white picture has equal channels
+    const auto gray = run(image, "colorfilter", { { "COLORFILTER.FILTER_ENABLE", 1 }, { "COLORFILTER.PALETTE", 1 } });
+    for (int x = 0; x < 64; x++) {
+
+        const auto color = gray.pixelColor(x, 20);
+        EXPECT(std::abs(color.red() - color.green()) <= 1 && std::abs(color.red() - color.blue()) <= 1);
+    }
+
+    // Blurring keeps a plain color, at all scales and including the border
+    QImage plain(64, 48, QImage::Format_RGBA8888);
+    plain.fill(QColor(200, 100, 50));
+    for (float filter : { 0.0f, 1.0f, 2.0f }) {
+        for (float scale : { 0.1f, 1.0f }) {
+
+            const auto result = run(plain, "colorfilter",
+                                    { { "COLORFILTER.FILTER_ENABLE", 1 }, { "COLORFILTER.BLUR_FILTER", filter },
+                                      { "COLORFILTER.BLUR_RADIUS_X", 9.5f }, { "COLORFILTER.BLUR_RADIUS_Y", 4 },
+                                      { "COLORFILTER.RESAMPLE_SCALE_X", scale } });
+            EXPECT(difference(result, plain) <= 3);
+        }
+    }
+
+    // Extract and replace a channel
+    EXPECT(run(plain, "colorsplitter", { { "COLORSPLITTER.FILTER", 1 } }).pixelColor(5, 5) == QColor(100, 100, 100));
+    EXPECT(run(plain, "colorsplitter", { { "COLORSPLITTER.Z_ENABLE", 1 }, { "COLORSPLITTER.Z_VALUE", 1 } })
+           .pixelColor(5, 5) == QColor(200, 100, 255));
+
+    // The scanlines of CRT Easy disappear if the output is too high
+    auto rows = [&](float cutoff) {
+        const auto result = run(plain, "crteasy", { { "CRTEASY.SCANLINE_CUTOFF", cutoff } });
+        return difference(result.copy(0, 0, 64, 1), result.copy(0, 2, 64, 1));
+    };
+    EXPECT(rows(1000) > 5);
+    EXPECT(rows(48) == 0);
+
+    // Each color of the dot mask is one pixel wide
+    const auto mask = run(plain, "crteasy", { { "CRTEASY.MASK_STRENGTH", 1 } });
+    EXPECT(mask.pixelColor(0, 0).red() > 0 && mask.pixelColor(0, 0).green() == 0);
+    EXPECT(mask.pixelColor(1, 0).green() > 0 && mask.pixelColor(1, 0).red() == 0);
+    EXPECT(mask.pixelColor(2, 0).blue() > 0 && mask.pixelColor(2, 0).green() == 0);
+}
+
+static void
 testShaders(Tester &tester)
 {
     const auto image = pattern(64, 48);
@@ -396,6 +461,7 @@ main(int argc, char *argv[])
     testResampler(tester);
     testDebugger(tester);
     testSankara(tester);
+    testSimpleShaders(tester);
     testShaders(tester);
 
     printf(failures ? "%d checks failed\n" : "All tests passed\n", failures);

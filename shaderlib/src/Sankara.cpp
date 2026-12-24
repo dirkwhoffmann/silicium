@@ -8,6 +8,7 @@
 // -----------------------------------------------------------------------------
 
 #include "Sankara.h"
+#include "SettingHelpers.h"
 
 #include <QImage>
 #include <cmath>
@@ -17,29 +18,6 @@ namespace shaderlib {
 //
 // Settings
 //
-
-using Items = std::vector<std::pair<std::string, int>>;
-using Condition = std::function<bool(const Settings &)>;
-
-static Setting
-slider(const char *key, const char *title, float min, float max, float step, float fallback,
-       Condition available = {})
-{
-    return { .key = key, .title = title, .min = min, .max = max, .step = step, .fallback = fallback,
-             .available = std::move(available) };
-}
-
-static Setting
-menu(const char *key, const char *title, float fallback, Items items)
-{
-    return { .key = key, .title = title, .fallback = fallback, .items = std::move(items) };
-}
-
-static Setting
-toggle(const char *key, const char *title, float fallback)
-{
-    return menu(key, title, fallback, { { "Off", 0 }, { "On", 1 } });
-}
 
 SettingGroups
 Sankara::settings()

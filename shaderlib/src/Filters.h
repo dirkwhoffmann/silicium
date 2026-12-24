@@ -35,8 +35,9 @@ class Blur {
 
     /* The size is the total width and height of the filter in pixels. The Gauss
      * filter has the same strength in both directions, which depends on the width.
+     * The other filters round the size to an odd number.
      */
-    bool run(const Context &context, Type type, QSize size, QRhiTexture *input, QRhiTexture *output);
+    bool run(const Context &context, Type type, QSizeF size, QRhiTexture *input, QRhiTexture *output);
 };
 
 class Dilation {

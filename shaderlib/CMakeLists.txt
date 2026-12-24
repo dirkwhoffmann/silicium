@@ -22,7 +22,10 @@
 #               Debugger       shows the original next to the effect
 #               Shader         base class of all shaders
 #               ShaderLibrary  the list of available shaders
-#               Sankara        the Sankara shader
+#               Sankara        composite video and cathode ray tube
+#               CrtEasy        a simple cathode ray tube
+#               ColorFilter    monochrome monitors and blur
+#               ColorSplitter  shows or replaces single color channels
 #               ShaderChain    resampler, shader, and debugger in a row
 #               SceneTexture   passes the result to the scene graph of Qt Quick
 #     shaders/  the GLSL sources, available as :/shaderlib/<name>.qsb

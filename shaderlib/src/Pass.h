@@ -31,6 +31,9 @@ struct Context {
 
     QRhi *rhi = nullptr;
     QRhiCommandBuffer *cb = nullptr;
+
+    // Number of output pixels per point (2 on most high-resolution displays)
+    float pixelRatio = 1.0f;
 };
 
 enum class Filter { Nearest, Linear, Mipmap };

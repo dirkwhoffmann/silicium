@@ -8,6 +8,9 @@
 // -----------------------------------------------------------------------------
 
 #include "ShaderLibrary.h"
+#include "ColorFilter.h"
+#include "ColorSplitter.h"
+#include "CrtEasy.h"
 #include "Debugger.h"
 #include "Resampler.h"
 #include "Sankara.h"
@@ -41,7 +44,10 @@ ShaderLibrary::shaders()
     static const std::vector<Entry> entries {
 
         { "none", "None", { }, [] { return std::make_unique<Passthrough>(); } },
-        { "sankara", "Sankara", Sankara::settings(), [] { return std::make_unique<Sankara>(); } }
+        { "sankara", "Sankara", Sankara::settings(), [] { return std::make_unique<Sankara>(); } },
+        { "crteasy", "CRT Easy", CrtEasy::settings(), [] { return std::make_unique<CrtEasy>(); } },
+        { "colorfilter", "Color Filter", ColorFilter::settings(), [] { return std::make_unique<ColorFilter>(); } },
+        { "colorsplitter", "Color Splitter", ColorSplitter::settings(), [] { return std::make_unique<ColorSplitter>(); } }
     };
     return entries;
 }
