@@ -155,6 +155,28 @@ HubController::setupUserVMs()
             qCWarning(siLog) << e.what();
         }
     }
+
+    /* Add the machines in Silicium's own folder that are missing in the list.
+     * Normally, there are none. The user hardly knows this folder and could not
+     * get rid of them otherwise.
+     */
+    std::error_code ec;
+    for (const auto &entry : fs::directory_iterator(fs::path(MachineFactory::defaultFolder().toStdU16String()), ec)) {
+
+        const auto &path = entry.path();
+        if (!RVMFile::about(path) || library.lookupVirtualMachine(path)) continue;
+
+        try {
+
+            library.addVirtualMachine(path);
+            qCInfo(siLog).noquote() << "Added an unlisted VM:" << QString::fromStdU16String(path.u16string());
+
+        } catch (const std::exception &e) {
+
+            qCWarning(siLog).noquote() << "Failed to add VM" << QString::fromStdU16String(path.u16string());
+            qCWarning(siLog) << e.what();
+        }
+    }
 }
 
 QString
