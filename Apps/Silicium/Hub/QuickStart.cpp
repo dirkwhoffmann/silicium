@@ -234,8 +234,9 @@ QuickStart::describe(const QString &platform, const QString &model, const QStrin
             if (MachineFactory::playsDiscs(model.toStdString()) && !found) {
                 return line("The " + model.toUpper() + " needs two ROMs from the Rom library. The Aros ROM is used instead.", true);
             }
+            // Not an error, as this is the default setting
             return found ? line(name + " from the Rom library")
-                         : line(name + " is not in the Rom library. The Aros ROM is used instead.", true);
+                         : line(name + " is not in the Rom library. The Aros ROM is used instead.");
         }
         return found ? line("Original ROMs from the Rom library")
                      : line("The original ROMs are not in the Rom library. The OpenROMs are used instead.", true);
