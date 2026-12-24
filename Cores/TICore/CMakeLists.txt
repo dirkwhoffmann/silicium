@@ -58,10 +58,6 @@ endif()
 # Add include paths
 target_include_directories(TICore PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
-# Core framework
-include(${CMAKE_CURRENT_SOURCE_DIR}/../corelib/corelib.cmake)
-add_corelib(TICore)
-
 # Subdirectories
 add_subdirectory(Infrastructure)
 add_subdirectory(Components)
@@ -79,6 +75,7 @@ find_package(Threads REQUIRED)
 # Link external libs
 target_link_libraries(TICore
         CoresInterface
+        corelib
         utlib
         rvlib
         Threads::Threads)

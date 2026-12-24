@@ -2916,10 +2916,10 @@ Console::initDebuggerCommands(RSCommand &root)
      */
 
     static const std::vector<const std::vector<utl::FlagInfo> *> logTables = {
-        &tiara::logFlags, &retro::vault::logFlags
+        &tiara::logFlags, &corelib::logFlags, &retro::vault::logFlags
     };
     static const std::vector<const std::vector<utl::FlagInfo> *> debugTables = {
-        &tiara::debugFlags, &retro::vault::debugFlags
+        &tiara::debugFlags, &corelib::debugFlags, &retro::vault::debugFlags
     };
 
     root.add({

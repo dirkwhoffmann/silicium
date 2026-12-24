@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of VirtualC64
+// This file is part of Tiara
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,8 +12,12 @@
 
 #pragma once
 
-/* Configuration of the core framework (corelib). The framework is shared by all
- * emulators and compiled into the namespace of each emulator core.
- */
-#define CORE_NAMESPACE  vc64
-#define CORE_CONFIG     "vcconfig.h"
+#include "CommandQueue.h"
+#include "CmdQueueTypes.h"
+
+namespace tiara {
+
+// The framework's command queue, set up for the commands of this emulator
+class CmdQueue final : public corelib::CommandQueue<Command, CmdEnum> { };
+
+}

@@ -10,13 +10,14 @@
 // SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "CoreConfig.h"
-#include CORE_CONFIG
 #include "CoreComponent.h"
 #include "Thread.h"
-#include "MediaError.h"
+#include "coredebug.h"
+#include "utl/hints.h"
+#include "utl/abilities/LogMacros.h"
+#include <cassert>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 bool
 CoreComponent::operator== (CoreComponent &other)
@@ -251,7 +252,7 @@ CoreComponent::loadState(const u8 *buf)
             logmsg(LOG_SNP, "Hash: %llx (expected %llx)\n", hash, c->checksum(false));
             if CONSTEXPR (SNP_VERIFY) { fatalError; }
             
-            throw MediaError(MediaError::SNAP_CORRUPTED);
+            thread.raise(Fault::SNAP_CORRUPTED);
         }
 
         // logmsg(LOG_SNP, "Loaded %llu bytes (expected %llu)\n", count, size);
@@ -288,7 +289,7 @@ CoreComponent::saveState(u8 *buffer)
             logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));
             if CONSTEXPR (SNP_VERIFY) { fatalError; }
             
-            throw MediaError(MediaError::SNAP_CORRUPTED);
+            thread.raise(Fault::SNAP_CORRUPTED);
         }
 
         // logmsg(LOG_SNP, "Saved %td bytes (expected %td)\n", count, c->size(false));

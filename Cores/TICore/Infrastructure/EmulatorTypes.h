@@ -18,6 +18,9 @@
 
 namespace tiara {
 
+using corelib::ExecState;
+using corelib::ExecStateEnum;
+
 //
 // Structures
 //

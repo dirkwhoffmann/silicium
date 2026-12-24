@@ -5,6 +5,7 @@ if(TARGET silicium)
 endif()
 
 add_subdirectory(utlib)
+add_subdirectory(corelib)
 add_subdirectory(rvlib)
 add_subdirectory(VCCore)
 add_subdirectory(VACore)

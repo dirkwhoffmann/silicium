@@ -12,20 +12,33 @@
 
 #pragma once
 
-#include "CoreConfig.h"
-#include "CoreComponentTypes.h"
 #include "CoreObject.h"
 #include "utl/wrappers.h"
 #include "Serializable.h"
 #include "utl/abilities/Synchronizable.h"
 #include "utl/concurrency.h"
 #include <functional>
+#include <type_traits>
+#include <vector>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
+
+/* Identifies the class of a component. The framework does not know the classes
+ * of the emulators. It accepts the values of any enumeration.
+ */
+struct ClassId {
+
+    long value = 0;
+
+    constexpr ClassId() = default;
+
+    template <typename E> requires std::is_enum_v<E>
+    constexpr ClassId(E value) : value(long(value)) { }
+};
 
 struct Description {
     
-    const Class type;               // Class identifier
+    const ClassId type;             // Class identifier
     const char *name;               // Short name
     const char *description;        // Textual descripiton
     const char *shell;              // RetroShell access

@@ -10,7 +10,9 @@
 #pragma once
 
 #include "CoreComponent.h"
+#include "CoreComponentTypes.h"
 #include "Configurable.h"
+#include "CoreError.h"
 #include "EmulatorTypes.h"
 
 namespace vamiga {

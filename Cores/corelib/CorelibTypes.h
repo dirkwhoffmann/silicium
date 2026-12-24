@@ -1,5 +1,5 @@
 // -----------------------------------------------------------------------------
-// This file is part of Tiara
+// This file is part of corelib - The emulator core framework
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
 // This FILE is dual-licensed. You are free to choose between:
@@ -12,31 +12,19 @@
 
 #pragma once
 
-namespace tiara {
+#include "utl/primitives.h"
+#include "utl/common.h"
 
-enum class Category : long
-{
-    BankMap,
-    Beamtraps,
-    Breakpoints,
-    Checksums,
-    Config,
-    Current,
-    Debug,
-    Defaults,
-    Disk,
-    Dma,
-    Layout,
-    Properties,
-    Registers,
-    RunAhead,
-    Slots,
-    State,
-    Stats,
-    Summary,
-    Tod,
-    Trace,
-    Watchpoints
-};
+namespace corelib {
+
+using utl::i64;
+using utl::isize;
+using utl::u8;
+using utl::u16;
+using utl::u32;
+using utl::u64;
+using utl::usize;
+
+using std::string;
 
 }

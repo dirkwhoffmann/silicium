@@ -3355,10 +3355,10 @@ Console::initDebuggerCommands(RSCommand &root)
      */
 
     static const std::vector<const std::vector<utl::FlagInfo> *> logTables = {
-        &vc64::logFlags, &retro::vault::logFlags
+        &vc64::logFlags, &corelib::logFlags, &retro::vault::logFlags
     };
     static const std::vector<const std::vector<utl::FlagInfo> *> debugTables = {
-        &vc64::debugFlags, &retro::vault::debugFlags
+        &vc64::debugFlags, &corelib::debugFlags, &retro::vault::debugFlags
     };
 
     root.add({

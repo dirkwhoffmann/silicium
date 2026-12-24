@@ -18,9 +18,12 @@
 #include "utl/abilities/LogMacros.h"
 #include "utl/common.h"
 
+namespace corelib { }
+
 namespace tiara {
 
 using namespace utl;
+using namespace corelib;
 
 //
 // Release settings

@@ -12,15 +12,14 @@
 
 #pragma once
 
-#include "CoreConfig.h"
-#include "BasicTypes.h"
+#include "CorelibTypes.h"
 #include "utl/support/Bits.h"
 #include "utl/storage.h"
 #include "utl/abilities/Hashable.h"
 #include "utl/abilities/Streamable.h"
 #include <concepts>
 
-namespace CORE_NAMESPACE {
+namespace corelib {
 
 /* Objects of classes derived from utl::Streamable can be passed to the
  * serializers below. They implement operator<< for all serializer types.

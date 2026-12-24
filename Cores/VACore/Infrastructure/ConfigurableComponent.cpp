@@ -116,7 +116,7 @@ ConfigurableComponent::exportConfig(std::ostream &ss, bool diff, std::vector<Cla
 bool
 ConfigurableComponent::exportsConfig(const std::vector<Class> &exclude) const
 {
-    auto type = getDescriptions().at(0).type;
+    auto type = Class(getDescriptions().at(0).type.value);
     bool excluded = std::find(exclude.begin(), exclude.end(), type) != exclude.end();
 
     return !excluded && string(shellName()) != "";
