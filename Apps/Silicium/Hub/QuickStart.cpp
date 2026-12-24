@@ -101,7 +101,7 @@ static const Choices amigaModels = {
     { "a500", "Amiga 500" }, { "a1000", "Amiga 1000" }, { "a2000", "Amiga 2000" },
     { "a500+", "Amiga 500+" }, { "a600", "Amiga 600" }, { "a1200", "Amiga 1200" },
     { "a3000", "Amiga 3000" }, { "a4000", "Amiga 4000" },
-    { "cd32", "Amiga CD32" }, { "cdtv", "Commodore CDTV" }
+    { "cd32", "CD32" }, { "cdtv", "CDTV" }
 };
 
 static const Choices c64Models = {

@@ -157,16 +157,16 @@ struct ModelPresetEnum : utl::Reflectable<ModelPresetEnum, ModelPreset>
     {
         switch (value) {
 
-            case ModelPreset::A500:   return "Amiga 500";
-            case ModelPreset::A1000:  return "Amiga 1000";
-            case ModelPreset::A2000:  return "Amiga 2000";
-            case ModelPreset::A500P:  return "Amiga 500+";
-            case ModelPreset::A600:   return "Amiga 600";
-            case ModelPreset::A1200:  return "Amiga 1200";
-            case ModelPreset::A3000:  return "Amiga 3000";
-            case ModelPreset::A4000:  return "Amiga 4000";
-            case ModelPreset::CD32:   return "Amiga CD32";
-            case ModelPreset::CDTV:   return "Commodore CDTV";
+            case ModelPreset::A500:   return "A500";
+            case ModelPreset::A1000:  return "A1000";
+            case ModelPreset::A2000:  return "A2000";
+            case ModelPreset::A500P:  return "A500+";
+            case ModelPreset::A600:   return "A600";
+            case ModelPreset::A1200:  return "A1200";
+            case ModelPreset::A3000:  return "A3000";
+            case ModelPreset::A4000:  return "A4000";
+            case ModelPreset::CD32:   return "CD32";
+            case ModelPreset::CDTV:   return "CDTV";
         }
         return "???";
     }
