@@ -92,8 +92,9 @@ void main()
     vec3 color = mix(upper, lower, curveDistance(dist.y, u.sharpnessV));
     color = pow(color, vec3(u.gammaInput / (u.dilation + 1.0)));
 
-    // Apply the scanlines. Bright parts are less affected.
-    if (u.outSize.y < u.cutoff) {
+    // Apply the scanlines. Bright parts are less affected. The highest cutoff
+    // value (1000) means that the scanlines are never hidden.
+    if (u.outSize.y < u.cutoff || u.cutoff >= 1000.0) {
 
         float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
         float bright = (max(color.r, max(color.g, color.b)) + luma) / 2.0;

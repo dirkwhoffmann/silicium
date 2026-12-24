@@ -414,12 +414,16 @@ testSimpleShaders(Tester &tester)
            .pixelColor(5, 5) == QColor(200, 100, 255));
 
     // The scanlines of CRT Easy disappear if the output is too high
-    auto rows = [&](float cutoff) {
-        const auto result = run(plain, "crteasy", { { "CRTEASY.SCANLINE_CUTOFF", cutoff } });
+    auto rows = [&](float cutoff, int height = 48) {
+        const auto result = run(plain, "crteasy", { { "CRTEASY.SCANLINE_CUTOFF", cutoff } }, QSize(64, height));
         return difference(result.copy(0, 0, 64, 1), result.copy(0, 2, 64, 1));
     };
     EXPECT(rows(1000) > 5);
     EXPECT(rows(48) == 0);
+
+    // At the highest cutoff value, they never disappear
+    EXPECT(rows(1000, 1200) > 5);
+    EXPECT(rows(999, 1200) == 0);
 
     // Each color of the dot mask is one pixel wide
     const auto mask = run(plain, "crteasy", { { "CRTEASY.MASK_STRENGTH", 1 } });

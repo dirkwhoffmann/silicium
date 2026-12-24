@@ -15,6 +15,10 @@ namespace shaderlib {
 SettingGroups
 CrtEasy::settings()
 {
+    // At the highest position, the scanlines are never hidden (see crteasy.frag)
+    auto cutoff = slider("CRTEASY.SCANLINE_CUTOFF", "Scanline Cutoff", 1, 1000, 1, 1000);
+    cutoff.format = [](float value) { return value >= 1000 ? "Never" : Settings::toString(value); };
+
     return {
 
         {
@@ -38,7 +42,7 @@ CrtEasy::settings()
                 slider("CRTEASY.SCANLINE_BEAM_WIDTH_MAX", "Scanline Maximum Beam Width", 0.5f, 5, 0.5f, 1.5f),
                 slider("CRTEASY.SCANLINE_BRIGHT_MIN", "Scanline Minimum Brightness", 0, 1, 0.05f, 0.35f),
                 slider("CRTEASY.SCANLINE_BRIGHT_MAX", "Scanline Maximum Brightness", 0, 1, 0.05f, 0.65f),
-                slider("CRTEASY.SCANLINE_CUTOFF", "Scanline Cutoff", 1, 1000, 1, 1000),
+                cutoff,
                 toggle("CRTEASY.ENABLE_LANCZOS", "Lanczos Filter", 1)
             }
         }
