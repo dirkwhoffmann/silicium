@@ -46,6 +46,7 @@ Item {
     required property var attachHdDialogRef
     required property var exportHdDialogRef
     required property var insertDiscDialogRef
+    required property var addDiscsDialogRef
     required property var canvasOverlayRef
     required property var chromeRef
     required property var aboutWindowRef
@@ -267,6 +268,12 @@ Item {
 
         exportHdDialogRef.driveNr = driveNr
         exportHdDialogRef.open()
+    }
+
+    // Asks for compact discs to keep in the virtual machine
+    function addIncludedDiscsAction() {
+
+        addDiscsDialogRef.open()
     }
 
     // Asks for a compact disc to insert

@@ -369,6 +369,14 @@ SuMenuBar {
             text: qsTr("Insert...")
             onTriggered: window.actions.insertDiscAction()
         }
+        SiMediaMenu {
+            title: qsTr("Included Discs")
+            files: amiga.media.includedDiscs
+            readOnly: amiga.readOnly
+            onSelected: (url) => amiga.media.insertDisc(url)
+            onAdd: window.actions.addIncludedDiscsAction()
+            onBrowse: amiga.media.browseIncludedDisks()
+        }
         SuMenuItem {
             text: qsTr("Eject")
             enabled: amiga.info.cdHasDisc

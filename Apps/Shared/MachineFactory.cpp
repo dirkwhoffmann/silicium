@@ -746,8 +746,8 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
      * insert them from. Only the first one starts in a drive. Extra drives
      * cost memory and some old games don't cope with them.
      */
-    isize hardDrives = 0, discs = 0;
-    bool floppy = false;
+    isize hardDrives = 0;
+    bool floppy = false, disc = false;
 
     for (const auto &medium : spec.media) {
 
@@ -784,13 +784,12 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
             }
             case MediaKind::AMIGA_CD:
             {
-                if (discs++ > 0) {
-                    qCWarning(siLog) << "No free drive for" << medium.c_str();
-                    break;
-                }
-                // Written as Amiga::saveWorkspace() does. The machine starts without a
-                // disc if the image has been moved.
-                os << "try { cd0 insert " << quotePath(fs::absolute(medium)) << " }" << std::endl;
+                // The disc is stored in the media folder only, because it is never modified
+                const auto file = RVMFile::importDisc(medium, mediaFolder);
+                if (std::exchange(disc, true)) break;
+
+                // Written as Amiga::writeWorkspace() does
+                os << "try { cd0 insert " << quotePath(file.lexically_relative(folder)) << " }" << std::endl;
                 break;
             }
             default:
@@ -1141,13 +1140,20 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
                                      "(Rev 40.060) and the CD32 Extended ROM to the Amiga Rom library first.");
         }
 
-        // There is a single drive. Prefer a CUE sheet, as it names the other files.
-        auto it = std::ranges::find_if(discs, [](const fs::path &disc) {
+        // Skip the files a CUE sheet in the same folder refers to
+        auto isSheet = [](const fs::path &disc) {
             return utl::lowercased(disc.extension().string()) == ".cue";
-        });
-        const auto disc = it != discs.end() ? *it : discs.front();
-        const auto name = QString::fromStdString(disc.filename().string());
-        media.push_back({ disc, name, name });
+        };
+        for (const auto &disc : discs) {
+
+            const auto covered = !isSheet(disc) && std::ranges::any_of(discs, [&](const fs::path &other) {
+                return isSheet(other) && other.parent_path() == disc.parent_path();
+            });
+            if (covered) continue;
+
+            const auto name = QString::fromStdString(disc.filename().string());
+            media.push_back({ disc, name, name });
+        }
     }
     if (media.empty()) {
         throw std::runtime_error("None of the files can be used with this machine.");

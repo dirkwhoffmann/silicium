@@ -196,6 +196,7 @@ VMWindow {
         attachHdDialogRef: attachHdDialog
         exportHdDialogRef: exportHdDialog
         insertDiscDialogRef: insertDiscDialog
+        addDiscsDialogRef: addDiscsDialog
         canvasOverlayRef: canvasOverlay
         chromeRef: chrome
     }
@@ -260,6 +261,16 @@ VMWindow {
         property int driveNr: 0
 
         onAccepted: root.amiga.media.exportHd(driveNr, selectedFile)
+    }
+
+    FileDialog {
+
+        id: addDiscsDialog
+        title: qsTr("Add Discs to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin)"), qsTr("All files (*)")]
+
+        onAccepted: root.amiga.media.addIncludedDiscs(selectedFiles)
     }
 
     FileDialog {

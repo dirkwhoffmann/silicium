@@ -63,9 +63,7 @@ public:
          */
         std::string rom = "aros";
 
-        /* Media to copy into the machine and insert. Compact discs are too large
-         * for a copy. They are inserted from where they are.
-         */
+        // Media to copy into the machine and insert
         std::vector<utl::fs::path> media;
 
         // Keeps the media that were unpacked from archives until the machine is created
@@ -111,8 +109,8 @@ public:
 
     /* Determines what kinds of media an archive contains. Returns the names of
      * the media, sorted naturally. Files are only unpacked if the suffix is
-     * ambiguous. Compact discs are ignored, because they aren't copied into the
-     * machine and are too large to be unpacked each time. Throws on error.
+     * ambiguous. Compact discs are ignored, because they are too large to be
+     * unpacked each time. Throws on error.
      */
     static std::vector<std::pair<QString, MediaKind>> classifyArchive(const utl::fs::path &path);
 

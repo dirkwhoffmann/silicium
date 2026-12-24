@@ -27,7 +27,7 @@ toQString(const fs::path &path)
     return QString::fromStdWString(path.wstring());
 }
 
-MediaFolder::MediaFolder(const QStringList &suffixes, QObject *parent) : QObject(parent), m_suffixes(suffixes)
+MediaFolder::MediaFolder(const QStringList &suffixes, Layout layout) : m_layout(layout), m_suffixes(suffixes)
 {
     connect(&m_watcher, &QFileSystemWatcher::directoryChanged, this, &MediaFolder::refresh);
 }
@@ -58,7 +58,16 @@ MediaFolder::refresh()
     if (exists && !watched.contains(folder)) m_watcher.addPath(folder);
 
     QFileInfoList infos;
-    if (exists) {
+    if (exists && m_layout == Layout::DISCS) {
+
+        // The user may have added images without a folder
+        infos = findDiscs(folder);
+        for (const auto &info : QDir(folder).entryInfoList(QDir::Dirs | QDir::NoDotAndDotDot)) {
+            infos << findDiscs(info.filePath());
+        }
+
+    } else if (exists) {
+
         for (const auto &info : QDir(folder).entryInfoList(QDir::Files)) {
             if (m_suffixes.contains(info.suffix().toLower())) infos << info;
         }
@@ -80,6 +89,14 @@ MediaFolder::refresh()
         m_files = files;
         emit changed();
     }
+}
+
+QFileInfoList
+MediaFolder::findDiscs(const QString &folder)
+{
+    const QDir dir(folder);
+    auto sheets = dir.entryInfoList({ "*.cue" }, QDir::Files);
+    return sheets.isEmpty() ? dir.entryInfoList({ "*.iso", "*.bin" }, QDir::Files) : sheets;
 }
 
 bool
@@ -124,7 +141,7 @@ MediaFolder::add(const QUrl &url)
         if (ec) throw IOError(IOError::FILE_CANT_CREATE, target);
     };
 
-    if (MediaArchive::isArchive(url)) {
+    if (m_layout == Layout::FILES && MediaArchive::isArchive(url)) {
 
         MediaArchive archive(url);
         const auto entries = archive.entries(m_suffixes);
@@ -142,7 +159,8 @@ MediaFolder::add(const QUrl &url)
         }
 
         create();
-        copy(fs::path(url.toLocalFile().toStdWString()));
+        const fs::path file(url.toLocalFile().toStdWString());
+        if (m_layout == Layout::DISCS) RVMFile::importDisc(file, m_path); else copy(file);
     }
     refresh();
 }

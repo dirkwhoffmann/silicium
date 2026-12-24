@@ -30,6 +30,7 @@ class SiAmMediaController : public Controller {
 
     // The disks that belong to the virtual machine
     MediaFolder m_mediaFolder { diskSuffixes() };
+    MediaFolder m_discFolder { { "iso", "cue", "bin" }, MediaFolder::Layout::DISCS };
 
 public:
 
@@ -133,11 +134,18 @@ public:
     // Checks whether a file can be inserted (ISO, CUE, or a BIN file with raw sectors)
     Q_INVOKABLE bool isDiscImage(const QUrl &url) const;
 
-    /* Inserts a disc. The image is not copied into the virtual machine. The
-     * machine remembers where it is.
+    /* Inserts a disc. The image is copied into the virtual machine when the
+     * machine is saved or a snapshot is taken (see Amiga::locateDisc).
      */
     Q_INVOKABLE void insertDisc(const QUrl &url);
     Q_INVOKABLE void ejectDisc();
+
+    // The discs that are kept in the virtual machine (see MediaFolder)
+    Q_PROPERTY(QStringList includedDiscs READ includedDiscs NOTIFY includedDiscsChanged)
+    QStringList includedDiscs() const { return m_discFolder.files(); }
+
+    // Adds discs. The files a CUE sheet refers to are added, too.
+    Q_INVOKABLE void addIncludedDiscs(const QList<QUrl> &urls);
 
 public:
 
@@ -160,4 +168,5 @@ signals:
 
     void recentDisksChanged();
     void includedDisksChanged();
+    void includedDiscsChanged();
 };

@@ -213,6 +213,27 @@ class RVMFile : public AnyImage {
     // Copies the media folder of another RVM into this one
     void copyMedia(const RVMFile &source);
 
+    /* Copies the image of a compact disc into a media folder and returns the
+     * location of the copy. The image gets a folder of its own, because it may
+     * consist of several files: a CUE sheet is copied together with the files
+     * it refers to. If the media folder contains the same disc already,
+     * nothing is copied. Throws if a file is missing or can't be copied.
+     */
+    static fs::path importDisc(const fs::path &image, const fs::path &mediaFolder);
+
+  private:
+
+    // Returns the files of a disc image and their locations inside the folder of the copy
+    static std::vector<std::pair<fs::path, fs::path>> discFiles(const fs::path &image);
+
+    /* Copies a file or a folder. If the file system supports it, the files are
+     * cloned, which takes neither time nor space, no matter how large they are.
+     */
+    static void copyFile(const fs::path &from, const fs::path &to);
+    static void copyFolder(const fs::path &from, const fs::path &to);
+
+  public:
+
 
     //
     // Managing snapshots

@@ -23,8 +23,10 @@ SiAmMediaController::SiAmMediaController(SiAmController *parent)
     : Controller(parent), parent(parent)
 {
     connect(&m_mediaFolder, &MediaFolder::changed, this, &SiAmMediaController::includedDisksChanged);
+    connect(&m_discFolder, &MediaFolder::changed, this, &SiAmMediaController::includedDiscsChanged);
     connect(parent, &SiAmController::rvmChanged, this, [this, parent] {
         m_mediaFolder.setMachine(parent->getRVMPath());
+        m_discFolder.setMachine(parent->getRVMPath());
     });
 }
 
@@ -416,6 +418,20 @@ SiAmMediaController::insertDisc(const QUrl &url)
     } catch (const std::exception &e) {
 
         showError("Failed to insert disc.", e.what());
+    }
+}
+
+void
+SiAmMediaController::addIncludedDiscs(const QList<QUrl> &urls)
+{
+    try {
+
+        for (const auto &url : urls) m_discFolder.add(url);
+
+    } catch (const std::exception &e) {
+
+        m_discFolder.refresh();
+        showError("Failed to add disc.", e.what());
     }
 }
 

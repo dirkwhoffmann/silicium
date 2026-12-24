@@ -10,6 +10,7 @@
 #pragma once
 
 #include "utl/io.h"
+#include <QFileInfo>
 #include <QFileSystemWatcher>
 #include <QObject>
 #include <QStringList>
@@ -22,6 +23,17 @@
 class MediaFolder : public QObject {
 
     Q_OBJECT
+
+public:
+
+    /* Every disc has a folder of its own, because the image may consist of
+     * several files (see RVMFile::importDisc). All other media are single files.
+     */
+    enum class Layout { FILES, DISCS };
+
+private:
+
+    Layout m_layout;
 
     // The location (empty if there is no machine)
     utl::fs::path m_path;
@@ -36,7 +48,7 @@ class MediaFolder : public QObject {
 
 public:
 
-    MediaFolder(const QStringList &suffixes, QObject *parent = nullptr);
+    MediaFolder(const QStringList &suffixes, Layout layout = Layout::FILES);
 
     const QStringList &files() const { return m_files; }
 
@@ -67,6 +79,9 @@ private:
 
     // Checks if the folder contains the file
     bool holdsCopy(const utl::fs::path &file) const;
+
+    // Returns the disc images in a folder. Only the CUE sheet counts if there is one.
+    static QFileInfoList findDiscs(const QString &folder);
 
     // Creates the folder. Throws on error.
     void create();
