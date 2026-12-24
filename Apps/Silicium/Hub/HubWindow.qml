@@ -102,7 +102,6 @@ SiWindow {
         openRVMDialog: dialogs.openRVM
         cloneDialog: dialogs.clone
         moveDialog: dialogs.move
-        trashDialog: dialogs.trash
         resetDialog: dialogs.reset
     }
 

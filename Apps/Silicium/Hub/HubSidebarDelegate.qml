@@ -98,12 +98,8 @@ ItemDelegate {
         text: "Move to Trash"
         enabled: !readOnly
 
-        onTriggered: {
-
-            root.actions.trash.uuid = uuid
-            root.actions.trash.name = title
-            root.actions.trash.trigger()
-        }
+        // No need to ask. The file can be recovered from the trash.
+        onTriggered: HubController.removeVM(uuid)
     }
 
     Action {
@@ -233,6 +229,10 @@ ItemDelegate {
         SuMenuItem {
             visible: isVM && !readOnly && !isOwned
             action: removeAction
+        }
+
+        SuMenuSeparator {
+            visible: isOwned
         }
 
         SuMenuItem {

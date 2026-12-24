@@ -14,7 +14,6 @@ Item {
     required property var openRVMDialog
     required property var cloneDialog
     required property var moveDialog
-    required property var trashDialog
     required property var resetDialog
 
     property alias preferences: preferencesAction
@@ -28,7 +27,6 @@ Item {
     property alias logger: loggerAction
     property alias clone: cloneAction
     property alias move: moveAction
-    property alias trash: trashAction
     property alias reset: resetAction
     property alias rename: renameAction
 
@@ -160,22 +158,6 @@ Item {
             moveDialog.currentFolder = folder
             moveDialog.selectedFile = folder + "/" + name + ".rvm"
             moveDialog.open()
-        }
-    }
-
-    // Moves a virtual machine in Silicium's own folder to the trash
-    Action {
-
-        id: trashAction
-        text: "Move Virtual Machine to Trash"
-
-        property string uuid: ""
-        property string name: ""
-
-        onTriggered: {
-            trashDialog.uuid = uuid
-            trashDialog.name = name
-            trashDialog.open()
         }
     }
 
