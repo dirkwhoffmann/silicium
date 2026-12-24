@@ -4,5 +4,6 @@ target_sources(TICore PRIVATE
 
 Monitor.cpp
 MonitorBase.cpp
+ShaderSettings.cpp
 
 )

@@ -146,6 +146,20 @@ Atari::refreshRate() const
     }
 }
 
+void
+Atari::resetConfigItems(const Defaults &defaults, isize objid)
+{
+    ConfigurableComponent::resetConfigItems(defaults, objid);
+    shaderSettings.reset();
+}
+
+void
+Atari::exportConfig(std::ostream &ss, bool diff, std::vector<Class> exclude) const
+{
+    ConfigurableComponent::exportConfig(ss, diff, exclude);
+    shaderSettings.exportConfig(ss);
+}
+
 i64
 Atari::get(Opt opt, isize objid) const
 {

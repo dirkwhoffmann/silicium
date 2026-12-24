@@ -82,6 +82,21 @@ SiC64Controller::SiC64Controller()
     m_sidController       = make_unique<SiC64SIDController>(this);
     m_mediaController     = make_unique<SiC64MediaController>(this);
 
+    // Store the shader settings in the core when the user changes them
+    m_shaderModel = make_unique<ShaderModel>(this);
+    connect(m_shaderModel.get(), &ShaderModel::valueEdited, this, [](const QString &key, const QString &value) {
+
+        auto &settings = core().shaderSettings;
+        if (value.isEmpty()) {
+            settings.reset(key.toStdString());
+        } else {
+            settings.set(key.toStdString(), value.toStdString());
+        }
+    });
+    connect(m_shaderModel.get(), &ShaderModel::allEdited, this, [this] {
+        core().shaderSettings.set(m_shaderModel->settings().pairs());
+    });
+
     /* The window is handed this controller and nothing else, so what the
      * ones above report -- a disk that will not insert, a ROM that will not
      * load -- would otherwise have no listener. Every one of them is a child
@@ -1356,6 +1371,11 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
             break;
         }
 
+        case Msg::SHADER_SETTING:
+
+            m_shaderIsDirty = true;
+            break;
+
         case Msg::MON_SETTING: {
 
             // Monitor options bypass Msg::CONFIG, so flag them here to keep
@@ -1575,6 +1595,12 @@ SiC64Controller::update()
 
         emit m_configController->configChanged();
         m_configIsDirty = false;
+    }
+
+    if (m_shaderIsDirty) {
+
+        m_shaderModel->setPairs(core().shaderSettings.get());
+        m_shaderIsDirty = false;
     }
 
     if (m_infoIsDirty) {

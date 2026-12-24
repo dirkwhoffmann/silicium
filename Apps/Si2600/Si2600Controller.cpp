@@ -65,6 +65,21 @@ Si2600Controller::Si2600Controller()
     connect(m_mediaController.get(), &Si2600MediaController::cartridgeChanged,
             m_configController.get(), &Si2600ConfigController::romConfigChanged);
 
+    // Store the shader settings in the core when the user changes them
+    m_shaderModel = std::make_unique<ShaderModel>(this);
+    connect(m_shaderModel.get(), &ShaderModel::valueEdited, this, [](const QString &key, const QString &value) {
+
+        auto &settings = core().shaderSettings;
+        if (value.isEmpty()) {
+            settings.reset(key.toStdString());
+        } else {
+            settings.set(key.toStdString(), value.toStdString());
+        }
+    });
+    connect(m_shaderModel.get(), &ShaderModel::allEdited, this, [this] {
+        core().shaderSettings.set(m_shaderModel->settings().pairs());
+    });
+
     // Let the window know what the subcontrollers report
     for (auto *child : findChildren<Controller *>(Qt::FindDirectChildrenOnly)) adopt(child);
 }
@@ -1049,6 +1064,11 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
             if (exception) reportConfigError(msg.config, exception);
             break;
 
+        case Msg::SHADER_SETTING:
+
+            m_shaderIsDirty = true;
+            break;
+
         case Msg::MON_SETTING:
         case Msg::PORT_DEVICE:
 
@@ -1230,6 +1250,12 @@ Si2600Controller::tick()
 
         m_configIsDirty = false;
         emit m_configController->configChanged();
+    }
+
+    if (m_shaderIsDirty) {
+
+        m_shaderIsDirty = false;
+        m_shaderModel->setPairs(core().shaderSettings.get());
     }
 
     if (m_infoIsDirty) {

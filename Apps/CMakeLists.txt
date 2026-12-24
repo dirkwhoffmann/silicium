@@ -326,6 +326,7 @@ target_link_libraries(SiC64 PRIVATE
         utlib
         rvlib
         VCCore
+        shaderlib
         Qt6::Core
         Qt6::Concurrent
         Qt6::Gui
@@ -434,6 +435,7 @@ qt_add_shaders(SiC64 "sic64_shaders"
         BATCHABLE
         PREFIX "/shaders"
         BASE "${CMAKE_CURRENT_SOURCE_DIR}/SiC64/Shaders"
+        GLSL "100es,120,150,300es,330"
         FILES
         "SiC64/Shaders/sic64merge.vert"
         "SiC64/Shaders/sic64merge.frag")
@@ -493,6 +495,7 @@ target_link_libraries(Si2600 PRIVATE
         utlib
         rvlib
         TICore
+        shaderlib
         Qt6::Core
         Qt6::Concurrent
         Qt6::Gui
@@ -509,6 +512,7 @@ qt_add_shaders(Si2600 "si2600_shaders"
         BATCHABLE
         PREFIX "/shaders"
         BASE "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/Shaders"
+        GLSL "100es,120,150,300es,330"
         FILES
         "Si2600/Shaders/si2600merge.vert"
         "Si2600/Shaders/si2600merge.frag")

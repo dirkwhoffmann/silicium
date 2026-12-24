@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Renderer.h"
+#include "Settings.h"
 #include "utl/common.h"
 #include <QImage>
 
@@ -39,6 +40,10 @@ class Si2600Renderer : public Renderer {
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
     QMetaObject::Connection m_zoomConnection;
+    QMetaObject::Connection m_shaderConnection;
+
+    // Configuration of the shader chain (see shaderlib)
+    shaderlib::Settings shaderSettings;
 
     Q_PROPERTY(Si2600Controller *controller READ getController WRITE setController NOTIFY controllerChanged)
 
@@ -48,6 +53,9 @@ class Si2600Renderer : public Renderer {
 
     Si2600Controller *getController() const { return controller; }
     void setController(Si2600Controller *ptr);
+
+    const shaderlib::Settings &getShaderSettings() const { return shaderSettings; }
+    void setShaderSettings(const shaderlib::Settings &settings);
 
     void start() override;
     void stop() override;

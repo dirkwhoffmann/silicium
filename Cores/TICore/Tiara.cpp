@@ -45,6 +45,8 @@ Tiara::Tiara() : owner(std::make_unique<Emulator>())
     audioPort.audioPort = &emu->main.audioPort;
     videoPort.emu = emu;
     videoPort.videoPort = &emu->main.videoPort;
+    shaderSettings.emu = emu;
+    shaderSettings.shaderSettings = &emu->main.shaderSettings;
     xray.emu = emu;
     xray.xray = &emu->main.tia.xray;
     logicAnalyzer.emu = emu;
@@ -1793,6 +1795,41 @@ const u32 *
 VideoPortAPI::getXrayTexture() const
 {
     return emu->getXRayTexture().pixels.ptr;
+}
+
+
+//
+// Shader settings
+//
+
+std::map<string, string>
+ShaderSettingsAPI::get() const
+{
+    return shaderSettings->get();
+}
+
+void
+ShaderSettingsAPI::set(const string &name, const string &value)
+{
+    shaderSettings->set(name, value);
+}
+
+void
+ShaderSettingsAPI::set(const std::map<string, string> &values)
+{
+    shaderSettings->set(values);
+}
+
+void
+ShaderSettingsAPI::reset(const string &name)
+{
+    shaderSettings->reset(name);
+}
+
+void
+ShaderSettingsAPI::reset()
+{
+    shaderSettings->reset();
 }
 
 

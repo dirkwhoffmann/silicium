@@ -68,6 +68,7 @@ enum class Msg : long
 
     // Monitor
     MON_SETTING,        ///< The monitor configuration has changed
+    SHADER_SETTING,     ///< The shader settings have changed (see ShaderSettingsAPI)
 
     // Cartridge port
     CRT_ATTACHED,       ///< A cartridge has been attached (value = 1) or removed (value = 0) (carries the exception if it failed)
@@ -134,6 +135,7 @@ struct MsgEnum : utl::Reflectable<MsgEnum, Msg> {
             case Msg::MUTE:                  return "MUTE";
             case Msg::PORT_DEVICE:           return "PORT_DEVICE";
             case Msg::MON_SETTING:           return "MON_SETTING";
+            case Msg::SHADER_SETTING:        return "SHADER_SETTING";
 
             case Msg::CRT_ATTACHED:          return "CRT_ATTACHED";
 

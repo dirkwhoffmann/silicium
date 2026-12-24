@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Renderer.h"
+#include "Settings.h"
 #include "SiC64Controller.h"
 #include "utl/common.h"
 #include <QImage>
@@ -48,6 +49,10 @@ class SiC64Renderer : public Renderer {
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
     QMetaObject::Connection m_zoomConnection;
+    QMetaObject::Connection m_shaderConnection;
+
+    // Configuration of the shader chain (see shaderlib)
+    shaderlib::Settings shaderSettings;
 
     // Blends between the visible (0) and the entire (1) texture area
     utl::Animated<double> zoomOut { 0.0, 1.0, 0.0 };
@@ -65,6 +70,9 @@ class SiC64Renderer : public Renderer {
 
     SiC64Controller *getController() const { return controller; }
     void setController(SiC64Controller *ptr);
+
+    const shaderlib::Settings &getShaderSettings() const { return shaderSettings; }
+    void setShaderSettings(const shaderlib::Settings &settings);
 
     void start() override;
     void stop() override;

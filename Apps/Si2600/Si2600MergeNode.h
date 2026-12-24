@@ -9,15 +9,14 @@
 
 #pragma once
 
-#include <QSGGeometry>
-#include <QSGGeometryNode>
+#include "PictureNode.h"
 #include <QSGMaterial>
 
 class QSGTexture;
 
 // Draws the picture. If the GPU is the compositor of the xray texture
 // (see Opt::XRAY_COMPOSITOR), the fragment shader blends it into the picture.
-// Otherwise, the picture is drawn as it is.
+// Otherwise, the picture is drawn as it is. See PictureNode for the effects.
 
 class Si2600MergeMaterial : public QSGMaterial {
 
@@ -39,7 +38,7 @@ class Si2600MergeMaterial : public QSGMaterial {
     float xrayWeight = 0.0f;
 };
 
-class Si2600MergeNode : public QSGGeometryNode {
+class Si2600MergeNode : public PictureNode {
 
   public:
 
@@ -55,12 +54,10 @@ class Si2600MergeNode : public QSGGeometryNode {
     void setPictureTexture(QSGTexture *texture);
     void setXrayTexture(QSGTexture *texture);
 
-    // 'source' is in normalized texture coordinates
-    void updateGeometry(const QRectF &target, const QRectF &source);
-
   private:
 
-    QSGGeometry m_geometry;
+    Picture picture() const override;
+
     Si2600MergeMaterial m_material;
 
     QSGTexture *m_picture = nullptr;

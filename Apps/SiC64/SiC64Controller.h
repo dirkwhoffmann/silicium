@@ -14,6 +14,7 @@
 #include <QTimer>
 #include "AudioController.h"
 #include "RVMFile.h"
+#include "ShaderModel.h"
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
 #include "SiC64ActivityController.h"
@@ -78,6 +79,9 @@ class SiC64Controller : public Controller {
     std::unique_ptr<SiC64KeyboardController> m_keyboardController;
     std::unique_ptr<SiC64MediaController> m_mediaController;
 
+    // The shader settings
+    std::unique_ptr<ShaderModel> m_shaderModel;
+
 
     //
     // Virtual machine state
@@ -127,6 +131,7 @@ class SiC64Controller : public Controller {
 
     // Coalescing update signals
     bool m_configIsDirty = false;
+    bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
     bool m_retroShellIsDirty = false;
 
@@ -299,6 +304,7 @@ public:
     Q_PROPERTY(SiC64KeyboardController *keyboardController READ getKeyboardController CONSTANT)
     Q_PROPERTY(SiC64Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
     Q_PROPERTY(SiC64MediaController *media READ media CONSTANT)
+    Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
 
     SiC64ActivityController *getActivityController() const { return m_activityController.get(); }
     SiC64XRayController *getXrayController() const { return m_xrayController.get(); }
@@ -317,6 +323,7 @@ public:
     void setRenderer(class SiC64Renderer *ptr);
 
     SiC64MediaController *media() const { return m_mediaController.get(); }
+    ShaderModel *getShaderModel() const { return m_shaderModel.get(); }
 
 
     //

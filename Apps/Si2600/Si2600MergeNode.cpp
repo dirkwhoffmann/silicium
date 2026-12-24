@@ -118,10 +118,8 @@ Si2600MergeMaterial::compare(const QSGMaterial *other) const
     return 0;
 }
 
-Si2600MergeNode::Si2600MergeNode() : m_geometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 4)
+Si2600MergeNode::Si2600MergeNode() : PictureNode(m_material, QStringLiteral(":/shaders/si2600merge.frag.qsb"))
 {
-    setGeometry(&m_geometry);
-    setMaterial(&m_material);
 }
 
 Si2600MergeNode::~Si2600MergeNode()
@@ -148,9 +146,38 @@ Si2600MergeNode::setXrayTexture(QSGTexture *texture)
     m_xray = texture;
 }
 
-void
-Si2600MergeNode::updateGeometry(const QRectF &target, const QRectF &source)
+PictureNode::Picture
+Si2600MergeNode::picture() const
 {
-    QSGGeometry::updateTexturedRectGeometry(&m_geometry, target, source);
-    markDirty(QSGNode::DirtyGeometry);
+    // Enlarge the pixels first, because the shader chain smoothes the picture.
+    // This way, they keep their sharp edges.
+    const auto size = m_material.picture ? m_material.picture->textureSize() : QSize();
+
+    Picture result {
+
+        .size = QSize(8 * size.width(), 4 * size.height()),
+        .textures = {
+
+            { m_material.picture, shaderlib::Filter::Nearest },
+            { m_material.xray, shaderlib::Filter::Nearest }
+        },
+        .uniforms = { }
+    };
+
+    // Same layout as the uniform block in si2600merge.frag
+    const struct {
+
+        float matrix[16];
+        float opacity;
+        float xrayOverlay, xrayStyle, xrayWeight;
+
+    } uniforms {
+
+        { }, 1.0f,
+        m_material.xrayOverlay, m_material.xrayStyle, m_material.xrayWeight
+    };
+    static_assert(sizeof(uniforms) == uniformSize);
+    result.setUniforms(uniforms);
+
+    return result;
 }

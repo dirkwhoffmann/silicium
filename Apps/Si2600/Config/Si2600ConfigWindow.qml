@@ -27,6 +27,7 @@ SiWindow {
         Performance,
         Audio,
         Video,
+        Shader,
         Server
     }
 
@@ -107,6 +108,7 @@ SiWindow {
                     {name: "Performance", symbol: "sprint"},
                     {name: "Audio", symbol: "music_note_2"},
                     {name: "Video", symbol: "monitor"},
+                    {name: "Shader", symbol: "blur_on"},
                     {name: "Server", symbol: "nest_remote_comfort_sensor"}
                 ]
 
@@ -181,6 +183,9 @@ SiWindow {
             }
 
             Si2600VideoConfig {
+            }
+
+            Si2600ShaderConfig {
             }
 
             Si2600ServerConfig {

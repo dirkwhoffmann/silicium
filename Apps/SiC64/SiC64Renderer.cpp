@@ -26,6 +26,7 @@ SiC64Renderer::setController(SiC64Controller *ptr)
         // Track the monitor's zoom and center options
         if (m_configConnection) disconnect(m_configConnection);
         if (m_zoomConnection) disconnect(m_zoomConnection);
+        if (m_shaderConnection) disconnect(m_shaderConnection);
         if (controller) {
             m_configConnection = connect(controller->getConfigController(),
                                          &SiC64ConfigController::configChanged,
@@ -33,6 +34,13 @@ SiC64Renderer::setController(SiC64Controller *ptr)
                                          &SiC64Renderer::updateTextureCutout);
             m_zoomConnection = connect(controller, &SiC64Controller::zoomedOutChanged,
                                        this, &SiC64Renderer::updateTextureCutout);
+
+            // Track the shader settings
+            auto *shaderModel = controller->getShaderModel();
+            m_shaderConnection = connect(shaderModel, &ShaderModel::changed, this, [this, shaderModel] {
+                setShaderSettings(shaderModel->settings());
+            });
+            setShaderSettings(shaderModel->settings());
         }
 
         emit controllerChanged();
@@ -105,6 +113,15 @@ SiC64Renderer::stop()
 
     // Optional: stop rendering
     setFlag(ItemHasContents, false);
+}
+
+void
+SiC64Renderer::setShaderSettings(const shaderlib::Settings &settings)
+{
+    if (shaderSettings == settings) return;
+
+    shaderSettings = settings;
+    update();
 }
 
 void
@@ -195,6 +212,11 @@ SiC64Renderer::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
                               QRectF(x.current / width, y.current / height,
                                      w.current / width, h.current / height));
     mergeNode->markDirty(QSGNode::DirtyMaterial);
+
+    // Hand over the shader settings
+    const auto dpr = window()->effectiveDevicePixelRatio();
+    mergeNode->updateEffects(window(), shaderSettings,
+                             QSize(qRound(boundingRect().width() * dpr), qRound(boundingRect().height() * dpr)));
 
     return mergeNode;
 }

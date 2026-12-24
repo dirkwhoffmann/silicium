@@ -23,6 +23,7 @@
 #include <exception>
 #include <filesystem>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 
@@ -536,6 +537,46 @@ struct VideoPortAPI : API {
 
     /// @}
 
+};
+
+
+/** Shader Settings Public API
+ */
+struct ShaderSettingsAPI : API {
+
+    class ShaderSettings *shaderSettings = nullptr;
+
+    /** @brief  Returns all shader settings.
+     *
+     *  The core stores the settings of the shaders the GUI applies to the
+     *  emulator texture, but it doesn't interpret them. They are saved in
+     *  workspaces, but they are not part of snapshots. Whenever a setting
+     *  changes, a SHADER_SETTING message is sent.
+     */
+    std::map<std::string, std::string> get() const;
+
+    /** @brief  Changes a single setting.
+     *
+     *  @param  name    A name consisting of letters, digits, '.', and '_'. It
+     *                  is converted to upper case.
+     *  @param  value   A number or an identifier.
+     *  @throw  CoreError if the name or the value is malformed.
+     */
+    void set(const std::string &name, const std::string &value);
+
+    /** @brief  Replaces all settings.
+     *  @throw  CoreError if a name or a value is malformed. In this case, the
+     *          settings remain unchanged.
+     */
+    void set(const std::map<std::string, std::string> &values);
+
+    /** @brief  Removes a single setting.
+     */
+    void reset(const std::string &name);
+
+    /** @brief  Removes all settings.
+     */
+    void reset();
 };
 
 
@@ -1577,6 +1618,7 @@ public:
     LogicAnalyzerAPI logicAnalyzer;
     ControlPortAPI controlPort1, controlPort2;
     CartPortAPI cartPort;
+    ShaderSettingsAPI shaderSettings;
     RemoteManagerAPI remoteManager;
     RetroShellAPI retroShell;
 

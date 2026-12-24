@@ -18,6 +18,7 @@
 #include "Si2600ConfigController.h"
 #include "Si2600InfoController.h"
 #include "Si2600Renderer.h"
+#include "ShaderModel.h"
 #include "Inspector/CPU/Si2600CPUController.h"
 #include "Inspector/Memory/Si2600MemoryController.h"
 #include "Inspector/Audio/Si2600AudioController.h"
@@ -81,6 +82,9 @@ class Si2600Controller : public Controller {
     std::unique_ptr<Si2600EventController> m_eventController;
     std::unique_ptr<Si2600MediaController> m_mediaController;
 
+    // The shader settings
+    std::unique_ptr<ShaderModel> m_shaderModel;
+
 
     //
     // State
@@ -122,6 +126,7 @@ class Si2600Controller : public Controller {
 
     // Coalescing update signals
     bool m_configIsDirty = false;
+    bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
     bool m_retroShellIsDirty = false;
 
@@ -320,6 +325,7 @@ public:
     Q_PROPERTY(Si2600LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(Si2600EventController *eventController READ getEventController CONSTANT)
     Q_PROPERTY(Si2600MediaController *media READ media CONSTANT)
+    Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
     Q_PROPERTY(Si2600Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
 
     Si2600ConfigController *getConfigController() const { return m_configController.get(); }
@@ -334,6 +340,7 @@ public:
     Si2600LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     Si2600EventController *getEventController() const { return m_eventController.get(); }
     Si2600MediaController *media() const { return m_mediaController.get(); }
+    ShaderModel *getShaderModel() const { return m_shaderModel.get(); }
 
     Si2600Renderer *getRenderer() const { return m_renderer; }
     void setRenderer(Si2600Renderer *ptr);

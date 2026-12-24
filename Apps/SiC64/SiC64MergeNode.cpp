@@ -118,10 +118,8 @@ SiC64MergeMaterial::compare(const QSGMaterial *other) const
     return 0;
 }
 
-SiC64MergeNode::SiC64MergeNode() : m_geometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 4)
+SiC64MergeNode::SiC64MergeNode() : PictureNode(m_material, QStringLiteral(":/shaders/sic64merge.frag.qsb"))
 {
-    setGeometry(&m_geometry);
-    setMaterial(&m_material);
 }
 
 SiC64MergeNode::~SiC64MergeNode()
@@ -148,9 +146,38 @@ SiC64MergeNode::setXrayTexture(QSGTexture *texture)
     m_xray = texture;
 }
 
-void
-SiC64MergeNode::updateGeometry(const QRectF &target, const QRectF &source)
+PictureNode::Picture
+SiC64MergeNode::picture() const
 {
-    QSGGeometry::updateTexturedRectGeometry(&m_geometry, target, source);
-    markDirty(QSGNode::DirtyGeometry);
+    // Enlarge the pixels first, because the shader chain smoothes the picture.
+    // This way, they keep their sharp edges.
+    const auto size = m_material.picture ? m_material.picture->textureSize() : QSize();
+
+    Picture result {
+
+        .size = QSize(4 * size.width(), 4 * size.height()),
+        .textures = {
+
+            { m_material.picture, shaderlib::Filter::Nearest },
+            { m_material.xray, shaderlib::Filter::Nearest }
+        },
+        .uniforms = { }
+    };
+
+    // Same layout as the uniform block in sic64merge.frag
+    const struct {
+
+        float matrix[16];
+        float opacity;
+        float xrayOverlay, xrayStyle, xrayWeight;
+
+    } uniforms {
+
+        { }, 1.0f,
+        m_material.xrayOverlay, m_material.xrayStyle, m_material.xrayWeight
+    };
+    static_assert(sizeof(uniforms) == uniformSize);
+    result.setUniforms(uniforms);
+
+    return result;
 }

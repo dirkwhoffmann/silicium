@@ -385,6 +385,14 @@ Headless::smokeTestScript[] = {
     "monitor set CONTRAST 100",
     "monitor set SATURATION 50",
 
+    "shader",
+    "shader set SHADER none",
+    "shader set TEST.VALUE 0.5",
+    "shader set TEST.VALUE {-0.5}",
+    "shader",
+    "shader reset TEST.VALUE",
+    "shader reset",
+
     "joystick1",
     "joystick1 set ENABLE true",
     "joystick1 set ENABLE false",

@@ -31,6 +31,7 @@
 
 // Peripherals
 #include "Monitor.h"
+#include "ShaderSettings.h"
 
 // Media files
 #include "Snapshot.h"
@@ -115,6 +116,11 @@ public:
 
     // Gateway to the GUI
     MsgQueue msgQueue = MsgQueue();
+
+    /* Settings of the shaders in the GUI. This is not a subcomponent, because
+     * each subcomponent adds a header to the snapshot format.
+     */
+    ShaderSettings shaderSettings = ShaderSettings(msgQueue);
 
     // Misc
     LogicAnalyzer logicAnalyzer = LogicAnalyzer(*this);
@@ -361,6 +367,11 @@ public:
     i64 getOption(Opt opt) const override;
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt opt, i64 value) override;
+
+    // These functions also take care of the shader settings
+    void resetConfigItems(const class Defaults &defaults, isize objid = 0) override;
+    using ConfigurableComponent::exportConfig;
+    void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const override;
 
     //
     // Main API for configuring the emulator

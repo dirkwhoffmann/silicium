@@ -27,6 +27,7 @@ SiWindow {
         Performance,
         Audio,
         Video,
+        Shader,
         Server
     }
 
@@ -108,6 +109,7 @@ SiWindow {
                     {name: "Performance", symbol: "sprint"},
                     {name: "Audio", symbol: "music_note_2"}, //"discover_tune"},
                     {name: "Video", symbol: "monitor"},
+                    {name: "Shader", symbol: "blur_on"},
                     {name: "Server", symbol: "nest_remote_comfort_sensor"},
                 ]
 
@@ -186,6 +188,9 @@ SiWindow {
             }
 
             SiC64VideoConfig {
+            }
+
+            SiC64ShaderConfig {
             }
 
             SiC64ServerConfig {

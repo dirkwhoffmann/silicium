@@ -9,9 +9,7 @@
 
 #include "SiAmMergeNode.h"
 
-#include <QQuickWindow>
 #include <QSGMaterialShader>
-#include <QSGRendererInterface>
 #include <QSGTexture>
 
 namespace {
@@ -141,11 +139,8 @@ SiAmMergeMaterial::compare(const QSGMaterial *other) const
     return 0;
 }
 
-SiAmMergeNode::SiAmMergeNode() : m_geometry(QSGGeometry::defaultAttributes_TexturedPoint2D(), 4)
+SiAmMergeNode::SiAmMergeNode() : PictureNode(m_material, QStringLiteral(":/shaders/merge.frag.qsb"))
 {
-    setGeometry(&m_geometry);
-    setMaterial(&m_material);
-    setFlag(QSGNode::UsePreprocess);
 }
 
 SiAmMergeNode::~SiAmMergeNode()
@@ -192,97 +187,25 @@ SiAmMergeNode::setShortXrayTexture(QSGTexture *texture)
     m_sxTexture = texture;
 }
 
-void
-SiAmMergeNode::updateGeometry(const QRectF &target, const QRectF &source)
+PictureNode::Picture
+SiAmMergeNode::picture() const
 {
-    m_target = target;
-    m_source = source;
+    // Both fields are merged into a picture of twice the height
+    const auto fieldSize = m_material.longFrame ? m_material.longFrame->textureSize() : QSize();
 
-    // The result of the shader chain only contains the visible part
-    QSGGeometry::updateTexturedRectGeometry(&m_geometry, target, m_effects ? QRectF(0, 0, 1, 1) : source);
-    markDirty(QSGNode::DirtyGeometry);
-}
+    // Same filters as in SiAmMergeShader
+    Picture result {
 
-void
-SiAmMergeNode::updateEffects(QQuickWindow *window, const shaderlib::Settings &settings, QSize size)
-{
-    m_window = window;
-    m_settings = settings;
-    m_size = size;
+        .size = QSize(fieldSize.width(), 2 * fieldSize.height()),
+        .textures = {
 
-    // There is no graphics context if Qt draws in software
-    const bool enable = settings.active() && window && window->rhi();
-
-    if (enable && !m_effects) {
-
-        m_effects = std::make_unique<Effects>();
-        updateGeometry(m_target, m_source);
-
-    } else if (!enable && m_effects) {
-
-        showPicture();
-    }
-    m_render = enable;
-}
-
-void
-SiAmMergeNode::showPicture()
-{
-    setMaterial(&m_material);
-    m_effectMaterial.setTexture(nullptr);
-    m_effects.reset();
-    m_render = false;
-
-    updateGeometry(m_target, m_source);
-    markDirty(QSGNode::DirtyMaterial);
-}
-
-void
-SiAmMergeNode::preprocess()
-{
-    // Reuse the previous result if nothing has changed
-    if (!m_render) return;
-    m_render = false;
-
-    auto *result = renderEffects();
-
-    // Fall back to the plain picture if something went wrong
-    if (!result) { showPicture(); return; }
-
-    m_effects->texture.setTexture(result);
-    m_effectMaterial.setTexture(&m_effects->texture);
-    m_effectMaterial.setFiltering(QSGTexture::Linear);
-    setMaterial(&m_effectMaterial);
-    markDirty(QSGNode::DirtyMaterial);
-}
-
-QRhiTexture *
-SiAmMergeNode::renderEffects()
-{
-    auto *rhi = m_window->rhi();
-    if (!rhi) return nullptr;
-
-    // Get the command buffer of the current frame
-    auto *cb = static_cast<QRhiCommandBuffer *>(
-        m_window->rendererInterface()->getResource(m_window, QSGRendererInterface::RhiRedirectCommandBuffer));
-    if (!cb && m_window->swapChain()) cb = m_window->swapChain()->currentFrameCommandBuffer();
-    if (!cb) return nullptr;
-
-    // Upload the textures. The scene graph only does this for textures it draws.
-    QSGTexture *textures[] = {
-        m_material.longFrame, m_material.shortFrame, m_material.longXray, m_material.shortXray
+            { m_material.longFrame, shaderlib::Filter::Linear },
+            { m_material.shortFrame, shaderlib::Filter::Linear },
+            { m_material.longXray, shaderlib::Filter::Nearest },
+            { m_material.shortXray, shaderlib::Filter::Nearest }
+        },
+        .uniforms = { }
     };
-    auto *updates = rhi->nextResourceUpdateBatch();
-    for (auto *texture : textures) if (texture) texture->commitTextureOperations(rhi, updates);
-    cb->resourceUpdate(updates);
-
-    std::vector<shaderlib::Input> inputs;
-    for (int i = 0; i < 4; i++) {
-
-        // Same filters as in SiAmMergeShader
-        const auto filter = i < 2 ? shaderlib::Filter::Linear : shaderlib::Filter::Nearest;
-        inputs.push_back({ textures[i] ? textures[i]->rhiTexture() : nullptr, filter });
-    }
 
     // Same layout as the uniform block in merge.frag
     const struct {
@@ -301,15 +224,7 @@ SiAmMergeNode::renderEffects()
         m_material.xrayOverlay, m_material.xrayFgWeight, m_material.xrayBgWeight
     };
     static_assert(sizeof(uniforms) == uniformSize);
+    result.setUniforms(uniforms);
 
-    // Merge both fields into a picture of twice the height
-    const auto fieldSize = m_material.longFrame ? m_material.longFrame->textureSize() : QSize();
-    shaderlib::ensureTexture(rhi, m_effects->merged, QSize(fieldSize.width(), 2 * fieldSize.height()));
-
-    const shaderlib::Context context { rhi, cb, float(m_window->effectiveDevicePixelRatio()) };
-    auto *merged = m_effects->merged.get();
-    m_effects->merge.beginFrame();
-    if (!m_effects->merge.run(context, inputs, { merged }, uniforms)) return nullptr;
-
-    return m_effects->chain.run(context, m_settings, merged, m_source, m_size);
+    return result;
 }
