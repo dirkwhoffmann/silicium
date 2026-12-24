@@ -83,12 +83,6 @@ public:
 
 private:
 
-    /* Keeps all disks of an archive in the virtual machine if one of them has
-     * been inserted. The others are most likely needed later. Archives with a
-     * single disk are ignored.
-     */
-    void keepArchivedDisks(const QUrl &url);
-
     // Remembers a disk. Called after every successful insertion.
     void noteRecentlyInsertedDisk(const QUrl &url);
 

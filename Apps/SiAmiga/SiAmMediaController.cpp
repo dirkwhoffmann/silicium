@@ -80,26 +80,6 @@ SiAmMediaController::insertDisk(int nr, const QUrl &url, bool wp)
     } catch (const std::exception &e) {
 
         showError("Failed to insert disk.", e.what());
-        return;
-    }
-
-    keepArchivedDisks(url);
-}
-
-void
-SiAmMediaController::keepArchivedDisks(const QUrl &url)
-{
-    if (!url.hasFragment() || !MediaArchive::isArchive(url) || parent->getReadOnly()) return;
-
-    try {
-
-        const auto archive = MediaArchive::archiveUrl(url);
-        if (MediaArchive(archive).entries(diskSuffixes()).size() > 1) m_mediaFolder.add(archive);
-
-    } catch (const std::exception &e) {
-
-        m_mediaFolder.refresh();
-        showError("Failed to add the other disks to the virtual machine.", e.what());
     }
 }
 
