@@ -175,7 +175,6 @@ Item {
         onTriggered: {
             trashDialog.uuid = uuid
             trashDialog.name = name
-            trashDialog.okLabel = "Move to Trash"
             trashDialog.open()
         }
     }
@@ -196,7 +195,6 @@ Item {
             }
             resetDialog.uuid = uuid
             resetDialog.count = count
-            resetDialog.okLabel = "Move to Trash"
             resetDialog.open()
         }
     }

@@ -110,6 +110,7 @@ Item {
         badgeSource: Assets.iconUrl(Assets.Help)
         bodyText: "Do you want to move \"" + name + "\" to the Trash? This includes its snapshots and all disks stored inside."
         buttons: Dialog.Cancel | Dialog.Ok
+        okLabel: "Move to Trash"
 
         onAccepted: hc.removeVM(uuid)
     }
@@ -128,6 +129,7 @@ Item {
             + " will be moved to the Trash, including all snapshots and disks stored inside."
             + " Machines you have saved in other folders are only removed from the library."
         buttons: Dialog.Cancel | Dialog.Ok
+        okLabel: "Move to Trash"
 
         onAccepted: hc.resetLibrary(uuid)
     }

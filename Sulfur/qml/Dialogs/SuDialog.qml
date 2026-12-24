@@ -22,16 +22,19 @@ Dialog {
         if (acceptedCallback) acceptedCallback()
     }
 
-    onOkLabelChanged: {
+    onOkLabelChanged: updateLabels()
+    onCancelLabelChanged: updateLabels()
 
-        var btn = buttonBox.standardButton(Dialog.Ok)
-        if (btn) btn.text = root.okLabel
-    }
+    // Labels may be set before the buttons exist
+    onAboutToShow: updateLabels()
 
-    onCancelLabelChanged: {
+    function updateLabels() {
 
-        var btn = buttonBox.standardButton(Dialog.Cancel)
-        if (btn) btn.text = root.cancelLabel
+        const ok = buttonBox.standardButton(Dialog.Ok)
+        if (ok) ok.text = root.okLabel
+
+        const cancel = buttonBox.standardButton(Dialog.Cancel)
+        if (cancel) cancel.text = root.cancelLabel
     }
 
     // Positioning & Sizing
