@@ -166,6 +166,44 @@ testSettings()
 }
 
 static void
+testConversion()
+{
+    Settings settings;
+    EXPECT(settings.pairs().empty());
+
+    settings.set("RESAMPLE.X", 3);
+    settings.set("DEBUG.AREA", 2);
+    settings.set("DEBUG.X", 0.333f);
+
+    // Pairs
+    auto pairs = settings.pairs();
+    EXPECT(pairs.size() == 3);
+    EXPECT(pairs["RESAMPLE.X"] == "3");
+    EXPECT(pairs["DEBUG.X"] == "0.333");
+    EXPECT(Settings::fromPairs(pairs) == settings);
+
+    // Unknown and malformed entries are ignored
+    pairs["UNKNOWN"] = "1";
+    pairs["SHADER"] = "unknown";
+    pairs["RESAMPLE.Y"] = "2,5";
+    EXPECT(Settings::fromPairs(pairs) == settings);
+
+    // Files. The texture debugger is left out.
+    auto look = settings;
+    look.reset("DEBUG.AREA");
+    look.reset("DEBUG.X");
+    EXPECT(Settings::fromText(settings.text()) == look);
+    EXPECT(Settings::fromText("SHADER = none # comment\r\n[X]\r\nresample.x = 3\r\n") == look);
+
+    for (auto text : { "", "Hello", "RESAMPLE.X=3", "SHADER=unknown" }) {
+
+        bool thrown = false;
+        try { Settings::fromText(text); } catch (std::exception &) { thrown = true; }
+        EXPECT(thrown);
+    }
+}
+
+static void
 testResampler(Tester &tester)
 {
     const auto image = pattern(64, 48);
@@ -276,6 +314,7 @@ main(int argc, char *argv[])
     QGuiApplication app(argc, argv);
 
     testSettings();
+    testConversion();
 
     Tester tester;
     if (!tester.rhi) { printf("No graphics backend available\n"); return 1; }

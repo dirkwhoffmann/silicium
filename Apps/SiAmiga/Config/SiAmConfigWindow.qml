@@ -33,6 +33,7 @@ SiWindow {
         Compatibility,
         Audio,
         Video,
+        Shader,
         Server
     }
 
@@ -116,6 +117,7 @@ SiWindow {
                     {name: "Compatibility", symbol: "tune"},
                     {name: "Audio", symbol: "music_note_2"},
                     {name: "Video", symbol: "monitor"},
+                    {name: "Shader", symbol: "blur_on"},
                     {name: "Server", symbol: "nest_remote_comfort_sensor"},
                 ]
 
@@ -200,6 +202,9 @@ SiWindow {
             }
 
             SiAmVideoConfig {
+            }
+
+            SiAmShaderConfig {
             }
 
             SiAmServerConfig {

@@ -82,6 +82,7 @@ class SiAmRenderer : public Renderer {
     QMetaObject::Connection m_frameConnection;
     QMetaObject::Connection m_configConnection;
     QMetaObject::Connection m_zoomConnection;
+    QMetaObject::Connection m_shaderConnection;
 
     // Blends between the visible (0) and the entire (1) texture area
     utl::Animated<double> zoomOut { 0.0, 1.0, 0.0 };

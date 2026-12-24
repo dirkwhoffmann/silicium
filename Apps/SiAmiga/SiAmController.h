@@ -15,6 +15,7 @@
 #include <QTimer>
 #include "AudioController.h"
 #include "RVMFile.h"
+#include "ShaderModel.h"
 #include "SiAmRenderer.h"
 #include "SiAmActivityController.h"
 #include "SiAmMediaController.h"
@@ -91,6 +92,9 @@ class SiAmController : public Controller {
     std::unique_ptr<SiAmPortController> m_portController;
     std::unique_ptr<SiAmMediaController> m_mediaController;
 
+    // The shader settings
+    std::unique_ptr<ShaderModel> m_shaderModel;
+
 
     //
     // Virtual machine state
@@ -144,6 +148,7 @@ class SiAmController : public Controller {
 
     // Coalescing update signals
     bool m_configIsDirty = false;
+    bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
     bool m_retroShellIsDirty = false;
 
@@ -389,9 +394,11 @@ public:
     Q_PROPERTY(SiAmPortController *portController READ getPortController CONSTANT)
     Q_PROPERTY(SiAmRenderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
     Q_PROPERTY(SiAmMediaController *media READ media CONSTANT)
+    Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
 
     SiAmActivityController *getActivityController() const { return m_activityController.get(); }
     SiAmConfigController *getConfigController() const { return m_configController.get(); }
+    ShaderModel *getShaderModel() const { return m_shaderModel.get(); }
     SiAmKeyboardController *getKeyboardController() const { return m_keyboardController.get(); }
     SiAmRemoteController *getRemoteController() const { return m_remoteController.get(); }
     SiAmInspectorController *getInspectorController() const { return m_inspectorController.get(); }

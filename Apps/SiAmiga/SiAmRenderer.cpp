@@ -31,6 +31,7 @@ SiAmRenderer::setController(SiAmController *ptr)
         // Track the monitor's zoom and center options
         if (m_configConnection) disconnect(m_configConnection);
         if (m_zoomConnection) disconnect(m_zoomConnection);
+        if (m_shaderConnection) disconnect(m_shaderConnection);
         if (controller) {
             m_configConnection = connect(controller->getConfigController(),
                                          &SiAmConfigController::configChanged,
@@ -38,6 +39,13 @@ SiAmRenderer::setController(SiAmController *ptr)
                                          &SiAmRenderer::updateTextureCutout);
             m_zoomConnection = connect(controller, &SiAmController::zoomedOutChanged,
                                        this, &SiAmRenderer::updateTextureCutout);
+
+            // Track the shader settings
+            auto *shaderModel = controller->getShaderModel();
+            m_shaderConnection = connect(shaderModel, &ShaderModel::changed, this, [this, shaderModel] {
+                setShaderSettings(shaderModel->settings());
+            });
+            setShaderSettings(shaderModel->settings());
         }
 
         emit controllerChanged();

@@ -10,8 +10,12 @@
 #include "Settings.h"
 #include "ShaderLibrary.h"
 
+#include <QString>
+#include <QStringList>
+
 #include <algorithm>
 #include <cmath>
+#include <stdexcept>
 
 namespace shaderlib {
 
@@ -76,6 +80,92 @@ Settings::set(const std::string &key, float value)
         values[key] = value;
     }
     return true;
+}
+
+std::string
+Settings::toString(float value)
+{
+    return QString::number(double(value), 'g', 6).toStdString();
+}
+
+bool
+Settings::parse(const std::string &str, float &value)
+{
+    // QString doesn't depend on the locale, in contrast to std::stof
+    bool ok = false;
+    const float result = QString::fromStdString(str).toFloat(&ok);
+    if (!ok || !std::isfinite(result)) return false;
+
+    value = result;
+    return true;
+}
+
+std::map<std::string, std::string>
+Settings::pairs() const
+{
+    std::map<std::string, std::string> result;
+
+    if (shaderId != Settings().shaderId) result["SHADER"] = shaderId;
+    for (auto &[key, value] : values) result[key] = toString(value);
+
+    return result;
+}
+
+Settings
+Settings::fromPairs(const std::map<std::string, std::string> &pairs)
+{
+    Settings result;
+
+    for (auto &[key, str] : pairs) {
+
+        float value;
+        if (key == "SHADER") {
+            result.setShader(str);
+        } else if (parse(str, value)) {
+            result.set(key, value);
+        }
+    }
+    return result;
+}
+
+std::string
+Settings::text() const
+{
+    std::string result = "# Shader settings\n\nSHADER=" + shaderId + "\n";
+
+    auto add = [&](const SettingGroup &group) {
+
+        result += "\n[" + group.title + "]\n";
+        for (auto &setting : group.settings) {
+            result += setting.key + "=" + toString(get(setting.key)) + "\n";
+        }
+    };
+
+    if (auto *entry = ShaderLibrary::find(shaderId)) for (auto &group : entry->groups) add(group);
+    add(ShaderLibrary::resamplerSettings());
+
+    return result;
+}
+
+Settings
+Settings::fromText(const std::string &text)
+{
+    std::map<std::string, std::string> pairs;
+
+    for (auto line : QString::fromStdString(text).split('\n')) {
+
+        // Remove comments. The section names only serve as an orientation for the user.
+        line = line.section('#', 0, 0).trimmed();
+
+        const auto pos = line.indexOf('=');
+        if (pos > 0) pairs[line.left(pos).trimmed().toUpper().toStdString()] = line.mid(pos + 1).trimmed().toStdString();
+    }
+
+    const auto it = pairs.find("SHADER");
+    if (it == pairs.end()) throw std::runtime_error("This file does not contain any shader settings.");
+    if (!ShaderLibrary::contains(it->second)) throw std::runtime_error("Unknown shader: " + it->second);
+
+    return fromPairs(pairs);
 }
 
 bool

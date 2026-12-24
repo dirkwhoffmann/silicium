@@ -11,6 +11,7 @@
 #include "Debugger.h"
 #include "Resampler.h"
 
+#include <cmath>
 #include <unordered_map>
 
 namespace shaderlib {
@@ -53,6 +54,8 @@ ShaderLibrary::find(const std::string &id)
 const SettingGroup &
 ShaderLibrary::resamplerSettings()
 {
+    auto percentage = [](float value) { return std::to_string(std::lround(100 / value)) + " %"; };
+
     static const SettingGroup group {
 
         .title = "Resampler",
@@ -63,8 +66,10 @@ ShaderLibrary::resamplerSettings()
                 .items = { { "Bilinear", Resampler::Bilinear }, { "Lanczos", Resampler::Lanczos } } },
 
             // The resolution is divided by these values
-            {   .key = "RESAMPLE.X", .title = "Scale X", .min = 1, .max = 4, .step = 1, .fallback = 1 },
-            {   .key = "RESAMPLE.Y", .title = "Scale Y", .min = 1, .max = 4, .step = 1, .fallback = 1 }
+            {   .key = "RESAMPLE.X", .title = "Scale X", .min = 1, .max = 4, .step = 1, .fallback = 1,
+                .format = percentage },
+            {   .key = "RESAMPLE.Y", .title = "Scale Y", .min = 1, .max = 4, .step = 1, .fallback = 1,
+                .format = percentage }
         }
     };
     return group;

@@ -14,6 +14,8 @@ namespace shaderlib {
 const SettingGroup &
 Debugger::settings()
 {
+    auto enabled = [](const Settings &settings) { return settings.getInt("DEBUG.AREA") != 0; };
+
     static const SettingGroup group {
 
         .title = "Texture Debugger",
@@ -26,13 +28,16 @@ Debugger::settings()
 
             {   .key = "DEBUG.MODE", .title = "Mode", .fallback = 0,
                 .items = { { "Replace", 0 }, { "Diff", 1 }, { "Diff (Red)", 2 }, { "Diff (Green)", 3 },
-                           { "Diff (Blue)", 4 }, { "Diff (Luminance)", 5 } } },
+                           { "Diff (Blue)", 4 }, { "Diff (Luminance)", 5 } },
+                .available = enabled },
 
             {   .key = "DEBUG.X", .title = "Split X",
-                .min = 0.0f, .max = 1.0f, .step = 0.001f, .fallback = 0.5f },
+                .min = 0.0f, .max = 1.0f, .step = 0.001f, .fallback = 0.5f,
+                .available = enabled },
 
             {   .key = "DEBUG.Y", .title = "Split Y",
-                .min = 0.0f, .max = 1.0f, .step = 0.001f, .fallback = 1.0f }
+                .min = 0.0f, .max = 1.0f, .step = 0.001f, .fallback = 1.0f,
+                .available = enabled }
         }
     };
     return group;
