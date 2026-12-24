@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Controller.h"
+#include "MediaFolder.h"
 #include "VAmiga.h"
 #include <QByteArray>
 #include <QStringList>
@@ -26,6 +27,9 @@ class SiAmMediaController : public Controller {
 
     // Recently inserted floppy disks (shared by all drives, the latest one first)
     QStringList m_recentDisks;
+
+    // The disks that belong to the virtual machine
+    MediaFolder m_mediaFolder { diskSuffixes() };
 
 public:
 
@@ -65,6 +69,17 @@ public:
     Q_PROPERTY(QStringList recentDisks READ recentDisks NOTIFY recentDisksChanged)
 
     QStringList recentDisks() const { return m_recentDisks; }
+
+    // The disks that are kept in the virtual machine (see MediaFolder)
+    Q_PROPERTY(QStringList includedDisks READ includedDisks NOTIFY includedDisksChanged)
+
+    QStringList includedDisks() const { return m_mediaFolder.files(); }
+
+    // Adds disks. An archive adds all disks inside.
+    Q_INVOKABLE void addIncludedDisks(const QList<QUrl> &urls);
+
+    // Shows the disks in Finder, where they can be renamed and deleted
+    Q_INVOKABLE void browseIncludedDisks();
 
 private:
 
@@ -144,4 +159,5 @@ private:
 signals:
 
     void recentDisksChanged();
+    void includedDisksChanged();
 };

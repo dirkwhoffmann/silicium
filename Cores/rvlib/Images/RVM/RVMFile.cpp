@@ -369,6 +369,18 @@ namespace retro::vault {
     }
 
     void
+    RVMFile::copyMedia(const RVMFile &source)
+    {
+        requireWritable();
+
+        const auto from = source.root() / mediaDir;
+        if (!fs::is_directory(from)) return;
+
+        fs::copy(from, root() / mediaDir,
+                 fs::copy_options::recursive | fs::copy_options::overwrite_existing);
+    }
+
+    void
     RVMFile::copySnapshots(const RVMFile &source)
     {
         requireWritable();

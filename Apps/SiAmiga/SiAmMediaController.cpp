@@ -22,7 +22,10 @@ using namespace vamiga;
 SiAmMediaController::SiAmMediaController(SiAmController *parent)
     : Controller(parent), parent(parent)
 {
-
+    connect(&m_mediaFolder, &MediaFolder::changed, this, &SiAmMediaController::includedDisksChanged);
+    connect(parent, &SiAmController::rvmChanged, this, [this, parent] {
+        m_mediaFolder.setMachine(parent->getRVMPath());
+    });
 }
 
 bool
@@ -69,7 +72,9 @@ SiAmMediaController::insertDisk(int nr, const QUrl &url, bool wp)
         if (url.isLocalFile()) {
             const MediaFile file(url);
             SiAmController::core().df[nr]->insert(file.path(), wp);
-            noteRecentlyInsertedDisk(url);
+
+            // The disks of the virtual machine have their own menu
+            if (!m_mediaFolder.contains(url)) noteRecentlyInsertedDisk(url);
         }
 
     } catch (const std::exception &e) {
@@ -97,6 +102,29 @@ SiAmMediaController::clearRecentlyInsertedDisks()
 {
     m_recentDisks.clear();
     emit recentDisksChanged();
+}
+
+void
+SiAmMediaController::addIncludedDisks(const QList<QUrl> &urls)
+{
+    try {
+
+        for (const auto &url : urls) m_mediaFolder.add(url);
+
+    } catch (const std::exception &e) {
+
+        m_mediaFolder.refresh();
+        showError("Failed to add disk.", e.what());
+    }
+}
+
+void
+SiAmMediaController::browseIncludedDisks()
+{
+    try { m_mediaFolder.browse(); } catch (const std::exception &e) {
+
+        showError("Failed to open the media folder.", e.what());
+    }
 }
 
 QString

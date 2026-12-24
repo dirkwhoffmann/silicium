@@ -41,6 +41,7 @@ Item {
     required property var userDialogRef
     required property var diskCreatorRef
     required property var insertDiskDialogRef
+    required property var addDisksDialogRef
     required property var exportDiskDialogRef
     required property var attachHdDialogRef
     required property var exportHdDialogRef
@@ -161,6 +162,21 @@ Item {
                 amiga.media.insertDisk(driveNr, url)
             })
         })
+    }
+
+    // Inserts a disk that is kept in the virtual machine, and warns first where
+    // changes are at stake
+    function insertIncludedDiskAction(driveNr, url) {
+
+        proceedWithUnsavedFloppyDisk(driveNr, function () {
+            amiga.media.insertDisk(driveNr, url)
+        })
+    }
+
+    // Asks for disk images to keep in the virtual machine
+    function addIncludedDisksAction() {
+
+        addDisksDialogRef.open()
     }
 
     // Ejects the disk in a drive, and warns first where changes are at stake

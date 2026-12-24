@@ -191,6 +191,7 @@ VMWindow {
         userDialogRef: userDialog
         diskCreatorRef: diskCreatorDialog
         insertDiskDialogRef: insertDiskDialog
+        addDisksDialogRef: addDisksDialog
         exportDiskDialogRef: exportDiskDialog
         attachHdDialogRef: attachHdDialog
         exportHdDialogRef: exportHdDialog
@@ -212,6 +213,16 @@ VMWindow {
         property int driveNr: 0
 
         onAccepted: root.chooseMedium(selectedFile, root.amiga.media.diskSuffixes, (url) => root.amiga.media.insertDisk(driveNr, url))
+    }
+
+    FileDialog {
+
+        id: addDisksDialog
+        title: qsTr("Add Disks to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Disk images (*.adf *.adz *.eadf *.dms *.exe *.img *.st *.zip)"), qsTr("All files (*)")]
+
+        onAccepted: root.amiga.media.addIncludedDisks(selectedFiles)
     }
 
     FileDialog {

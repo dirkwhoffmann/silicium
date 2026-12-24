@@ -255,6 +255,9 @@ public:
     QString infoMessage() const { return m_infoMessage; }
     bool getReadOnly() const;
     QString getUUID() const;
+
+    // Returns the location of the machine (empty if there is none)
+    std::filesystem::path getRVMPath() const { return rvm ? rvm->path : std::filesystem::path(); }
     QString getName() const;
 
     // Sampled once per rendered frame (see update()) rather than read

@@ -696,7 +696,7 @@ MachineFactory::createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const fs::p
     // Media
     //
 
-    writeAmigaMedia(os, spec, folder);
+    writeAmigaMedia(os, spec, folder, rvm.root() / RVMFile::mediaDir);
 }
 
 void
@@ -726,16 +726,21 @@ quotePath(const fs::path &path)
 }
 
 void
-MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::path &folder)
+MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::path &folder, const fs::path &mediaFolder)
 {
     /* The media are inserted by the config script, under the names
      * Amiga::saveWorkspace() uses (df0.adf, hd0.hdf, ...). Saving the
      * workspace removes every file it doesn't write itself, so a disk sitting
      * in the workspace under any other name would be gone after the first
-     * save. For the same reason, only as many media are taken as there are
-     * drives.
+     * save. For the same reason, only as many hard drives are taken as there
+     * are slots.
+     *
+     * All floppy disks are kept in the media folder, too, where the user can
+     * insert them from. Only the first one starts in a drive. Extra drives
+     * cost memory and some old games don't cope with them.
      */
-    isize floppies = 0, hardDrives = 0, discs = 0;
+    isize hardDrives = 0, discs = 0;
+    bool floppy = false;
 
     for (const auto &medium : spec.media) {
 
@@ -745,19 +750,17 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
 
             case MediaKind::AMIGA_FLOPPY:
             {
-                if (floppies == 4) {
-                    qCWarning(siLog) << "No free drive for" << medium.c_str();
-                    break;
-                }
-                auto drive = "df" + std::to_string(floppies++);
-                auto file = drive + suffix;
+                fs::create_directories(mediaFolder);
+                copyMedium(medium, utl::makeUniquePath(mediaFolder / medium.filename()));
+
+                if (std::exchange(floppy, true)) break;
+
+                const auto file = "df0" + suffix;
                 copyMedium(medium, folder / file);
 
-                // All models except the CD32 and the CDTV have an internal drive. RetroShell offers
-                // the connect command for the other drives only.
-                if (drive != "df0") os << drive << " connect" << std::endl;
-                else if (playsDiscs(spec.model)) os << "df0 set CONNECT true" << std::endl;
-                os << drive << " insert " << file << std::endl;
+                // All models except the CD32 and the CDTV have an internal drive
+                if (playsDiscs(spec.model)) os << "df0 set CONNECT true" << std::endl;
+                os << "df0 insert " << file << std::endl;
                 break;
             }
             case MediaKind::AMIGA_HARDDRIVE:

@@ -27,6 +27,7 @@ namespace retro::vault {
  *  RVM
  *   |- manifest.json
  *   |- workspace (folder)
+ *   |- media (folder)
  *   |- snapshots (folder)
  *   |- screenshots (folder)
  *
@@ -50,6 +51,7 @@ class RVMFile : public AnyImage {
   public:
 
     static constexpr auto workspaceDir = "workspace";
+    static constexpr auto mediaDir = "media";
     static constexpr auto snapshotDir = "snapshots";
     static constexpr auto screenshotDir = "screenshots";
 
@@ -194,6 +196,22 @@ class RVMFile : public AnyImage {
 
     // Copies the screenshots of another RVM into this one
     void copyScreenshots(const RVMFile &source);
+
+
+    //
+    // Managing media
+    //
+
+  public:
+
+    /* The media folder holds disks, tapes, or cartridges that belong to the
+     * machine without being inserted, such as the other disks of a game. The
+     * folder itself is the list. Nothing is recorded in the manifest, so files
+     * can be added, renamed, and deleted at any time.
+     */
+
+    // Copies the media folder of another RVM into this one
+    void copyMedia(const RVMFile &source);
 
 
     //

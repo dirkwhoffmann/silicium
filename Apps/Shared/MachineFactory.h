@@ -241,6 +241,6 @@ private:
     static void writeC64Model(std::ostream &os, const Spec &spec);
 
     // Writes the config script lines inserting the media
-    static void writeAmigaMedia(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
+    static void writeAmigaMedia(std::ostream &os, const Spec &spec, const utl::fs::path &folder, const utl::fs::path &mediaFolder);
     static void writeC64Media(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
 };
