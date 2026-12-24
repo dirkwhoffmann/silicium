@@ -42,7 +42,8 @@ struct Input {
 };
 
 /* Makes sure that a texture of the given size and format exists. Returns true if
- * it had to be created. The size is limited to what the GPU supports.
+ * it had to be created. The size is limited to what the GPU supports. Textures
+ * can be drawn into, sampled, and copied.
  */
 bool ensureTexture(QRhi *rhi, Resource<QRhiTexture> &texture, QSize size,
                    QRhiTexture::Format format = QRhiTexture::RGBA8, bool mipmaps = false);

@@ -291,6 +291,79 @@ testDebugger(Tester &tester)
 }
 
 static void
+testSankara(Tester &tester)
+{
+    const QSize size(320, 240);
+
+    // Runs the shader with a few changed settings
+    auto run = [&](const QImage &image, std::vector<std::pair<const char *, float>> values) {
+
+        Settings settings;
+        settings.setShader("sankara");
+        for (auto &[key, value] : values) EXPECT(settings.set(std::string("SANKARA.") + key, value));
+        return tester.run(image, settings, size);
+    };
+
+    QImage plain(64, 48, QImage::Format_RGBA8888);
+    plain.fill(QColor(200, 100, 50));
+
+    auto filled = [&](QColor color) {
+        QImage result(size, QImage::Format_RGBA8888);
+        result.fill(color);
+        return result;
+    };
+
+    // Without any effects, only the color conversion remains
+    for (float pal : { 0.0f, 1.0f }) {
+
+        const auto result = run(plain, { { "SCANLINES_ENABLE", 0 }, { "DOTMASK_ENABLE", 0 }, { "PAL", pal } });
+        EXPECT(difference(result, filled(QColor(200, 100, 50))) <= 6);
+    }
+
+    // All filters keep a plain color, including the pixels at the border
+    for (float filter : { 0.0f, 1.0f, 2.0f }) {
+
+        const auto result = run(plain, { { "SCANLINES_ENABLE", 0 }, { "DOTMASK_ENABLE", 0 }, { "PAL", 1 },
+                                         { "CV_ENABLE", 1 }, { "BLUR_FILTER", filter } });
+        EXPECT(difference(result, filled(QColor(200, 100, 50))) <= 6);
+    }
+
+    // Each effect changes the picture
+    const auto image = pattern(64, 48);
+    const auto standard = run(image, { });
+    for (auto &values : std::vector<std::vector<std::pair<const char *, float>>> {
+             { { "SCANLINES_ENABLE", 0 } }, { { "DOTMASK_ENABLE", 0 } }, { { "CV_ENABLE", 1 } },
+             { { "BLOOM_ENABLE", 1 } }, { { "DOTMASK_TYPE", 1 } }, { { "DOTMASK_TYPE", 2 } },
+             { { "DOTMASK_COLOR", 1 } }, { { "DOTMASK_BLUR", 2 } }, { { "RESAMPLE_FILTER", 1 } } }) {
+
+        EXPECT(difference(run(image, values), standard) > 2);
+
+        // The previous picture appears again (tests the dot mask cache)
+        EXPECT(difference(run(image, { }), standard) == 0);
+    }
+
+    // The texture debugger works with and without the effects
+    for (float texture = 0; texture < 10; texture++) {
+        for (float enable : { 0.0f, 1.0f }) {
+
+            const auto result = run(image, { { "DEBUG_ENABLE", 1 }, { "DEBUG_TEXTURE", texture }, { "DEBUG_MIPMAP", 4 },
+                                             { "CV_ENABLE", enable }, { "BLOOM_ENABLE", enable }, { "DOTMASK_ENABLE", enable } });
+            EXPECT(result.size() == size);
+        }
+    }
+
+    // Restoring the defaults only affects the selected shader
+    Settings settings;
+    settings.setShader("sankara");
+    settings.set("SANKARA.TEX_SCALE", 1);
+    settings.set("RESAMPLE.X", 2);
+    settings.resetShader();
+    EXPECT(settings.get("SANKARA.TEX_SCALE") == 2.0f);
+    EXPECT(settings.get("RESAMPLE.X") == 2.0f);
+    EXPECT(settings.shader() == "sankara");
+}
+
+static void
 testShaders(Tester &tester)
 {
     const auto image = pattern(64, 48);
@@ -322,6 +395,7 @@ main(int argc, char *argv[])
 
     testResampler(tester);
     testDebugger(tester);
+    testSankara(tester);
     testShaders(tester);
 
     printf(failures ? "%d checks failed\n" : "All tests passed\n", failures);

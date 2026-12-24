@@ -74,7 +74,10 @@ class ShaderModel : public QObject {
     // Changes a value
     Q_INVOKABLE void set(const QString &key, float value);
 
-    // Restores the defaults
+    // Restores the defaults of the selected shader
+    Q_INVOKABLE void resetShader();
+
+    // Restores all defaults
     Q_INVOKABLE void reset();
 
     // Loads or saves a settings file. Returns an error message ("" on success).

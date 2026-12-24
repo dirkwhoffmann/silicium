@@ -10,6 +10,7 @@
 #include "ShaderLibrary.h"
 #include "Debugger.h"
 #include "Resampler.h"
+#include "Sankara.h"
 
 #include <cmath>
 #include <unordered_map>
@@ -39,7 +40,8 @@ ShaderLibrary::shaders()
 {
     static const std::vector<Entry> entries {
 
-        { "none", "None", { }, [] { return std::make_unique<Passthrough>(); } }
+        { "none", "None", { }, [] { return std::make_unique<Passthrough>(); } },
+        { "sankara", "Sankara", Sankara::settings(), [] { return std::make_unique<Sankara>(); } }
     };
     return entries;
 }

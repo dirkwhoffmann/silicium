@@ -96,6 +96,9 @@ class Settings {
     void reset(const std::string &key) { values.erase(key); }
     void reset() { *this = Settings(); }
 
+    // Restores the defaults of the selected shader
+    void resetShader();
+
     // Provides all values that differ from their fallback
     const std::map<std::string, float> &modified() const { return values; }
 

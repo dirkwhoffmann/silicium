@@ -37,6 +37,10 @@ SettingsPage {
             },
             SuMenuSeparator { },
             SuMenuItem {
+                text: "Restore defaults of this shader"
+                onTriggered: controller.shaderModel.resetShader()
+            },
+            SuMenuItem {
                 text: "Restore factory defaults..."
                 onTriggered: controller.shaderModel.reset()
             }

@@ -82,6 +82,15 @@ Settings::set(const std::string &key, float value)
     return true;
 }
 
+void
+Settings::resetShader()
+{
+    auto *entry = ShaderLibrary::find(shaderId);
+    if (!entry) return;
+
+    for (auto &group : entry->groups) for (auto &setting : group.settings) reset(setting.key);
+}
+
 std::string
 Settings::toString(float value)
 {

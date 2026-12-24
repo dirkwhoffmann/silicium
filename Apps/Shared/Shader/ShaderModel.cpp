@@ -192,6 +192,14 @@ ShaderModel::set(const QString &key, float value)
 }
 
 void
+ShaderModel::resetShader()
+{
+    auto settings = m_settings;
+    settings.resetShader();
+    if (update(settings)) emit allEdited();
+}
+
+void
 ShaderModel::reset()
 {
     update(Settings());

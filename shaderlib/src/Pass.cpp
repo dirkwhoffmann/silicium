@@ -27,7 +27,7 @@ ensureTexture(QRhi *rhi, Resource<QRhiTexture> &texture, QSize size,
     if (texture && texture->pixelSize() == size && texture->format() == format
         && texture->flags().testFlag(QRhiTexture::MipMapped) == mipmaps) return false;
 
-    QRhiTexture::Flags flags = QRhiTexture::RenderTarget;
+    QRhiTexture::Flags flags = QRhiTexture::RenderTarget | QRhiTexture::UsedAsTransferSource;
     if (mipmaps) flags |= QRhiTexture::MipMapped | QRhiTexture::UsedWithGenerateMips;
 
     Resource<QRhiTexture> created(rhi->newTexture(format, size, 1, flags));
