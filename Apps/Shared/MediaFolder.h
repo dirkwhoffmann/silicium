@@ -50,7 +50,8 @@ public:
     void refresh();
 
     /* Copies a file into the folder, which is created if necessary. If the file
-     * is an archive, all suitable files inside are added. Throws on error.
+     * is an archive, all suitable files inside are added. Files the folder
+     * already contains (same name and contents) are skipped. Throws on error.
      */
     void add(const QUrl &url);
 
@@ -62,6 +63,9 @@ signals:
     void changed();
 
 private:
+
+    // Checks if the folder contains a file with the same name and contents
+    bool holdsCopy(const utl::fs::path &file) const;
 
     // Creates the folder. Throws on error.
     void create();

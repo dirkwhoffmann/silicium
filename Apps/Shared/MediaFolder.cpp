@@ -13,6 +13,7 @@
 #include <QCollator>
 #include <QDesktopServices>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <algorithm>
 #include <stdexcept>
@@ -81,6 +82,15 @@ MediaFolder::refresh()
     }
 }
 
+bool
+MediaFolder::holdsCopy(const fs::path &file) const
+{
+    QFile a(toQString(file)), b(toQString(m_path / file.filename()));
+
+    return b.exists() && a.size() == b.size() &&
+        a.open(QIODevice::ReadOnly) && b.open(QIODevice::ReadOnly) && a.readAll() == b.readAll();
+}
+
 void
 MediaFolder::create()
 {
@@ -95,6 +105,8 @@ void
 MediaFolder::add(const QUrl &url)
 {
     auto copy = [&](const fs::path &file) {
+
+        if (holdsCopy(file)) return;
 
         const auto target = makeUniquePath(m_path / file.filename());
 

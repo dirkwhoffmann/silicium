@@ -204,8 +204,10 @@ SuMenuBar {
 
         required property int driveNr
         required property bool connected
-        readonly property bool hasDisk: amiga.media.driveHasDisk(driveNr)
-        readonly property bool writeProtected: amiga.media.driveWriteProtected(driveNr)
+
+        // Taken from the info controller, as its properties follow the state of the drive
+        readonly property bool hasDisk: amiga.info["hasDisk" + driveNr]
+        readonly property bool writeProtected: amiga.info["hasProtectedDisk" + driveNr]
 
         SuMenuItem {
             text: qsTr("New...")
@@ -312,7 +314,7 @@ SuMenuBar {
 
         required property int driveNr
         required property bool connected
-        readonly property bool hasDisk: amiga.media.hdHasDisk(driveNr)
+        readonly property bool hasDisk: amiga.info["hdHasDisk" + driveNr]
 
         // Refreshed whenever the menu opens (the core may reject a change)
         property bool snapshot: amiga.media.hdSnapshot(driveNr)
