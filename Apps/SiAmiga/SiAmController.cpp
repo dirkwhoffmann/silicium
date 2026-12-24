@@ -653,6 +653,14 @@ SiAmController::attachHdAsync(int nr, const QUrl &url)
     return true;
 }
 
+void
+SiAmController::setUnpacking(bool value)
+{
+    m_unpacking = value;
+    setStatus(value ? tr("Unpacking the disc...") : QString());
+    emit busyChanged();
+}
+
 bool
 SiAmController::createHd(int nr, int megabytes, int fsFormat, const std::string &name,
                          const fs::path &importPath)

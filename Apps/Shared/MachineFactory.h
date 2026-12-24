@@ -10,6 +10,7 @@
 #pragma once
 
 #include "MediaArchive.h"
+#include <map>
 #include "RVMFile.h"
 
 #include <QString>
@@ -107,12 +108,23 @@ public:
     // Determines what kind of medium a file is
     static MediaKind classify(const utl::fs::path &path);
 
-    /* Determines what kinds of media an archive contains. Returns the names of
-     * the media, sorted naturally. Files are only unpacked if the suffix is
-     * ambiguous. Compact discs are ignored, because they are too large to be
-     * unpacked each time. Throws on error.
+    // A medium in an archive or a folder. The path is empty if it has to be unpacked.
+    struct ArchivedMedium { QString name; MediaKind kind; utl::fs::path path; };
+
+    /* Determines what kinds of media an archive or a folder contains. The media
+     * are sorted naturally. Files are only unpacked if the suffix is ambiguous.
+     * Throws on error.
      */
-    static std::vector<std::pair<QString, MediaKind>> classifyArchive(const utl::fs::path &path);
+    static std::vector<ArchivedMedium> classifyArchive(const utl::fs::path &path);
+
+    // Compact discs with their locations (see MediaArchive::url())
+    using Discs = std::map<QString, MediaFile>;
+
+    /* Unpacks the compact discs in those files that are archives. This takes a
+     * while, so quickStart() accepts the result. The function can be called in
+     * any thread. Throws on error.
+     */
+    static Discs unpackDiscs(const std::vector<utl::fs::path> &files);
 
     /* Returns the model a set of compact discs was made for ("cd32" or "cdtv").
      * Discs that can't be told apart are assigned to the CD32.
@@ -173,17 +185,19 @@ public:
     /* Returns the machine a quick start creates for some files. The files
      * belonging to the platform become the media, sorted naturally, so that
      * "Disk 2" comes before "Disk 10". The machine is named after the first.
-     * An archive stands for the media inside and gives the machine its name.
+     * An archive or a folder stands for the media inside and gives the machine
+     * its name. Discs that haven't been unpacked yet are unpacked.
      * Throws if none of the files belongs to the platform.
      *
      * A compact disc always creates a CD32 or a CDTV with its original Roms,
      * because no other machine can read it. If the given model is neither of
      * them, the disc decides (see discModel()). Throws if the Roms are missing.
      */
-    static Spec quickStart(Platform platform, const std::vector<utl::fs::path> &files, const std::string &model = "");
+    static Spec quickStart(Platform platform, const std::vector<utl::fs::path> &files, const std::string &model = "",
+                           const Discs &unpackedDiscs = {});
 
-    // Derives a machine name from the file name of a medium
-    static QString machineName(const QString &fileName);
+    // Derives a machine name from the name of a medium (without the suffix)
+    static QString machineName(QString name);
 
     /* Returns the machine an emulator app runs for the files given on its
      * command line:

@@ -26,13 +26,16 @@ Item {
     id: root
 
     // The result of QuickStart::classify if nothing useful is being dragged
-    readonly property var nothing: ({ amiga: 0, c64: 0, atari: 0, discs: 0, discModel: "", machines: 0, names: [] })
+    readonly property var nothing: ({ amiga: 0, c64: 0, atari: 0, discs: 0, discModel: "", machines: 0, names: [], error: "" })
 
     // What is being dragged (see QuickStart::classify)
     property var info: root.nothing
 
     readonly property bool hasMedia: info.amiga + info.c64 + info.atari > 0
-    readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0)
+    readonly property bool active: dropArea.containsDrag && (hasMedia || info.machines > 0 || failed)
+
+    // Set if there is nothing to use, because an archive or a folder can't be read
+    readonly property bool failed: !hasMedia && info.machines === 0 && info.error !== ""
 
     // Set while the Option key is held down during a drag
     property bool choosing: false
@@ -117,6 +120,9 @@ Item {
     // A compact disc runs on a CD32 or a CDTV only
     readonly property bool hasDisc: platform === "amiga" && info.discs > 0
 
+    // It isn't known yet which one
+    readonly property bool unknownModel: hasDisc && !hovered && info.discModel === ""
+
     // The models to choose from
     readonly property var choices: hasDisc ? discModels
                                    : platform === "amiga" ? amigaModels
@@ -147,6 +153,9 @@ Item {
 
     // Describes the machine a drop creates
     function machineText() {
+
+        // A packed disc has to be unpacked to find out
+        if (unknownModel) return "a CD32 or CDTV with the original ROMs"
 
         if (platform === "atari") {
 
@@ -180,9 +189,14 @@ Item {
         choosing = false
     }
 
-    function launch(urls, platform, model) {
+    Connections {
 
-        const url = QuickStart.create(urls, platform, model)
+        target: QuickStart
+        function onCreated(url) { root.start(url) }
+    }
+
+    function start(url) {
+
         if (url.toString() === "") return
 
         const uuid = HubController.addVM(url)
@@ -203,13 +217,14 @@ Item {
 
         id: dropArea
         anchors.fill: parent
+        enabled: !QuickStart.busy
 
         onEntered: (drag) => {
 
             root.info = drag.hasUrls ? QuickStart.classify(drag.urls) : root.nothing
             root.stopTracking()
 
-            if (root.hasMedia || root.info.machines > 0) {
+            if (root.hasMedia || root.info.machines > 0 || root.failed) {
 
                 // Original Roms may have been added since the last drop
                 if (root.hasMedia) QuickStart.scanRoms()
@@ -247,9 +262,9 @@ Item {
             if (root.hasMedia) {
 
                 // Wait for the drop to finish, so the overlay fades out first
-                Qt.callLater(root.launch, urls, platform, model)
+                Qt.callLater(QuickStart.createAsync, urls, platform, model)
 
-            } else {
+            } else if (root.info.machines > 0) {
 
                 // Machines go to the library, as they do on the sidebar
                 for (const url of urls) HubController.addVM(url)
@@ -280,7 +295,7 @@ Item {
                 SuText {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
-                    text: root.hasMedia ? "Start in a New Machine" : "Add to the Library"
+                    text: root.failed ? "Can't Be Used" : root.hasMedia ? "Start in a New Machine" : "Add to the Library"
                     font.pixelSize: 24
                     font.bold: true
                     color: "white"
@@ -290,7 +305,7 @@ Item {
                     Layout.fillWidth: true
                     horizontalAlignment: Text.AlignHCenter
                     elide: Text.ElideMiddle
-                    text: root.hasMedia ? root.summary(root.info.names) : "Drop the virtual machine to add it to the sidebar."
+                    text: root.failed ? root.info.error : root.hasMedia ? root.summary(root.info.names) : "Drop the virtual machine to add it to the sidebar."
                     color: "#bbffffff"
                 }
             }
@@ -361,10 +376,16 @@ Item {
                 font.pixelSize: Style.small
                 color: "#88ffffff"
                 text: (root.choosing ? "Drop on a model to start " + (root.platform === "atari" ? "the game" : "with the " + root.setting.romText) + "."
-                      : root.hasDisc ? "The " + root.setting.modelText + " needs its original ROMs. Hold down Option to pick a different model."
+                      : root.hasDisc ? (root.unknownModel ? "The machine" : "The " + root.setting.modelText) + " needs its original ROMs. Hold down Option to pick a different model."
                                      : "The machine can be changed in Settings > Emulators. Hold down Option to pick a different model.")
                       + " The machine is saved in " + QuickStart.displayFolder + "."
             }
         }
+    }
+
+    // Shown while a disc is unpacked
+    SuBusyDialog {
+
+        active: QuickStart.busy
     }
 }

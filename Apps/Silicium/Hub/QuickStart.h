@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "MachineFactory.h"
 #include <QObject>
 #include <QUrl>
 #include <QVariant>
@@ -37,11 +38,16 @@ public:
 
     static QuickStart &instance();
 
-    /* Analyzes the dragged files. An archive stands for the media inside. Returns a map with the keys 'amiga',
-     * 'c64' and 'atari' (the number of media for each platform), 'discs' (the
-     * number of compact discs among the Amiga media), 'discModel' (the model the
-     * discs were made for, see MachineFactory::discModel()), 'machines' (the number of virtual machines among them) and 'names' (the file names
-     * of the media, sorted).
+    // Indicates that a disc is being unpacked (see createAsync())
+    Q_PROPERTY(bool busy READ busy NOTIFY busyChanged)
+
+    /* Analyzes the dragged files. An archive or a folder stands for the media
+     * inside. Returns a map with the keys 'amiga', 'c64' and 'atari' (the number
+     * of media for each platform), 'discs' (the number of compact discs among
+     * the Amiga media), 'discModel' (the model the discs were made for, see
+     * MachineFactory::discModel(), or empty if they have to be unpacked to find
+     * out), 'machines' (the number of virtual machines), 'names' (the file names
+     * of the media, sorted) and 'error' (tells why a file can't be read).
      */
     Q_INVOKABLE QVariantMap classify(const QList<QUrl> &urls) const;
 
@@ -51,7 +57,13 @@ public:
      * the setting's model. Returns the location of the new machine, or an
      * empty URL on error (which is reported via HubController::showError).
      */
-    Q_INVOKABLE QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model = "");
+    QUrl create(const QList<QUrl> &urls, const QString &platform, const QString &model = "",
+                const MachineFactory::Discs &discs = {});
+
+    /* Does the same and reports the result with created(). Discs are unpacked in
+     * the background. In this case, busy is true until the machine exists.
+     */
+    Q_INVOKABLE void createAsync(const QList<QUrl> &urls, const QString &platform, const QString &model = "");
 
     // The models a quick start can create: a list of { value, text } maps. If
     // 'disc' is set, the list is limited to the models with a CD-ROM drive.
@@ -84,16 +96,22 @@ public:
     QString displayFolder() const;
 
     int revision() const { return m_revision; }
+    bool busy() const { return m_busy; }
 
 signals:
 
     void revisionChanged();
+    void busyChanged();
+
+    // Reports the location of a new machine. The URL is empty if an error occurred.
+    void created(const QUrl &url);
 
 private:
 
     QuickStart();
 
     int m_revision = 0;
+    bool m_busy = false;
 
     // Returns the stored setting, or the factory default if it is invalid
     QString settingModel(const QString &platform) const;

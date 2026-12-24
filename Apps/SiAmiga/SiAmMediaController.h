@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "MediaArchive.h"
 #include "Controller.h"
 #include "MediaFolder.h"
 #include "VAmiga.h"
@@ -16,6 +17,8 @@
 #include <QStringList>
 #include <QUrl>
 #include <QVariantMap>
+#include <functional>
+#include <vector>
 
 class SiAmController;
 
@@ -30,7 +33,10 @@ class SiAmMediaController : public Controller {
 
     // The disks that belong to the virtual machine
     MediaFolder m_mediaFolder { diskSuffixes() };
-    MediaFolder m_discFolder { { "iso", "cue", "bin" }, MediaFolder::Layout::DISCS };
+    MediaFolder m_discFolder { discSuffixes(), MediaFolder::Layout::DISCS };
+
+    // Keeps the inserted disc if it was unpacked from an archive
+    MediaFile m_disc;
 
 public:
 
@@ -45,6 +51,8 @@ public:
     static QStringList diskSuffixes() { return { "adf", "adz", "eadf", "img", "st", "dms", "exe" }; }
     Q_PROPERTY(QStringList hdSuffixes READ hdSuffixes CONSTANT)
     static QStringList hdSuffixes() { return { "hdf", "hdz" }; }
+    Q_PROPERTY(QStringList discSuffixes READ discSuffixes CONSTANT)
+    static QStringList discSuffixes() { return { "iso", "cue", "bin" }; }
 
     //
     // Floppy drives (df0..df3)
@@ -131,11 +139,14 @@ public:
 
 public:
 
-    // Checks whether a file can be inserted (ISO, CUE, or a BIN file with raw sectors)
+    /* Checks whether a file can be inserted (ISO, CUE, or a BIN file with raw
+     * sectors). An archive or a folder has to contain such a file.
+     */
     Q_INVOKABLE bool isDiscImage(const QUrl &url) const;
 
     /* Inserts a disc. The image is copied into the virtual machine when the
-     * machine is saved or a snapshot is taken (see Amiga::locateDisc).
+     * machine is saved or a snapshot is taken (see Amiga::locateDisc). A disc in
+     * an archive (see MediaArchive::url()) is unpacked in the background first.
      */
     Q_INVOKABLE void insertDisc(const QUrl &url);
     Q_INVOKABLE void ejectDisc();
@@ -144,8 +155,17 @@ public:
     Q_PROPERTY(QStringList includedDiscs READ includedDiscs NOTIFY includedDiscsChanged)
     QStringList includedDiscs() const { return m_discFolder.files(); }
 
-    // Adds discs. The files a CUE sheet refers to are added, too.
+    // Adds discs. The files a CUE sheet refers to are added, too. Of an archive, all discs are added.
     Q_INVOKABLE void addIncludedDiscs(const QList<QUrl> &urls);
+
+private:
+
+    /* Calls a function with the images the URLs refer to. If they have to be
+     * unpacked first, this is done in the background, and the controller is busy
+     * in the meantime. Exceptions are reported with the given title.
+     */
+    void unpackDiscs(const QList<QUrl> &urls, const QString &title,
+                     std::function<void(const std::vector<MediaFile> &)> proceed);
 
 public:
 

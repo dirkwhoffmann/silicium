@@ -20,6 +20,7 @@
 #include <QGuiApplication>
 #include <QRegularExpression>
 #include <QStandardPaths>
+#include <QThreadPool>
 
 #include <algorithm>
 
@@ -58,6 +59,8 @@ QuickStart::classify(const QList<QUrl> &urls) const
     int amiga = 0, c64 = 0, atari = 0, machines = 0;
     std::vector<utl::fs::path> discs;
     QStringList names;
+    QString error;
+    bool packedDiscs = false;
 
     auto sorted = urls;
     sortNaturally(sorted);
@@ -66,35 +69,41 @@ QuickStart::classify(const QList<QUrl> &urls) const
 
         if (!url.isLocalFile()) continue;
 
-        const auto path = url.toLocalFile();
+        const auto path = QString::fromStdString(MediaArchive::localPath(url).string());
 
         if (QFileInfo(path).suffix().compare("rvm", Qt::CaseInsensitive) == 0) {
             machines++;
             continue;
         }
 
-        auto add = [&](MachineFactory::MediaKind kind, const QString &name) {
+        auto add = [&](MachineFactory::MediaKind kind, const QString &name, const utl::fs::path &file) {
 
             auto platform = MachineFactory::platformOf(kind);
             if (!platform) return;
 
             (*platform == Platform::AMIGA ? amiga : *platform == Platform::ATARI2600 ? atari : c64)++;
-            if (kind == MachineFactory::MediaKind::AMIGA_CD) discs.push_back(path.toStdString());
+            if (kind == MachineFactory::MediaKind::AMIGA_CD) {
+                discs.push_back(file);
+                packedDiscs |= file.empty();
+            }
             names << name;
         };
 
         if (MediaArchive::isArchive(url)) {
 
-            // Look inside. Archives that can't be read are ignored like any other unknown file.
+            // Look inside. Archives that can't be read are skipped.
             try {
-                for (const auto &[name, kind] : MachineFactory::classifyArchive(path.toStdString())) add(kind, name);
+                for (const auto &medium : MachineFactory::classifyArchive(path.toStdString())) {
+                    add(medium.kind, medium.name, medium.path);
+                }
             } catch (const std::exception &e) {
-                qCWarning(siLog) << "Can't read" << url.fileName() << ":" << e.what();
+                error = e.what();
+                qCWarning(siLog) << "Can't read" << url.toLocalFile() << ":" << e.what();
             }
 
         } else {
 
-            add(MachineFactory::classify(path.toStdString()), url.fileName());
+            add(MachineFactory::classify(path.toStdString()), url.fileName(), path.toStdString());
         }
     }
 
@@ -104,9 +113,10 @@ QuickStart::classify(const QList<QUrl> &urls) const
         { "c64", c64 },
         { "atari", atari },
         { "discs", int(discs.size()) },
-        { "discModel", discs.empty() ? QString() : QString::fromStdString(MachineFactory::discModel(discs)) },
+        { "discModel", discs.empty() || packedDiscs ? QString() : QString::fromStdString(MachineFactory::discModel(discs)) },
         { "machines", machines },
-        { "names", names }
+        { "names", names },
+        { "error", error }
     };
 }
 
@@ -278,8 +288,55 @@ QuickStart::optionKeyDown() const
     return QGuiApplication::queryKeyboardModifiers() & Qt::AltModifier;
 }
 
+static std::vector<utl::fs::path>
+localPaths(const QList<QUrl> &urls)
+{
+    std::vector<utl::fs::path> result;
+    for (const auto &url : urls) if (url.isLocalFile()) result.push_back(MediaArchive::localPath(url));
+    return result;
+}
+
+void
+QuickStart::createAsync(const QList<QUrl> &urls, const QString &platform, const QString &model)
+{
+    if (m_busy) return;
+
+    const auto files = localPaths(urls);
+
+    // Only a disc in an archive takes a while
+    const bool packed = platform == "amiga" && std::ranges::any_of(files, [](const auto &file) {
+        try { return MediaArchive::isArchive(file) && !MediaArchive(file).entries({ "iso", "cue" }).empty() && !utl::fs::is_directory(file); }
+        catch (...) { return false; }
+    });
+    if (!packed) { emit created(create(urls, platform, model)); return; }
+
+    m_busy = true;
+    emit busyChanged();
+
+    QThreadPool::globalInstance()->start([this, urls, files, platform, model] {
+
+        MachineFactory::Discs discs;
+        QString error;
+
+        try { discs = MachineFactory::unpackDiscs(files); } catch (const std::exception &e) { error = e.what(); }
+
+        QMetaObject::invokeMethod(this, [this, urls, platform, model, discs, error] {
+
+            QUrl url;
+            if (error.isEmpty()) url = create(urls, platform, model, discs);
+            else emit HubController::instance().showError("Failed to create virtual machine.", error);
+
+            m_busy = false;
+            emit busyChanged();
+            emit created(url);
+
+        }, Qt::QueuedConnection);
+    });
+}
+
 QUrl
-QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QString &model)
+QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QString &model,
+                   const MachineFactory::Discs &discs)
 {
     LogTask task("Creating a virtual machine from dropped files...");
 
@@ -287,13 +344,8 @@ QuickStart::create(const QList<QUrl> &urls, const QString &platformKey, const QS
 
     try {
 
-        std::vector<utl::fs::path> files;
-        for (const auto &url : urls) {
-            if (url.isLocalFile()) files.push_back(url.toLocalFile().toStdString());
-        }
-
         // Set the machine up as the quick start setting says
-        auto spec = MachineFactory::quickStart(platform, files, model.toStdString());
+        auto spec = MachineFactory::quickStart(platform, localPaths(urls), model.toStdString(), discs);
         const auto name = QString::fromStdString(spec.name);
 
         // Create the machine in the default folder

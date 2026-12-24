@@ -15,7 +15,7 @@ import Silicium.Controllers
 import Sulfur
 
 /* Finds the medium to insert. Call choose() with a file the user has dropped or
- * selected. Files other than archives are passed on as they are. If an archive
+ * selected. Files other than archives and folders are passed on as they are. If an archive
  * contains more than one suitable file, the dialog asks which one to use. If it
  * contains none, the dialog tells why.
  */

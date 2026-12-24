@@ -19,9 +19,12 @@ Item {
 
     property string path: ""
 
-    // The lowercase suffix of the dragged file. An archive provides the
-    // suffixes of the files inside.
+    // The lowercase suffix of the dragged file. An archive or a folder provides
+    // the suffixes of the files inside.
     property var extensions: []
+
+    // Tells why the dragged archive or folder can't be used. Shown instead of the zones.
+    property string error: ""
 
     // Checks if the dragged file, or a file inside the archive, has one of the suffixes
     function accepts(suffixes) { return extensions.some((ext) => suffixes.includes(ext)) }
@@ -63,6 +66,7 @@ Item {
 
                 path = drag.urls[0].toString()
                 extensions = AppController.mediaSuffixes(path)
+                error = extensions.length > 0 ? "" : AppController.mediaError(path)
             }
         }
 
@@ -149,6 +153,7 @@ Item {
 
             width: parent.width
             spacing: Style.mediumSpacing
+            visible: root.error === ""
 
             HSpacer {}
 
@@ -180,6 +185,27 @@ Item {
             }
 
             HSpacer {}
+        }
+
+        Rectangle {
+
+            anchors.centerIn: parent
+            width: Math.min(parent.width - 2 * Style.largeSpacing, errorText.implicitWidth + 2 * Style.largeSpacing)
+            height: errorText.height + 2 * Style.largeSpacing
+            visible: root.error !== ""
+            radius: Style.radius
+            color: "#cc000000"
+
+            SuText {
+
+                id: errorText
+                anchors.centerIn: parent
+                width: parent.width - 2 * Style.largeSpacing
+                horizontalAlignment: Text.AlignHCenter
+                wrapMode: Text.WordWrap
+                text: root.error
+                color: "white"
+            }
         }
     }
 }

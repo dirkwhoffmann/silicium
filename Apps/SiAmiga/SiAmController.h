@@ -126,6 +126,9 @@ class SiAmController : public Controller {
     // The hard drive that files are imported into (-1 if none)
     int m_importingHd = -1;
 
+    // Set while a disc is being unpacked
+    bool m_unpacking = false;
+
     // Sampled once per rendered frame (see update()) rather than read
     // straight off the core, so the status bar's warp icon gets a change
     // notification instead of having to poll.
@@ -356,7 +359,10 @@ public:
                   const std::filesystem::path &importPath = {});
 
     // A job is running, or the emulator thread is saving
-    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating || m_attachingHd >= 0 || m_importingHd >= 0; }
+    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating || m_attachingHd >= 0 || m_importingHd >= 0 || m_unpacking; }
+
+    // Indicates that a disc is being unpacked (see SiAmMediaController::unpackDiscs)
+    void setUnpacking(bool value);
 
     Q_INVOKABLE void revertSnapshot();
 

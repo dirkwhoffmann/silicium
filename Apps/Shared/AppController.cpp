@@ -51,7 +51,9 @@ AppController::isArchive(const QUrl &url) const
 QStringList
 AppController::mediaSuffixes(const QUrl &url) const
 {
-    if (!MediaArchive::isArchive(url)) return { QFileInfo(url.fileName()).suffix().toLower() };
+    if (!MediaArchive::isArchive(url)) {
+        return { QFileInfo(QString::fromStdString(MediaArchive::localPath(url).string())).suffix().toLower() };
+    }
 
     QStringList result;
     try {
@@ -62,9 +64,18 @@ AppController::mediaSuffixes(const QUrl &url) const
 
     } catch (const std::exception &e) {
 
-        qCWarning(siLog) << "Can't read" << url.fileName() << ":" << e.what();
+        qCWarning(siLog) << "Can't read" << url.toLocalFile() << ":" << e.what();
     }
     return result;
+}
+
+QString
+AppController::mediaError(const QUrl &url) const
+{
+    if (MediaArchive::isArchive(url)) {
+        try { const MediaArchive archive(url); } catch (const std::exception &e) { return e.what(); }
+    }
+    return { };
 }
 
 QVariantMap
@@ -86,14 +97,17 @@ AppController::findMedia(const QUrl &url, const QStringList &suffixes) const
         for (const auto &entry : entries) {
             files << QVariantMap { { "name", unique ? entry.name : entry.path }, { "url", archive.url(entry) } };
         }
-        if (files.isEmpty()) error = tr("The archive contains no suitable files (%1).").arg(suffixes.join(", "));
+        if (files.isEmpty()) {
+            error = (archive.isFolder() ? tr("The folder contains no suitable files (%1).")
+                                        : tr("The archive contains no suitable files (%1).")).arg(suffixes.join(", "));
+        }
 
     } catch (const std::exception &e) {
 
         error = e.what();
     }
 
-    return { { "archive", url.fileName() }, { "files", files }, { "error", error } };
+    return { { "archive", QString::fromStdString(MediaArchive::localPath(url).filename().string()) }, { "files", files }, { "error", error } };
 }
 
 QObject *

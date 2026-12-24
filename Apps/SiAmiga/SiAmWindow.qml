@@ -268,7 +268,7 @@ VMWindow {
         id: addDiscsDialog
         title: qsTr("Add Discs to the Virtual Machine")
         fileMode: FileDialog.OpenFiles
-        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin *.zip)"), qsTr("All files (*)")]
 
         onAccepted: root.amiga.media.addIncludedDiscs(selectedFiles)
     }
@@ -277,9 +277,9 @@ VMWindow {
 
         id: insertDiscDialog
         title: qsTr("Insert Disc")
-        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Disc images (*.iso *.cue *.bin *.zip)"), qsTr("All files (*)")]
 
-        onAccepted: root.amiga.media.insertDisc(selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.amiga.media.discSuffixes, (url) => root.amiga.media.insertDisc(url))
     }
 
     //

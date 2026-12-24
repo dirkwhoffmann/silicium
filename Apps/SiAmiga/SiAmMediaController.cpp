@@ -15,6 +15,8 @@
 #include "MediaArchive.h"
 #include "Config/SiAmConfigController.h"
 #include <QFile>
+#include <QThreadPool>
+#include <algorithm>
 #include <fstream>
 
 using namespace vamiga;
@@ -403,36 +405,102 @@ SiAmMediaController::exportHd(int nr, const QUrl &url)
 bool
 SiAmMediaController::isDiscImage(const QUrl &url) const
 {
+    if (MediaArchive::isArchive(url)) {
+        try { return !MediaArchive(url).entries(discSuffixes()).empty(); } catch (...) { return false; }
+    }
     return url.isLocalFile() && CdDriveAPI::isDiscImage(url.toLocalFile().toStdWString());
+}
+
+void
+SiAmMediaController::unpackDiscs(const QList<QUrl> &urls, const QString &title,
+                                 std::function<void(const std::vector<MediaFile> &)> proceed)
+{
+    auto unpack = [urls] {
+
+        std::vector<MediaFile> result;
+        for (const auto &url : urls) {
+
+            if (url.hasFragment() || !MediaArchive::isArchive(url)) {
+                result.push_back(MediaFile(url));
+                continue;
+            }
+
+            // Take all discs in the archive
+            MediaArchive archive(url);
+            const auto entries = archive.entries(discSuffixes());
+            if (entries.empty()) throw std::runtime_error("The archive contains no suitable files.");
+            for (const auto &entry : entries) result.push_back(archive.unpack(entry.index));
+        }
+        return result;
+    };
+
+    auto finish = [this, title, proceed](const std::vector<MediaFile> &files, const QString &error) {
+
+        try {
+
+            if (!error.isEmpty()) throw std::runtime_error(error.toStdString());
+            proceed(files);
+
+        } catch (const std::exception &e) {
+
+            showError(title, e.what());
+        }
+    };
+
+    if (std::ranges::none_of(urls, [](const QUrl &url) { return MediaArchive::isArchive(url); })) {
+
+        finish(unpack(), {});
+        return;
+    }
+
+    if (parent->busy()) return;
+    parent->setUnpacking(true);
+
+    QThreadPool::globalInstance()->start([this, unpack, finish] {
+
+        std::vector<MediaFile> files;
+        QString error;
+
+        try { files = unpack(); } catch (const std::exception &e) { error = e.what(); }
+
+        QMetaObject::invokeMethod(this, [this, finish, files, error] {
+
+            parent->setUnpacking(false);
+            finish(files, error);
+
+        }, Qt::QueuedConnection);
+    });
 }
 
 void
 SiAmMediaController::insertDisc(const QUrl &url)
 {
-    try {
+    if (!url.isLocalFile()) return;
 
-        if (url.isLocalFile()) {
-            SiAmController::core().cd0.insert(url.toLocalFile().toStdWString());
-        }
+    unpackDiscs({ url }, "Failed to insert disc.", [this](const std::vector<MediaFile> &files) {
 
-    } catch (const std::exception &e) {
-
-        showError("Failed to insert disc.", e.what());
-    }
+        SiAmController::core().cd0.insert(files.front().path());
+        m_disc = files.front();
+    });
 }
 
 void
 SiAmMediaController::addIncludedDiscs(const QList<QUrl> &urls)
 {
-    try {
+    unpackDiscs(urls, "Failed to add disc.", [this](const std::vector<MediaFile> &files) {
 
-        for (const auto &url : urls) m_discFolder.add(url);
+        try {
 
-    } catch (const std::exception &e) {
+            for (const auto &file : files) {
+                m_discFolder.add(QUrl::fromLocalFile(QString::fromStdWString(file.path().wstring())));
+            }
 
-        m_discFolder.refresh();
-        showError("Failed to add disc.", e.what());
-    }
+        } catch (...) {
+
+            m_discFolder.refresh();
+            throw;
+        }
+    });
 }
 
 void
@@ -441,6 +509,7 @@ SiAmMediaController::ejectDisc()
     try {
 
         SiAmController::core().cd0.eject();
+        m_disc = { };
 
     } catch (const std::exception &e) {
 

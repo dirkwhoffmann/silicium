@@ -43,7 +43,7 @@ DropOverlay {
 
     readonly property SiAmConfigController config: controller.configController
 
-    // An archive may contain both
+    // An archive or a folder may contain several kinds
     readonly property bool isFloppyImage: accepts(controller.media.diskSuffixes)
     readonly property bool isHardDiskImage: accepts(controller.media.hdSuffixes)
 
@@ -163,13 +163,12 @@ DropOverlay {
         text: "Cd0"
         icon.source: Assets.iconUrl(Assets.DropCd)
         enabled: root.isDiscImage && root.controller.info.cdConnected
-        onTriggered: root.controller.media.insertDisc(root.path)
+        onTriggered: root.window.chooseMedium(root.path, root.controller.media.discSuffixes, (url) => root.controller.media.insertDisc(url))
     }
 
-    actions: root.isDiscImage
-        ? [cd0Action]
-        : [
-            ...(root.isFloppyImage || !root.isHardDiskImage ? [df0Action, df1Action, df2Action, df3Action] : []),
-            ...(root.isHardDiskImage ? [hd0Action, hd1Action, hd2Action, hd3Action] : [])
-        ]
+    actions: [
+        ...(root.isDiscImage ? [cd0Action] : []),
+        ...(root.isFloppyImage || !(root.isHardDiskImage || root.isDiscImage) ? [df0Action, df1Action, df2Action, df3Action] : []),
+        ...(root.isHardDiskImage ? [hd0Action, hd1Action, hd2Action, hd3Action] : [])
+    ]
 }

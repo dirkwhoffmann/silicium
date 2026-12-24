@@ -195,23 +195,7 @@ discData(const fs::path &path)
 
     std::ifstream sheet(path);
 
-    for (string line; std::getline(sheet, line);) {
-
-        // Skip the byte order mark which some programs write
-        if (line.starts_with("\xEF\xBB\xBF")) line.erase(0, 3);
-
-        std::istringstream ss(line);
-        string cmd, name;
-        ss >> cmd >> std::ws;
-        if (utl::lowercased(cmd) != "file") continue;
-
-        // The name is enclosed in quotes if it contains spaces
-        if (ss.peek() == '"') {
-            ss.get();
-            std::getline(ss, name, '"');
-        } else {
-            ss >> name;
-        }
+    for (const auto &name : MediaArchive::sheetFiles(sheet)) {
 
         const auto folder = path.parent_path();
 
@@ -341,6 +325,13 @@ MachineFactory::classify(const fs::path &path)
 MachineFactory::MediaKind
 MachineFactory::classify(MediaArchive &archive, const MediaArchive::Entry &entry)
 {
+    // Unpacking a disc takes a while. Look at the contents only if the file is in a folder.
+    if (entry.disc) {
+
+        if (!archive.isFolder()) return MediaKind::AMIGA_CD;
+        if (classify(archive.unpack(entry.index).path()) == MediaKind::AMIGA_CD) return MediaKind::AMIGA_CD;
+    }
+
     // In most cases, the suffix is sufficient
     static const std::unordered_map<string, MediaKind> table = {
 
@@ -364,6 +355,7 @@ MachineFactory::classify(MediaArchive &archive, const MediaArchive::Entry &entry
     if (auto it = table.find(suffix); it != table.end()) return it->second;
 
     // These files have to be examined. All of them are small. Larger ones are something else.
+    if (entry.size > 2 * 1024 * 1024) return MediaKind::UNKNOWN;
     if (suffix == "exe" || suffix == "bin" || CartDetector::typeOf("file." + suffix) != CartType::UNKNOWN) {
 
         try {
@@ -377,14 +369,35 @@ MachineFactory::classify(MediaArchive &archive, const MediaArchive::Entry &entry
     return MediaKind::UNKNOWN;
 }
 
-std::vector<std::pair<QString, MachineFactory::MediaKind>>
+std::vector<MachineFactory::ArchivedMedium>
 MachineFactory::classifyArchive(const fs::path &path)
 {
     MediaArchive archive(path);
-    std::vector<std::pair<QString, MediaKind>> result;
+    std::vector<ArchivedMedium> result;
 
     for (const auto &entry : archive.entries()) {
-        if (auto kind = classify(archive, entry); kind != MediaKind::UNKNOWN) result.push_back({ entry.name, kind });
+
+        const auto kind = classify(archive, entry);
+        if (kind == MediaKind::UNKNOWN) continue;
+
+        result.push_back({ entry.name, kind, archive.isFolder() ? archive.unpack(entry.index).path() : fs::path() });
+    }
+    return result;
+}
+
+MachineFactory::Discs
+MachineFactory::unpackDiscs(const std::vector<fs::path> &files)
+{
+    Discs result;
+
+    for (const auto &file : files) {
+
+        if (!MediaArchive::isArchive(file)) continue;
+
+        MediaArchive archive(file);
+        for (const auto &entry : archive.entries()) {
+            if (entry.disc) result[archive.url(entry).toString()] = archive.unpack(entry.index);
+        }
     }
     return result;
 }
@@ -1085,32 +1098,40 @@ MachineFactory::quickStartSpec(Platform platform, const std::string &model)
 }
 
 MachineFactory::Spec
-MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files, const std::string &model)
+MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files, const std::string &model,
+                           const Discs &unpackedDiscs)
 {
-    // Collect the files that belong to the platform
-    std::vector<fs::path> discs;
     std::vector<MediaFile> unpacked;
 
-    // The other media with the names to sort them by and to name the machine after
+    // A medium with the names to sort it by and to name the machine after
     struct Medium { fs::path path; QString key; QString title; };
-    std::vector<Medium> media;
+
+    // Collect the files that belong to the platform
+    std::vector<Medium> discs, media;
 
     for (const auto &file : files) {
 
         const auto fileName = QString::fromStdString(file.filename().string());
+        auto title = QFileInfo(fileName).completeBaseName();
 
         if (MediaArchive::isArchive(file)) {
 
             MediaArchive archive(file);
+
+            // The name of a folder has no suffix
+            if (archive.isFolder()) title = fileName;
+
             for (const auto &entry : archive.entries()) {
 
                 if (platformOf(classify(archive, entry)) != platform) continue;
 
                 // Check again, as the suffix may be wrong
-                auto medium = archive.unpack(entry.index);
-                if (platformOf(classify(medium.path())) != platform) continue;
+                auto it = unpackedDiscs.find(archive.url(entry).toString());
+                auto medium = it != unpackedDiscs.end() ? it->second : archive.unpack(entry.index);
+                const auto kind = classify(medium.path());
+                if (platformOf(kind) != platform) continue;
 
-                media.push_back({ medium.path(), fileName + "/" + entry.path, fileName });
+                (kind == MediaKind::AMIGA_CD ? discs : media).push_back({ medium.path(), fileName + "/" + entry.path, title });
                 unpacked.push_back(medium);
             }
             continue;
@@ -1118,13 +1139,16 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
 
         const auto kind = classify(file);
         if (platformOf(kind) != platform) continue;
-        if (kind == MediaKind::AMIGA_CD) discs.push_back(file); else media.push_back({ file, fileName, fileName });
+        (kind == MediaKind::AMIGA_CD ? discs : media).push_back({ file, fileName, title });
     }
 
     // Original Roms may have been added to the libraries since the last scan
     if (!discs.empty() || quickStartRom(platform) == "native") scanRomLibraries();
 
-    auto spec = quickStartSpec(platform, discs.empty() || playsDiscs(model) ? model : discModel(discs));
+    std::vector<fs::path> images;
+    for (const auto &disc : discs) images.push_back(disc.path);
+
+    auto spec = quickStartSpec(platform, discs.empty() || playsDiscs(model) ? model : discModel(images));
     spec.unpacked = unpacked;
 
     if (!discs.empty()) {
@@ -1146,13 +1170,11 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
         };
         for (const auto &disc : discs) {
 
-            const auto covered = !isSheet(disc) && std::ranges::any_of(discs, [&](const fs::path &other) {
-                return isSheet(other) && other.parent_path() == disc.parent_path();
+            // Of an archive, these files are left out already (see MediaArchive::entries)
+            const auto covered = !isSheet(disc.path) && std::ranges::any_of(files, [&](const fs::path &other) {
+                return isSheet(other) && other.parent_path() == disc.path.parent_path();
             });
-            if (covered) continue;
-
-            const auto name = QString::fromStdString(disc.filename().string());
-            media.push_back({ disc, name, name });
+            if (!covered) media.push_back(disc);
         }
     }
     if (media.empty()) {
@@ -1175,10 +1197,8 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
 }
 
 QString
-MachineFactory::machineName(const QString &fileName)
+MachineFactory::machineName(QString name)
 {
-    auto name = QFileInfo(fileName).completeBaseName();
-
     // Separators become spaces
     name.replace('_', ' ');
 
@@ -1226,15 +1246,22 @@ MachineFactory::machineForArguments(Platform platform, const QStringList &files)
         if (!fs::exists(p)) throw IOError(IOError::FILE_NOT_FOUND, p);
 
         const auto file = p.filename().string();
-        auto owner = platformOf(classify(p));
+        std::optional<Platform> owner;
 
         if (MediaArchive::isArchive(p)) {
 
             // An archive may contain media for several platforms
-            for (const auto &[_, kind] : classifyArchive(p)) {
-                if (!owner || platformOf(kind) == platform) owner = platformOf(kind);
+            for (const auto &medium : classifyArchive(p)) {
+                if (!owner || platformOf(medium.kind) == platform) owner = platformOf(medium.kind);
             }
-            if (!owner) throw std::runtime_error("The archive contains no media that can be used.");
+            if (!owner) {
+                throw std::runtime_error(std::string(fs::is_directory(p) ? "The folder" : "The archive") +
+                                         " contains no media that can be used.");
+            }
+
+        } else {
+
+            owner = platformOf(classify(p));
         }
 
         if (!owner) {
