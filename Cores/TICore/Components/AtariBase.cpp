@@ -18,7 +18,7 @@
 
 namespace tiara {
 
-Atari::Atari(class Emulator& ref, isize id) : CoreComponent(ref, id)
+Atari::Atari(class Emulator& ref, isize id) : ConfigurableComponent(ref, id)
 {    
     logmsg(LOG_RUN, "Creating Atari\n");
 

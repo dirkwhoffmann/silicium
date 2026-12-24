@@ -57,7 +57,7 @@ namespace tiara {
  * frame has, because it is the CPU that starts the vertical sync. Frames differ
  * in length, and nothing must rely on the nominal number of lines.
  */
-class Atari final : public CoreComponent {
+class Atari final : public ConfigurableComponent {
 
     friend class Emulator;
 

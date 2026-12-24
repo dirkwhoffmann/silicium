@@ -17,6 +17,3 @@
  */
 #define CORE_NAMESPACE  tiara
 #define CORE_CONFIG     "tiaraconfig.h"
-#define CORE_MACHINE    Atari
-#define CORE_PRODUCT    "Tiara"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/tiara"

@@ -14,9 +14,7 @@
 
 #include "CoreConfig.h"
 #include "CoreComponentTypes.h"
-#include "EmulatorTypes.h"
 #include "CoreObject.h"
-#include "Configurable.h"
 #include "utl/wrappers.h"
 #include "Serializable.h"
 #include "utl/abilities/Synchronizable.h"
@@ -37,12 +35,12 @@ struct Description {
 typedef std::vector<Description> Descriptions;
 
 class CoreComponent :
-public CoreObject, public Streamable, public utl::Synchronizable, public Configurable {
+public CoreObject, public Streamable, public utl::Synchronizable {
+
+    // The emulator thread (provides the execution state)
+    class Thread &thread;
 
 public:
-
-    // Reference to the emulator this instance belongs to
-    class Emulator &emulator;
 
     // Object identifier (to distinguish instances of the same component)
     const isize objid;
@@ -57,7 +55,7 @@ public:
     
 public:
 
-    CoreComponent(Emulator& ref, isize id = 0) : emulator(ref), objid(id) { }
+    CoreComponent(Thread& ref, isize id = 0) : thread(ref), objid(id) { }
 
 
     //
@@ -110,29 +108,6 @@ public:
     bool isEmulatorThread() const;
     bool isUserThread() const;
  
-
-    //
-    // Configuring
-    //
-
-public:
-
-    // Initializes all configuration items with their default values
-    virtual void resetConfig();
-
-    /* Initializes all configuration items with their factory values
-     *
-     * Unlike resetConfig(), the user's defaults are ignored. Components that
-     * exportConfig() skips for the same exclusion list are left alone.
-     */
-    void resetConfigToFactory(std::vector<Class> exclude = {});
-
-    // Returns the target component for a given configuration option
-    Configurable *routeOption(Opt opt, isize objid);
-
-    // Returns the fallback value for a config option
-    i64 getFallback(Opt opt) const override;
-
 
     //
     // Controlling the state
@@ -229,17 +204,6 @@ public:
     
     // Compares two components and reports differences (for debugging)
     void diff(CoreComponent &other);
-
-    // Exports the current configuration as a script
-    void exportConfig(const fs::path &path, bool diff = false, std::vector<Class> exclude = {}) const;
-    void exportConfig(std::ostream &ss, bool diff = false, std::vector<Class> exclude = {}) const;
-
-    // Checks whether exportConfig() writes the options of this component
-    bool exportsConfig(const std::vector<Class> &exclude) const;
-
-    // Exports only those options that differ from the default config
-    void exportDiff(const fs::path &path, std::vector<Class> exclude = {}) const;
-    void exportDiff(std::ostream &ss, std::vector<Class> exclude = {}) const;
 };
 
 }

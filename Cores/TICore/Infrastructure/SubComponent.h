@@ -12,7 +12,7 @@
 
 #pragma once
 
-#include "CoreComponent.h"
+#include "ConfigurableComponent.h"
 
 namespace tiara {
 
@@ -45,7 +45,7 @@ public:
     References(Atari& ref);
 };
 
-class SubComponent : public CoreComponent, public References {
+class SubComponent : public ConfigurableComponent, public References {
 
 public:
 

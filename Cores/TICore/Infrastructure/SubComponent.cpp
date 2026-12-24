@@ -41,8 +41,8 @@ videoPort(ref.videoPort)
 
 };
 
-SubComponent::SubComponent(Atari& ref) : CoreComponent(ref.emulator), References(ref) { };
-SubComponent::SubComponent(Atari& ref, isize id) : CoreComponent(ref.emulator, id), References(ref) { };
+SubComponent::SubComponent(Atari& ref) : ConfigurableComponent(ref.emulator), References(ref) { };
+SubComponent::SubComponent(Atari& ref, isize id) : ConfigurableComponent(ref.emulator, id), References(ref) { };
 
 bool
 SubComponent::isRunAheadInstance() const

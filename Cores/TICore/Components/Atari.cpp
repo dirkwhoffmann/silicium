@@ -320,7 +320,7 @@ Atari::set(ProfilePreset profile)
 Configurable *
 Atari::routeOption(Opt opt, isize objid)
 {
-    return CoreComponent::routeOption(opt, objid);
+    return ConfigurableComponent::routeOption(opt, objid);
 }
 
 const Configurable *

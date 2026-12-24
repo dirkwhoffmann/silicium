@@ -17,6 +17,3 @@
  */
 #define CORE_NAMESPACE  vc64
 #define CORE_CONFIG     "vcconfig.h"
-#define CORE_MACHINE    C64
-#define CORE_PRODUCT    "VirtualC64"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/virtualc64"

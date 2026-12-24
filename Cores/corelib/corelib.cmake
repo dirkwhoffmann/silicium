@@ -24,10 +24,8 @@ function(add_corelib target)
 
   target_sources(${target} PRIVATE
     ${dir}/CmdQueue.cpp
-    ${dir}/Configurable.cpp
     ${dir}/CoreComponent.cpp
     ${dir}/CoreObject.cpp
-    ${dir}/Defaults.cpp
     ${dir}/MsgQueue.cpp
     ${dir}/Thread.cpp
   )

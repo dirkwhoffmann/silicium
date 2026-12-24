@@ -14,6 +14,3 @@
  */
 #define CORE_NAMESPACE  vamiga
 #define CORE_CONFIG     "vaconfig.h"
-#define CORE_MACHINE    Amiga
-#define CORE_PRODUCT    "vAmiga"
-#define CORE_HOMEPAGE   "dirkwhoffmann.github.io/vAmiga"
