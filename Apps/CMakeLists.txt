@@ -395,6 +395,7 @@ target_include_directories(SiAmiga PUBLIC
 target_link_libraries(SiAmiga PRIVATE
         Sulfur
         Sulfurplugin
+        shaderlib
         utlib
         rvlib
         VACore
@@ -416,10 +417,14 @@ target_link_libraries(SiAmiga PRIVATE
 # carrying an extra attribute. Without that variant in the bundle the
 # renderer looks for the attribute, doesn't find it, and hands the backend
 # an attribute index of -1.
+#
+# The two newer GLSL versions are the ones of shaderlib, which combines the
+# fragment shader with its own vertex shader. Both need to be the same version.
 qt_add_shaders(SiAmiga "siamiga_shaders"
         BATCHABLE
         PREFIX "/shaders"
         BASE "${CMAKE_CURRENT_SOURCE_DIR}/SiAmiga/Shaders"
+        GLSL "100es,120,150,300es,330"
         FILES
         "SiAmiga/Shaders/merge.vert"
         "SiAmiga/Shaders/merge.frag")

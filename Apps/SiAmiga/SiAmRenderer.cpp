@@ -87,6 +87,15 @@ SiAmRenderer::stop()
 }
 
 void
+SiAmRenderer::setShaderSettings(const shaderlib::Settings &settings)
+{
+    if (shaderSettings == settings) return;
+
+    shaderSettings = settings;
+    update();
+}
+
+void
 SiAmRenderer::tick()
 {
     if (!controller) return;
@@ -306,6 +315,11 @@ SiAmRenderer::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
                               QRectF(x.current / texWidth, y.current / texHeight,
                                      w.current / texWidth, h.current / texHeight));
     mergeNode->markDirty(QSGNode::DirtyMaterial);
+
+    // Hand over the shader settings
+    const auto dpr = window()->effectiveDevicePixelRatio();
+    mergeNode->updateEffects(window(), shaderSettings,
+                             QSize(qRound(width() * dpr), qRound(height() * dpr)));
 
     return mergeNode;
 }

@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Renderer.h"
+#include "Settings.h"
 #include "SiAmController.h"
 #include "utl/common.h"
 #include <QImage>
@@ -61,6 +62,9 @@ class SiAmRenderer : public Renderer {
     float xrayFgWeight = 0.0f;
     float xrayBgWeight = 0.0f;
 
+    // Configuration of the shader chain (see shaderlib)
+    shaderlib::Settings shaderSettings;
+
     // Indicates whether the recently grabbed frames were long or short frames
     bool currLOF = true;
     bool prevLOF = true;
@@ -101,6 +105,9 @@ class SiAmRenderer : public Renderer {
 
     void start() override;
     void stop() override;
+
+    const shaderlib::Settings &getShaderSettings() const { return shaderSettings; }
+    void setShaderSettings(const shaderlib::Settings &settings);
 
   protected:
 

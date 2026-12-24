@@ -9,7 +9,9 @@
 
 #include "SiAmMergeNode.h"
 
+#include <QQuickWindow>
 #include <QSGMaterialShader>
+#include <QSGRendererInterface>
 #include <QSGTexture>
 
 namespace {
@@ -143,6 +145,7 @@ SiAmMergeNode::SiAmMergeNode() : m_geometry(QSGGeometry::defaultAttributes_Textu
 {
     setGeometry(&m_geometry);
     setMaterial(&m_material);
+    setFlag(QSGNode::UsePreprocess);
 }
 
 SiAmMergeNode::~SiAmMergeNode()
@@ -192,6 +195,121 @@ SiAmMergeNode::setShortXrayTexture(QSGTexture *texture)
 void
 SiAmMergeNode::updateGeometry(const QRectF &target, const QRectF &source)
 {
-    QSGGeometry::updateTexturedRectGeometry(&m_geometry, target, source);
+    m_target = target;
+    m_source = source;
+
+    // The result of the shader chain only contains the visible part
+    QSGGeometry::updateTexturedRectGeometry(&m_geometry, target, m_effects ? QRectF(0, 0, 1, 1) : source);
     markDirty(QSGNode::DirtyGeometry);
+}
+
+void
+SiAmMergeNode::updateEffects(QQuickWindow *window, const shaderlib::Settings &settings, QSize size)
+{
+    m_window = window;
+    m_settings = settings;
+    m_size = size;
+
+    // There is no graphics context if Qt draws in software
+    const bool enable = settings.active() && window && window->rhi();
+
+    if (enable && !m_effects) {
+
+        m_effects = std::make_unique<Effects>();
+        updateGeometry(m_target, m_source);
+
+    } else if (!enable && m_effects) {
+
+        showPicture();
+    }
+    m_render = enable;
+}
+
+void
+SiAmMergeNode::showPicture()
+{
+    setMaterial(&m_material);
+    m_effectMaterial.setTexture(nullptr);
+    m_effects.reset();
+    m_render = false;
+
+    updateGeometry(m_target, m_source);
+    markDirty(QSGNode::DirtyMaterial);
+}
+
+void
+SiAmMergeNode::preprocess()
+{
+    // Reuse the previous result if nothing has changed
+    if (!m_render) return;
+    m_render = false;
+
+    auto *result = renderEffects();
+
+    // Fall back to the plain picture if something went wrong
+    if (!result) { showPicture(); return; }
+
+    m_effects->texture.setTexture(result);
+    m_effectMaterial.setTexture(&m_effects->texture);
+    m_effectMaterial.setFiltering(QSGTexture::Linear);
+    setMaterial(&m_effectMaterial);
+    markDirty(QSGNode::DirtyMaterial);
+}
+
+QRhiTexture *
+SiAmMergeNode::renderEffects()
+{
+    auto *rhi = m_window->rhi();
+    if (!rhi) return nullptr;
+
+    // Get the command buffer of the current frame
+    auto *cb = static_cast<QRhiCommandBuffer *>(
+        m_window->rendererInterface()->getResource(m_window, QSGRendererInterface::RhiRedirectCommandBuffer));
+    if (!cb && m_window->swapChain()) cb = m_window->swapChain()->currentFrameCommandBuffer();
+    if (!cb) return nullptr;
+
+    // Upload the textures. The scene graph only does this for textures it draws.
+    QSGTexture *textures[] = {
+        m_material.longFrame, m_material.shortFrame, m_material.longXray, m_material.shortXray
+    };
+    auto *updates = rhi->nextResourceUpdateBatch();
+    for (auto *texture : textures) if (texture) texture->commitTextureOperations(rhi, updates);
+    cb->resourceUpdate(updates);
+
+    std::vector<shaderlib::Input> inputs;
+    for (int i = 0; i < 4; i++) {
+
+        // Same filters as in SiAmMergeShader
+        const auto filter = i < 2 ? shaderlib::Filter::Linear : shaderlib::Filter::Nearest;
+        inputs.push_back({ textures[i] ? textures[i]->rhiTexture() : nullptr, filter });
+    }
+
+    // Same layout as the uniform block in merge.frag
+    const struct {
+
+        float matrix[16];
+        float opacity;
+        float longFrameScale, shortFrameScale;
+        float texHeight;
+        float xrayOverlay, xrayFgWeight, xrayBgWeight;
+
+    } uniforms {
+
+        { }, 1.0f,
+        m_material.longFrameScale, m_material.shortFrameScale,
+        m_material.texHeight,
+        m_material.xrayOverlay, m_material.xrayFgWeight, m_material.xrayBgWeight
+    };
+    static_assert(sizeof(uniforms) == uniformSize);
+
+    // Merge both fields into a picture of twice the height
+    const auto fieldSize = m_material.longFrame ? m_material.longFrame->textureSize() : QSize();
+    shaderlib::ensureTexture(rhi, m_effects->merged, QSize(fieldSize.width(), 2 * fieldSize.height()));
+
+    const shaderlib::Context context { rhi, cb };
+    auto *merged = m_effects->merged.get();
+    m_effects->merge.beginFrame();
+    if (!m_effects->merge.run(context, inputs, { merged }, uniforms)) return nullptr;
+
+    return m_effects->chain.run(context, m_settings, merged, m_source, m_size);
 }

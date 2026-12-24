@@ -1,0 +1,290 @@
+// -----------------------------------------------------------------------------
+// This file is part of Silicium UI
+//
+// Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
+// Licensed under the GNU General Public License v3
+//
+// See https://www.gnu.org for license information
+// -----------------------------------------------------------------------------
+
+/* Tests shaderlib without opening a window:
+ *
+ *     cmake --build <build folder> --target shaderlibtest
+ *     QT_QPA_PLATFORM=offscreen <build folder>/shaderlib/shaderlibtest
+ */
+
+#include "ShaderChain.h"
+#include "ShaderLibrary.h"
+
+#include <QGuiApplication>
+#include <QImage>
+#include <cmath>
+#include <cstdio>
+
+#if QT_CONFIG(opengl)
+#include <QOffscreenSurface>
+#endif
+
+using namespace shaderlib;
+
+static int failures = 0;
+
+#define EXPECT(x) \
+    do { if (!(x)) { failures++; printf("%s:%d: FAILED: %s\n", __FILE__, __LINE__, #x); } } while (0)
+
+static std::unique_ptr<QRhi>
+createRhi()
+{
+    #if QT_CONFIG(metal) || defined(Q_OS_MACOS)
+    QRhiMetalInitParams params;
+    return std::unique_ptr<QRhi>(QRhi::create(QRhi::Metal, &params));
+    #elif defined(Q_OS_WIN)
+    QRhiD3D11InitParams params;
+    return std::unique_ptr<QRhi>(QRhi::create(QRhi::D3D11, &params));
+    #elif QT_CONFIG(opengl)
+    static std::unique_ptr<QOffscreenSurface> surface(QRhiGles2InitParams::newFallbackSurface());
+    QRhiGles2InitParams params;
+    params.fallbackSurface = surface.get();
+    return std::unique_ptr<QRhi>(QRhi::create(QRhi::OpenGLES2, &params));
+    #else
+    return nullptr;
+    #endif
+}
+
+struct Tester {
+
+    std::unique_ptr<QRhi> rhi = createRhi();
+    ShaderChain chain;
+
+    // Runs a picture through the chain
+    QImage run(const QImage &image, const Settings &settings, QSize size, QRectF rect = QRectF(0, 0, 1, 1))
+    {
+        const auto source = image.convertToFormat(QImage::Format_RGBA8888);
+
+        Resource<QRhiTexture> texture(rhi->newTexture(QRhiTexture::RGBA8, source.size()));
+        texture->create();
+
+        QRhiCommandBuffer *cb = nullptr;
+        rhi->beginOffscreenFrame(&cb);
+
+        auto *updates = rhi->nextResourceUpdateBatch();
+        updates->uploadTexture(texture.get(), source);
+        cb->resourceUpdate(updates);
+
+        QRhiReadbackResult result;
+        auto *output = chain.run({ rhi.get(), cb }, settings, texture.get(), rect, size);
+        if (output) {
+
+            updates = rhi->nextResourceUpdateBatch();
+            updates->readBackTexture({ output }, &result);
+            cb->resourceUpdate(updates);
+        }
+        rhi->endOffscreenFrame();
+        if (!output) return {};
+
+        return QImage(reinterpret_cast<const uchar *>(result.data.constData()),
+                      result.pixelSize.width(), result.pixelSize.height(),
+                      result.pixelSize.width() * 4, QImage::Format_RGBA8888).copy();
+    }
+};
+
+static QImage
+pattern(int w, int h)
+{
+    QImage image(w, h, QImage::Format_RGBA8888);
+    for (int y = 0; y < h; y++) {
+        for (int x = 0; x < w; x++) {
+            image.setPixelColor(x, y, QColor((x * 37 + y * 11) % 256, (x * 5 + y * 71) % 256, (x * y * 3) % 256));
+        }
+    }
+    return image;
+}
+
+// Returns the largest difference between two pictures
+static int
+difference(const QImage &a, const QImage &b)
+{
+    if (a.size() != b.size() || a.isNull()) return 256;
+
+    int result = 0;
+    for (int y = 0; y < a.height(); y++) {
+        for (int x = 0; x < a.width(); x++) {
+
+            const auto p = a.pixelColor(x, y), q = b.pixelColor(x, y);
+            result = std::max({ result, std::abs(p.red() - q.red()),
+                                std::abs(p.green() - q.green()), std::abs(p.blue() - q.blue()) });
+        }
+    }
+    return result;
+}
+
+static void
+testSettings()
+{
+    Settings settings;
+
+    // Defaults
+    EXPECT(settings.shader() == "none");
+    EXPECT(settings.get("RESAMPLE.X") == 1.0f);
+    EXPECT(settings.get("DEBUG.Y") == 1.0f);
+    EXPECT(settings.modified().empty());
+    EXPECT(!settings.active());
+
+    // Unknown names are ignored
+    EXPECT(!settings.set("RESAMPLE.Z", 1));
+    EXPECT(!settings.setShader("unknown"));
+    EXPECT(settings == Settings());
+
+    // Values are limited to what is allowed
+    settings.set("RESAMPLE.X", 100);
+    EXPECT(settings.get("RESAMPLE.X") == 4.0f);
+    settings.set("RESAMPLE.X", 2.4f);
+    EXPECT(settings.get("RESAMPLE.X") == 2.0f);
+    settings.set("RESAMPLE.FILTER", 7);
+    EXPECT(settings.get("RESAMPLE.FILTER") == 0.0f);
+    settings.set("DEBUG.X", NAN);
+    EXPECT(settings.get("DEBUG.X") == 0.5f);
+    EXPECT(settings.active());
+
+    // Only values that differ from the default are stored
+    EXPECT(settings.modified().size() == 1);
+    settings.set("RESAMPLE.X", 1);
+    EXPECT(settings.modified().empty());
+
+    // All keys are unique, and all defaults are valid
+    std::map<std::string, int> keys;
+    auto check = [&](const SettingGroup &group) {
+        for (auto &s : group.settings) {
+            EXPECT(keys[s.key]++ == 0);
+            EXPECT(std::abs(s.sanitize(s.fallback) - s.fallback) < 1e-5f);
+        }
+        EXPECT(group.enableKey.empty() || ShaderLibrary::findSetting(group.enableKey));
+    };
+    check(ShaderLibrary::resamplerSettings());
+    check(Debugger::settings());
+    for (auto &entry : ShaderLibrary::shaders()) for (auto &group : entry.groups) check(group);
+}
+
+static void
+testResampler(Tester &tester)
+{
+    const auto image = pattern(64, 48);
+
+    for (int filter : { Resampler::Bilinear, Resampler::Lanczos }) {
+
+        Settings settings;
+        settings.set("RESAMPLE.FILTER", float(filter));
+
+        // Nothing changes if the size remains the same
+        EXPECT(difference(tester.run(image, settings, image.size()), image) <= 1);
+
+        // Cut out a part without scaling it
+        const auto part = tester.run(image, settings, QSize(16, 12), QRectF(0.25, 0.5, 0.25, 0.25));
+        EXPECT(difference(part, image.copy(16, 24, 16, 12)) <= 1);
+
+        // A plain color remains the same at all sizes
+        QImage plain(64, 48, QImage::Format_RGBA8888);
+        plain.fill(QColor(200, 100, 50));
+        for (auto size : { QSize(7, 5), QSize(64, 5), QSize(300, 500), QSize(1, 1) }) {
+
+            QImage expected(size, QImage::Format_RGBA8888);
+            expected.fill(QColor(200, 100, 50));
+            EXPECT(difference(tester.run(plain, settings, size), expected) <= 1);
+        }
+    }
+
+    // The scale factors reduce the resolution, but not the size of the output
+    QImage left(64, 48, QImage::Format_RGBA8888);
+    for (int y = 0; y < 48; y++) for (int x = 0; x < 64; x++) {
+        left.setPixelColor(x, y, x < 32 ? Qt::white : Qt::black);
+    }
+    Settings settings;
+    settings.set("RESAMPLE.X", 4);
+    const auto result = tester.run(left, settings, left.size());
+    EXPECT(result.size() == left.size());
+    EXPECT(result.pixelColor(0, 0).red() == 255);
+    EXPECT(result.pixelColor(63, 47).red() == 0);
+    EXPECT(result.pixelColor(31, 20).red() > 0 && result.pixelColor(31, 20).red() < 255);
+}
+
+static void
+testDebugger(Tester &tester)
+{
+    /* Use a low resolution for the shader input, which is shown outside the
+     * area, and compare with the picture without the debugger.
+     */
+    const auto image = pattern(64, 48);
+    const QSize size(64, 48);
+
+    Settings settings;
+    settings.set("RESAMPLE.X", 4);
+    settings.set("RESAMPLE.Y", 4);
+    const auto effect = tester.run(image, settings, size);
+    const auto original = tester.run(image, Settings(), QSize(16, 12)).scaled(size);
+
+    settings.set("DEBUG.X", 0.25f);
+    settings.set("DEBUG.Y", 0.5f);
+
+    const QRect areas[] = { QRect(0, 0, 16, 24), QRect(48, 0, 16, 24), QRect(0, 24, 16, 24), QRect(48, 24, 16, 24) };
+
+    for (int area = 1; area <= 4; area++) {
+        for (int mode = 0; mode <= 5; mode++) {
+
+            settings.set("DEBUG.AREA", float(area));
+            settings.set("DEBUG.MODE", float(mode));
+            const auto result = tester.run(image, settings, size);
+
+            QImage expected = original;
+            for (int y = 0; y < 48; y++) for (int x = 0; x < 64; x++) {
+
+                if (!areas[area - 1].contains(x, y)) continue;
+
+                const auto o = original.pixelColor(x, y), e = effect.pixelColor(x, y);
+                const int r = std::abs(o.red() - e.red()), g = std::abs(o.green() - e.green()),
+                          b = std::abs(o.blue() - e.blue());
+                const int l = int(std::lround(0.299 * r + 0.587 * g + 0.114 * b));
+
+                const QColor colors[] = { e, { r, g, b }, { r, r, r }, { g, g, g }, { b, b, b }, { l, l, l } };
+                expected.setPixelColor(x, y, colors[mode]);
+            }
+            EXPECT(difference(result, expected) <= 2);
+        }
+    }
+}
+
+static void
+testShaders(Tester &tester)
+{
+    const auto image = pattern(64, 48);
+
+    // Run all shaders in different sizes, back and forth
+    for (int i = 0; i < 3; i++) {
+        for (auto &entry : ShaderLibrary::shaders()) {
+            for (auto size : { QSize(320, 200), QSize(1, 1), QSize(33, 77) }) {
+
+                Settings settings;
+                EXPECT(settings.setShader(entry.id));
+                EXPECT(tester.run(image, settings, size).size() == size);
+            }
+        }
+    }
+}
+
+int
+main(int argc, char *argv[])
+{
+    QGuiApplication app(argc, argv);
+
+    testSettings();
+
+    Tester tester;
+    if (!tester.rhi) { printf("No graphics backend available\n"); return 1; }
+    printf("Backend: %s\n", tester.rhi->backendName());
+
+    testResampler(tester);
+    testDebugger(tester);
+    testShaders(tester);
+
+    printf(failures ? "%d checks failed\n" : "All tests passed\n", failures);
+    return failures ? 1 : 0;
+}

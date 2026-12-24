@@ -33,6 +33,7 @@ if(SILICIUM_BUILD_APPS)
     qt_policy(SET QTP0004 NEW)
 
     add_subdirectory(Sulfur)
+    add_subdirectory(shaderlib)
     add_subdirectory(Apps)
 endif()
 

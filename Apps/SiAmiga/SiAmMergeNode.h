@@ -12,7 +12,13 @@
 #include <QSGGeometry>
 #include <QSGGeometryNode>
 #include <QSGMaterial>
+#include <QSGTextureMaterial>
+#include <memory>
 
+#include "SceneTexture.h"
+#include "ShaderChain.h"
+
+class QQuickWindow;
 class QSGTexture;
 
 // Draws the Amiga picture by weaving its two half-frames (fields) together --
@@ -21,10 +27,13 @@ class QSGTexture;
 //
 // vAmiga materializes the result in a 4x-height merge texture because a chain
 // of further compute passes (enhancer, bloom, upscaler, scanlines) reads it
-// back. SiAmiga has no such chain -- the merged picture goes straight to the
-// screen -- so the same field selection happens in the fragment shader at
-// sample time instead, which needs no intermediate render target. Should the
-// effect chain ever be ported, this is the place to revisit.
+// back. Without any effects, SiAmiga doesn't need such a texture. The merged
+// picture goes straight to the screen, and the field selection happens in the
+// fragment shader at sample time.
+//
+// With effects, the same shader draws the merged picture into a texture with
+// one line per field line. It is passed through the shader chain (shaderlib),
+// and the node shows the result (see SiAmMergeNode::preprocess()).
 //
 // Non-interlace mode points both texture slots at the same field and leaves
 // both scales at 1.0, which collapses the merge to scale1X4Y's plain copy.
@@ -87,10 +96,48 @@ class SiAmMergeNode : public QSGGeometryNode {
     // 'source' is in normalized texture coordinates
     void updateGeometry(const QRectF &target, const QRectF &source);
 
+    /* Hands over the shader settings and the size of the output in pixels. Must
+     * be called after the textures and the geometry have been updated.
+     */
+    void updateEffects(QQuickWindow *window, const shaderlib::Settings &settings, QSize size);
+
+    // Runs the shader chain. Called by the scene graph before anything is drawn.
+    void preprocess() override;
+
   private:
+
+    // Shows the merged picture directly, without any effects
+    void showPicture();
+
+    // Draws the merged picture and runs the shader chain
+    QRhiTexture *renderEffects();
 
     QSGGeometry m_geometry;
     SiAmMergeMaterial m_material;
+
+    // The area to draw and the visible part of the picture
+    QRectF m_target;
+    QRectF m_source;
+
+    // Everything that is needed to apply effects. Only exists while they are used.
+    struct Effects {
+
+        shaderlib::Pass merge { QStringLiteral(":/shaders/merge.frag.qsb") };
+        shaderlib::Resource<QRhiTexture> merged;
+        shaderlib::ShaderChain chain;
+
+        // The result, wrapped for the scene graph
+        shaderlib::SceneTexture texture;
+    };
+    std::unique_ptr<Effects> m_effects;
+    QSGTextureMaterial m_effectMaterial;
+
+    QQuickWindow *m_window = nullptr;
+    shaderlib::Settings m_settings;
+    QSize m_size;
+
+    // Set if the shader chain needs to be run
+    bool m_render = false;
 
     QSGTexture *m_lfTexture = nullptr;
     QSGTexture *m_sfTexture = nullptr;
