@@ -237,7 +237,7 @@ SuMenuBar {
                     text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
                     onTriggered: window.actions.insertRecentDiskAction(driveNr, index)
                 }
-                onObjectAdded: (index, object) => insertRecentMenu.insertItem(index, object)
+                onObjectAdded: (index, object) => insertRecentMenu.insertDynamicItem(index, object)
                 onObjectRemoved: (index, object) => insertRecentMenu.removeItem(object)
             }
 
@@ -264,7 +264,7 @@ SuMenuBar {
                     text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
                     onTriggered: window.actions.insertIncludedDiskAction(driveNr, modelData)
                 }
-                onObjectAdded: (index, object) => includedDisksMenu.insertItem(index, object)
+                onObjectAdded: (index, object) => includedDisksMenu.insertDynamicItem(index, object)
                 onObjectRemoved: (index, object) => includedDisksMenu.removeItem(object)
             }
 

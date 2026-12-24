@@ -404,7 +404,7 @@ Preferences::loadEmulatorSettings()
     quickStartAmigaModel = s.value("quickStartAmigaModel", "a500").toString();
     quickStartAmigaRom   = s.value("quickStartAmigaRom", "native").toString(); // Aros if missing (see effectiveRom)
     quickStartC64Model   = s.value("quickStartC64Model", "c64").toString();
-    quickStartC64Rom     = s.value("quickStartC64Rom", "mega").toString();
+    quickStartC64Rom     = s.value("quickStartC64Rom", "native").toString();   // OpenROMs if missing
     quickStartAtariModel = s.value("quickStartAtariModel", "auto").toString();
 
     c64Executable   = s.value("c64Executable", "SiC64").toString();

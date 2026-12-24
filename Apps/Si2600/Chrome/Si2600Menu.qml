@@ -149,7 +149,7 @@ SuMenuBar {
                     text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
                     onTriggered: window.actions.attachRecentCartridgeAction(index)
                 }
-                onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
+                onObjectAdded: (index, object) => recentMenu.insertDynamicItem(index, object)
                 onObjectRemoved: (index, object) => recentMenu.removeItem(object)
             }
 

@@ -29,6 +29,20 @@ Menu {
         return false
     }
 
+    /* Inserts an item into a menu that already exists (e.g., one created by an
+     * Instantiator). Native macOS menus show such an item without its text until
+     * one of its properties changes (seen with Qt 6.12).
+     */
+    function insertDynamicItem(index, item) {
+
+        insertItem(index, item)
+
+        // Don't use 'enabled' here. It reads false while the menu is disabled.
+        const checkable = item.checkable
+        item.checkable = !checkable
+        item.checkable = checkable
+    }
+
     readonly property real maxItemWidth: {
 
         let w = 0

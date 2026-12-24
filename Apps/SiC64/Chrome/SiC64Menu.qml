@@ -261,7 +261,7 @@ SuMenuBar {
                         text: modelData.substring(modelData.lastIndexOf("/") + 1)
                         onTriggered: window.actions.insertRecentDiskAction(driveNr, index)
                     }
-                    onObjectAdded: (index, object) => insertRecentMenu.insertItem(index, object)
+                    onObjectAdded: (index, object) => insertRecentMenu.insertDynamicItem(index, object)
                     onObjectRemoved: (index, object) => insertRecentMenu.removeItem(object)
                 }
 
@@ -471,7 +471,7 @@ SuMenuBar {
                         text: modelData.substring(modelData.lastIndexOf("/") + 1)
                         onTriggered: window.actions.insertRecentTapeAction(index)
                     }
-                    onObjectAdded: (index, object) => insertRecentTapeMenu.insertItem(index, object)
+                    onObjectAdded: (index, object) => insertRecentTapeMenu.insertDynamicItem(index, object)
                     onObjectRemoved: (index, object) => insertRecentTapeMenu.removeItem(object)
                 }
 
@@ -564,7 +564,7 @@ SuMenuBar {
                     text: modelData.substring(modelData.lastIndexOf("/") + 1)
                     onTriggered: window.actions.attachRecentCartridgeAction(index)
                 }
-                onObjectAdded: (index, object) => attachRecentMenu.insertItem(index, object)
+                onObjectAdded: (index, object) => attachRecentMenu.insertDynamicItem(index, object)
                 onObjectRemoved: (index, object) => attachRecentMenu.removeItem(object)
             }
 

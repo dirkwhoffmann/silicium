@@ -223,6 +223,8 @@ QuickStart::describe(const QString &platform, const QString &model, const QStrin
         return line("The game always runs in " + modelText(platform, model));
     }
 
+    // The default setting. Falling back to the free Roms is no error, except for
+    // the models that need two Roms.
     if (rom == "native") {
 
         const auto name = romText(platform, model, rom);
@@ -234,12 +236,11 @@ QuickStart::describe(const QString &platform, const QString &model, const QStrin
             if (MachineFactory::playsDiscs(model.toStdString()) && !found) {
                 return line("The " + model.toUpper() + " needs two ROMs from the Rom library. The Aros ROM is used instead.", true);
             }
-            // Not an error, as this is the default setting
             return found ? line(name + " from the Rom library")
                          : line(name + " is not in the Rom library. The Aros ROM is used instead.");
         }
         return found ? line("Original ROMs from the Rom library")
-                     : line("The original ROMs are not in the Rom library. The OpenROMs are used instead.", true);
+                     : line("The original ROMs are not in the Rom library. The OpenROMs are used instead.");
     }
 
     if (rom == "aros" || rom == "kickslopstart") return line("Free Kickstart replacement");
