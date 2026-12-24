@@ -24,320 +24,6 @@ Item {
     readonly property Si2600ConfigController config: atari.configController
     readonly property Si2600ActivityController activity: atari.activityController
 
-    property int metric: 0
-
-    //
-    // Pictogram
-    //
-
-    component Pictogram: SuSymbolButton {
-
-        property bool state: true
-
-        visible: state
-        color: Palette.tertiary
-    }
-
-    component PictogramIcon: SuImageButton {
-
-        property bool state: true
-
-        visible: state
-        icon.color: Palette.tertiary
-    }
-
-    //
-    // Server status
-    //
-
-    component ServerRow: Rectangle {
-
-        required property string label
-        property int srvState: 0
-
-        signal toggled()
-
-        implicitWidth: Math.max(180, rowLayout.implicitWidth + 2 * Style.mediumSpacing)
-        implicitHeight: 28
-        radius: Style.radius
-        color: rowMouse.containsMouse ? Qt.alpha(Palette.accent, 0.15) : "transparent"
-
-        RowLayout {
-
-            id: rowLayout
-
-            anchors.fill: parent
-            anchors.leftMargin: Style.mediumSpacing
-            anchors.rightMargin: Style.mediumSpacing
-            spacing: Style.smallSpacing
-
-            Image {
-
-                source: info.serverStateLed(srvState)
-                sourceSize.width: 12
-                sourceSize.height: 12
-                Layout.preferredWidth: 12
-                Layout.preferredHeight: 12
-            }
-
-            SuText {
-
-                text: label
-                font.pixelSize: Style.small
-                color: Palette.primary
-                Layout.fillWidth: true
-            }
-
-            SuText {
-
-                text: info.serverStateName(srvState)
-                font.pixelSize: Style.tiny
-                color: Palette.tertiary
-            }
-        }
-
-        MouseArea {
-
-            id: rowMouse
-
-            anchors.fill: parent
-            hoverEnabled: true
-            cursorShape: Qt.PointingHandCursor
-            onClicked: toggled()
-        }
-    }
-
-    //
-    // Speedometer
-    //
-
-    component Speedometer: Control {
-
-        implicitWidth: layout.implicitWidth
-        implicitHeight: layout.implicitHeight
-
-        RowLayout {
-
-            id: layout
-
-            Layout.alignment: Qt.AlignVCenter
-
-
-            RowLayout {
-
-                spacing: 0
-
-                SuText {
-
-                    Layout.preferredWidth: 64
-                    horizontalAlignment: Text.AlignRight
-                    font.pixelSize: Style.tiny
-                    color: Palette.secondary
-                    DebugRect {}
-
-                    text: {
-
-                        switch (metric) {
-                            case 0:
-                                return activity.atariMhzString
-                            case 1:
-                                return activity.atariFpsString
-                            case 2:
-                                return activity.hostLoadString
-                            case 3:
-                                return activity.hostFpsString
-                            case 4:
-                                return activity.audioFillString
-                            default:
-                                return "";
-                        }
-                    }
-                }
-
-                SuSymbolButton {
-
-                    id: menuButton
-                    implicitWidth: 16
-                    implicitHeight: 22
-                    padding: 0
-                    symbol: "unfold_more"
-                    color: Palette.secondary
-                    font.bold: true
-                    onClicked: contextMenu.open()
-                    background: Rectangle { color: "transparent" }
-
-                    SuMenu {
-
-                        id: contextMenu
-                        y: menuButton.height
-
-                        SuMenuItem {
-                            text: "Emulator Frequency"
-                            checkable: true
-                            checked: metric === 0
-                            onClicked: metric = 0
-                        }
-                        SuMenuItem {
-                            text: "Emulator Refresh Rate"
-                            checkable: true
-                            checked: metric === 1
-                            onClicked: metric = 1
-                        }
-                        MenuSeparator {
-                        }
-                        SuMenuItem {
-                            text: "Host CPU Load"
-                            checkable: true
-                            checked: metric === 2
-                            onClicked: metric = 2
-                        }
-                        SuMenuItem {
-                            text: "Host Refresh Rate"
-                            checkable: true
-                            checked: metric === 3
-                            onClicked: metric = 3
-                        }
-                        MenuSeparator {
-                        }
-                        SuMenuItem {
-                            text: "Audio Buffer Fill Level"
-                            checkable: true
-                            checked: metric === 4
-                            onClicked: metric = 4
-                        }
-                    }
-                }
-            }
-
-            PictogramIcon {
-
-                icon.source: info.warping ? "qrc:/icons/warp-on.png" : "qrc:/icons/warp-off.png"
-                onClicked: atari.toggleWarp()
-            }
-
-            Item {
-
-                id: gaugeArea
-
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: gaugeRow.implicitWidth
-                implicitHeight: gaugeRow.implicitHeight
-
-                RowLayout {
-
-                    id: gaugeRow
-                    anchors.fill: parent
-
-                    SuBarGauge {
-
-                        visible: metric === 0
-                        maxValue: 2.0
-                        value: activity.atariMhz
-                    }
-
-                    SuBarGauge {
-
-                        visible: metric === 1
-                        maxValue: 120
-                        value: activity.atariFps
-                    }
-
-                    SuBarGauge {
-
-                        visible: metric === 2
-                        value: activity.hostLoad
-                        stops: [
-                            { pos: 0.00, color: "#009900" },
-                            { pos: 0.50, color: "#CCCC00" },
-                            { pos: 1.00, color: "#990000" }
-                        ]
-                    }
-
-                    SuBarGauge {
-
-                        visible: metric === 3
-                        maxValue: 120
-                        value: activity.hostFps
-                        stops: [
-                            { pos: 0.00, color: "#990000" },
-                            { pos: 0.25, color: "#CCCC00" },
-                            { pos: 0.50, color: "#009900" },
-                            { pos: 1.00, color: "#009900" }
-                        ]
-                    }
-
-                    SuBarGauge {
-
-                        visible: metric === 4
-                        maxValue: 1.0
-                        value: activity.audioFill
-                    }
-                }
-
-                MouseArea {
-
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onPressed: speedPopup.open()
-                }
-
-                Popup {
-
-                    id: speedPopup
-
-                    y: -height - Style.smallSpacing
-                    x: (gaugeArea.width - width) / 2
-                    padding: Style.mediumSpacing
-                    modal: true
-                    dim: false
-                    focus: true
-                    closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
-
-                    background: Rectangle {
-
-                        color: Qt.alpha(Palette.background, 0.96)
-                        radius: Style.radius
-                        border.color: Palette.surfaceBorder
-                        border.width: 1
-                    }
-
-                    contentItem: ColumnLayout {
-
-                        spacing: Style.smallSpacing
-
-                        SuSlider {
-
-                            id: speedSlider
-
-                            orientation: Qt.Vertical
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredHeight: 180
-                            from: 50
-                            to: 200
-                            stepSize: 5
-                            snapMode: Slider.SnapAlways
-
-                            boundValue: config.ATARI_SPEED_BOOST
-                            onMoved: config.ATARI_SPEED_BOOST = value
-                        }
-
-                        SuText {
-                            // Fixed width -- and centered within it -- so the
-                            // digit count changing (e.g. "50" vs "200") doesn't
-                            // reflow the popup and jitter the slider under the
-                            // cursor while dragging.
-                            Layout.alignment: Qt.AlignHCenter
-                            Layout.preferredWidth: 72
-                            horizontalAlignment: Text.AlignHCenter
-                            font.pixelSize: Style.tiny
-                            text: `Speed: ${speedSlider.value} %`
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     //
     // Main
     //
@@ -357,9 +43,9 @@ Item {
         // Cartridge and TV standard
         //
 
-        PictogramIcon {
+        StatusImage {
 
-            state: root.atari.media.cartridgeAttached
+            visible: root.atari.media.cartridgeAttached
             icon.source: Assets.iconUrl(Assets.Cartridge)
         }
 
@@ -388,20 +74,20 @@ Item {
         // Icons
         //
 
-        Pictogram {
-            state: info.blackWhite
+        StatusIcon {
+            visible: info.blackWhite
             symbol: "filter_b_and_w"
         }
-        Pictogram {
-            state: info.jammed
+        StatusIcon {
+            visible: info.jammed
             symbol: "back_hand"
         }
-        Pictogram {
-            state: info.tracking
+        StatusIcon {
+            visible: info.tracking
             symbol: "bug_report"
         }
-        Pictogram {
-            state: info.mute
+        StatusIcon {
+            visible: info.mute
             symbol: "volume_off"
         }
 
@@ -415,6 +101,23 @@ Item {
         Speedometer {
 
             visible: !root.atari.isPaused
+
+            mhz: root.activity.atariMhz
+            fps: root.activity.atariFps
+            hostLoad: root.activity.hostLoad
+            hostFps: root.activity.hostFps
+            audioFill: root.activity.audioFill
+            mhzString: root.activity.atariMhzString
+            fpsString: root.activity.atariFpsString
+            hostLoadString: root.activity.hostLoadString
+            hostFpsString: root.activity.hostFpsString
+            audioFillString: root.activity.audioFillString
+            maxMhz: 2.0
+            warpIcon: root.info.warping ? "qrc:/icons/warp-on.png" : "qrc:/icons/warp-off.png"
+            onWarpClicked: root.atari.toggleWarp()
+
+            speed: root.config.ATARI_SPEED_BOOST
+            onSpeedMoved: (value) => root.config.ATARI_SPEED_BOOST = value
         }
 
         // Tells what happened (in place of the speedometer)
@@ -429,59 +132,40 @@ Item {
         // Server status
         //
 
-        Pictogram {
+        ServerMenu {
 
-            id: serverButton
+            phosphor: root.info.serverStateIcon(root.info.serverState)
 
-            state: true
-            phosphor: info.serverStateIcon(info.serverState)
-            onClicked: serverPopup.open()
+            ServerMenuItem {
 
-            Popup {
+                label: "RPC Server"
+                stateName: root.info.serverStateName(root.info.rpcServerState)
+                led: root.info.serverStateLed(root.info.rpcServerState)
+                onToggled: root.config.SRV_RPC_ENABLE = !root.config.SRV_RPC_ENABLE
+            }
 
-                id: serverPopup
+            ServerMenuItem {
 
-                y: -height - Style.smallSpacing
-                x: serverButton.width - width
-                padding: Style.smallSpacing
-                modal: true
-                dim: false
-                focus: true
-                closePolicy: Popup.CloseOnPressOutside | Popup.CloseOnEscape
+                label: "Remote Shell"
+                stateName: root.info.serverStateName(root.info.rshServerState)
+                led: root.info.serverStateLed(root.info.rshServerState)
+                onToggled: root.config.SRV_RSH_ENABLE = !root.config.SRV_RSH_ENABLE
+            }
 
-                background: Rectangle {
+            ServerMenuItem {
 
-                    color: Qt.alpha(Palette.background, 0.96)
-                    radius: Style.radius
-                    border.color: Palette.surfaceBorder
-                    border.width: 1
-                }
+                label: "Prometheus Server"
+                stateName: root.info.serverStateName(root.info.promServerState)
+                led: root.info.serverStateLed(root.info.promServerState)
+                onToggled: root.config.SRV_PROM_ENABLE = !root.config.SRV_PROM_ENABLE
+            }
 
-                contentItem: ColumnLayout {
+            ServerMenuItem {
 
-                    spacing: 0
-
-                    ServerRow {
-                        label: "RPC Server"
-                        srvState: info.rpcServerState
-                        onToggled: config.SRV_RPC_ENABLE = !config.SRV_RPC_ENABLE
-                    }
-                    ServerRow {
-                        label: "Remote Shell"
-                        srvState: info.rshServerState
-                        onToggled: config.SRV_RSH_ENABLE = !config.SRV_RSH_ENABLE
-                    }
-                    ServerRow {
-                        label: "Prometheus Server"
-                        srvState: info.promServerState
-                        onToggled: config.SRV_PROM_ENABLE = !config.SRV_PROM_ENABLE
-                    }
-                    ServerRow {
-                        label: "MCP Server"
-                        srvState: info.mcpServerState
-                        onToggled: config.SRV_MCP_ENABLE = !config.SRV_MCP_ENABLE
-                    }
-                }
+                label: "MCP Server"
+                stateName: root.info.serverStateName(root.info.mcpServerState)
+                led: root.info.serverStateLed(root.info.mcpServerState)
+                onToggled: root.config.SRV_MCP_ENABLE = !root.config.SRV_MCP_ENABLE
             }
         }
 
