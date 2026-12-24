@@ -147,7 +147,7 @@ SuMenuBar {
                     required property int index
 
                     text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
-                    onTriggered: atari.media.attachRecentCartridge(index)
+                    onTriggered: window.actions.attachRecentCartridgeAction(index)
                 }
                 onObjectAdded: (index, object) => recentMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => recentMenu.removeItem(object)

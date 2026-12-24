@@ -211,7 +211,7 @@ VMWindow {
 
         property int driveNr: 0
 
-        onAccepted: root.amiga.media.insertDisk(driveNr, selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.amiga.media.diskSuffixes, (url) => root.amiga.media.insertDisk(driveNr, url))
     }
 
     FileDialog {
@@ -231,11 +231,11 @@ VMWindow {
 
         id: attachHdDialog
         title: qsTr("Attach Hard Drive")
-        nameFilters: [qsTr("Hard drive images (*.hdf *.hdz)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Hard drive images (*.hdf *.hdz *.zip)"), qsTr("All files (*)")]
 
         property int driveNr: 0
 
-        onAccepted: root.amiga.media.attachHdAsync(driveNr, selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.amiga.media.hdSuffixes, (url) => root.amiga.media.attachHdAsync(driveNr, url))
     }
 
     FileDialog {

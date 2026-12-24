@@ -156,8 +156,10 @@ Item {
     // Inserts a recently used disk, and warns first where changes are at stake
     function insertRecentDiskAction(driveNr, index) {
 
-        proceedWithUnsavedFloppyDisk(driveNr, function () {
-            amiga.media.insertRecentDisk(driveNr, index)
+        windowRef.chooseMedium(amiga.media.recentDisks[index], amiga.media.diskSuffixes, function (url) {
+            proceedWithUnsavedFloppyDisk(driveNr, function () {
+                amiga.media.insertDisk(driveNr, url)
+            })
         })
     }
 

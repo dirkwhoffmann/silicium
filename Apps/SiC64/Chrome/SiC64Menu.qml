@@ -469,7 +469,7 @@ SuMenuBar {
                     model: c64.media.recentTapes
                     delegate: SuMenuItem {
                         text: modelData.substring(modelData.lastIndexOf("/") + 1)
-                        onTriggered: c64.media.insertRecentTape(index)
+                        onTriggered: window.actions.insertRecentTapeAction(index)
                     }
                     onObjectAdded: (index, object) => insertRecentTapeMenu.insertItem(index, object)
                     onObjectRemoved: (index, object) => insertRecentTapeMenu.removeItem(object)
@@ -562,7 +562,7 @@ SuMenuBar {
                 model: c64.media.recentCartridges
                 delegate: SuMenuItem {
                     text: modelData.substring(modelData.lastIndexOf("/") + 1)
-                    onTriggered: c64.media.attachRecentCartridge(index)
+                    onTriggered: window.actions.attachRecentCartridgeAction(index)
                 }
                 onObjectAdded: (index, object) => attachRecentMenu.insertItem(index, object)
                 onObjectRemoved: (index, object) => attachRecentMenu.removeItem(object)

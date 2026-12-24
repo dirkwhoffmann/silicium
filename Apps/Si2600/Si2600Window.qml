@@ -110,6 +110,7 @@ VMWindow {
     Si2600DropOverlay {
 
         anchors.fill: overlayArea
+        window: root
     }
 
     //
@@ -175,9 +176,9 @@ VMWindow {
 
         id: attachCartridgeDialog
         title: qsTr("Attach Cartridge")
-        nameFilters: [qsTr("Cartridge images (*.a26 *.bin)"), qsTr("All files (*)")]
+        nameFilters: [qsTr("Cartridge images (*.a26 *.bin *.zip)"), qsTr("All files (*)")]
 
-        onAccepted: root.atari.media.attachCartridge(selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.atari.media.cartridgeSuffixes, (url) => root.atari.media.attachCartridge(url))
     }
 
     //

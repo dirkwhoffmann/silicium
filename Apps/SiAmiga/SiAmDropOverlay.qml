@@ -43,22 +43,18 @@ DropOverlay {
 
     readonly property SiAmConfigController config: controller.configController
 
-    // Formats FloppyDiskImage/HardDiskImage recognize -- see vAmiga's own
-    // Core/rvlib/Images/ImageTypes.h (ImageFormat), which is the source of
-    // truth DropZone.swift's isFloppy35Image/isHardDiskImage checks were
-    // themselves derived from.
-    readonly property var floppyExtensions: ["adf", "adz", "eadf", "img", "st", "dms", "exe"]
-    readonly property var hdExtensions: ["hdf", "hdz"]
-
-    readonly property bool isFloppyImage: floppyExtensions.includes(extension)
-    readonly property bool isHardDiskImage: hdExtensions.includes(extension)
+    // An archive may contain both
+    readonly property bool isFloppyImage: accepts(controller.media.diskSuffixes)
+    readonly property bool isHardDiskImage: accepts(controller.media.hdSuffixes)
 
     // The contents of a BIN file decide whether it is a disc
     readonly property bool isDiscImage: path !== "" && controller.media.isDiscImage(path)
 
     function insertDroppedDisk(driveNr, url) {
 
-        controller.media.insertDisk(driveNr, url)
+        window.chooseMedium(url, controller.media.diskSuffixes, function (medium) {
+            controller.media.insertDisk(driveNr, medium)
+        })
     }
 
     /* Dropping a hard drive is not the quick, reversible thing dropping a
@@ -68,7 +64,9 @@ DropOverlay {
      */
     function attachDroppedHd(driveNr, url) {
 
-        hdDialog.openFor(driveNr, url)
+        window.chooseMedium(url, controller.media.hdSuffixes, function (medium) {
+            hdDialog.openFor(driveNr, medium)
+        })
     }
 
     SiAmDropHdfDialog {
@@ -170,7 +168,8 @@ DropOverlay {
 
     actions: root.isDiscImage
         ? [cd0Action]
-        : root.isHardDiskImage
-        ? [hd0Action, hd1Action, hd2Action, hd3Action]
-        : [df0Action, df1Action, df2Action, df3Action]
+        : [
+            ...(root.isFloppyImage || !root.isHardDiskImage ? [df0Action, df1Action, df2Action, df3Action] : []),
+            ...(root.isHardDiskImage ? [hd0Action, hd1Action, hd2Action, hd3Action] : [])
+        ]
 }

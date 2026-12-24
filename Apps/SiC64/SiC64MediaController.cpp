@@ -9,6 +9,7 @@
 
 #include "SiC64MediaController.h"
 #include "SiC64Controller.h"
+#include "MediaArchive.h"
 #include <QTimer>
 
 using namespace vc64;
@@ -24,11 +25,11 @@ SiC64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
 {
     try {
 
-        auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
+        const MediaFile file(url);
         auto &core = SiC64Controller::core();
 
-        if (drive == 8) core.drive8.insert(path, wp);
-        if (drive == 9) core.drive9.insert(path, wp);
+        if (drive == 8) core.drive8.insert(file.path(), wp);
+        if (drive == 9) core.drive9.insert(file.path(), wp);
 
         noteRecentlyInsertedDisk(url);
 
@@ -43,10 +44,10 @@ SiC64MediaController::flash(const QUrl &url)
 {
     try {
 
-        auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
+        const MediaFile file(url);
         auto &core = SiC64Controller::core();
 
-        core.c64.flash(path);
+        core.c64.flash(file.path());
         core.keyboard.autoType("run\n");
 
     } catch (const std::exception &e) {
@@ -60,7 +61,7 @@ SiC64MediaController::noteRecentlyInsertedDisk(const QUrl &url)
 {
     static constexpr int maxRecentDisks = 10;
 
-    auto str = url.toString();
+    auto str = MediaArchive::archiveUrl(url).toString();
     if (m_recentDisks.contains(str)) return;
 
     if (m_recentDisks.size() >= maxRecentDisks) m_recentDisks.removeLast();
@@ -196,8 +197,8 @@ SiC64MediaController::insertTape(const QUrl &url)
 {
     try {
 
-        auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        SiC64Controller::core().datasette.insertTape(path);
+        const MediaFile file(url);
+        SiC64Controller::core().datasette.insertTape(file.path());
 
         noteRecentlyInsertedTape(url);
 
@@ -212,7 +213,7 @@ SiC64MediaController::noteRecentlyInsertedTape(const QUrl &url)
 {
     static constexpr int maxRecentTapes = 10;
 
-    auto str = url.toString();
+    auto str = MediaArchive::archiveUrl(url).toString();
     if (m_recentTapes.contains(str)) return;
 
     if (m_recentTapes.size() >= maxRecentTapes) m_recentTapes.removeLast();
@@ -268,8 +269,8 @@ SiC64MediaController::attachCartridge(const QUrl &url)
 {
     try {
 
-        auto path = fs::u8path(url.toLocalFile().toUtf8().constData());
-        SiC64Controller::core().expansionPort.attachCartridge(path);
+        const MediaFile file(url);
+        SiC64Controller::core().expansionPort.attachCartridge(file.path());
 
         noteRecentlyAttachedCartridge(url);
 
@@ -284,7 +285,7 @@ SiC64MediaController::noteRecentlyAttachedCartridge(const QUrl &url)
 {
     static constexpr int maxRecentCartridges = 10;
 
-    auto str = url.toString();
+    auto str = MediaArchive::archiveUrl(url).toString();
     if (m_recentCartridges.contains(str)) return;
 
     if (m_recentCartridges.size() >= maxRecentCartridges) m_recentCartridges.removeLast();
@@ -380,14 +381,6 @@ int SiC64MediaController::cartridgeSwitches() const { return (int)SiC64Controlle
 int SiC64MediaController::cartridgeSwitchPos() const { return (int)SiC64Controller::core().expansionPort.getInfo().switchPos; }
 
 void
-SiC64MediaController::insertRecentDisk(int drive, int index)
-{
-    if (index < 0 || index >= m_recentDisks.size()) return;
-
-    insertDisk(drive, QUrl(m_recentDisks.at(index)));
-}
-
-void
 SiC64MediaController::clearRecentlyInsertedDisks()
 {
     m_recentDisks.clear();
@@ -395,26 +388,10 @@ SiC64MediaController::clearRecentlyInsertedDisks()
 }
 
 void
-SiC64MediaController::insertRecentTape(int index)
-{
-    if (index < 0 || index >= m_recentTapes.size()) return;
-
-    insertTape(QUrl(m_recentTapes.at(index)));
-}
-
-void
 SiC64MediaController::clearRecentlyInsertedTapes()
 {
     m_recentTapes.clear();
     emit recentTapesChanged();
-}
-
-void
-SiC64MediaController::attachRecentCartridge(int index)
-{
-    if (index < 0 || index >= m_recentCartridges.size()) return;
-
-    attachCartridge(QUrl(m_recentCartridges.at(index)));
 }
 
 void

@@ -104,7 +104,7 @@ signals:
 
   private:
 
-    void copyToLibrary(const QUrl &url);
+    void copyToLibrary(const std::filesystem::path &path);
 
 
     //

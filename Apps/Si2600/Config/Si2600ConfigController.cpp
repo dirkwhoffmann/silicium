@@ -10,6 +10,7 @@
 #include "Si2600ConfigController.h"
 #include "Si2600Controller.h"
 #include "AppController.h"
+#include "MediaArchive.h"
 #include "Carts/CartDetector.h"
 #include "Carts/CartManager.h"
 #include "tiaraconfig.h"
@@ -140,6 +141,11 @@ Si2600ConfigController::isCartridge(const QUrl &url) const
 
     if (!url.isLocalFile()) return false;
 
+    // The user chooses the cartridge if there are several
+    if (MediaArchive::isArchive(url)) {
+        try { return !MediaArchive(url).entries(Si2600MediaController::cartridgeSuffixes()).empty(); } catch (...) { return false; }
+    }
+
     const auto path = toPath(url);
 
     std::error_code ec;
@@ -156,7 +162,11 @@ Si2600ConfigController::isCartridge(const QUrl &url) const
 void
 Si2600ConfigController::loadCartridge(const QUrl &url)
 {
-    if (parent->media()->attachCartridge(url)) copyToLibrary(url);
+    if (!parent->media()->attachCartridge(url)) return;
+
+    try { copyToLibrary(MediaFile(url).path()); } catch (const std::exception &e) {
+        emit showError(tr("Failed to add the cartridge to the library."), e.what());
+    }
 }
 
 void
@@ -181,9 +191,8 @@ Si2600ConfigController::deleteCartridge()
 }
 
 void
-Si2600ConfigController::copyToLibrary(const QUrl &url)
+Si2600ConfigController::copyToLibrary(const fs::path &path)
 {
-    const auto path = toPath(url);
     const auto info = CartManager::identify(path);
     if (!info || !info->listed) return;
 

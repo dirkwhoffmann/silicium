@@ -11,6 +11,7 @@
 
 #include "VAmiga.h"
 #include "Controller.h"
+#include "MediaArchive.h"
 #include <QTimer>
 #include "AudioController.h"
 #include "RVMFile.h"
@@ -118,6 +119,9 @@ class SiAmController : public Controller {
 
     // The hard drive that is being attached (-1 if none)
     int m_attachingHd = -1;
+
+    // The image it is copied from
+    MediaFile m_hdFile;
 
     // The hard drive that files are imported into (-1 if none)
     int m_importingHd = -1;
@@ -335,9 +339,10 @@ public:
     /* Asks the emulator thread to attach a hard drive and make it part of the
      * workspace. busy() is true until the core reports the result (see
      * hdAttachDidFinish), and the machine is then set up to see the drive.
+     * The image may be part of an archive (see MediaArchive::url()).
      * Returns false if nothing was started.
      */
-    bool attachHdAsync(int nr, const std::filesystem::path &path);
+    bool attachHdAsync(int nr, const QUrl &url);
 
     /* The same for a new drive, which the core creates in the workspace. The
      * creation is quick and happens right away. Files are imported by the

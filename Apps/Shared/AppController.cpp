@@ -10,6 +10,7 @@
 #include "config.h"
 #include "AppController.h"
 #include "Logger.h"
+#include "MediaArchive.h"
 #include "utl/chrono.h"
 #include "utl/io.h"
 #include <QCoreApplication>
@@ -39,6 +40,60 @@ AppController::AppController() : Controller()
 AppController::~AppController()
 {
     inputManager.stop();
+}
+
+bool
+AppController::isArchive(const QUrl &url) const
+{
+    return MediaArchive::isArchive(url);
+}
+
+QStringList
+AppController::mediaSuffixes(const QUrl &url) const
+{
+    if (!MediaArchive::isArchive(url)) return { QFileInfo(url.fileName()).suffix().toLower() };
+
+    QStringList result;
+    try {
+
+        const MediaArchive archive(url);
+        for (const auto &entry : archive.entries()) result << entry.suffix;
+        result.removeDuplicates();
+
+    } catch (const std::exception &e) {
+
+        qCWarning(siLog) << "Can't read" << url.fileName() << ":" << e.what();
+    }
+    return result;
+}
+
+QVariantMap
+AppController::findMedia(const QUrl &url, const QStringList &suffixes) const
+{
+    QVariantList files;
+    QString error;
+
+    try {
+
+        const MediaArchive archive(url);
+        const auto entries = archive.entries(suffixes);
+
+        // Show the folders if the names alone are ambiguous
+        QStringList names;
+        for (const auto &entry : entries) names << entry.name;
+        const bool unique = names.removeDuplicates() == 0;
+
+        for (const auto &entry : entries) {
+            files << QVariantMap { { "name", unique ? entry.name : entry.path }, { "url", archive.url(entry) } };
+        }
+        if (files.isEmpty()) error = tr("The archive contains no suitable files (%1).").arg(suffixes.join(", "));
+
+    } catch (const std::exception &e) {
+
+        error = e.what();
+    }
+
+    return { { "archive", url.fileName() }, { "files", files }, { "error", error } };
 }
 
 QObject *

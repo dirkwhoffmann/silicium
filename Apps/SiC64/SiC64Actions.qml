@@ -552,13 +552,22 @@ Item {
 
     function insertRecentDiskAction(driveNr, index) {
 
-        proceedWithUnsavedFloppyDisk(driveNr, function () {
-            c64.media.insertRecentDisk(driveNr, index)
+        windowRef.chooseMedium(c64.media.recentDisks[index], c64.media.diskSuffixes, function (url) {
+            proceedWithUnsavedFloppyDisk(driveNr, function () {
+                c64.media.insertDisk(driveNr, url)
+            })
         })
     }
 
     function insertTapeAction() {
         insertTapeDialogRef.open()
+    }
+
+    function insertRecentTapeAction(index) {
+
+        windowRef.chooseMedium(c64.media.recentTapes[index], c64.media.tapeSuffixes, function (url) {
+            c64.media.insertTape(url)
+        })
     }
 
     function exportTapeAction() {
@@ -567,6 +576,13 @@ Item {
 
     function attachCartridgeAction() {
         attachCartridgeDialogRef.open()
+    }
+
+    function attachRecentCartridgeAction(index) {
+
+        windowRef.chooseMedium(c64.media.recentCartridges[index], c64.media.cartridgeSuffixes, function (url) {
+            c64.media.attachCartridge(url)
+        })
     }
 
     function exportCartridgeAction() {

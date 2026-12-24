@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Silicium.Controllers
 import Sulfur
 
 Item {
@@ -17,7 +18,14 @@ Item {
     property list<Action> actions
 
     property string path: ""
-    property string extension: ""
+
+    // The lowercase suffix of the dragged file. An archive provides the
+    // suffixes of the files inside.
+    property var extensions: []
+
+    // Checks if the dragged file, or a file inside the archive, has one of the suffixes
+    function accepts(suffixes) { return extensions.some((ext) => suffixes.includes(ext)) }
+
     property bool initialized: false
 
     readonly property int zoneCount: Math.max(1, actions.length)
@@ -54,13 +62,11 @@ Item {
             if (drag.urls.length !== 0) {
 
                 path = drag.urls[0].toString()
-                let name = path.substring(path.lastIndexOf("/") + 1)
-                let dot  = name.lastIndexOf(".")
-                extension = dot >= 0 ? name.substring(dot + 1).toLowerCase() : ""
+                extensions = AppController.mediaSuffixes(path)
             }
         }
 
-        // onExited: extension = ""
+        // onExited: extensions = []
     }
 
     //

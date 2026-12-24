@@ -338,6 +338,57 @@ MachineFactory::classify(const fs::path &path)
     return isAtariCartridge(path) ? MediaKind::ATARI_CARTRIDGE : MediaKind::UNKNOWN;
 }
 
+MachineFactory::MediaKind
+MachineFactory::classify(MediaArchive &archive, const MediaArchive::Entry &entry)
+{
+    // In most cases, the suffix is sufficient
+    static const std::unordered_map<string, MediaKind> table = {
+
+        { "adf",  MediaKind::AMIGA_FLOPPY },
+        { "adz",  MediaKind::AMIGA_FLOPPY },
+        { "eadf", MediaKind::AMIGA_FLOPPY },
+        { "dms",  MediaKind::AMIGA_FLOPPY },
+        { "hdf",  MediaKind::AMIGA_HARDDRIVE },
+        { "hdz",  MediaKind::AMIGA_HARDDRIVE },
+        { "d64",  MediaKind::C64_DISK },
+        { "g64",  MediaKind::C64_DISK },
+        { "t64",  MediaKind::C64_DISK },
+        { "tap",  MediaKind::C64_TAPE },
+        { "crt",  MediaKind::C64_CARTRIDGE },
+        { "prg",  MediaKind::C64_PROGRAM },
+        { "p00",  MediaKind::C64_PROGRAM },
+        { "a26",  MediaKind::ATARI_CARTRIDGE }
+    };
+
+    const auto suffix = entry.suffix.toStdString();
+    if (auto it = table.find(suffix); it != table.end()) return it->second;
+
+    // These files have to be examined. All of them are small. Larger ones are something else.
+    if (suffix == "exe" || suffix == "bin" || CartDetector::typeOf("file." + suffix) != CartType::UNKNOWN) {
+
+        try {
+
+            const auto file = archive.unpack(entry.index, 2 * 1024 * 1024);
+            const auto kind = classify(file.path());
+            return kind == MediaKind::AMIGA_CD ? MediaKind::UNKNOWN : kind;
+
+        } catch (...) { }
+    }
+    return MediaKind::UNKNOWN;
+}
+
+std::vector<std::pair<QString, MachineFactory::MediaKind>>
+MachineFactory::classifyArchive(const fs::path &path)
+{
+    MediaArchive archive(path);
+    std::vector<std::pair<QString, MediaKind>> result;
+
+    for (const auto &entry : archive.entries()) {
+        if (auto kind = classify(archive, entry); kind != MediaKind::UNKNOWN) result.push_back({ entry.name, kind });
+    }
+    return result;
+}
+
 std::optional<Platform>
 MachineFactory::platformOf(MediaKind kind)
 {
@@ -897,13 +948,13 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
         }
 
         // Keep further media for swapping
-        if (!inserted) copyMedium(medium, folder / medium.filename());
+        if (!inserted) copyMedium(medium, utl::makeUniquePath(folder / medium.filename()));
     }
 
     for (const auto &program : programs) {
 
         if (!attachProgram(program) && !insertDisk(program)) {
-            copyMedium(program, folder / program.filename());
+            copyMedium(program, utl::makeUniquePath(folder / program.filename()));
         }
     }
 }
@@ -936,7 +987,7 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
         auto file = medium.filename().string();
         for (auto &c : file) if (string_view("\\\"{}#").find(c) != string_view::npos) c = '_';
 
-        copyMedium(medium, folder / file);
+        copyMedium(medium, utl::makeUniquePath(folder / file));
         if (!std::exchange(attached, true)) os << "cartridge attach \"" << file << "\"" << std::endl;
     }
 
@@ -1035,18 +1086,44 @@ MachineFactory::Spec
 MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files, const std::string &model)
 {
     // Collect the files that belong to the platform
-    std::vector<fs::path> media, discs;
+    std::vector<fs::path> discs;
+    std::vector<MediaFile> unpacked;
+
+    // The other media with the names to sort them by and to name the machine after
+    struct Medium { fs::path path; QString key; QString title; };
+    std::vector<Medium> media;
+
     for (const auto &file : files) {
 
+        const auto fileName = QString::fromStdString(file.filename().string());
+
+        if (MediaArchive::isArchive(file)) {
+
+            MediaArchive archive(file);
+            for (const auto &entry : archive.entries()) {
+
+                if (platformOf(classify(archive, entry)) != platform) continue;
+
+                // Check again, as the suffix may be wrong
+                auto medium = archive.unpack(entry.index);
+                if (platformOf(classify(medium.path())) != platform) continue;
+
+                media.push_back({ medium.path(), fileName + "/" + entry.path, fileName });
+                unpacked.push_back(medium);
+            }
+            continue;
+        }
+
         const auto kind = classify(file);
-        if (platformOf(kind) == platform) (kind == MediaKind::AMIGA_CD ? discs : media).push_back(file);
+        if (platformOf(kind) != platform) continue;
+        if (kind == MediaKind::AMIGA_CD) discs.push_back(file); else media.push_back({ file, fileName, fileName });
     }
 
     // Original Roms may have been added to the libraries since the last scan
     if (!discs.empty() || quickStartRom(platform) == "native") scanRomLibraries();
 
     auto spec = quickStartSpec(platform, discs.empty() || playsDiscs(model) ? model : discModel(discs));
-    spec.media = media;
+    spec.unpacked = unpacked;
 
     if (!discs.empty()) {
 
@@ -1065,9 +1142,11 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
         auto it = std::ranges::find_if(discs, [](const fs::path &disc) {
             return utl::lowercased(disc.extension().string()) == ".cue";
         });
-        spec.media.push_back(it != discs.end() ? *it : discs.front());
+        const auto disc = it != discs.end() ? *it : discs.front();
+        const auto name = QString::fromStdString(disc.filename().string());
+        media.push_back({ disc, name, name });
     }
-    if (spec.media.empty()) {
+    if (media.empty()) {
         throw std::runtime_error("None of the files can be used with this machine.");
     }
 
@@ -1076,13 +1155,13 @@ MachineFactory::quickStart(Platform platform, const std::vector<fs::path> &files
     collator.setNumericMode(true);
     collator.setCaseSensitivity(Qt::CaseInsensitive);
 
-    std::ranges::stable_sort(spec.media, [&](const fs::path &a, const fs::path &b) {
-        return collator.compare(QString::fromStdString(a.filename().string()),
-                                QString::fromStdString(b.filename().string())) < 0;
+    std::ranges::stable_sort(media, [&](const Medium &a, const Medium &b) {
+        return collator.compare(a.key, b.key) < 0;
     });
+    for (const auto &medium : media) spec.media.push_back(medium.path);
 
     // Name the machine after the first file
-    spec.name = machineName(QString::fromStdString(spec.media.front().filename().string())).toStdString();
+    spec.name = machineName(media.front().title).toStdString();
     return spec;
 }
 
@@ -1138,7 +1217,16 @@ MachineFactory::machineForArguments(Platform platform, const QStringList &files)
         if (!fs::exists(p)) throw IOError(IOError::FILE_NOT_FOUND, p);
 
         const auto file = p.filename().string();
-        const auto owner = platformOf(classify(p));
+        auto owner = platformOf(classify(p));
+
+        if (MediaArchive::isArchive(p)) {
+
+            // An archive may contain media for several platforms
+            for (const auto &[_, kind] : classifyArchive(p)) {
+                if (!owner || platformOf(kind) == platform) owner = platformOf(kind);
+            }
+            if (!owner) throw std::runtime_error("The archive contains no media that can be used.");
+        }
 
         if (!owner) {
             throw IOError(IOError::FILE_TYPE_UNSUPPORTED, p.has_extension() ? p.extension() : p.filename());

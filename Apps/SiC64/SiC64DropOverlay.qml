@@ -24,8 +24,10 @@ DropOverlay {
 
     function insertDroppedDisk(driveNr, url) {
 
-        window.actions.proceedWithUnsavedFloppyDisk(driveNr, function () {
-            controller.media.insertDisk(driveNr, url)
+        window.chooseMedium(url, controller.media.diskSuffixes, function (medium) {
+            window.actions.proceedWithUnsavedFloppyDisk(driveNr, function () {
+                controller.media.insertDisk(driveNr, medium)
+            })
         })
     }
 
@@ -34,7 +36,7 @@ DropOverlay {
         id: drive8Action
         text: "Drive 8"
         icon.source: Assets.iconUrl(Assets.Drop525)
-        enabled: ["d64", "g64", "t64", "prg", "p00"].includes(extension) &&
+        enabled: accepts(controller.media.diskSuffixes) &&
                  root.config.DRIVE8_CONNECTED
         onTriggered: {
             console.log("Drop zone 1 action triggered")
@@ -46,7 +48,7 @@ DropOverlay {
 
         id: drive9Action
         text: "Drive 9"
-        enabled: ["d64", "g64", "t64", "prg", "p00"].includes(extension) &&
+        enabled: accepts(controller.media.diskSuffixes) &&
                  root.config.DRIVE9_CONNECTED
         icon.source: Assets.iconUrl(Assets.Drop525)
 
@@ -60,12 +62,12 @@ DropOverlay {
 
         id: memoryAction
         text: "Memory"
-        enabled: ["prg", "p00", "t64"].includes(extension)
+        enabled: accepts(controller.media.programSuffixes)
         icon.source: Assets.iconUrl(Assets.DropMem)
 
         onTriggered: {
             console.log("Drop zone 3 action triggered")
-            controller.media.flash(path)
+            window.chooseMedium(path, controller.media.programSuffixes, (url) => controller.media.flash(url))
         }
     }
 
@@ -73,12 +75,12 @@ DropOverlay {
 
         id: expansionAction
         text: "Expansion"
-        enabled: ["crt"].includes(extension)
+        enabled: accepts(controller.media.cartridgeSuffixes)
         icon.source: Assets.iconUrl(Assets.DropCrt)
 
         onTriggered: {
             console.log("Drop zone 4 action triggered")
-            controller.media.attachCartridge(path)
+            window.chooseMedium(path, controller.media.cartridgeSuffixes, (url) => controller.media.attachCartridge(url))
         }
     }
 
@@ -86,12 +88,12 @@ DropOverlay {
 
         id: datasetteAction
         text: "Datasette"
-        enabled: ["tap"].includes(extension) && root.config.DAT_CONNECT
+        enabled: accepts(controller.media.tapeSuffixes) && root.config.DAT_CONNECT
         icon.source: Assets.iconUrl(Assets.DropTape)
 
         onTriggered: {
             console.log("Drop zone 5 action triggered")
-            controller.media.insertTape(path)
+            window.chooseMedium(path, controller.media.tapeSuffixes, (url) => controller.media.insertTape(url))
         }
     }
 

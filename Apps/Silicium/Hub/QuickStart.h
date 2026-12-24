@@ -37,7 +37,7 @@ public:
 
     static QuickStart &instance();
 
-    /* Analyzes the dragged files. Returns a map with the keys 'amiga',
+    /* Analyzes the dragged files. An archive stands for the media inside. Returns a map with the keys 'amiga',
      * 'c64' and 'atari' (the number of media for each platform), 'discs' (the
      * number of compact discs among the Amiga media), 'discModel' (the model the
      * discs were made for, see MachineFactory::discModel()), 'machines' (the number of virtual machines among them) and 'names' (the file names

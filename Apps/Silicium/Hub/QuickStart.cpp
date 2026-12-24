@@ -11,6 +11,7 @@
 #include "HubController.h"
 #include "Logger.h"
 #include "MachineFactory.h"
+#include "MediaArchive.h"
 #include "Preferences.h"
 
 #include <QCollator>
@@ -72,13 +73,29 @@ QuickStart::classify(const QList<QUrl> &urls) const
             continue;
         }
 
-        auto kind = MachineFactory::classify(path.toStdString());
-        auto platform = MachineFactory::platformOf(kind);
-        if (!platform) continue;
+        auto add = [&](MachineFactory::MediaKind kind, const QString &name) {
 
-        (*platform == Platform::AMIGA ? amiga : *platform == Platform::ATARI2600 ? atari : c64)++;
-        if (kind == MachineFactory::MediaKind::AMIGA_CD) discs.push_back(path.toStdString());
-        names << url.fileName();
+            auto platform = MachineFactory::platformOf(kind);
+            if (!platform) return;
+
+            (*platform == Platform::AMIGA ? amiga : *platform == Platform::ATARI2600 ? atari : c64)++;
+            if (kind == MachineFactory::MediaKind::AMIGA_CD) discs.push_back(path.toStdString());
+            names << name;
+        };
+
+        if (MediaArchive::isArchive(url)) {
+
+            // Look inside. Archives that can't be read are ignored like any other unknown file.
+            try {
+                for (const auto &[name, kind] : MachineFactory::classifyArchive(path.toStdString())) add(kind, name);
+            } catch (const std::exception &e) {
+                qCWarning(siLog) << "Can't read" << url.fileName() << ":" << e.what();
+            }
+
+        } else {
+
+            add(MachineFactory::classify(path.toStdString()), url.fileName());
+        }
     }
 
     return {

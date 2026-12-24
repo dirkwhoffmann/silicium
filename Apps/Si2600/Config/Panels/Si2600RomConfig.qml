@@ -26,8 +26,19 @@ SettingsPage {
 
         id: cartridgeDialog
         title: "Select a Cartridge"
-        nameFilters: ["Cartridge images (*.a26 *.bin)", "All files (*)"]
-        onAccepted: cc.loadCartridge(selectedFile)
+        nameFilters: ["Cartridge images (*.a26 *.bin *.zip)", "All files (*)"]
+        onAccepted: root.loadCartridge(selectedFile)
+    }
+
+    SiArchiveDialog {
+
+        id: archiveDialog
+        parent: Overlay.overlay
+    }
+
+    function loadCartridge(url) {
+
+        archiveDialog.choose(url, controller.media.cartridgeSuffixes, (medium) => cc.loadCartridge(medium))
     }
 
     toolbar: ConfigToolbar {
@@ -90,7 +101,7 @@ SettingsPage {
             imageRadius: 7
 
             acceptUrls: (urls) => cc.isCartridge(urls[0])
-            onUrlsDropped: (urls) => cc.loadCartridge(urls[0])
+            onUrlsDropped: (urls) => root.loadCartridge(urls[0])
             onClicked: cartridgeDialog.open()
         }
 

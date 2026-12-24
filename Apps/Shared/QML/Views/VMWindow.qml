@@ -323,6 +323,24 @@ ApplicationWindow {
     }
 
     //
+    // Archives
+    //
+
+    SiArchiveDialog {
+
+        id: archiveDialog
+    }
+
+    /* Calls 'proceed' with the URL of a medium the user has dropped or selected.
+     * If it is an archive, the URL refers to a file inside. The user is asked
+     * if there are several files with one of the given suffixes.
+     */
+    function chooseMedium(url, suffixes, proceed) {
+
+        archiveDialog.choose(url, suffixes, proceed)
+    }
+
+    //
     // Lifetime
     //
 

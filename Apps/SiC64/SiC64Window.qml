@@ -188,7 +188,7 @@ VMWindow {
 
         property int driveNr: 8
 
-        onAccepted: root.c64.media.insertDisk(driveNr, selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.c64.media.diskSuffixes, (url) => root.c64.media.insertDisk(driveNr, url))
     }
 
     FileDialog {
@@ -197,7 +197,7 @@ VMWindow {
         title: qsTr("Insert Tape")
         nameFilters: [qsTr("Tape images (*.tap *.zip *.gz)"), qsTr("All files (*)")]
 
-        onAccepted: root.c64.media.insertTape(selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.c64.media.tapeSuffixes, (url) => root.c64.media.insertTape(url))
     }
 
     FileDialog {
@@ -217,7 +217,7 @@ VMWindow {
         title: qsTr("Attach Cartridge")
         nameFilters: [qsTr("Cartridge images (*.crt *.zip *.gz)"), qsTr("All files (*)")]
 
-        onAccepted: root.c64.media.attachCartridge(selectedFile)
+        onAccepted: root.chooseMedium(selectedFile, root.c64.media.cartridgeSuffixes, (url) => root.c64.media.attachCartridge(url))
     }
 
     FileDialog {

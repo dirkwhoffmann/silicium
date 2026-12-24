@@ -31,6 +31,16 @@ public:
     explicit SiC64MediaController(SiC64Controller *parent = nullptr);
 
 
+    // The suffixes of the media files, in lowercase letters
+    Q_PROPERTY(QStringList diskSuffixes READ diskSuffixes CONSTANT)
+    static QStringList diskSuffixes() { return { "d64", "g64", "t64", "prg", "p00" }; }
+    Q_PROPERTY(QStringList programSuffixes READ programSuffixes CONSTANT)
+    static QStringList programSuffixes() { return { "prg", "p00", "t64" }; }
+    Q_PROPERTY(QStringList tapeSuffixes READ tapeSuffixes CONSTANT)
+    static QStringList tapeSuffixes() { return { "tap" }; }
+    Q_PROPERTY(QStringList cartridgeSuffixes READ cartridgeSuffixes CONSTANT)
+    static QStringList cartridgeSuffixes() { return { "crt" }; }
+
     //
     // Disks
     //
@@ -109,8 +119,8 @@ public:
     bool drive9PoweredOn() const;
 
     // Adds url to m_recentDisks if not already present, trimming the list to
-    // maxRecentDisks. Called after every successful disk insertion (both
-    // insertDisk and insertRecentDisk funnel through it).
+    // maxRecentDisks. Called after every successful disk insertion. If the
+    // disk was unpacked from an archive, the archive is added.
     void noteRecentlyInsertedDisk(const QUrl &url);
     void noteRecentlyInsertedTape(const QUrl &url);
     void noteRecentlyAttachedCartridge(const QUrl &url);
@@ -183,22 +193,11 @@ public:
     // insertDisk/hasModifiedDisk were moved up here
     //
 
-    // Inserts the recently used disk at the given position into the drive.
-    // The list itself is shared by both drives; only the target drive
-    // depends on which one's "Insert Recent" submenu was used.
-    Q_INVOKABLE void insertRecentDisk(int drive, int index);
-
     // Clears the shared list of recently inserted disks
     Q_INVOKABLE void clearRecentlyInsertedDisks();
 
-    // Inserts the recently used tape at the given position into the datasette
-    Q_INVOKABLE void insertRecentTape(int index);
-
     // Clears the list of recently inserted tapes
     Q_INVOKABLE void clearRecentlyInsertedTapes();
-
-    // Attaches the recently used cartridge at the given position
-    Q_INVOKABLE void attachRecentCartridge(int index);
 
     // Clears the list of recently attached cartridges
     Q_INVOKABLE void clearRecentlyAttachedCartridges();

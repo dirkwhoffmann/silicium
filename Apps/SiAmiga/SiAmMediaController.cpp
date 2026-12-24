@@ -12,6 +12,7 @@
 #include "HDFFile.h"
 #include <QFileInfo>
 #include "SiAmController.h"
+#include "MediaArchive.h"
 #include "Config/SiAmConfigController.h"
 #include <QFile>
 #include <fstream>
@@ -66,7 +67,8 @@ SiAmMediaController::insertDisk(int nr, const QUrl &url, bool wp)
     try {
 
         if (url.isLocalFile()) {
-            SiAmController::core().df[nr]->insert(url.toLocalFile().toStdWString(), wp);
+            const MediaFile file(url);
+            SiAmController::core().df[nr]->insert(file.path(), wp);
             noteRecentlyInsertedDisk(url);
         }
 
@@ -81,21 +83,13 @@ SiAmMediaController::noteRecentlyInsertedDisk(const QUrl &url)
 {
     static constexpr int maxRecentDisks = 10;
 
-    auto str = url.toString();
+    auto str = MediaArchive::archiveUrl(url).toString();
     if (m_recentDisks.contains(str)) return;
 
     if (m_recentDisks.size() >= maxRecentDisks) m_recentDisks.removeLast();
     m_recentDisks.prepend(str);
 
     emit recentDisksChanged();
-}
-
-void
-SiAmMediaController::insertRecentDisk(int nr, int index)
-{
-    if (index < 0 || index >= m_recentDisks.size()) return;
-
-    insertDisk(nr, QUrl(m_recentDisks.at(index)));
 }
 
 void
@@ -275,7 +269,7 @@ SiAmMediaController::attachHdAsync(int nr, const QUrl &url)
     if (!url.isLocalFile()) return;
 
     // The core copies the image into the virtual machine folder and attaches it
-    parent->attachHdAsync(nr, fs::path(url.toLocalFile().toStdWString()));
+    parent->attachHdAsync(nr, url);
 }
 
 void

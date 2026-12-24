@@ -9,15 +9,10 @@
 
 #include "Si2600MediaController.h"
 #include "Si2600Controller.h"
+#include "MediaArchive.h"
 #include <filesystem>
 
 using namespace tiara;
-
-static std::filesystem::path
-toPath(const QUrl &url)
-{
-    return std::filesystem::path(url.toLocalFile().toStdWString());
-}
 
 Si2600MediaController::Si2600MediaController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
@@ -68,10 +63,21 @@ Si2600MediaController::attachTestCartridge()
 bool
 Si2600MediaController::attachCartridge(const QUrl &url)
 {
-    if (!attachFromLibrary(toPath(url))) return false;
+    try {
 
-    m_recentCartridges.removeAll(url.toString());
-    m_recentCartridges.prepend(url.toString());
+        const MediaFile file(url);
+        if (!attachFromLibrary(file.path())) return false;
+
+    } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to attach the cartridge."), e.what());
+        return false;
+    }
+
+    // Remember the archive if the cartridge was unpacked from there
+    const auto str = MediaArchive::archiveUrl(url).toString();
+    m_recentCartridges.removeAll(str);
+    m_recentCartridges.prepend(str);
     while (m_recentCartridges.size() > maxRecentCartridges) m_recentCartridges.removeLast();
     emit recentCartridgesChanged();
 
@@ -91,14 +97,6 @@ Si2600MediaController::detachCartridge()
     }
 
     refresh();
-}
-
-void
-Si2600MediaController::attachRecentCartridge(int index)
-{
-    if (index < 0 || index >= m_recentCartridges.size()) return;
-
-    attachCartridge(QUrl(m_recentCartridges.at(index)));
 }
 
 void

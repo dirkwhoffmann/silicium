@@ -33,11 +33,17 @@ public:
 
 
 
+public:
+
+    // The suffixes of the media files, in lowercase letters
+    Q_PROPERTY(QStringList diskSuffixes READ diskSuffixes CONSTANT)
+    static QStringList diskSuffixes() { return { "adf", "adz", "eadf", "img", "st", "dms", "exe" }; }
+    Q_PROPERTY(QStringList hdSuffixes READ hdSuffixes CONSTANT)
+    static QStringList hdSuffixes() { return { "hdf", "hdz" }; }
+
     //
     // Floppy drives (df0..df3)
     //
-
-public:
 
     Q_INVOKABLE bool driveHasDisk(int nr) const;
     Q_INVOKABLE bool driveWriteProtected(int nr) const;
@@ -54,8 +60,6 @@ public:
     Q_INVOKABLE void exportDisk(int nr, const QUrl &url);
     Q_INVOKABLE void toggleWriteProtection(int nr);
 
-    // Inserts the recently used disk at the given position into a drive
-    Q_INVOKABLE void insertRecentDisk(int nr, int index);
     Q_INVOKABLE void clearRecentlyInsertedDisks();
 
     Q_PROPERTY(QStringList recentDisks READ recentDisks NOTIFY recentDisksChanged)

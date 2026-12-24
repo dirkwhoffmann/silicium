@@ -17,14 +17,15 @@ DropOverlay {
     id: root
 
     readonly property Si2600Controller atari: Si2600Controller
+    required property Si2600Window window
 
     Action {
 
         id: cartridgeAction
         text: "Cartridge"
         icon.source: Assets.iconUrl(Assets.DropCrt)
-        enabled: ["a26", "bin"].includes(root.extension)
-        onTriggered: root.atari.media.attachCartridge(root.path)
+        enabled: root.accepts(root.atari.media.cartridgeSuffixes)
+        onTriggered: root.window.chooseMedium(root.path, root.atari.media.cartridgeSuffixes, (url) => root.atari.media.attachCartridge(url))
     }
 
     actions: [cartridgeAction]

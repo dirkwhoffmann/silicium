@@ -529,4 +529,11 @@ Item {
         enabled: atari.hasRVM
         onTriggered: atari.browseSnapshots()
     }
+
+    function attachRecentCartridgeAction(index) {
+
+        windowRef.chooseMedium(atari.media.recentCartridges[index], atari.media.cartridgeSuffixes, function (url) {
+            atari.media.attachCartridge(url)
+        })
+    }
 }

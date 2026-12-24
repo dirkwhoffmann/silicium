@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "MediaArchive.h"
 #include "RVMFile.h"
 
 #include <QString>
@@ -67,6 +68,9 @@ public:
          */
         std::vector<utl::fs::path> media;
 
+        // Keeps the media that were unpacked from archives until the machine is created
+        std::vector<MediaFile> unpacked;
+
         // Atari: attaches the built-in test cartridge if the media hold no cartridge
         bool testCartridge = false;
     };
@@ -104,6 +108,13 @@ public:
 
     // Determines what kind of medium a file is
     static MediaKind classify(const utl::fs::path &path);
+
+    /* Determines what kinds of media an archive contains. Returns the names of
+     * the media, sorted naturally. Files are only unpacked if the suffix is
+     * ambiguous. Compact discs are ignored, because they aren't copied into the
+     * machine and are too large to be unpacked each time. Throws on error.
+     */
+    static std::vector<std::pair<QString, MediaKind>> classifyArchive(const utl::fs::path &path);
 
     /* Returns the model a set of compact discs was made for ("cd32" or "cdtv").
      * Discs that can't be told apart are assigned to the CD32.
@@ -164,6 +175,7 @@ public:
     /* Returns the machine a quick start creates for some files. The files
      * belonging to the platform become the media, sorted naturally, so that
      * "Disk 2" comes before "Disk 10". The machine is named after the first.
+     * An archive stands for the media inside and gives the machine its name.
      * Throws if none of the files belongs to the platform.
      *
      * A compact disc always creates a CD32 or a CDTV with its original Roms,
@@ -194,6 +206,9 @@ public:
     static QString argumentsFailure(const QStringList &files);
 
 private:
+
+    // Determines the kind of a file in an archive
+    static MediaKind classify(MediaArchive &archive, const MediaArchive::Entry &entry);
 
     static void createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
     static void createC64Workspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);

@@ -38,10 +38,13 @@ class Si2600MediaController : public Controller {
 
     explicit Si2600MediaController(Si2600Controller *parent = nullptr);
 
+    // The suffixes of the media files, in lowercase letters
+    Q_PROPERTY(QStringList cartridgeSuffixes READ cartridgeSuffixes CONSTANT)
+    static QStringList cartridgeSuffixes() { return { "a26", "bin" }; }
+
     // Attaches a cartridge and starts the console. Returns false on failure
     Q_INVOKABLE bool attachCartridge(const QUrl &url);
     Q_INVOKABLE void detachCartridge();
-    Q_INVOKABLE void attachRecentCartridge(int index);
     Q_INVOKABLE void clearRecentCartridges();
 
     Q_PROPERTY(bool cartridgeAttached READ cartridgeAttached NOTIFY cartridgeChanged)

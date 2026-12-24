@@ -22,6 +22,7 @@
 #include <QCursor>
 #include <QDesktopServices>
 #include <QDir>
+#include <QThreadPool>
 #include <QFile>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -621,27 +622,35 @@ SiAmController::makeRoomForSnapshot(bool autoDelete)
 }
 
 bool
-SiAmController::attachHdAsync(int nr, const fs::path &path)
+SiAmController::attachHdAsync(int nr, const QUrl &url)
 {
     if (busy()) return false;
 
-    try {
+    m_attachingHd = nr;
+    setStatus(tr("Attaching the hard drive..."));
+    emit busyChanged();
 
-        m_attachingHd = nr;
-        setStatus(tr("Attaching the hard drive..."));
-        emit busyChanged();
+    // Unpacking a large image takes a while, so keep it away from the GUI thread
+    QThreadPool::globalInstance()->start([this, nr, url] {
 
-        core().hd[nr]->attachToRVMAsync(path);
-        return true;
+        MediaFile file;
+        std::exception_ptr exception;
 
-    } catch (const std::exception &e) {
+        try { file = MediaFile(url); } catch (...) { exception = std::current_exception(); }
 
-        m_attachingHd = -1;
-        setStatus({});
-        emit busyChanged();
-        showError(tr("Failed to attach the hard drive."), e.what());
-        return false;
-    }
+        QMetaObject::invokeMethod(this, [this, nr, file, exception] {
+
+            if (exception) { hdAttachDidFinish(nr, exception); return; }
+
+            // Keep the file until the emulator thread has copied it
+            m_hdFile = file;
+            try { core().hd[nr]->attachToRVMAsync(file.path()); } catch (...) {
+                hdAttachDidFinish(nr, std::current_exception());
+            }
+
+        }, Qt::QueuedConnection);
+    });
+    return true;
 }
 
 bool
@@ -736,6 +745,7 @@ SiAmController::hdAttachDidFinish(int nr, std::exception_ptr exception)
     }
 
     m_attachingHd = -1;
+    m_hdFile = { };
 
     if (exception) {
 

@@ -80,6 +80,21 @@ class AppController : public Controller {
      */
     static QString romLibraryDir(Platform platform);
 
+    // Checks if a file is an archive that may contain media
+    Q_INVOKABLE bool isArchive(const QUrl &url) const;
+
+    /* Returns the suffix of a file in lowercase letters or, if the file is an
+     * archive, the suffixes of the files inside.
+     */
+    Q_INVOKABLE QStringList mediaSuffixes(const QUrl &url) const;
+
+    /* Searches an archive for files with one of the given suffixes. Returns a
+     * map with the keys 'archive' (the name of the archive), 'files' (objects
+     * with a 'name' and a 'url', see MediaArchive::url()) and 'error' (tells
+     * why there are no files).
+     */
+    Q_INVOKABLE QVariantMap findMedia(const QUrl &url, const QStringList &suffixes) const;
+
     bool getCustomMenu() const { return m_customMenu; }
     void setCustomMenu(bool value);
 
