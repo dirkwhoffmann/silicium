@@ -154,6 +154,7 @@ VMWindow {
         canvasOverlayRef: canvasOverlay
         aboutWindowRef: aboutWindow
         attachCartridgeDialogRef: attachCartridgeDialog
+        addCartridgesDialogRef: addCartridgesDialog
         windowRef: root
     }
 
@@ -179,6 +180,16 @@ VMWindow {
         nameFilters: [qsTr("Cartridge images (*.a26 *.bin *.zip)"), qsTr("All files (*)")]
 
         onAccepted: root.chooseMedium(selectedFile, root.atari.media.cartridgeSuffixes, (url) => root.atari.media.attachCartridge(url))
+    }
+
+    FileDialog {
+
+        id: addCartridgesDialog
+        title: qsTr("Add Cartridges to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Cartridge images (*.a26 *.bin *.zip)"), qsTr("All files (*)")]
+
+        onAccepted: root.atari.media.addIncludedCartridges(selectedFiles)
     }
 
     //

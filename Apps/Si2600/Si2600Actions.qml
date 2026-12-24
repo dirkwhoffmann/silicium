@@ -34,6 +34,7 @@ Item {
     required property var canvasOverlayRef
     required property var aboutWindowRef
     required property var attachCartridgeDialogRef
+    required property var addCartridgesDialogRef
     required property var windowRef
 
     // Shortcuts of the View menu items
@@ -528,6 +529,12 @@ Item {
         text: qsTr("Browse Snapshots")
         enabled: atari.hasRVM
         onTriggered: atari.browseSnapshots()
+    }
+
+    // Asks for cartridges to keep in the virtual machine
+    function addIncludedCartridgesAction() {
+
+        addCartridgesDialogRef.open()
     }
 
     function attachRecentCartridgeAction(index) {

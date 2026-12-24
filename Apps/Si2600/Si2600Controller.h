@@ -202,6 +202,9 @@ public:
 
     bool hasRVM() const { return rvm.has_value(); }
     QString getUUID() const;
+
+    // Returns the location of the machine (empty if there is none)
+    std::filesystem::path getRVMPath() const { return rvm ? rvm->path : std::filesystem::path(); }
     QString getName() const;
 
     /* Ask the emulator thread to save the workspace, the whole machine, or a

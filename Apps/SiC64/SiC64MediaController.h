@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Controller.h"
+#include "MediaFolder.h"
 #include <QStringList>
 #include <QUrl>
 
@@ -25,6 +26,11 @@ class SiC64MediaController : public Controller {
     QStringList m_recentDisks;
     QStringList m_recentTapes;
     QStringList m_recentCartridges;
+
+    // The media that belong to the virtual machine (all in the same folder)
+    MediaFolder m_includedDisks { diskSuffixes() };
+    MediaFolder m_includedTapes { tapeSuffixes() };
+    MediaFolder m_includedCartridges { cartridgeSuffixes() };
 
 public:
 
@@ -229,10 +235,38 @@ public:
 
     QStringList recentCartridges() const { return m_recentCartridges; }
 
+
+    //
+    // Media that are kept in the virtual machine (see MediaFolder)
+    //
+
+    Q_PROPERTY(QStringList includedDisks READ includedDisks NOTIFY includedDisksChanged)
+    Q_PROPERTY(QStringList includedTapes READ includedTapes NOTIFY includedTapesChanged)
+    Q_PROPERTY(QStringList includedCartridges READ includedCartridges NOTIFY includedCartridgesChanged)
+
+    QStringList includedDisks() const { return m_includedDisks.files(); }
+    QStringList includedTapes() const { return m_includedTapes.files(); }
+    QStringList includedCartridges() const { return m_includedCartridges.files(); }
+
+    // Adds media. An archive adds all suitable files inside.
+    Q_INVOKABLE void addIncludedDisks(const QList<QUrl> &urls) { addIncluded(m_includedDisks, urls); }
+    Q_INVOKABLE void addIncludedTapes(const QList<QUrl> &urls) { addIncluded(m_includedTapes, urls); }
+    Q_INVOKABLE void addIncludedCartridges(const QList<QUrl> &urls) { addIncluded(m_includedCartridges, urls); }
+
+    // Shows the media in Finder, where they can be renamed and deleted
+    Q_INVOKABLE void browseIncludedMedia();
+
+private:
+
+    void addIncluded(MediaFolder &folder, const QList<QUrl> &urls);
+
 signals:
 
     void driveStateChanged();
     void recentDisksChanged();
     void recentTapesChanged();
     void recentCartridgesChanged();
+    void includedDisksChanged();
+    void includedTapesChanged();
+    void includedCartridgesChanged();
 };

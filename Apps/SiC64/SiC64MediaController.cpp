@@ -17,7 +17,38 @@ using namespace vc64;
 SiC64MediaController::SiC64MediaController(SiC64Controller *parent)
     : Controller(parent), parent(parent)
 {
+    connect(&m_includedDisks, &MediaFolder::changed, this, &SiC64MediaController::includedDisksChanged);
+    connect(&m_includedTapes, &MediaFolder::changed, this, &SiC64MediaController::includedTapesChanged);
+    connect(&m_includedCartridges, &MediaFolder::changed, this, &SiC64MediaController::includedCartridgesChanged);
+    connect(parent, &SiC64Controller::rvmChanged, this, [this, parent] {
+        for (auto *folder : { &m_includedDisks, &m_includedTapes, &m_includedCartridges }) {
+            folder->setMachine(parent->getRVMPath());
+        }
+    });
+}
 
+void
+SiC64MediaController::addIncluded(MediaFolder &folder, const QList<QUrl> &urls)
+{
+    try {
+
+        for (const auto &url : urls) folder.add(url);
+
+    } catch (const std::exception &e) {
+
+        folder.refresh();
+        showError("Failed to add file.", e.what());
+    }
+}
+
+void
+SiC64MediaController::browseIncludedMedia()
+{
+    // All media reside in the same folder
+    try { m_includedDisks.browse(); } catch (const std::exception &e) {
+
+        showError("Failed to open the media folder.", e.what());
+    }
 }
 
 void
@@ -31,7 +62,8 @@ SiC64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
         if (drive == 8) core.drive8.insert(file.path(), wp);
         if (drive == 9) core.drive9.insert(file.path(), wp);
 
-        noteRecentlyInsertedDisk(url);
+        // The media of the virtual machine have their own menus
+        if (!m_includedDisks.contains(url)) noteRecentlyInsertedDisk(url);
 
     } catch (const std::exception &e) {
 
@@ -200,7 +232,7 @@ SiC64MediaController::insertTape(const QUrl &url)
         const MediaFile file(url);
         SiC64Controller::core().datasette.insertTape(file.path());
 
-        noteRecentlyInsertedTape(url);
+        if (!m_includedTapes.contains(url)) noteRecentlyInsertedTape(url);
 
     } catch (const std::exception &e) {
 
@@ -272,7 +304,7 @@ SiC64MediaController::attachCartridge(const QUrl &url)
         const MediaFile file(url);
         SiC64Controller::core().expansionPort.attachCartridge(file.path());
 
-        noteRecentlyAttachedCartridge(url);
+        if (!m_includedCartridges.contains(url)) noteRecentlyAttachedCartridge(url);
 
     } catch (const std::exception &e) {
 

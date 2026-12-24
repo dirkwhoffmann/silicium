@@ -10,6 +10,7 @@
 #pragma once
 
 #include "Controller.h"
+#include "MediaFolder.h"
 #include "Tiara.h"
 #include <QStringList>
 #include <QUrl>
@@ -34,6 +35,9 @@ class Si2600MediaController : public Controller {
 
     static constexpr int maxRecentCartridges = 10;
 
+    // The cartridges that belong to the virtual machine
+    MediaFolder m_mediaFolder { cartridgeSuffixes() };
+
   public:
 
     explicit Si2600MediaController(Si2600Controller *parent = nullptr);
@@ -46,6 +50,16 @@ class Si2600MediaController : public Controller {
     Q_INVOKABLE bool attachCartridge(const QUrl &url);
     Q_INVOKABLE void detachCartridge();
     Q_INVOKABLE void clearRecentCartridges();
+
+    // The cartridges that are kept in the virtual machine (see MediaFolder)
+    Q_PROPERTY(QStringList includedCartridges READ includedCartridges NOTIFY includedCartridgesChanged)
+    QStringList includedCartridges() const { return m_mediaFolder.files(); }
+
+    // Adds cartridges. An archive adds all cartridges inside.
+    Q_INVOKABLE void addIncludedCartridges(const QList<QUrl> &urls);
+
+    // Shows the cartridges in Finder, where they can be renamed and deleted
+    Q_INVOKABLE void browseIncludedMedia();
 
     Q_PROPERTY(bool cartridgeAttached READ cartridgeAttached NOTIFY cartridgeChanged)
     Q_PROPERTY(QString title READ title NOTIFY cartridgeChanged)
@@ -71,4 +85,5 @@ class Si2600MediaController : public Controller {
 
     void cartridgeChanged();
     void recentCartridgesChanged();
+    void includedCartridgesChanged();
 };

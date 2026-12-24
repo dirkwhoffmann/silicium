@@ -157,6 +157,9 @@ VMWindow {
         aboutWindowRef: aboutWindow
         userDialogRef: userDialog
         insertDiskDialogRef: insertDiskDialog
+        addDisksDialogRef: addDisksDialog
+        addTapesDialogRef: addTapesDialog
+        addCartridgesDialogRef: addCartridgesDialog
         diskCreatorRef: diskCreatorDialog
         diskExporterRef: diskExporterDialog
         insertTapeDialogRef: insertTapeDialog
@@ -198,6 +201,36 @@ VMWindow {
         nameFilters: [qsTr("Tape images (*.tap *.zip *.gz)"), qsTr("All files (*)")]
 
         onAccepted: root.chooseMedium(selectedFile, root.c64.media.tapeSuffixes, (url) => root.c64.media.insertTape(url))
+    }
+
+    FileDialog {
+
+        id: addDisksDialog
+        title: qsTr("Add Disks to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Disk images (*.d64 *.g64 *.t64 *.prg *.p00 *.zip)"), qsTr("All files (*)")]
+
+        onAccepted: root.c64.media.addIncludedDisks(selectedFiles)
+    }
+
+    FileDialog {
+
+        id: addTapesDialog
+        title: qsTr("Add Tapes to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Tape images (*.tap *.zip)"), qsTr("All files (*)")]
+
+        onAccepted: root.c64.media.addIncludedTapes(selectedFiles)
+    }
+
+    FileDialog {
+
+        id: addCartridgesDialog
+        title: qsTr("Add Cartridges to the Virtual Machine")
+        fileMode: FileDialog.OpenFiles
+        nameFilters: [qsTr("Cartridge images (*.crt *.zip)"), qsTr("All files (*)")]
+
+        onAccepted: root.c64.media.addIncludedCartridges(selectedFiles)
     }
 
     FileDialog {

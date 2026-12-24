@@ -38,6 +38,9 @@ Item {
     required property var windowRef
     required property var userDialogRef
     required property var insertDiskDialogRef
+    required property var addDisksDialogRef
+    required property var addTapesDialogRef
+    required property var addCartridgesDialogRef
     required property var diskCreatorRef
     required property var diskExporterRef
     required property var insertTapeDialogRef
@@ -557,6 +560,28 @@ Item {
                 c64.media.insertDisk(driveNr, url)
             })
         })
+    }
+
+    // Inserts a disk that is kept in the virtual machine, and warns first where
+    // changes are at stake
+    function insertIncludedDiskAction(driveNr, url) {
+
+        proceedWithUnsavedFloppyDisk(driveNr, function () {
+            c64.media.insertDisk(driveNr, url)
+        })
+    }
+
+    // Ask for media to keep in the virtual machine
+    function addIncludedDisksAction() {
+        addDisksDialogRef.open()
+    }
+
+    function addIncludedTapesAction() {
+        addTapesDialogRef.open()
+    }
+
+    function addIncludedCartridgesAction() {
+        addCartridgesDialogRef.open()
     }
 
     function insertTapeAction() {

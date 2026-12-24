@@ -212,7 +212,7 @@ private:
 
     static void createAmigaWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
     static void createC64Workspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
-    static void createAtariWorkspace(const Spec &spec, const utl::fs::path &folder);
+    static void createAtariWorkspace(RVMFile &rvm, const Spec &spec, const utl::fs::path &folder);
 
     // Creates the workspace folder of a freshly made RVM and returns its path
     static utl::fs::path prepareWorkspaceFolder(RVMFile &rvm);
@@ -236,11 +236,14 @@ private:
     // Copies a medium into the workspace under a new name
     static void copyMedium(const utl::fs::path &src, const utl::fs::path &dest);
 
+    // Copies a medium into the media folder of the machine (see RVMFile::mediaDir)
+    static void keepMedium(const utl::fs::path &medium, const utl::fs::path &mediaFolder);
+
     // Writes the config script lines selecting a model
     static void writeAmigaModel(std::ostream &os, const Spec &spec);
     static void writeC64Model(std::ostream &os, const Spec &spec);
 
     // Writes the config script lines inserting the media
     static void writeAmigaMedia(std::ostream &os, const Spec &spec, const utl::fs::path &folder, const utl::fs::path &mediaFolder);
-    static void writeC64Media(std::ostream &os, const Spec &spec, const utl::fs::path &folder);
+    static void writeC64Media(std::ostream &os, const Spec &spec, const utl::fs::path &folder, const utl::fs::path &mediaFolder);
 };

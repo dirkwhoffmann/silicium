@@ -247,38 +247,13 @@ SuMenuBar {
                 onTriggered: amiga.media.clearRecentlyInsertedDisks()
             }
         }
-        SuMenu {
-
-            id: includedDisksMenu
+        SiMediaMenu {
             title: qsTr("Included Disks")
-
-            // Write-protected machines without disks have nothing to offer here
-            enabled: !amiga.readOnly || amiga.media.includedDisks.length > 0
-
-            // One item per disk that is kept in the virtual machine
-            Instantiator {
-                model: amiga.media.includedDisks
-                delegate: SuMenuItem {
-                    required property string modelData
-
-                    text: decodeURIComponent(modelData.substring(modelData.lastIndexOf("/") + 1))
-                    onTriggered: window.actions.insertIncludedDiskAction(driveNr, modelData)
-                }
-                onObjectAdded: (index, object) => includedDisksMenu.insertDynamicItem(index, object)
-                onObjectRemoved: (index, object) => includedDisksMenu.removeItem(object)
-            }
-
-            SuMenuSeparator { }
-            SuMenuItem {
-                text: qsTr("Add...")
-                enabled: !amiga.readOnly
-                onTriggered: window.actions.addIncludedDisksAction()
-            }
-            SuMenuItem {
-                text: Qt.platform.os === "osx" ? qsTr("Show in Finder")
-                    : Qt.platform.os === "windows" ? qsTr("Show in Explorer") : qsTr("Show in File Manager")
-                onTriggered: amiga.media.browseIncludedDisks()
-            }
+            files: amiga.media.includedDisks
+            readOnly: amiga.readOnly
+            onSelected: (url) => window.actions.insertIncludedDiskAction(driveNr, url)
+            onAdd: window.actions.addIncludedDisksAction()
+            onBrowse: amiga.media.browseIncludedDisks()
         }
         SuMenuSeparator { visible: connected }
         SuMenuItem {

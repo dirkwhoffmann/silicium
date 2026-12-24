@@ -66,7 +66,7 @@ MachineFactory::create(const fs::path &path, const Spec &spec)
     if (manifest.isAmiga()) {
         createAmigaWorkspace(rvm, spec, folder);
     } else if (manifest.isAtari2600()) {
-        createAtariWorkspace(spec, folder);
+        createAtariWorkspace(rvm, spec, folder);
     } else {
         createC64Workspace(rvm, spec, folder);
     }
@@ -726,6 +726,13 @@ quotePath(const fs::path &path)
 }
 
 void
+MachineFactory::keepMedium(const fs::path &medium, const fs::path &mediaFolder)
+{
+    fs::create_directories(mediaFolder);
+    copyMedium(medium, utl::makeUniquePath(mediaFolder / medium.filename()));
+}
+
+void
 MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::path &folder, const fs::path &mediaFolder)
 {
     /* The media are inserted by the config script, under the names
@@ -750,8 +757,7 @@ MachineFactory::writeAmigaMedia(std::ostream &os, const Spec &spec, const fs::pa
 
             case MediaKind::AMIGA_FLOPPY:
             {
-                fs::create_directories(mediaFolder);
-                copyMedium(medium, utl::makeUniquePath(mediaFolder / medium.filename()));
+                keepMedium(medium, mediaFolder);
 
                 if (std::exchange(floppy, true)) break;
 
@@ -833,7 +839,7 @@ MachineFactory::createC64Workspace(RVMFile &rvm, const Spec &spec, const fs::pat
     // Media
     //
 
-    writeC64Media(os, spec, folder);
+    writeC64Media(os, spec, folder, rvm.root() / RVMFile::mediaDir);
 }
 
 void
@@ -880,11 +886,11 @@ MachineFactory::convertToCartridge(const fs::path &program, const fs::path &dest
 }
 
 void
-MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path &folder)
+MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path &folder, const fs::path &mediaFolder)
 {
     /* The first disk, tape and cartridge are inserted by the config script,
-     * under the names C64::saveWorkspace() uses (drive8.g64, ...). Further
-     * media are copied under their own names, so the user can swap them in.
+     * under the names C64::saveWorkspace() uses (drive8.g64, ...). All media
+     * are kept in the media folder, too, where the user can insert them from.
      *
      * Nothing is loaded or started, apart from cartridges, which start on
      * their own. A program is converted into a cartridge, unless there is one
@@ -895,31 +901,28 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
 
     auto insertDisk = [&](const fs::path &medium) {
 
-        if (std::exchange(disk, true)) return false;
+        if (std::exchange(disk, true)) return;
 
         const auto file = "drive8" + utl::lowercased(medium.extension().string());
         copyMedium(medium, folder / file);
         os << "drive8 insert " << file << std::endl;
-        return true;
     };
 
     auto insertTape = [&](const fs::path &medium) {
 
-        if (std::exchange(tape, true)) return false;
+        if (std::exchange(tape, true)) return;
 
         const auto file = "datasette" + utl::lowercased(medium.extension().string());
         copyMedium(medium, folder / file);
         os << "datasette insert " << file << std::endl;
-        return true;
     };
 
     auto attachCartridge = [&](const fs::path &medium) {
 
-        if (std::exchange(cartridge, true)) return false;
+        if (std::exchange(cartridge, true)) return;
 
         copyMedium(medium, folder / "expansion.crt");
         os << "expansion attach expansion.crt" << std::endl;
-        return true;
     };
 
     auto attachProgram = [&](const fs::path &medium) {
@@ -932,38 +935,32 @@ MachineFactory::writeC64Media(std::ostream &os, const Spec &spec, const fs::path
 
     for (const auto &medium : spec.media) {
 
-        bool inserted = false;
-
         switch (classify(medium)) {
 
-            case MediaKind::C64_DISK:       inserted = insertDisk(medium); break;
-            case MediaKind::C64_TAPE:       inserted = insertTape(medium); break;
-            case MediaKind::C64_CARTRIDGE:  inserted = attachCartridge(medium); break;
+            case MediaKind::C64_DISK:       insertDisk(medium); break;
+            case MediaKind::C64_TAPE:       insertTape(medium); break;
+            case MediaKind::C64_CARTRIDGE:  attachCartridge(medium); break;
 
             case MediaKind::C64_PROGRAM:
 
                 // Real disks and cartridges take precedence
                 programs.push_back(medium);
-                continue;
+                break;
 
             default:
                 continue;
         }
-
-        // Keep further media for swapping
-        if (!inserted) copyMedium(medium, utl::makeUniquePath(folder / medium.filename()));
+        keepMedium(medium, mediaFolder);
     }
 
     for (const auto &program : programs) {
 
-        if (!attachProgram(program) && !insertDisk(program)) {
-            copyMedium(program, utl::makeUniquePath(folder / program.filename()));
-        }
+        if (!attachProgram(program)) insertDisk(program);
     }
 }
 
 void
-MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
+MachineFactory::createAtariWorkspace(RVMFile &rvm, const Spec &spec, const fs::path &folder)
 {
     const auto scriptFile = folder / "config.retrosh";
     std::ofstream os(scriptFile);
@@ -976,9 +973,9 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
     // Media
     //
 
-    /* The first cartridge is attached. Further ones are copied, so the user can
-     * swap them in. The file names are kept, because the emulator takes the
-     * title of an unknown game from there.
+    /* The first cartridge is attached. It keeps its file name, because the
+     * emulator takes the title of an unknown game from there. All cartridges
+     * are kept in the media folder, too, where the user can attach them from.
      */
     bool attached = false;
 
@@ -986,12 +983,15 @@ MachineFactory::createAtariWorkspace(const Spec &spec, const fs::path &folder)
 
         if (classify(medium) != MediaKind::ATARI_CARTRIDGE) continue;
 
+        keepMedium(medium, rvm.root() / RVMFile::mediaDir);
+        if (std::exchange(attached, true)) continue;
+
         // Replace everything that has a meaning in a script
         auto file = medium.filename().string();
         for (auto &c : file) if (string_view("\\\"{}#").find(c) != string_view::npos) c = '_';
 
-        copyMedium(medium, utl::makeUniquePath(folder / file));
-        if (!std::exchange(attached, true)) os << "cartridge attach \"" << file << "\"" << std::endl;
+        copyMedium(medium, folder / file);
+        os << "cartridge attach \"" << file << "\"" << std::endl;
     }
 
     if (!attached && spec.testCartridge) os << "cartridge testcart" << std::endl;

@@ -85,10 +85,19 @@ MediaFolder::refresh()
 bool
 MediaFolder::holdsCopy(const fs::path &file) const
 {
-    QFile a(toQString(file)), b(toQString(m_path / file.filename()));
+    QFile source(toQString(file));
+    if (!source.open(QIODevice::ReadOnly)) return false;
+    const auto data = source.readAll();
 
-    return b.exists() && a.size() == b.size() &&
-        a.open(QIODevice::ReadOnly) && b.open(QIODevice::ReadOnly) && a.readAll() == b.readAll();
+    // Check the numbered names, too (see makeUniquePath)
+    const auto stem = file.stem().string(), extension = file.extension().string();
+
+    for (isize nr = 1;; nr++) {
+
+        QFile other(toQString(m_path / (stem + (nr > 1 ? std::to_string(nr) : "") + extension)));
+        if (!other.exists()) return false;
+        if (other.size() == data.size() && other.open(QIODevice::ReadOnly) && other.readAll() == data) return true;
+    }
 }
 
 void

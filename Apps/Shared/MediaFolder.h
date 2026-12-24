@@ -51,7 +51,8 @@ public:
 
     /* Copies a file into the folder, which is created if necessary. If the file
      * is an archive, all suitable files inside are added. Files the folder
-     * already contains (same name and contents) are skipped. Throws on error.
+     * already contains (same contents, same name apart from the number
+     * added to keep it unique) are skipped. Throws on error.
      */
     void add(const QUrl &url);
 
@@ -64,7 +65,7 @@ signals:
 
 private:
 
-    // Checks if the folder contains a file with the same name and contents
+    // Checks if the folder contains the file
     bool holdsCopy(const utl::fs::path &file) const;
 
     // Creates the folder. Throws on error.

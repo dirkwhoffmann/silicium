@@ -273,7 +273,23 @@ SuMenuBar {
             }
         }
 
+        // Added and removed like "Insert Recent"
+        Component {
+
+            id: includedDisksComponent
+
+            SiMediaMenu {
+                title: qsTr("Included Disks")
+                files: c64.media.includedDisks
+                readOnly: c64.readOnly
+                onSelected: (url) => window.actions.insertIncludedDiskAction(driveNr, url)
+                onAdd: window.actions.addIncludedDisksAction()
+                onBrowse: c64.media.browseIncludedMedia()
+            }
+        }
+
         property Menu insertRecentItem: null
+        property Menu includedDisksItem: null
 
         // Inserted right after the toggle + separator (index 2), ahead of the
         // static items below -- their own indices don't shift, since a hidden
@@ -283,11 +299,16 @@ SuMenuBar {
 
             if (connected && !insertRecentItem) {
                 insertRecentItem = insertRecentComponent.createObject(driveMenu)
-                driveMenu.insertMenu(2, insertRecentItem)
+                driveMenu.insertDynamicMenu(2, insertRecentItem)
+                includedDisksItem = includedDisksComponent.createObject(driveMenu)
+                driveMenu.insertDynamicMenu(3, includedDisksItem)
             } else if (!connected && insertRecentItem) {
                 driveMenu.removeMenu(insertRecentItem)
                 insertRecentItem.destroy()
                 insertRecentItem = null
+                driveMenu.removeMenu(includedDisksItem)
+                includedDisksItem.destroy()
+                includedDisksItem = null
             }
         }
 
@@ -483,7 +504,23 @@ SuMenuBar {
             }
         }
 
+        // Added and removed like "Insert Recent"
+        Component {
+
+            id: includedTapesComponent
+
+            SiMediaMenu {
+                title: qsTr("Included Tapes")
+                files: c64.media.includedTapes
+                readOnly: c64.readOnly
+                onSelected: (url) => c64.media.insertTape(url)
+                onAdd: window.actions.addIncludedTapesAction()
+                onBrowse: c64.media.browseIncludedMedia()
+            }
+        }
+
         property Menu insertRecentTapeItem: null
+        property Menu includedTapesItem: null
 
         // Inserted right after "Insert Tape..." (index 3), ahead of the
         // static items below -- their own indices don't shift, since a hidden
@@ -493,11 +530,16 @@ SuMenuBar {
 
             if (connected && !insertRecentTapeItem) {
                 insertRecentTapeItem = insertRecentTapeComponent.createObject(datasetteMenu)
-                datasetteMenu.insertMenu(3, insertRecentTapeItem)
+                datasetteMenu.insertDynamicMenu(3, insertRecentTapeItem)
+                includedTapesItem = includedTapesComponent.createObject(datasetteMenu)
+                datasetteMenu.insertDynamicMenu(4, includedTapesItem)
             } else if (!connected && insertRecentTapeItem) {
                 datasetteMenu.removeMenu(insertRecentTapeItem)
                 insertRecentTapeItem.destroy()
                 insertRecentTapeItem = null
+                datasetteMenu.removeMenu(includedTapesItem)
+                includedTapesItem.destroy()
+                includedTapesItem = null
             }
         }
 
@@ -573,6 +615,15 @@ SuMenuBar {
                 text: qsTr("Clear Menu")
                 onTriggered: c64.media.clearRecentlyAttachedCartridges()
             }
+        }
+
+        SiMediaMenu {
+            title: qsTr("Included Cartridges")
+            files: c64.media.includedCartridges
+            readOnly: c64.readOnly
+            onSelected: (url) => c64.media.attachCartridge(url)
+            onAdd: window.actions.addIncludedCartridgesAction()
+            onBrowse: c64.media.browseIncludedMedia()
         }
 
         SuMenuSeparator { }

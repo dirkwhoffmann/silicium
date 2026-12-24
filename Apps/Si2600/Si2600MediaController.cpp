@@ -17,7 +17,10 @@ using namespace tiara;
 Si2600MediaController::Si2600MediaController(Si2600Controller *parent)
     : Controller(parent), parent(parent)
 {
-
+    connect(&m_mediaFolder, &MediaFolder::changed, this, &Si2600MediaController::includedCartridgesChanged);
+    connect(parent, &Si2600Controller::rvmChanged, this, [this, parent] {
+        m_mediaFolder.setMachine(parent->getRVMPath());
+    });
 }
 
 bool
@@ -74,6 +77,9 @@ Si2600MediaController::attachCartridge(const QUrl &url)
         return false;
     }
 
+    // The cartridges of the virtual machine have their own menu
+    if (m_mediaFolder.contains(url)) return true;
+
     // Remember the archive if the cartridge was unpacked from there
     const auto str = MediaArchive::archiveUrl(url).toString();
     m_recentCartridges.removeAll(str);
@@ -97,6 +103,29 @@ Si2600MediaController::detachCartridge()
     }
 
     refresh();
+}
+
+void
+Si2600MediaController::addIncludedCartridges(const QList<QUrl> &urls)
+{
+    try {
+
+        for (const auto &url : urls) m_mediaFolder.add(url);
+
+    } catch (const std::exception &e) {
+
+        m_mediaFolder.refresh();
+        emit showError(tr("Failed to add the cartridge."), e.what());
+    }
+}
+
+void
+Si2600MediaController::browseIncludedMedia()
+{
+    try { m_mediaFolder.browse(); } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to open the media folder."), e.what());
+    }
 }
 
 void

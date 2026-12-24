@@ -159,6 +159,14 @@ SuMenuBar {
                 onTriggered: atari.media.clearRecentCartridges()
             }
         }
+        SiMediaMenu {
+            title: qsTr("Included Cartridges")
+            files: atari.media.includedCartridges
+            readOnly: atari.readOnly
+            onSelected: (url) => atari.media.attachCartridge(url)
+            onAdd: window.actions.addIncludedCartridgesAction()
+            onBrowse: atari.media.browseIncludedMedia()
+        }
 
         SuMenuSeparator { }
         SuMenuItem { action: window.actions.detachCartridge }

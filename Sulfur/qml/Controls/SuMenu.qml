@@ -43,6 +43,16 @@ Menu {
         item.checkable = checkable
     }
 
+    // Does the same for a submenu, which would show up without its title
+    function insertDynamicMenu(index, menu) {
+
+        insertMenu(index, menu)
+
+        const title = menu.title
+        menu.title = ""
+        menu.title = title
+    }
+
     readonly property real maxItemWidth: {
 
         let w = 0
