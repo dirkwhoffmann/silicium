@@ -76,7 +76,7 @@ Rectangle {
             SuLabel {
 
                 text: !root.series || root.series.empty ? "" :
-                      (Math.round(root.series.latest) + " " + root.series.unit).trim()
+                      (root.series.latest.toFixed(root.series.decimals) + " " + root.series.unit).trim()
                 size: Size.small
             }
         }

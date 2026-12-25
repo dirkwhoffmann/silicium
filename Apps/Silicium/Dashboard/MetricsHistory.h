@@ -47,12 +47,15 @@ struct MetricSeriesInfo {
 
     // One or two values (e.g., read and write accesses)
     QList<MetricSource> sources;
+
+    // The number of decimal places to display
+    int decimals = 0;
 };
 
 /* The recent history of one or two related values
  *
- * Values are clamped to the valid range. They are stored in the original scale.
- * It is up to the view to apply a logarithmic scale.
+ * Values are stored in the original scale. Function curve() clamps them to the
+ * valid range and applies the logarithmic scale.
  */
 class MetricSeries : public QObject {
 
@@ -86,6 +89,7 @@ class MetricSeries : public QObject {
     Q_PROPERTY(double maximum READ maximum CONSTANT)
     Q_PROPERTY(bool logScale READ logScale CONSTANT)
     Q_PROPERTY(int numValues READ numValues CONSTANT)
+    Q_PROPERTY(int decimals READ decimals CONSTANT)
 
     // The relative positions of the horizontal grid lines (0 = bottom, 1 = top)
     Q_PROPERTY(QList<double> gridLines READ gridLines CONSTANT)
@@ -102,6 +106,7 @@ class MetricSeries : public QObject {
     double maximum() const { return m_info.maximum; }
     bool logScale() const { return m_info.logScale; }
     int numValues() const { return int(m_info.sources.size()); }
+    int decimals() const { return m_info.decimals; }
     QList<double> gridLines() const;
     double latest() const;
     bool isEmpty() const { return m_samples.isEmpty(); }

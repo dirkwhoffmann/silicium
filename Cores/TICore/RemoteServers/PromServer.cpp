@@ -103,9 +103,20 @@ PromServer::respond(const httplib::Request& request)
                   "gauge", std::to_string(stats.fps),
                   {{"component","emulator"}});
 
+        translate("tiara_cpu_mhz", "",
+                  "gauge", std::to_string(stats.mhz),
+                  {{"component","emulator"}});
+
         translate("tiara_resyncs", "",
                   "gauge", std::to_string(stats.resyncs),
                   {{"component","emulator"}});
+    }
+
+    {   auto stats = tia.metrics.current();
+
+        translate("tiara_wsync_halt", "",
+                  "gauge", std::to_string(stats.wsyncHalt),
+                  {{"component","tia"}});
     }
 
     {   auto stats = videoPort.metrics.current();

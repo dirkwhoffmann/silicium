@@ -49,7 +49,7 @@ MetricSeries::add(const Metrics &metrics, qint64 now)
                                      [&](const Metric &metric) { return source.matches(metric); });
         if (it == metrics.end()) return;
 
-        sample.values << std::clamp(it->value * source.scale + source.offset, 0.0, m_info.maximum);
+        sample.values << std::max(it->value * source.scale + source.offset, 0.0);
     }
 
     // Delete outdated samples, but keep one beyond the left border
@@ -85,7 +85,7 @@ MetricSeries::points(int index, qint64 now) const
 double
 MetricSeries::scaled(double value) const
 {
-    const double result = value / m_info.maximum;
+    const double result = std::min(value / m_info.maximum, 1.0);
     return m_info.logScale ? std::log(1.0 + 19.0 * result) / std::log(20.0) : result;
 }
 
@@ -198,6 +198,8 @@ MetricsHistory::describe(Platform platform)
     };
 
     addShare("Host", "CPU Load", "cpu_load");
+    result << MetricSeriesInfo {
+        machine, "CPU Frequency", "MHz", platform == Platform::AMIGA ? 14.0 : 2.0, false, { { prefix + "cpu_mhz" } }, 2 };
     result << MetricSeriesInfo { machine, "Refresh Rate", "Fps", 120, false, { { prefix + "fps" } } };
     addShare("Audio Buffer", "Fill Level", "audio_fill_level");
 
@@ -227,7 +229,9 @@ MetricsHistory::describe(Platform platform)
             addCIA("CIA 2", "cia2");
             break;
 
-        default:
+        case Platform::ATARI2600:
+
+            addShare("WSYNC", "CPU Halts", "wsync_halt");
             break;
     }
     return result;
