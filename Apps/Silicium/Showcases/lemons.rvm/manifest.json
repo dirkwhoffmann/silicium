@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Lemons",
+    "meta": {
+        "author": "Stefan Junger",
+        "description": "Released in December 2026 by Stefan Junger, Lemons is a puzzle game for the Amiga and the Atari ST. In the tradition of the rescue puzzles of the early nineties, the player guides a crowd of marching lemons through 20 levels into the lemonade jug by giving them special skills. The game is controlled with the mouse. Press L on the title screen to switch between German and English. It is distributed under the GNU General Public License, version 3. The source code is available at github.com/sjunger/Retrogame_Lemons."
+    },
+    "platform": "AMIGA",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}

@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Tiny Bubbles",
+    "meta": {
+        "author": "Pixs",
+        "description": "Written in 2021 by Pixs, Tiny Bubbles is a small puzzle game for the Commodore 64 in the style of Puzzle Bobble. It won the Cassette 50 Charity Competition, in which every game had to fit into 4 KB. Move the joystick in port 2 left and right to aim, and press the fire button to shoot a bubble. Three or more connected bubbles of the same color burst. In this showcase, the program has been packed into a cartridge. It is distributed under the GNU General Public License, version 3. The source code is available at github.com/SPixs/TinyBubbles."
+    },
+    "platform": "C64",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}

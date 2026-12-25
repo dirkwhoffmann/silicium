@@ -153,6 +153,12 @@ Assets::getMarkdown(const QString &name)
     return markdown;
 }
 
+QString
+Assets::getLicense(const QString &name)
+{
+    return readTextFile(QUrl("qrc:/licenses/" + name));
+}
+
 utl::isize
 Assets::extract(const QString &root, const utl::fs::path &destination)
 {

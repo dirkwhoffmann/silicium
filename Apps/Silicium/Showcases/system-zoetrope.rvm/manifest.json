@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "System: Zoetrope",
+    "meta": {
+        "author": "Mandarine",
+        "description": "Released by Mandarine at the Outline 2015 demoparty, System: Zoetrope is a demo for the Amiga 500 with 1 MB of RAM. Fra wrote the code and drew the pixels, and Ildebe composed the music. The demo does not access the hardware registers directly. Instead, the scrolling text, the color gradients, and the moving objects are all drawn with the graphics library of the operating system. It is distributed under the MIT license. The source code is available at github.com/astrofra/system-zoetrope-amiga-demo."
+    },
+    "platform": "AMIGA",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}

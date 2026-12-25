@@ -177,6 +177,11 @@ public:
     static QString getMarkdown(const QString &name);
     Q_INVOKABLE QString markdown(const QString &name) const { return getMarkdown(name); }
 
+    // Returns a file of the licenses folder: a license text or credits.json,
+    // which lists all components that were made by others (see SiCredits)
+    static QString getLicense(const QString &name);
+    Q_INVOKABLE QString license(const QString &name) const { return getLicense(name); }
+
     /* Copies a resource tree to a folder on disk, recursively.
      *
      * 'root' is a resource path such as ":/Showcases"; the tree below it is

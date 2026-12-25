@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Gladsheim",
+    "meta": {
+        "author": "troydtaylor",
+        "description": "Released in November 2026, Gladsheim is a role-playing game for the Commodore 64. It combines a world map in the style of Ultima II with first-person dungeons in the style of The Bard's Tale. A party of four heroes sets out to win the five runestones that open the gate of Valhalla. The game is controlled with the keyboard: use W, A, S, and D to move, E to enter a town or a dungeon, and M to turn the music on or off. Saving a game requires a disk in drive 8 and the ROM of a VC1541. In this showcase, the program has been packed into a cartridge. It is distributed under the MIT license. The source code is available at github.com/troydtaylor/gladsheim."
+    },
+    "platform": "C64",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}

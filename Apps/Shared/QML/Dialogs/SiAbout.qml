@@ -77,6 +77,11 @@ ApplicationWindow {
         onActivated: root.hasError ? Qt.quit() : root.close()
     }
 
+    SiCredits {
+
+        id: credits
+    }
+
     ColumnLayout {
 
         anchors.fill: parent
@@ -152,6 +157,14 @@ ApplicationWindow {
             background: Rectangle { color: "transparent" }
             SuToolTip { text: gitHubButton.repository }
             onClicked: Qt.openUrlExternally(gitHubButton.repository)
+        }
+
+        SuButton {
+
+            visible: !root.hasError
+            Layout.alignment: Qt.AlignHCenter
+            text: qsTr("Credits")
+            onClicked: credits.open()
         }
 
         SuText {

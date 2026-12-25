@@ -8,18 +8,442 @@ In detail:
 1. Silicium Application (the entire app as a whole)
    License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
    Note: This license is required due to the integration of GPL-licensed 
-   code including Qt.
+   code including Qt and reSID.
 
 2. Emulator Cores (vAmiga and VirtualC64)
    License: Mozilla Public License 2.0 (MPL-2.0)
    Note: This is a weak-copyleft license. These files may be used 
-   independently of the GUI under the terms of the MPL-2.0.
+   independently of the GUI under the terms of the MPL-2.0. VirtualC64
+   contains reSID, which is licensed under the GPL-2.0-or-later.
 
-3. CPU Emulators (Moira and Peddle)
+3. Emulator Core (Tiara)
+   License: GPL-3.0-or-later OR MPL-2.0
+   Note: You are free to choose between the two licenses.
+
+4. CPU Emulators (Moira and Peddle)
    License: MIT License
    Note: This is a permissive license. 
 
+5. Third-party components
+   Silicium contains code, libraries, fonts, ROMs, sounds, and showcases by
+   other authors, which keep their own licenses. They are listed below. The
+   license texts are located in the folder Assets/licenses. The apps show the
+   same information in the Credits window.
+
+6. Trademarks
+   Amiga, Atari, Commodore, and all other product names and logos belong to
+   their owners. Silicium is not affiliated with them.
+
 Full license texts for the GPL-3.0, MPL-2.0, and MIT are provided below.
+
+------------------------------------------------------------------------
+THIRD-PARTY COMPONENTS
+------------------------------------------------------------------------
+
+Code from other projects
+------------------------
+
+reSID
+    Copyright (C) 2010 Dag Lem
+    License: GPL-2.0-or-later (see GPL-2.0.txt)
+    http://www.zimmers.net/anonftp/pub/cbm/crossplatform/emulators/resid/
+    The emulator of the SID sound chip.
+
+Berkeley SoftFloat
+    Copyright 2011-2018 The Regents of the University of California
+    License: BSD-3-Clause (see SoftFloat.txt)
+    http://www.jhauser.us/arithmetic/SoftFloat.html
+    Parts of the FPU emulation.
+
+Jigo2600
+    Copyright 2018 The Jigo2600 Team
+    License: BSD-2-Clause (see BSD-2-Clause.txt)
+    https://github.com/jigo2600/jigo2600
+    Parts of the TIA emulation, the color tables, and the cartridge
+    database.
+
+crt-easymode
+    EasyMode
+    License: GPL (see GPL-3.0.txt)
+    https://github.com/libretro/common-shaders
+    The CRT Easy shader is based on it.
+
+Atari Test Cartridge BR
+    Copyright (c) 2026 Juliano Giacomeli
+    License: MIT (see MIT.txt)
+    https://github.com/giacomeli/AtariTestCartridgeBR
+    The built-in test cartridge of Si2600.
+
+xDMS
+    Andre Rodrigues de la Rocha
+    License: Public domain
+    Unpacks DMS disk images.
+
+JSON for Modern C++
+    Copyright (c) 2013-2025 Niels Lohmann
+    License: MIT (see MIT.txt)
+    https://github.com/nlohmann/json
+
+cpp-httplib
+    Copyright (c) 2024 Yuji Hirose
+    License: MIT (see MIT.txt)
+    https://github.com/yhirose/cpp-httplib
+
+LZ4
+    Copyright (C) 2011-2023, Yann Collet
+    License: BSD-2-Clause (see BSD-2-Clause.txt)
+    https://github.com/lz4/lz4
+
+miniz
+    Copyright 2013-2014 RAD Game Tools and Valve Software
+    Copyright 2010-2014 Rich Geldreich and Tenacious Software LLC
+    License: MIT (see MIT.txt)
+    https://github.com/richgel999/miniz
+
+zip
+    Kuba Podgorski and contributors
+    License: MIT (see MIT.txt)
+    https://github.com/kuba--/zip
+
+SDL_GameControllerDB
+    Copyright (C) 1997-2025 Sam Lantinga
+    License: Zlib (see Zlib.txt)
+    https://github.com/mdqinc/SDL_GameControllerDB
+    The database of game controllers.
+
+Qt example "Aerospace Hub"
+    Copyright (C) 2026 The Qt Company Ltd.
+    License: BSD-3-Clause (see BSD-3-Clause.txt)
+    https://www.qt.io
+    A part of the dashboard tiles.
+
+
+Libraries
+---------
+
+Qt
+    Copyright (C) The Qt Company Ltd. and other contributors
+    License: GPL-3.0 (see GPL-3.0.txt)
+    https://www.qt.io
+    Qt contains code from other projects, which are listed at
+    https://doc.qt.io/qt-6/licenses-used-in-qt.html. The source code is
+    available at https://download.qt.io.
+
+SDL
+    Copyright (C) 1997-2026 Sam Lantinga
+    License: Zlib (see Zlib.txt)
+    https://www.libsdl.org
+    Game controllers.
+
+Brotli
+    Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors
+    License: MIT (see brotli.txt)
+    https://github.com/google/brotli
+
+D-Bus
+    The D-Bus authors
+    License: GPL-2.0-or-later (see D-Bus.txt)
+    https://www.freedesktop.org/wiki/Software/dbus/
+
+double-conversion
+    Copyright 2006-2011, the V8 project authors
+    License: BSD-3-Clause (see double-conversion.txt)
+    https://github.com/google/double-conversion
+
+FreeType
+    David Turner, Robert Wilhelm, Werner Lemberg, and others
+    License: GPL-2.0-or-later (see FreeType.txt)
+    https://www.freetype.org
+
+GLib
+    The GLib authors
+    License: LGPL-2.1-or-later (see LGPL-2.1.txt)
+    https://docs.gtk.org/glib/
+
+Graphite2
+    Copyright 2010, SIL International
+    License: LGPL-2.1-or-later (see LGPL-2.1.txt)
+    https://graphite.sil.org
+
+HarfBuzz
+    The HarfBuzz authors
+    License: MIT (see HarfBuzz.txt)
+    https://github.com/harfbuzz/harfbuzz
+
+ICU
+    Copyright (C) Unicode, Inc. and others
+    License: Unicode-3.0 (see ICU.txt)
+    https://icu.unicode.org
+
+libb2
+    Samuel Neves and others
+    License: CC0-1.0 (see libb2.txt)
+    https://blake2.net
+
+libintl (GNU gettext)
+    The Free Software Foundation, Inc.
+    License: LGPL-2.1-or-later (see LGPL-2.1.txt)
+    https://www.gnu.org/software/gettext/
+
+libjpeg-turbo
+    The libjpeg-turbo project and the Independent JPEG Group
+    License: IJG AND BSD-3-Clause AND Zlib (see libjpeg-turbo.txt)
+    https://libjpeg-turbo.org
+    This software is based in part on the work of the Independent JPEG
+    Group.
+
+liblzma (XZ Utils)
+    The authors of XZ Utils
+    License: 0BSD (see xz.txt)
+    https://tukaani.org/xz/
+
+libpng
+    The PNG Reference Library Authors
+    License: libpng-2.0 (see libpng.txt)
+    http://www.libpng.org
+
+libtiff
+    Copyright (c) 1988-1997 Sam Leffler
+    Copyright (c) 1991-1997 Silicon Graphics, Inc.
+    License: libtiff (see libtiff.txt)
+    https://libtiff.gitlab.io/libtiff/
+
+MD4C
+    Copyright (c) 2016-2026 Martin Mitáš
+    License: MIT (see MD4C.txt)
+    https://github.com/mity/md4c
+
+OpenSSL
+    The OpenSSL Project Authors
+    License: Apache-2.0 (see Apache-2.0.txt)
+    https://www.openssl.org
+
+PCRE2
+    Philip Hazel, Zoltan Herczeg, and others
+    License: BSD-3-Clause (see PCRE2.txt)
+    https://www.pcre.org
+
+WebP
+    Copyright (c) 2010, Google Inc.
+    License: BSD-3-Clause (see WebP.txt)
+    https://developers.google.com/speed/webp
+
+Zstandard
+    Copyright (c) Meta Platforms, Inc. and affiliates
+    License: BSD-3-Clause (see zstd.txt)
+    https://facebook.github.io/zstd/
+
+
+Fonts
+-----
+
+Azeret Mono
+    Copyright 2021 The Azeret Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/displaay/azeret
+
+Bellefair
+    Copyright 2015 The Bellefair Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/shinntype/bellefair
+
+C64 Pro Mono
+    Copyright (C) 2010-2014 Style
+    License: Style's own license
+    http://style64.org/c64-truetype/license
+    The unmodified font may be included in software that is free of
+    charge. The font must not be sold or be a part of a font collection.
+
+DejaVu
+    Copyright (c) 2003 by Bitstream, Inc.
+    Copyright (c) 2006 by Tavmjong Bah
+    License: Bitstream Vera license (see DejaVu.txt)
+    https://dejavu-fonts.github.io
+
+DM Mono
+    Copyright 2020 The DM Mono Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/googlefonts/dm-mono
+
+EB Garamond
+    Copyright 2017 The EB Garamond Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/octaviopardo/EBGaramond12
+
+Font Awesome Free
+    Copyright (c) 2026 Fonticons, Inc., with Reserved Font Name: "Font
+    Awesome"
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://fontawesome.com
+
+Inter
+    Copyright 2016 The Inter Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/rsms/inter
+
+Josefin Sans
+    Copyright 2010 The Josefin Sans Project Authors, with Reserved Font
+    Name "Josefin Sans"
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/ThomasJockin/JosefinSansFont-master
+
+Libertinus Mono
+    Copyright (C) 2012-2024 The Libertinus Project Authors, with Reserved
+    Font Name "Linux Libertine", "Biolinum", "STIX Fonts"
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/alerque/libertinus
+
+Material Symbols
+    Copyright 2026 Google LLC
+    License: Apache-2.0 (see Apache-2.0.txt)
+    https://github.com/google/material-design-icons
+
+Phosphor Icons
+    Copyright (c) 2020-2021 Phosphor Icons
+    License: MIT (see MIT.txt)
+    https://phosphoricons.com
+
+Saira Stencil
+    Copyright 2020 The Saira Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/Omnibus-Type/Saira
+
+Sofia Sans
+    Copyright 2019 The Sofia Sans Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/lettersoup/Sofia-Sans
+
+Sono
+    Copyright 2020 The Sono Project Authors
+    License: OFL-1.1 (see OFL-1.1.txt)
+    https://github.com/sursly/sono
+
+
+ROMs
+----
+
+AROS
+    Copyright (C) The AROS Development Team
+    License: AROS Public License 1.1 (see APL-1.1.txt)
+    https://github.com/aros-development-team/AROS
+    A free replacement for the Kickstart ROM. The source code is available
+    under the terms of the AROS Public License at the address above.
+
+DiagROM
+    Copyright (c) 2017 John Hertell
+    License: MIT, with a request (version 1) (see DiagROM.txt)
+    https://www.diagrom.com
+    A diagnostic ROM for the Amiga. The license below is the one of
+    version 1. Version 2 describes itself as free to use, with source code
+    for viewing only.
+
+EmuTOS
+    The EmuTOS development team
+    License: GPL-2.0-or-later (see GPL-2.0.txt)
+    https://emutos.sourceforge.io
+    A free operating system for the Atari ST, which also runs on the
+    Amiga. The source code is available at
+    https://sourceforge.net/projects/emutos/files/emutos/.
+
+KickSlopStart
+    Copyright (c) 2026 Thaolia
+    License: MIT (see MIT.txt)
+    https://github.com/Thaolia/KickSlopStart
+    A free replacement for the Kickstart 1.3 ROM.
+
+Open ROMs
+    Copyright Paul Gardner-Stephen, 2019
+    Copyright Roman Standzikowski (FeralChild64), 2019-2021
+    License: LGPL-3.0-or-later (see OpenROMs.txt)
+    https://github.com/MEGA65/open-roms
+    A free replacement for the ROMs of the C64, made by the MEGA65
+    project.
+
+
+Sounds
+------
+
+Notification sounds
+    Universfield, u_edtmwfwu7c
+    License: Pixabay Content License
+    https://pixabay.com/service/license-summary/
+    The sounds were published on Pixabay.
+
+
+Showcases
+---------
+
+If no license is given, the rights belong to the authors, and the license of
+Silicium does not apply to the title.
+
+2048
+    Copyright (c) 2014 Carlos Duarte do Nascimento (Chester)
+    License: MIT (see MIT.txt)
+    https://github.com/chesterbr/2048-2600
+
+Batman Rising
+    Batman Group
+
+Celtic Heart
+    Night Owl Design
+
+China Challenge III
+    Dirk Hoffmann, Gunther Nikl
+
+Elite Code Mechanics
+    Abyss-Connection
+
+Gladsheim
+    Copyright (c) 2026 troydtaylor
+    License: MIT (see MIT.txt)
+    https://github.com/troydtaylor/gladsheim
+    The program has been packed into a cartridge.
+
+Legendary Spear
+    Copyright (c) 2021 DChristianson
+    License: MIT (see MIT.txt)
+    https://github.com/DChristianson/legendary-spear
+
+Lemons
+    Copyright (C) 2026 Stefan Junger
+    License: GPL-3.0 (see GPL-3.0.txt)
+    https://github.com/sjunger/Retrogame_Lemons
+
+Moonspire: The Draxx War
+    Dušan Milivojević
+
+Paccer
+    Dirk Hoffmann
+
+Rink a Dink - Redux
+    Lemon
+
+State of the Art
+    Spaceballs
+
+System: Zoetrope
+    Copyright (c) 2014 voitureblanche (Mandarine)
+    License: MIT (see MIT.txt)
+    https://github.com/astrofra/system-zoetrope-amiga-demo
+
+Tiny Bubbles
+    Pixs (S. Mametz)
+    License: GPL-3.0 (see GPL-3.0.txt)
+    https://github.com/SPixs/TinyBubbles
+    The program has been packed into a cartridge with Tools/prg2crt.py.
+
+To Norah
+    Elysium, Wrath Designs
+
+Trap Runner
+    Night Owl Design
+
+VVVVVV Demo
+    Paul Koller
+
+Wolfling
+    Lazycow
+
 
 ------------------------------------------------------------------------
                     GNU GENERAL PUBLIC LICENSE
@@ -697,8 +1121,6 @@ the library.  If this is what you want to do, use the GNU Lesser General
 Public License instead of this License.  But first, please read
 <https://www.gnu.org/licenses/why-not-lgpl.html>.
 
-
-
 Mozilla Public License Version 2.0
 ==================================
 
@@ -1077,7 +1499,7 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 MIT License
 
-Copyright (c) [year] [fullname]
+Copyright (c) Dirk W. Hoffmann
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

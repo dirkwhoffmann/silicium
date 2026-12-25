@@ -21,6 +21,11 @@ Pane {
 
     background: Rectangle { color: Palette.surface }
 
+    SiCredits {
+
+        id: credits
+    }
+
     RowLayout {
 
         spacing: Style.tinySpacing
@@ -68,6 +73,21 @@ Pane {
                 font.pixelSize: Style.tiny
                 font.bold: false
                 color: Palette.tertiary
+            }
+            SuText {
+                text: "Credits"
+                font.pixelSize: Style.tiny
+                font.bold: false
+                font.underline: creditsArea.containsMouse
+                color: creditsArea.containsMouse ? Palette.primary : Palette.tertiary
+
+                MouseArea {
+                    id: creditsArea
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: credits.open()
+                }
             }
         }
     }
