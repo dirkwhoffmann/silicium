@@ -9,6 +9,7 @@
 
 #include "MetricsHistory.h"
 #include <algorithm>
+#include <cmath>
 
 //
 // MetricSource
@@ -52,7 +53,8 @@ MetricSeries::add(const Metrics &metrics, qint64 now)
     }
 
     // Delete outdated samples, but keep one beyond the left border
-    while (m_samples.size() >= 2 && m_samples[1].time <= now - timeSpan) m_samples.removeFirst();
+    const auto border = now - timeSpan - viewDelay;
+    while (m_samples.size() >= 2 && m_samples[1].time <= border) m_samples.removeFirst();
 
     m_samples << sample;
     emit changed();
@@ -77,6 +79,39 @@ MetricSeries::points(int index, qint64 now) const
     for (const auto &sample : m_samples) {
         result << QPointF(double(sample.time - now) / 1000.0, sample.values[index]);
     }
+    return result;
+}
+
+double
+MetricSeries::scaled(double value) const
+{
+    const double result = value / m_info.maximum;
+    return m_info.logScale ? std::log(1.0 + 19.0 * result) / std::log(20.0) : result;
+}
+
+QList<QPointF>
+MetricSeries::curve(int index, qint64 now) const
+{
+    QList<QPointF> result;
+    if (index < 0 || index >= numValues()) return result;
+
+    result.reserve(m_samples.size());
+    for (const auto &sample : m_samples) {
+
+        double y = 0.0;
+        for (int i = 0; i <= index; i++) y += scaled(sample.values[i]);
+        result << QPointF(double(sample.time - now) / 1000.0, std::min(y, 1.0));
+    }
+    return result;
+}
+
+QList<double>
+MetricSeries::gridLines() const
+{
+    if (!m_info.logScale) return { 0.0, 0.25, 0.5, 0.75, 1.0 };
+
+    QList<double> result;
+    for (int i = 0; i <= 6; i++) result << scaled(m_info.maximum * i / 6.0);
     return result;
 }
 

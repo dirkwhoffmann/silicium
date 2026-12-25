@@ -72,6 +72,12 @@ class MetricSeries : public QObject {
     // The time span covered by the history, in milliseconds
     static constexpr qint64 timeSpan = 5000;
 
+    /* The view lags behind by this time, in milliseconds. It is longer than the
+     * interval between two samples, so that a curve always reaches the right
+     * border while it is moving smoothly.
+     */
+    static constexpr qint64 viewDelay = 300;
+
     explicit MetricSeries(const MetricSeriesInfo &info, QObject *parent = nullptr) : QObject(parent), m_info(info) { }
 
     Q_PROPERTY(QString title READ title CONSTANT)
@@ -80,6 +86,9 @@ class MetricSeries : public QObject {
     Q_PROPERTY(double maximum READ maximum CONSTANT)
     Q_PROPERTY(bool logScale READ logScale CONSTANT)
     Q_PROPERTY(int numValues READ numValues CONSTANT)
+
+    // The relative positions of the horizontal grid lines (0 = bottom, 1 = top)
+    Q_PROPERTY(QList<double> gridLines READ gridLines CONSTANT)
 
     // The sum of the latest values
     Q_PROPERTY(double latest READ latest NOTIFY changed)
@@ -93,6 +102,7 @@ class MetricSeries : public QObject {
     double maximum() const { return m_info.maximum; }
     bool logScale() const { return m_info.logScale; }
     int numValues() const { return int(m_info.sources.size()); }
+    QList<double> gridLines() const;
     double latest() const;
     bool isEmpty() const { return m_samples.isEmpty(); }
 
@@ -107,6 +117,17 @@ class MetricSeries : public QObject {
      * time span, so that a curve reaches the left border.
      */
     QList<QPointF> points(int index, qint64 now) const;
+
+    /* Returns the upper border of a value in a stacked area graph. The x
+     * coordinate is the same as above. The y coordinate ranges from 0 to 1 and
+     * takes the logarithmic scale into account.
+     */
+    Q_INVOKABLE QList<QPointF> curve(int index, qint64 now) const;
+
+  private:
+
+    // Maps a value to its relative position in the graph
+    double scaled(double value) const;
 
   signals:
 
@@ -142,6 +163,9 @@ class MetricsHistory : public QObject {
 
     // The time base of all samples, in milliseconds
     qint64 now() const { return m_clock.elapsed(); }
+
+    // The point in time shown at the right border of a graph
+    Q_INVOKABLE qint64 viewTime() const { return now() - MetricSeries::viewDelay; }
 
     // Describes the series of a platform
     static QList<MetricSeriesInfo> describe(Platform platform);

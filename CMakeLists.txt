@@ -19,6 +19,7 @@ if(SILICIUM_BUILD_APPS)
     find_package(Qt6 COMPONENTS
             Core
             Concurrent
+            Graphs
             Gui
             Multimedia
             Network

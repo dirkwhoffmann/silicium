@@ -211,6 +211,7 @@ target_link_libraries(silicium PRIVATE
         rvlib
         Qt6::Core
         Qt6::Concurrent
+        Qt6::Graphs     # Only used in QML, but macdeployqt would miss it otherwise
         Qt6::Gui
         Qt6::Multimedia
         Qt6::Network
