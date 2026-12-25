@@ -38,6 +38,23 @@ MetricSeries::latest() const
     return result;
 }
 
+double
+MetricSeries::position() const
+{
+    double result = 0.0;
+    if (!m_samples.isEmpty()) for (auto value : m_samples.last().values) result += scaled(value);
+    return std::min(result, 1.0);
+}
+
+void
+MetricSeries::setGauge(bool value)
+{
+    if (m_gauge == value) return;
+
+    m_gauge = value;
+    emit gaugeChanged();
+}
+
 void
 MetricSeries::add(const Metrics &metrics, qint64 now)
 {
@@ -131,7 +148,17 @@ MetricsHistory::start(Platform platform)
     for (auto *series : m_series) series->deleteLater();
     m_series.clear();
 
-    for (const auto &info : describe(platform)) m_series << new MetricSeries(info, this);
+    for (const auto &info : describe(platform)) {
+
+        auto *series = new MetricSeries(info, this);
+        const auto key = info.title + "/" + info.subtitle;
+
+        series->setGauge(m_gauges.contains(key));
+        connect(series, &MetricSeries::gaugeChanged, this, [this, series, key] {
+            if (series->gauge()) m_gauges.insert(key); else m_gauges.remove(key);
+        });
+        m_series << series;
+    }
     emit seriesChanged();
 }
 
@@ -167,8 +194,8 @@ MetricsHistory::describe(Platform platform)
         platform == Platform::C64   ? "C64"   : "Atari";
 
     // Adds a share between 0 and 1 as a percentage
-    auto addShare = [&](const QString &title, const QString &subtitle, const QString &metric) {
-        result << MetricSeriesInfo { title, subtitle, "%", 100, false, { { prefix + metric, {}, 100 } } };
+    auto addShare = [&](const QString &title, const QString &subtitle, const QString &metric, bool centered = false) {
+        result << MetricSeriesInfo { title, subtitle, "%", 100, false, { { prefix + metric, {}, 100 } }, 0, centered };
     };
 
     // Adds the activity of a CIA (the server provides the idle time)
@@ -199,9 +226,9 @@ MetricsHistory::describe(Platform platform)
 
     addShare("Host", "CPU Load", "cpu_load");
     result << MetricSeriesInfo {
-        machine, "CPU Frequency", "MHz", platform == Platform::AMIGA ? 14.0 : 2.0, false, { { prefix + "cpu_mhz" } }, 2 };
-    result << MetricSeriesInfo { machine, "Refresh Rate", "Fps", 120, false, { { prefix + "fps" } } };
-    addShare("Audio Buffer", "Fill Level", "audio_fill_level");
+        machine, "CPU Frequency", "MHz", platform == Platform::AMIGA ? 14.0 : 2.0, false, { { prefix + "cpu_mhz" } }, 2, true };
+    result << MetricSeriesInfo { machine, "Refresh Rate", "Fps", 120, false, { { prefix + "fps" } }, 0, true };
+    addShare("Audio Buffer", "Fill Level", "audio_fill_level", true);
 
     switch (platform) {
 

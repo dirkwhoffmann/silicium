@@ -24,6 +24,11 @@ Rectangle {
     // The displayed MetricSeries
     property QtObject series
 
+    // Display style. A click on the tile switches between the graph and the gauge.
+    readonly property bool gauge: series?.gauge ?? false
+
+    readonly property string valueText: !series || series.empty ? "" : series.latest.toFixed(series.decimals)
+
     // The point in time shown at the right border (see MetricsHistory::viewTime)
     property real now: 0
 
@@ -42,8 +47,16 @@ Rectangle {
 
     onNowChanged: refresh()
     onSeriesChanged: refresh()
+    onGaugeChanged: refresh()
+
+    TapHandler {
+        onTapped: if (root.series) root.series.gauge = !root.series.gauge
+    }
 
     function refresh() {
+
+        // The graph is hidden
+        if (gauge) return
 
         const first = numValues > 0 ? series.curve(0, now) : []
         const second = numValues > 1 ? series.curve(1, now) : []
@@ -75,8 +88,8 @@ Rectangle {
 
             SuLabel {
 
-                text: !root.series || root.series.empty ? "" :
-                      (root.series.latest.toFixed(root.series.decimals) + " " + root.series.unit).trim()
+                text: root.valueText === "" ? "" : (root.valueText + " " + root.series.unit).trim()
+                visible: !root.gauge
                 size: Size.small
             }
         }
@@ -90,10 +103,22 @@ Rectangle {
             Layout.fillWidth: true
         }
 
+        MetricGauge {
+
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            visible: root.gauge
+            position: root.series?.position ?? 0
+            centered: root.series?.centered ?? false
+            text: root.valueText
+            unit: root.series?.unit ?? ""
+        }
+
         Item {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
+            visible: !root.gauge
 
             // The axes of Qt Graphs don't support a logarithmic grid
             Repeater {

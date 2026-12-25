@@ -15,6 +15,7 @@
 #include <QList>
 #include <QObject>
 #include <QPointF>
+#include <QSet>
 
 using retro::vault::Platform;
 
@@ -50,6 +51,9 @@ struct MetricSeriesInfo {
 
     // The number of decimal places to display
     int decimals = 0;
+
+    // Indicates that medium values are best (affects the colors of the gauge)
+    bool centered = false;
 };
 
 /* The recent history of one or two related values
@@ -69,6 +73,9 @@ class MetricSeries : public QObject {
 
     const MetricSeriesInfo m_info;
     QList<Sample> m_samples;
+
+    // Display style (area graph or gauge)
+    bool m_gauge = false;
 
   public:
 
@@ -90,12 +97,19 @@ class MetricSeries : public QObject {
     Q_PROPERTY(bool logScale READ logScale CONSTANT)
     Q_PROPERTY(int numValues READ numValues CONSTANT)
     Q_PROPERTY(int decimals READ decimals CONSTANT)
+    Q_PROPERTY(bool centered READ centered CONSTANT)
+
+    // Display style (area graph or gauge)
+    Q_PROPERTY(bool gauge READ gauge WRITE setGauge NOTIFY gaugeChanged)
 
     // The relative positions of the horizontal grid lines (0 = bottom, 1 = top)
     Q_PROPERTY(QList<double> gridLines READ gridLines CONSTANT)
 
     // The sum of the latest values
     Q_PROPERTY(double latest READ latest NOTIFY changed)
+
+    // The relative position of this sum in the graph (0 = minimum, 1 = maximum)
+    Q_PROPERTY(double position READ position NOTIFY changed)
 
     // Indicates that there is no data
     Q_PROPERTY(bool empty READ isEmpty NOTIFY changed)
@@ -107,8 +121,12 @@ class MetricSeries : public QObject {
     bool logScale() const { return m_info.logScale; }
     int numValues() const { return int(m_info.sources.size()); }
     int decimals() const { return m_info.decimals; }
+    bool centered() const { return m_info.centered; }
+    bool gauge() const { return m_gauge; }
+    void setGauge(bool value);
     QList<double> gridLines() const;
     double latest() const;
+    double position() const;
     bool isEmpty() const { return m_samples.isEmpty(); }
 
     // Records the matching values. Does nothing if one of them is missing.
@@ -137,6 +155,7 @@ class MetricSeries : public QObject {
   signals:
 
     void changed();
+    void gaugeChanged();
 };
 
 /* The recent history of all values shown for an emulator. The set of series
@@ -148,6 +167,9 @@ class MetricsHistory : public QObject {
 
     QList<MetricSeries *> m_series;
     QElapsedTimer m_clock;
+
+    // Remembers which series are displayed as a gauge
+    QSet<QString> m_gauges;
 
   public:
 
