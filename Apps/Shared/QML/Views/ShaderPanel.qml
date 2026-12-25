@@ -13,12 +13,12 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import Sulfur
 
-/* The shader settings. The left column contains the general settings (resampler
- * and texture debugger). The right column contains a menu with all available
- * shaders, followed by the settings of the selected shader. 'model' provides
- * everything that is shown (see ShaderModel).
+/* The shader settings: A menu with all available shaders, followed by two
+ * columns. The left column contains the general settings (resampler and texture
+ * debugger), the right column contains the settings of the selected shader.
+ * 'model' provides everything that is shown (see ShaderModel).
  */
-RowLayout {
+ColumnLayout {
 
     id: root
 
@@ -33,7 +33,7 @@ RowLayout {
 
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignTop
-    spacing: Style.largeSpacing
+    spacing: Style.mediumSpacing
 
     FileDialog {
 
@@ -62,84 +62,170 @@ RowLayout {
     }
 
     //
-    // General settings (left column)
+    // First grid row
     //
 
-    ColumnLayout {
-
-        // Both columns have the same width
-        Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        Layout.alignment: Qt.AlignTop
-        spacing: Style.mediumSpacing
-
-        Repeater {
-
-            model: root.model.generalGroups
-
-            delegate: ShaderGroup {
-
-                required property var modelData
-
-                model: root.model
-                group: modelData
-            }
-        }
-    }
-
-    //
-    // Shader settings (right column)
-    //
-
-    ColumnLayout {
+    // Both columns have the same width
+    RowLayout {
 
         Layout.fillWidth: true
-        Layout.preferredWidth: 1
-        Layout.alignment: Qt.AlignTop
-        spacing: Style.mediumSpacing
+        spacing: Style.largeSpacing
 
-        RowLayout {
+        //
+        // General settings (left column)
+        //
 
-            // Same height as the group header in the left column
+        ColumnLayout {
+
             Layout.fillWidth: true
-            Layout.preferredHeight: 36
-            Layout.leftMargin: Style.mediumSpacing
-            Layout.rightMargin: Style.mediumSpacing
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
             spacing: Style.mediumSpacing
 
             SuText {
 
-                text: "Shader:"
-                color: Palette.primary
+                text: "PREPROCESSING"
+                color: Palette.tertiary
+                font.bold: true
+                font.pixelSize: Style.regular
+                elide: Text.ElideRight
             }
 
-            SuComboBox {
 
-                id: shaderSelector
-                model: root.model.shaders
-                Layout.fillWidth: true
+            Repeater {
 
-                onActivated: (index) => root.model.shader = index
+                model: root.model.preprocessingGroups
 
-                Binding {
-                    target: shaderSelector
-                    property: "currentIndex"
-                    value: root.model.shader
-                    restoreMode: Binding.RestoreNone
+                delegate: ShaderGroup {
+
+                    required property var modelData
+
+                    model: root.model
+                    group: modelData
                 }
             }
         }
 
-        Repeater {
+        ColumnLayout {
 
-            model: root.model.shaderGroups
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
+            spacing: Style.mediumSpacing
 
-            delegate: ShaderGroup {
+            SuText {
 
-                required property var modelData
+                text: "POSTROCESSING"
+                color: Palette.tertiary
+                font.bold: true
+                font.pixelSize: Style.regular
+                elide: Text.ElideRight
+            }
 
-                model: root.model
-                group: modelData
+            Repeater {
+
+                model: root.model.postprocessingGroups
+
+                delegate: ShaderGroup {
+
+                    required property var modelData
+
+                    model: root.model
+                    group: modelData
+                }
+            }
+        }
+    }
+
+    // Both columns have the same width
+    RowLayout {
+
+        Layout.fillWidth: true
+        spacing: Style.largeSpacing
+
+        //
+        // General settings (left column)
+        //
+
+        ColumnLayout {
+
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
+            spacing: Style.mediumSpacing
+
+            SuText {
+
+                text: "EFFECTS"
+                color: Palette.tertiary
+                font.bold: true
+                font.pixelSize: Style.regular
+                elide: Text.ElideRight
+            }
+
+            RowLayout {
+
+                Layout.fillWidth: true
+                Layout.topMargin: Style.mediumSpacing
+                Layout.bottomMargin: Style.mediumSpacing
+                Layout.leftMargin: Style.mediumSpacing
+                Layout.rightMargin: Style.mediumSpacing
+                spacing: Style.mediumSpacing
+
+                SuText {
+
+                    text: "Type:"
+                    color: Palette.primary
+                }
+
+                SuComboBox {
+
+                    id: shaderSelector
+                    model: root.model.shaders
+                    Layout.preferredWidth: 220
+
+                    onActivated: (index) => root.model.shader = index
+
+                    Binding {
+                        target: shaderSelector
+                        property: "currentIndex"
+                        value: root.model.shader
+                        restoreMode: Binding.RestoreNone
+                    }
+                }
+
+                HSpacer {
+                }
+            }
+        }
+
+        ColumnLayout {
+
+            Layout.fillWidth: true
+            Layout.preferredWidth: 1
+            Layout.alignment: Qt.AlignTop
+            spacing: Style.mediumSpacing
+
+            SuText {
+
+                text: root.model.shader === 0 ? "AAA" : "OPTIONS"
+                color: Palette.tertiary
+                font.bold: true
+                font.pixelSize: Style.regular
+                elide: Text.ElideRight
+            }
+
+            Repeater {
+
+                model: root.model.shaderGroups
+
+                delegate: ShaderGroup {
+
+                    required property var modelData
+
+                    model: root.model
+                    group: modelData
+                }
             }
         }
     }

@@ -22,7 +22,7 @@ ColumnLayout {
     required property var model
     required property var group
 
-    property bool expanded: true
+    property bool expanded: false // true
 
     readonly property bool checkable: group.enableKey !== ""
 

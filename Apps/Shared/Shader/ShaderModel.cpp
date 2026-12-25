@@ -16,6 +16,18 @@
 
 using namespace shaderlib;
 
+template <typename Func> static void
+forEachPreprocessingGroup(Func func)
+{
+    func(ShaderLibrary::resamplerSettings());
+}
+
+template <typename Func> static void
+forEachPostprocessingGroup(Func func)
+{
+    func(Debugger::settings());
+}
+
 // Applies a function to the groups that apply to all shaders
 template <typename Func> static void
 forEachGeneralGroup(Func func)
@@ -141,6 +153,22 @@ ShaderModel::setShader(int index)
     auto settings = m_settings;
     settings.setShader(shaders[size_t(index)].id);
     if (update(settings)) reportEdit("SHADER");
+}
+
+QVariantList
+ShaderModel::preprocessingGroups() const
+{
+    QVariantList result;
+    forEachPreprocessingGroup([&](const SettingGroup &group) { result << describe(group); });
+    return result;
+}
+
+QVariantList
+ShaderModel::postprocessingGroups() const
+{
+    QVariantList result;
+    forEachPostprocessingGroup([&](const SettingGroup &group) { result << describe(group); });
+    return result;
 }
 
 QVariantList

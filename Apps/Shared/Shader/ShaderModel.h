@@ -61,8 +61,12 @@ class ShaderModel : public QObject {
      * Each setting has a 'key', a 'title', and either 'min', 'max', and 'step',
      * or 'names' and 'tags'.
      */
+    Q_PROPERTY(QVariantList preprocessingGroups READ preprocessingGroups CONSTANT)
+    Q_PROPERTY(QVariantList postprocessingGroups READ postprocessingGroups CONSTANT)
     Q_PROPERTY(QVariantList generalGroups READ generalGroups CONSTANT)
     Q_PROPERTY(QVariantList shaderGroups READ shaderGroups NOTIFY shaderChanged)
+    QVariantList preprocessingGroups() const;
+    QVariantList postprocessingGroups() const;
     QVariantList generalGroups() const;
     QVariantList shaderGroups() const;
 
