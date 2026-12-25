@@ -8,7 +8,7 @@
                 "license": "GPL-3.0-or-later",
                 "url": "https://github.com/dirkwhoffmann/silicium",
                 "file": "GPL-3.0.txt",
-                "note": "The apps Silicium, SiC64, SiAmiga, and Si2600."
+                "note": "Silicium, SiC64, SiAmiga, and Si2600 are free software. You may use, share, and change them under the terms of the GNU General Public License. The source code is available at the address above."
             },
             {
                 "name": "vAmiga",
@@ -16,7 +16,7 @@
                 "license": "MPL-2.0",
                 "url": "https://github.com/dirkwhoffmann/vAmiga",
                 "file": "MPL-2.0.txt",
-                "note": "The emulator core of SiAmiga."
+                "note": "The emulator core of SiAmiga. It uses Moira, an emulator of the 68000 CPU family, which is published under the MIT license."
             },
             {
                 "name": "VirtualC64",
@@ -24,7 +24,7 @@
                 "license": "MPL-2.0",
                 "url": "https://github.com/dirkwhoffmann/virtualc64",
                 "file": "MPL-2.0.txt",
-                "note": "The emulator core of SiC64. It contains reSID, which has a license of its own."
+                "note": "The emulator core of SiC64. It uses Peddle, an emulator of the 6502 CPU family, which is published under the MIT license."
             },
             {
                 "name": "Tiara",
@@ -32,28 +32,12 @@
                 "license": "GPL-3.0-or-later OR MPL-2.0",
                 "url": "https://github.com/dirkwhoffmann/tiara2600",
                 "file": "MPL-2.0.txt",
-                "note": "The emulator core of Si2600."
-            },
-            {
-                "name": "Moira",
-                "copyright": "Copyright (C) Dirk W. Hoffmann",
-                "license": "MIT",
-                "url": "https://github.com/dirkwhoffmann/Moira",
-                "file": "MIT.txt",
-                "note": "The emulator of the 68000 CPU family."
-            },
-            {
-                "name": "Peddle",
-                "copyright": "Copyright (C) Dirk W. Hoffmann",
-                "license": "MIT",
-                "url": "https://github.com/dirkwhoffmann/Peddle",
-                "file": "MIT.txt",
-                "note": "The emulator of the 6502 CPU family."
+                "note": "The emulator core of Si2600. It uses Peddle, too. You are free to choose between the two licenses."
             }
         ]
     },
     {
-        "title": "Code from other projects",
+        "title": "Built with",
         "items": [
             {
                 "name": "reSID",
@@ -61,23 +45,7 @@
                 "license": "GPL-2.0-or-later",
                 "url": "http://www.zimmers.net/anonftp/pub/cbm/crossplatform/emulators/resid/",
                 "file": "GPL-2.0.txt",
-                "note": "The emulator of the SID sound chip."
-            },
-            {
-                "name": "Berkeley SoftFloat",
-                "copyright": "Copyright 2011-2018 The Regents of the University of California",
-                "license": "BSD-3-Clause",
-                "url": "http://www.jhauser.us/arithmetic/SoftFloat.html",
-                "file": "SoftFloat.txt",
-                "note": "Parts of the FPU emulation."
-            },
-            {
-                "name": "Jigo2600",
-                "copyright": "Copyright 2018 The Jigo2600 Team",
-                "license": "BSD-2-Clause",
-                "url": "https://github.com/jigo2600/jigo2600",
-                "file": "BSD-2-Clause.txt",
-                "note": "Parts of the TIA emulation, the color tables, and the cartridge database."
+                "note": "The emulation of the SID sound chip by Dag Lem. Because of its license, SiC64 as a whole is subject to the GNU General Public License. The source code is a part of the source code of Silicium."
             },
             {
                 "name": "crt-easymode",
@@ -87,76 +55,6 @@
                 "file": "GPL-3.0.txt",
                 "note": "The CRT Easy shader is based on it."
             },
-            {
-                "name": "Atari Test Cartridge BR",
-                "copyright": "Copyright (c) 2026 Juliano Giacomeli",
-                "license": "MIT",
-                "url": "https://github.com/giacomeli/AtariTestCartridgeBR",
-                "file": "MIT.txt",
-                "note": "The built-in test cartridge of Si2600."
-            },
-            {
-                "name": "xDMS",
-                "copyright": "Andre Rodrigues de la Rocha",
-                "license": "Public domain",
-                "note": "Unpacks DMS disk images."
-            },
-            {
-                "name": "JSON for Modern C++",
-                "copyright": "Copyright (c) 2013-2025 Niels Lohmann",
-                "license": "MIT",
-                "url": "https://github.com/nlohmann/json",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "cpp-httplib",
-                "copyright": "Copyright (c) 2024 Yuji Hirose",
-                "license": "MIT",
-                "url": "https://github.com/yhirose/cpp-httplib",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "LZ4",
-                "copyright": "Copyright (C) 2011-2023, Yann Collet",
-                "license": "BSD-2-Clause",
-                "url": "https://github.com/lz4/lz4",
-                "file": "BSD-2-Clause.txt"
-            },
-            {
-                "name": "miniz",
-                "copyright": "Copyright 2013-2014 RAD Game Tools and Valve Software\nCopyright 2010-2014 Rich Geldreich and Tenacious Software LLC",
-                "license": "MIT",
-                "url": "https://github.com/richgel999/miniz",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "zip",
-                "copyright": "Kuba Podgorski and contributors",
-                "license": "MIT",
-                "url": "https://github.com/kuba--/zip",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "SDL_GameControllerDB",
-                "copyright": "Copyright (C) 1997-2025 Sam Lantinga",
-                "license": "Zlib",
-                "url": "https://github.com/mdqinc/SDL_GameControllerDB",
-                "file": "Zlib.txt",
-                "note": "The database of game controllers."
-            },
-            {
-                "name": "Qt example \"Aerospace Hub\"",
-                "copyright": "Copyright (C) 2026 The Qt Company Ltd.",
-                "license": "BSD-3-Clause",
-                "url": "https://www.qt.io",
-                "file": "BSD-3-Clause.txt",
-                "note": "A part of the dashboard tiles."
-            }
-        ]
-    },
-    {
-        "title": "Libraries",
-        "items": [
             {
                 "name": "Qt",
                 "copyright": "Copyright (C) The Qt Company Ltd. and other contributors",
@@ -171,274 +69,12 @@
                 "license": "Zlib",
                 "url": "https://www.libsdl.org",
                 "file": "Zlib.txt",
-                "note": "Game controllers."
-            },
-            {
-                "name": "Brotli",
-                "copyright": "Copyright (c) 2009, 2010, 2013-2016 by the Brotli Authors",
-                "license": "MIT",
-                "url": "https://github.com/google/brotli",
-                "file": "brotli.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "D-Bus",
-                "copyright": "The D-Bus authors",
-                "license": "GPL-2.0-or-later",
-                "url": "https://www.freedesktop.org/wiki/Software/dbus/",
-                "file": "D-Bus.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "double-conversion",
-                "copyright": "Copyright 2006-2011, the V8 project authors",
-                "license": "BSD-3-Clause",
-                "url": "https://github.com/google/double-conversion",
-                "file": "double-conversion.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "FreeType",
-                "copyright": "David Turner, Robert Wilhelm, Werner Lemberg, and others",
-                "license": "GPL-2.0-or-later",
-                "url": "https://www.freetype.org",
-                "file": "FreeType.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "GLib",
-                "copyright": "The GLib authors",
-                "license": "LGPL-2.1-or-later",
-                "url": "https://docs.gtk.org/glib/",
-                "file": "LGPL-2.1.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "Graphite2",
-                "copyright": "Copyright 2010, SIL International",
-                "license": "LGPL-2.1-or-later",
-                "url": "https://graphite.sil.org",
-                "file": "LGPL-2.1.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "HarfBuzz",
-                "copyright": "The HarfBuzz authors",
-                "license": "MIT",
-                "url": "https://github.com/harfbuzz/harfbuzz",
-                "file": "HarfBuzz.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "ICU",
-                "copyright": "Copyright (C) Unicode, Inc. and others",
-                "license": "Unicode-3.0",
-                "url": "https://icu.unicode.org",
-                "file": "ICU.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "libb2",
-                "copyright": "Samuel Neves and others",
-                "license": "CC0-1.0",
-                "url": "https://blake2.net",
-                "file": "libb2.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "libintl (GNU gettext)",
-                "copyright": "The Free Software Foundation, Inc.",
-                "license": "LGPL-2.1-or-later",
-                "url": "https://www.gnu.org/software/gettext/",
-                "file": "LGPL-2.1.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "libjpeg-turbo",
-                "copyright": "The libjpeg-turbo project and the Independent JPEG Group",
-                "license": "IJG AND BSD-3-Clause AND Zlib",
-                "url": "https://libjpeg-turbo.org",
-                "file": "libjpeg-turbo.txt",
-                "note": "This software is based in part on the work of the Independent JPEG Group. The macOS version of the apps contains this library."
-            },
-            {
-                "name": "liblzma (XZ Utils)",
-                "copyright": "The authors of XZ Utils",
-                "license": "0BSD",
-                "url": "https://tukaani.org/xz/",
-                "file": "xz.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "libpng",
-                "copyright": "The PNG Reference Library Authors",
-                "license": "libpng-2.0",
-                "url": "http://www.libpng.org",
-                "file": "libpng.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "libtiff",
-                "copyright": "Copyright (c) 1988-1997 Sam Leffler\nCopyright (c) 1991-1997 Silicon Graphics, Inc.",
-                "license": "libtiff",
-                "url": "https://libtiff.gitlab.io/libtiff/",
-                "file": "libtiff.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "MD4C",
-                "copyright": "Copyright (c) 2016-2026 Martin Mitáš",
-                "license": "MIT",
-                "url": "https://github.com/mity/md4c",
-                "file": "MD4C.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "OpenSSL",
-                "copyright": "The OpenSSL Project Authors",
-                "license": "Apache-2.0",
-                "url": "https://www.openssl.org",
-                "file": "Apache-2.0.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "PCRE2",
-                "copyright": "Philip Hazel, Zoltan Herczeg, and others",
-                "license": "BSD-3-Clause",
-                "url": "https://www.pcre.org",
-                "file": "PCRE2.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "WebP",
-                "copyright": "Copyright (c) 2010, Google Inc.",
-                "license": "BSD-3-Clause",
-                "url": "https://developers.google.com/speed/webp",
-                "file": "WebP.txt",
-                "note": "The macOS version of the apps contains this library."
-            },
-            {
-                "name": "Zstandard",
-                "copyright": "Copyright (c) Meta Platforms, Inc. and affiliates",
-                "license": "BSD-3-Clause",
-                "url": "https://facebook.github.io/zstd/",
-                "file": "zstd.txt",
-                "note": "The macOS version of the apps contains this library."
+                "note": "The support of game controllers."
             }
         ]
     },
     {
-        "title": "Fonts",
-        "items": [
-            {
-                "name": "Azeret Mono",
-                "copyright": "Copyright 2021 The Azeret Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/displaay/azeret",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Bellefair",
-                "copyright": "Copyright 2015 The Bellefair Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/shinntype/bellefair",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "C64 Pro Mono",
-                "copyright": "Copyright (C) 2010-2014 Style",
-                "license": "Style's own license",
-                "url": "http://style64.org/c64-truetype/license",
-                "note": "The unmodified font may be included in software that is free of charge. The font must not be sold or be a part of a font collection."
-            },
-            {
-                "name": "DejaVu",
-                "copyright": "Copyright (c) 2003 by Bitstream, Inc.\nCopyright (c) 2006 by Tavmjong Bah",
-                "license": "Bitstream Vera license",
-                "url": "https://dejavu-fonts.github.io",
-                "file": "DejaVu.txt"
-            },
-            {
-                "name": "DM Mono",
-                "copyright": "Copyright 2020 The DM Mono Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/googlefonts/dm-mono",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "EB Garamond",
-                "copyright": "Copyright 2017 The EB Garamond Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/octaviopardo/EBGaramond12",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Font Awesome Free",
-                "copyright": "Copyright (c) 2026 Fonticons, Inc., with Reserved Font Name: \"Font Awesome\"",
-                "license": "OFL-1.1",
-                "url": "https://fontawesome.com",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Inter",
-                "copyright": "Copyright 2016 The Inter Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/rsms/inter",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Josefin Sans",
-                "copyright": "Copyright 2010 The Josefin Sans Project Authors, with Reserved Font Name \"Josefin Sans\"",
-                "license": "OFL-1.1",
-                "url": "https://github.com/ThomasJockin/JosefinSansFont-master",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Libertinus Mono",
-                "copyright": "Copyright (C) 2012-2024 The Libertinus Project Authors, with Reserved Font Name \"Linux Libertine\", \"Biolinum\", \"STIX Fonts\"",
-                "license": "OFL-1.1",
-                "url": "https://github.com/alerque/libertinus",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Material Symbols",
-                "copyright": "Copyright 2026 Google LLC",
-                "license": "Apache-2.0",
-                "url": "https://github.com/google/material-design-icons",
-                "file": "Apache-2.0.txt"
-            },
-            {
-                "name": "Phosphor Icons",
-                "copyright": "Copyright (c) 2020-2021 Phosphor Icons",
-                "license": "MIT",
-                "url": "https://phosphoricons.com",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "Saira Stencil",
-                "copyright": "Copyright 2020 The Saira Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/Omnibus-Type/Saira",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Sofia Sans",
-                "copyright": "Copyright 2019 The Sofia Sans Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/lettersoup/Sofia-Sans",
-                "file": "OFL-1.1.txt"
-            },
-            {
-                "name": "Sono",
-                "copyright": "Copyright 2020 The Sono Project Authors",
-                "license": "OFL-1.1",
-                "url": "https://github.com/sursly/sono",
-                "file": "OFL-1.1.txt"
-            }
-        ]
-    },
-    {
-        "title": "ROMs",
+        "title": "Free ROMs",
         "items": [
             {
                 "name": "AROS",
@@ -450,11 +86,11 @@
             },
             {
                 "name": "DiagROM",
-                "copyright": "Copyright (c) 2017 John Hertell",
-                "license": "MIT, with a request (version 1)",
-                "url": "https://www.diagrom.com",
+                "copyright": "John Hertell",
+                "license": "Author's own terms (version 2), MIT with a request (version 1)",
+                "url": "https://github.com/ChuckyGang/DiagROMV2",
                 "file": "DiagROM.txt",
-                "note": "A diagnostic ROM for the Amiga. The license below is the one of version 1. Version 2 describes itself as free to use, with source code for viewing only."
+                "note": "A diagnostic ROM for the Amiga. It is free to use, but modified versions of DiagROM 2 must not be distributed."
             },
             {
                 "name": "EmuTOS",
@@ -483,123 +119,18 @@
         ]
     },
     {
-        "title": "Sounds",
+        "title": "More",
         "items": [
             {
-                "name": "Notification sounds",
-                "copyright": "Universfield, u_edtmwfwu7c",
-                "license": "Pixabay Content License",
-                "url": "https://pixabay.com/service/license-summary/",
-                "note": "The sounds were published on Pixabay."
-            }
-        ]
-    },
-    {
-        "title": "Showcases",
-        "items": [
-            {
-                "name": "2048",
-                "copyright": "Copyright (c) 2014 Carlos Duarte do Nascimento (Chester)",
-                "license": "MIT",
-                "url": "https://github.com/chesterbr/2048-2600",
-                "file": "MIT.txt"
+                "name": "Showcases",
+                "copyright": "The authors of the showcases",
+                "note": "The showcases are included with the permission of their authors or under an open license. The rights belong to the authors, and the license of Silicium does not apply. The authors are named in the descriptions of the showcases."
             },
             {
-                "name": "Batman Rising",
-                "copyright": "Batman Group",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Celtic Heart",
-                "copyright": "Night Owl Design",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "China Challenge III",
-                "copyright": "Dirk Hoffmann, Gunther Nikl",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Elite Code Mechanics",
-                "copyright": "Abyss-Connection",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Gladsheim",
-                "copyright": "Copyright (c) 2026 troydtaylor",
-                "license": "MIT",
-                "url": "https://github.com/troydtaylor/gladsheim",
-                "file": "MIT.txt",
-                "note": "The program has been packed into a cartridge."
-            },
-            {
-                "name": "Legendary Spear",
-                "copyright": "Copyright (c) 2021 DChristianson",
-                "license": "MIT",
-                "url": "https://github.com/DChristianson/legendary-spear",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "Lemons",
-                "copyright": "Copyright (C) 2026 Stefan Junger",
-                "license": "GPL-3.0",
-                "url": "https://github.com/sjunger/Retrogame_Lemons",
-                "file": "GPL-3.0.txt"
-            },
-            {
-                "name": "Moonspire: The Draxx War",
-                "copyright": "Dušan Milivojević",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Paccer",
-                "copyright": "Dirk Hoffmann",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Rink a Dink - Redux",
-                "copyright": "Lemon",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "State of the Art",
-                "copyright": "Spaceballs",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "System: Zoetrope",
-                "copyright": "Copyright (c) 2014 voitureblanche (Mandarine)",
-                "license": "MIT",
-                "url": "https://github.com/astrofra/system-zoetrope-amiga-demo",
-                "file": "MIT.txt"
-            },
-            {
-                "name": "Tiny Bubbles",
-                "copyright": "Pixs (S. Mametz)",
-                "license": "GPL-3.0",
-                "url": "https://github.com/SPixs/TinyBubbles",
-                "file": "GPL-3.0.txt",
-                "note": "The program has been packed into a cartridge with Tools/prg2crt.py."
-            },
-            {
-                "name": "To Norah",
-                "copyright": "Elysium, Wrath Designs",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Trap Runner",
-                "copyright": "Night Owl Design",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "VVVVVV Demo",
-                "copyright": "Paul Koller",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
-            },
-            {
-                "name": "Wolfling",
-                "copyright": "Lazycow",
-                "note": "The rights belong to the authors. The license of Silicium does not apply to this title."
+                "name": "Other components",
+                "copyright": "The authors of the components",
+                "url": "https://github.com/dirkwhoffmann/silicium/blob/HEAD/THIRD-PARTY.md",
+                "note": "Silicium also uses parts of Berkeley SoftFloat and Jigo2600, several small libraries (cpp-httplib, JSON for Modern C++, LZ4, miniz, xDMS, zip, and the libraries that Qt depends on), a database of game controllers, and free fonts. The complete list, with authors and licenses, is available at the address above."
             }
         ]
     }

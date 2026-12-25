@@ -7,7 +7,6 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-import QtMultimedia
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -74,14 +73,6 @@ Pane {
                             anchors.rightMargin: -10
 
                             // Animation sequence
-                            /*
-                            SoundEffect {
-                                id: starSound
-                                source: "qrc:/sounds/startup-sound.wav" // Note: SoundEffect prefers .wav, use Audio for .mp3
-                                volume: 0.5
-                                Component.onCompleted: play()
-                            }
-                            */
                             SequentialAnimation on opacity {
                                 PauseAnimation { duration: 400 }
                                 NumberAnimation { from: 0; to: 1; duration: 900; easing.type: Easing.InOutQuad }

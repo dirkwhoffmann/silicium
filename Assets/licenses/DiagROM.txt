@@ -1,3 +1,21 @@
+------------------------------------------------------------------------
+DiagROM 2 (https://github.com/ChuckyGang/DiagROMV2)
+------------------------------------------------------------------------
+
+License / Terms of Use
+
+This is my project. I wrote it, I maintain it, and I am the sole developer. (well with some exceptions)
+
+The source code is provided for reference only. It is not open for contributions. Do NOT submit pull requests or make changes without talking to me first. If you have a suggestion or idea, contact me BEFORE doing anything.
+
+You are free to use DiagROM however you want, including commercially. You may not distribute modified versions. Only my official releases are allowed.
+
+The source code is made publicly available so that if something happens to me, the project can live on. That is the only reason the source is public.
+
+------------------------------------------------------------------------
+DiagROM 1 (https://github.com/ChuckyGang/DiagROM)
+------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2017 John Hertell

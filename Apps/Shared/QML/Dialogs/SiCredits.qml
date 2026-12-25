@@ -13,12 +13,11 @@ import QtQuick.Layouts
 import Silicium.Assets
 import Sulfur
 
-/* Lists everything in the app that has its own license: the emulator cores,
- * libraries, fonts, ROMs, sounds, and showcases. The list on the left is taken
- * from Assets/licenses/credits.json. The license text of the selected item is
- * shown on the right.
+/* Shows the most important components of the app and their licenses. The list on
+ * the left is taken from Assets/licenses/credits.json. The license text of the
+ * selected item is shown on the right.
  *
- * The file LICENSE contains the same list. Both have to be kept up to date.
+ * The complete list of all components is located in THIRD-PARTY.md.
  */
 SiWindow {
 
