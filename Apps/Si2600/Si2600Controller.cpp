@@ -634,9 +634,39 @@ Si2600Controller::rpcReceive(const string &payload)
             m_window->raise();
             m_window->requestActivate();
         }
+    } else if (method == "provideMetrics") {
+
+        provideMetrics(rpc["params"].toInt());
     }
 
     // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
+}
+
+void
+Si2600Controller::provideMetrics(int port)
+{
+    const auto state = core().remoteManager.getInfo().promInfo.state;
+
+    if (state == SrvState::LISTENING || state == SrvState::CONNECTED) {
+
+        const QJsonObject rpc {
+            { "jsonrpc", "2.0" },
+            { "method", "metricsPort" },
+            { "params", m_configController->promServerPort() }
+        };
+        const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
+
+        try {
+            core().sendRpc(packet.toStdString());
+        } catch (const std::exception &exc) {
+            qCWarning(siLog).noquote() << "Failed to report the metrics port:" << exc.what();
+        }
+
+    } else if (!m_configController->promServerEnable() || state == SrvState::INVALID) {
+
+        m_configController->setPromServerPort(port);
+        m_configController->setPromServerEnable(true);
+    }
 }
 
 void

@@ -12,6 +12,7 @@
 #include "AppController.h"
 #include "HubControllerTypes.h"
 #include "HubSidebarController.h"
+#include "MetricsClient.h"
 #include <QtQml>
 #include <QQuickWindow>
 #include <QJsonValue>
@@ -33,6 +34,10 @@ class HubController : public Controller {
 
     // The running emulator processes and their reported states
     std::vector<VMProcess> m_processes;
+
+    // Receives live data from the emulator of the selected machine
+    MetricsClient m_metricsClient;
+    const QProcess *m_metricsSource = nullptr;
 
     // The currently selected virtual machine and snapshot
     UUID m_vUUID;
@@ -298,6 +303,9 @@ class HubController : public Controller {
 
     // Tells an emulator instance that its RVM is outdated
     void notifyRVMChanged(UUID vUUID);
+
+    // Connects the metrics client to the emulator of the selected machine
+    void updateMetricsClient();
 
     // Shuts down a launched machine
     void shutdown(UUID uuid);

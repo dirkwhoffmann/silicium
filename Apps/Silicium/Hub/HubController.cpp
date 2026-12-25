@@ -91,6 +91,14 @@ HubController::HubController() : Controller()
      * selection.
      */
     connect(&prefs, &Preferences::generalPrefsChanged, this, [this] { m_sidebarController.rebuild(); });
+
+    // Gather live data from the selected machine
+    connect(this, &HubController::selectionChanged,     this, &HubController::updateMetricsClient);
+    connect(this, &HubController::openChanged,          this, &HubController::updateMetricsClient);
+    connect(&prefs, &Preferences::advancedPrefsChanged, this, &HubController::updateMetricsClient);
+    connect(&m_metricsClient, &MetricsClient::portNeeded, this, [this](int proposal) {
+        if (auto *proc = findProcess(m_metricsSource)) sendRpc(proc->process, "provideMetrics", proposal);
+    });
 }
 
 HubController::~HubController()
@@ -1253,6 +1261,12 @@ HubController::processRpcPacket(QProcess *process, const QJsonObject &rpc)
         return;
     }
 
+    if (method == "metricsPort") {
+
+        if (process == m_metricsSource) m_metricsClient.setPort(rpc["params"].toInt());
+        return;
+    }
+
     if (method == "fatalError") {
 
         // An emulator instance hit something it cannot carry on from and handed
@@ -1391,6 +1405,20 @@ HubController::notifyRVMChanged(UUID vUUID)
 
         if (proc.vUUID == vUUID) sendRpc(proc.process, "rvmChanged");
     }
+}
+
+void
+HubController::updateMetricsClient()
+{
+    // Until there is a dashboard, the data is only shown in the verbose log
+    const auto *proc = preferences().getLogVerbosity() >= 2 && m_vUUID ? findProcess(m_vUUID) : nullptr;
+    const auto *source = proc ? proc->process : nullptr;
+
+    if (m_metricsSource == source) return;
+
+    m_metricsSource = source;
+    m_metricsClient.stop();
+    if (source) m_metricsClient.start();
 }
 
 void

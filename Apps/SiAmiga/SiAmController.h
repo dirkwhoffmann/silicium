@@ -562,6 +562,14 @@ private:
     // Processes incoming RPC messages
     void rpcReceive(const std::string &payload);
 
+    /* Makes the metrics server (Prometheus) available to the Hub. If the server
+     * is off, or its port is used by another program, it is started on the
+     * proposed port. Once the server is running, the Hub is informed about the
+     * port with a "metricsPort" notification. Until then, the Hub repeats the
+     * request.
+     */
+    void provideMetrics(int port);
+
     // Carries out a single-stepping request and reports a failure to the user
     void step(const std::function<void()> &action);
 

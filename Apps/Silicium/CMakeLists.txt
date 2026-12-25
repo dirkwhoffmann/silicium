@@ -5,6 +5,7 @@ target_sources(silicium PRIVATE
         VirtualMachine.cpp
         VirtualMachineLibrary.cpp)
 
+add_subdirectory(Dashboard)
 add_subdirectory(Hub)
 add_subdirectory(Onboarding)
 add_subdirectory(Pref)

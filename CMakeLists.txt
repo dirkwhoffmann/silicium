@@ -21,6 +21,7 @@ if(SILICIUM_BUILD_APPS)
             Concurrent
             Gui
             Multimedia
+            Network
             Quick
             QuickControls2
             QuickDialogs2

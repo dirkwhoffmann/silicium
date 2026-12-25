@@ -213,6 +213,7 @@ target_link_libraries(silicium PRIVATE
         Qt6::Concurrent
         Qt6::Gui
         Qt6::Multimedia
+        Qt6::Network
         Qt6::Quick
         Qt6::QuickControls2
         Qt6::QuickDialogs2
