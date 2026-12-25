@@ -13,6 +13,7 @@
 #include "HubControllerTypes.h"
 #include "HubSidebarController.h"
 #include "MetricsClient.h"
+#include "MetricsHistory.h"
 #include <QtQml>
 #include <QQuickWindow>
 #include <QJsonValue>
@@ -38,6 +39,9 @@ class HubController : public Controller {
     // Receives live data from the emulator of the selected machine
     MetricsClient m_metricsClient;
     const QProcess *m_metricsSource = nullptr;
+
+    // The recent history of this data
+    MetricsHistory m_metricsHistory;
 
     // The currently selected virtual machine and snapshot
     UUID m_vUUID;

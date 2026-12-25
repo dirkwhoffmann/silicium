@@ -99,6 +99,7 @@ HubController::HubController() : Controller()
     connect(&m_metricsClient, &MetricsClient::portNeeded, this, [this](int proposal) {
         if (auto *proc = findProcess(m_metricsSource)) sendRpc(proc->process, "provideMetrics", proposal);
     });
+    connect(&m_metricsClient, &MetricsClient::received, &m_metricsHistory, &MetricsHistory::add);
 }
 
 HubController::~HubController()
@@ -1418,7 +1419,14 @@ HubController::updateMetricsClient()
 
     m_metricsSource = source;
     m_metricsClient.stop();
-    if (source) m_metricsClient.start();
+    m_metricsHistory.stop();
+
+    if (source) {
+
+        auto *vm = library.lookupVirtualMachine(m_vUUID);
+        if (vm) m_metricsHistory.start(vm->getManifest().platform);
+        m_metricsClient.start();
+    }
 }
 
 void
