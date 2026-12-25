@@ -78,14 +78,11 @@ Window {
         id: toolbarSlot
 
         anchors { left: parent.left; right: parent.right; top: titleBar.bottom }
+        height: Math.max(0, ...Array.from(children, c => c.implicitHeight))
 
         // The toolbar spans the window
         onChildrenChanged: {
-
             for (const child of children) child.width = Qt.binding(() => toolbarSlot.width)
-
-            height = Qt.binding(() =>
-                Math.max(0, ...Array.from(children, c => c.implicitHeight)))
         }
     }
 

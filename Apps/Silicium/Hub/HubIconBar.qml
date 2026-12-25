@@ -27,8 +27,14 @@ ToolBar {
 
     background: Rectangle {
 
-        color: Palette.surfaceElevated
-        radius: Style.borderRadius
+        color: Palette.toolbar
+
+        Rectangle {
+
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: 1
+            color: Palette.toolbarBorder
+        }
     }
 
     contentItem: RowLayout {
@@ -40,6 +46,13 @@ ToolBar {
         anchors.leftMargin: Style.mediumSpacing
         anchors.rightMargin: Style.mediumSpacing
         spacing: Style.smallSpacing
+
+        SuButton {
+
+            action: actions.sidebar
+            accentedUp: false
+            phosphor: "sidebar-simple"
+        }
 
         SuButton {
 
@@ -71,8 +84,7 @@ ToolBar {
         }
 
         SuSegmentedControl {
-
-            // minSegmentWidth: 34
+            
             model: [
                 {
                     symbol: "info",

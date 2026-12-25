@@ -94,25 +94,6 @@ Item {
         spacing: 0
 
         //
-        // Icon section
-        //
-
-        Pane {
-
-            Layout.fillWidth: true
-            background: Rectangle {
-                color: Palette.surface
-            }
-            padding: Style.mediumSpacing
-
-            HubIconBar {
-
-                anchors.fill: parent
-                actions: root.actions
-            }
-        }
-
-        //
         // Virtual Machine Library
         //
 

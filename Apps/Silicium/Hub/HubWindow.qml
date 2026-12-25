@@ -28,7 +28,7 @@ SiWindow {
     titleText: Preferences.developerMode ? devTitle : "Silicium Retro Emulator"
     visible: true
     width: 896
-    height: 480 + titleBarInset
+    height: 480 + titleBarInset + iconBar.implicitHeight
     // flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint
 
     Palette.appearance: Preferences.appearance
@@ -106,6 +106,16 @@ SiWindow {
     }
 
     //
+    // Toolbar
+    //
+
+    toolbar: HubIconBar {
+
+        id: iconBar
+        actions: actions
+    }
+
+    //
     // Main
     //
 
@@ -146,6 +156,7 @@ SiWindow {
             SplitView.preferredWidth: 256
             SplitView.minimumWidth: 200
             SplitView.fillHeight: true
+            visible: actions.sidebar.checked
         }
 
         HubCanvas {
@@ -164,7 +175,7 @@ SiWindow {
 
         id: banner
         anchors.fill: parent
-        anchors.leftMargin: mySidebar.width
+        anchors.leftMargin: mySidebar.visible ? mySidebar.width : 0
         duration: 5000
         z: 2
     }
