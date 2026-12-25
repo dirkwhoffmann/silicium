@@ -33,7 +33,8 @@ ColumnLayout {
 
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignTop
-    spacing: Style.mediumSpacing
+    Layout.topMargin: Style.largeSpacing
+    spacing: 2 * Style.largeSpacing
 
     FileDialog {
 
@@ -137,6 +138,10 @@ ColumnLayout {
         }
     }
 
+    //
+    // First grid row
+    //
+
     // Both columns have the same width
     RowLayout {
 
@@ -208,7 +213,7 @@ ColumnLayout {
 
             SuText {
 
-                text: root.model.shader === 0 ? "AAA" : "OPTIONS"
+                text: root.model.shader === 0 ? "" : "OPTIONS"
                 color: Palette.tertiary
                 font.bold: true
                 font.pixelSize: Style.regular
