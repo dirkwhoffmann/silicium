@@ -13,6 +13,7 @@
 #include "tiaraconfig.h"
 #include "Tiara.h"
 #include "Emulator.h"
+#include "Carts/CartDetector.h"
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -418,6 +419,16 @@ testCartridges()
     for (u16 i = 0; i < 4; i++) { peek(u16(0x1FE8 + i)); EXPECT(peek(0x1900) == u8(0x20 + i)); }
     EXPECT(peek(0x17FF) == 0x11);
 
+    // Smaller cartridges lack the first banks
+    insert(CartType::A26_E7, 8192);
+    EXPECT(peek(0x1000) == 0 && peek(0x1A00) == 6);
+    for (u16 i = 0; i < 3; i++) { peek(u16(0x1FE4 + i)); EXPECT(peek(0x1000) == 2 * i); }
+    peek(0x1FE1); EXPECT(peek(0x1000) == 4);
+    peek(0x1FE7); poke(0x1000, 0x12); EXPECT(peek(0x1400) == 0x12);
+    insert(CartType::A26_E7, 12288);
+    EXPECT(peek(0x1000) == 0 && peek(0x1A00) == 10);
+    for (u16 i = 0; i < 7; i++) { peek(u16(0x1FE0 + i)); EXPECT(peek(0x1000) == 2 * (i < 2 ? i : i - 2)); }
+
     // Activision: The byte that follows an access to 01FE selects the bank
     insert(CartType::A26_FE, 8192);
     poke(0x01FE, 0x12); peek(0x1000, 0); peek(0x0080, 0xD0);
@@ -440,6 +451,36 @@ testCartridges()
     poke(0x003E, 31); EXPECT(peek(0x1000) == 0x33);
     poke(0x003F, 1);  EXPECT(peek(0x1000) == 2);
 
+    // 3E+: Four areas with 1 KB Rom or 512 bytes of RAM
+    insert(CartType::A26_3EP, 65536);
+    EXPECT(peek(0x1000) == 0 && peek(0x1C00) == 0);
+    for (isize i = 0; i < 4; i++) poke(0x003F, u8(i << 6 | (60 + i)));
+    for (isize i = 0; i < 4; i++) EXPECT(peek(u16(0x1000 + i * 0x400)) == 60 + i);
+    for (isize i = 0; i < 4; i++) { poke(0x003E, u8(i << 6 | (10 + i))); poke(u16(0x13FF + i * 0x400), u8(0x80 + i)); }
+    for (isize i = 0; i < 4; i++) { poke(0x003E, u8(0x40 | (10 + i))); EXPECT(peek(0x15FF) == 0x80 + i); }
+    poke(0x15FF, 0x11); EXPECT(peek(0x15FF) == 0x83);
+    peek(0x003F, 0x45); EXPECT(peek(0x15FF) == 0x83);
+    poke(0x003F, 0x45); EXPECT(peek(0x15FF) == 5);
+
+    // FA2: 4 KB banks, 256 bytes of RAM, and flash memory
+    for (isize size : { 24, 28, 29, 32 }) {
+
+        insert(CartType::A26_FA2, size * 1024);
+        const auto first = size > 28 ? 1 : 0;
+        for (isize i = size == 24 ? 5 : 6; i >= 0; i--) { peek(u16(0x1FF5 + i)); EXPECT(peek(0x1400) == u8(4 * i + 1 + first)); }
+        if (size == 24) { peek(0x1FFB); EXPECT(cart->getBank() == 0); }
+    }
+    cart->setClock(0, 1000000);
+    poke(0x1005, 0x99); poke(0x10FF, 2);
+    EXPECT(peek(0x1FF4) & 0x40);
+    cart->setClock(100000, 1000000); EXPECT(peek(0x1FF4) & 0x40);
+    cart->setClock(101010, 1000000); EXPECT(!(peek(0x1FF4) & 0x40) && peek(0x11FF) == 0);
+    cart->reset();
+    EXPECT(peek(0x1105) == 0);
+    poke(0x10FF, 1); peek(0x1FF4);
+    cart->setClock(102000, 1000000); EXPECT(!(peek(0x1FF4) & 0x40) && peek(0x11FF) == 0);
+    EXPECT(peek(0x1105) == 0x99);
+
     // CommaVid: 1 KB RAM and 2 KB Rom
     insert(CartType::A26_CV, 2048);
     poke(0x1402, 0x44);
@@ -455,6 +496,11 @@ testCartridges()
     insert(CartType::A26_0840, 8192);
     poke(0x0840, 0); EXPECT(peek(0x1000) == 4);
     peek(0x0800); EXPECT(peek(0x1000) == 0);
+    insert(CartType::A26_0FA0, 8192);
+    EXPECT(peek(0x1000) == 4);
+    peek(0x0FA0); EXPECT(peek(0x1000) == 0);
+    peek(0x1FC0); EXPECT(peek(0x1000) == 0);
+    poke(0x0FC0, 0); EXPECT(peek(0x1000) == 4);
 
     // Megaboy: Each access to the hotspot selects the next bank
     insert(CartType::A26_F0, 65536);
@@ -463,6 +509,199 @@ testCartridges()
     // 32 in 1: Each reset selects the next game
     insert(CartType::A26_32IN1, 65536);
     for (isize i = 0; i <= 32; i++) { EXPECT(peek(0x1000) == u8(2 * (i % 32))); cart->reset(); }
+
+    // The same applies to all other cartridges with small games
+    for (auto &[type, games] : { std::pair { CartType::A26_2IN1, 2 }, { CartType::A26_4IN1, 4 }, { CartType::A26_8IN1, 8 } }) {
+
+        for (isize kb : { 2, 4 }) {
+
+            insert(type, games * kb * 1024);
+            for (isize i = 0; i <= games; i++) { EXPECT(peek(0x1000) == u8(kb * (i % games))); cart->reset(); }
+        }
+    }
+
+    // Large games switch banks. The first one is of type F8, the second one of type 0FA0
+    {
+        std::vector<u8> rom(16384);
+        for (isize i = 0; i < 16384; i++) rom[i] = u8(i >> 10);
+        const u8 f8[] = { 0xAD, 0xF8, 0xFF, 0xAD, 0xF9, 0xFF };
+        const u8 fa0[] = { 0x2C, 0xA0, 0x0F, 0x2C, 0xC0, 0xEF };
+        rom[0x10] = 0xFF; // Rules out a Super Chip
+        std::copy(std::begin(f8), std::end(f8), rom.begin() + 0x100);
+        std::copy(std::begin(fa0), std::end(fa0), rom.begin() + 0x2100);
+        cart = Cartridge::make(CartType::A26_2IN1, rom);
+
+        cart->reset();
+        peek(0x1FF8); EXPECT(peek(0x1000) == 0);
+        peek(0x1FF9); EXPECT(peek(0x1000) == 4);
+        peek(0x0FA0); EXPECT(peek(0x1000) == 4);
+        auto copy = cart->clone();
+        cart->reset();
+        peek(0x0FA0); EXPECT(peek(0x1000) == 8);
+        peek(0x0FC0); EXPECT(peek(0x1000) == 12);
+        peek(0x1FF8); EXPECT(peek(0x1000) == 12);
+
+        // Copying the state also changes the game
+        cart->cloneState(*copy);
+        EXPECT(peek(0x1000) == 4);
+        peek(0x1FF8); EXPECT(peek(0x1000) == 0);
+        EXPECT(copy->spy(0x1000) == 4);
+    }
+
+    // Supercharger: Images with two loads, each byte contains the page and the load
+    auto insertTape = [&](u8 nr1, u8 nr2) {
+
+        std::vector<u8> rom(2 * 8448);
+        for (isize l = 0; l < 2; l++) {
+
+            for (isize i = 0; i < 0x1800; i++) rom[l * 8448 + i] = u8((l + 1) << 5 | i >> 8);
+
+            auto *header = rom.data() + l * 8448 + 0x2000;
+            header[0] = u8(0x23 + l);
+            header[1] = 0xF1;
+            header[2] = 0x0B;
+            header[3] = 24;
+            header[5] = l ? nr2 : nr1;
+            for (isize i = 0; i < 24; i++) header[0x10 + i] = u8(i % 8 << 2 | i / 8);
+        }
+        cart = Cartridge::make(CartType::A26_AR, rom);
+        cart->reset();
+    };
+    auto control = [&](u8 value) { peek(u16(0x1000 | value)); peek(0x1FF8); };
+
+    // The Rom is visible after switching on. It finds the loads by number.
+    insertTape(0, 5);
+    EXPECT(peek(0x1FFC) == 0x03 && peek(0x1FFD) == 0xF8);
+    EXPECT(peek(0x1909) == 0x80);
+    EXPECT(peek(0x1900) == 0x00 && peek(0x1A07) == 0x23 && peek(0x1A08) == 0xF1);
+    EXPECT(peek(0x1905) == 0x00 && peek(0x1A07) == 0x24 && peek(0x1A02) == 0x0B);
+
+    // Control register: All combinations of banks (3 = Rom)
+    isize lower[] = { 2, 0, 2, 0, 2, 1, 2, 1 }, upper[] = { 3, 3, 0, 2, 3, 3, 1, 2 };
+    for (isize i = 0; i < 8; i++) {
+
+        control(u8(i << 2));
+        EXPECT(peek(0x1100) == u8(0x41 + 8 * lower[i]));
+        EXPECT(peek(0x1D00) == (upper[i] == 3 ? 0x00 : u8(0x45 + 8 * upper[i])));
+    }
+
+    // The fifth change of the address writes the data register. Others don't.
+    for (isize changes = 3; changes <= 7; changes++) {
+
+        for (bool enabled : { false, true }) {
+
+            insertTape(0, 5);
+            peek(0x1900);
+            control(enabled ? 0x0E : 0x0C);
+            peek(0x1099);
+            for (isize i = 1; i < changes; i++) { peek(u16(0x80 + i)); peek(u16(0x80 + i)); }
+            peek(0x1234);
+            EXPECT(cart->spy(0x1234) == (enabled && changes == 5 ? 0x99 : 0x22));
+        }
+    }
+
+    // If all parts have the same number, each reset loads the next one
+    insertTape(0, 0);
+    for (isize i = 0; i < 4; i++) { peek(0x1900); EXPECT(peek(0x1A07) == u8(0x23 + i % 2)); cart->reset(); }
+
+    // The first part loads the second one, which stores a value in console RAM
+    {
+        std::vector<u8> tape(2 * 8448);
+        const u8 part1[] = { 0xCD, 0x00, 0xF0, 0xCD, 0xF8, 0xFF, 0xA9, 0x05, 0x85, 0xFA, 0x4C, 0x00, 0xF8 };
+        const u8 part2[] = { 0xA9, 0x42, 0x85, 0xA5, 0x4C, 0x04, 0xF1 };
+
+        for (isize l = 0; l < 2; l++) {
+
+            auto *load = tape.data() + l * 8448, *header = load + 0x2000;
+            if (l) std::copy(std::begin(part2), std::end(part2), load);
+            else std::copy(std::begin(part1), std::end(part1), load);
+            header[1] = 0xF1;
+            header[2] = 0x09;
+            header[3] = 1;
+            header[5] = l ? 5 : 0;
+            header[0x10] = 1 << 2 | 2;
+        }
+
+        Bench a;
+        a.atari.cartPort.attachCartridge(std::span<const u8>(tape), false, "");
+        EXPECT(a.atari.cartPort.cacheInfo().type == CartType::A26_AR);
+        a.atari.powerOn();
+        for (isize i = 0; i < 10000; i++) a.atari.executeCycle();
+        EXPECT(a.atari.mem.spy(0xA5) == 0x42);
+        EXPECT(a.atari.mem.spy(0x80) == 0x09);
+
+        // Snapshots and clones contain the state of the cartridge
+        Bench b;
+        auto snapshot = a.atari.takeSnapshot(Compressor::NONE);
+        b.atari = a.atari;
+        EXPECT(b.atari == a.atari);
+        b.atari.hardReset();
+        EXPECT(!(b.atari == a.atari));
+        b.atari.loadSnapshot(*snapshot);
+        EXPECT(b.atari.cartPort == a.atari.cartPort);
+    }
+
+    // Snapshots of all new types. The images are distinguished by a program that uses the hotspots
+    {
+        using retro::vault::CartDetector;
+
+        struct { CartType type; isize kb; std::vector<u8> code; } list[] = {
+
+            { CartType::A26_0FA0, 8,  { 0x2C, 0xA0, 0x0F, 0x2C, 0xC0, 0x0F } },
+            { CartType::A26_E7,   8,  { 0xAD, 0xE4, 0xFF, 0xAD, 0xE7, 0xFF } },
+            { CartType::A26_E7,   12, { 0xAD, 0xE0, 0xFF, 0xAD, 0xE7, 0xFF, 0xAD, 0xE8, 0xFF } },
+            { CartType::A26_FA,   12, { 0xAD, 0xF8, 0xFF, 0xAD, 0xF9, 0xFF } },
+            { CartType::A26_3EP,  16, { 'T', 'J', '3', 'E' } },
+            { CartType::A26_FA2,  24, { } },
+            { CartType::A26_FA2,  28, { } },
+            { CartType::A26_FA2,  29, { } },
+            { CartType::A26_FA2,  32, { } }
+        };
+
+        for (auto &it : list) {
+
+            // Endless loop in each 1 KB block. Everything behind 29 KB is empty
+            std::vector<u8> image(it.kb * 1024);
+            for (isize i = 0; i < std::min(it.kb, isize(29)); i++) {
+
+                const u8 loop[] = { 0xE6, 0x80, 0x4C, 0x00, 0xF0 }, vector[] = { 0x00, 0xF0 };
+                std::copy(std::begin(loop), std::end(loop), image.begin() + i * 1024);
+                std::copy(it.code.begin(), it.code.end(), image.begin() + i * 1024 + 0x20);
+                std::copy(std::begin(vector), std::end(vector), image.begin() + i * 1024 + 0x3FC);
+            }
+            EXPECT(CartDetector(image).detect() == it.type);
+
+            Bench a, b;
+            a.atari.cartPort.attachCartridge(std::span<const u8>(image), false, "");
+            a.atari.powerOn();
+            for (isize i = 0; i < 1000; i++) a.atari.executeCycle();
+
+            // Put the cartridge into a state that differs from the initial one
+            for (u16 addr : { 0x003E, 0x0FA0, 0x1000, 0x1FE5, 0x1FE9, 0x1FF6 }) a.atari.mem.poke(addr, 0x41);
+
+            auto snapshot = a.atari.takeSnapshot(Compressor::NONE);
+            b.atari.loadSnapshot(*snapshot);
+            EXPECT(b.atari.cartPort == a.atari.cartPort);
+            b.atari.hardReset();
+            EXPECT(!(b.atari.cartPort == a.atari.cartPort));
+            b.atari = a.atari;
+            EXPECT(b.atari == a.atari);
+        }
+
+        // The type of a file with several games is given by the extension
+        std::vector<u8> image(16384);
+        Bench a, b;
+        a.atari.cartPort.attachCartridge(std::span<const u8>(image), true, "test.2in1");
+        EXPECT(a.atari.cartPort.cacheInfo().type == CartType::A26_2IN1);
+        a.atari.mem.peek(0x1FF8);
+        auto snapshot = a.atari.takeSnapshot(Compressor::NONE);
+        b.atari.loadSnapshot(*snapshot);
+        EXPECT(b.atari.cartPort == a.atari.cartPort);
+        b.atari = a.atari;
+        EXPECT(b.atari == a.atari);
+        b.atari.hardReset();
+        EXPECT(!(b.atari.cartPort == a.atari.cartPort));
+    }
 
     // Without a reset vector in the second bank, the program starts in the first
     for (bool second : { false, true }) {

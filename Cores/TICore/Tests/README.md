@@ -48,8 +48,11 @@ that the CPU repeats while RDY is low are ignored.
 ## Cartridges without a picture
 
 - **Bad dumps:** Most of the games concerned are marked with `[b]`.
-- **Unsupported types:** Supercharger (AR), Pitfall II (DPC), Harmony (DPCP, CDF),
-  and 8IN1.
+- **Unsupported types:** Harmony (DPCP, CDF).
+- **Multi-game cartridges (2IN1, 4IN1, 8IN1, 32IN1):** Each time the console is
+  switched on, the next game starts. The tool only sees the first one.
+- **Supercharger (AR):** Some images contain a single later part of a game. They
+  show a red screen, because the first part is missing.
 - **CompuMate:** This program requires a keyboard with additional hardware.
 - **Super Soccer (Digivision):** The program uses the hotspots of two different
   types (02A0/02C0 and FFF8/FFF9). It is unknown how the cartridge worked.

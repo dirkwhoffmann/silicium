@@ -16,12 +16,15 @@
 #include "AtariCartridge.h"
 #include "CommaVidCartridge.h"
 #include "DPCCartridge.h"
+#include "HarmonyCartridge.h"
 #include "MegaboyCartridge.h"
 #include "MNetworkCartridge.h"
 #include "MultiCartridge.h"
 #include "ParkerCartridge.h"
 #include "PlainCartridge.h"
+#include "SuperchargerCartridge.h"
 #include "TigervisionCartridge.h"
+#include "TigervisionPlusCartridge.h"
 #include "UACartridge.h"
 
 namespace tiara {
@@ -63,7 +66,14 @@ Cartridge::make(CartType type)
         case CartType::A26_3E:    return std::make_unique<TigervisionCartridge<true>>();
         case CartType::A26_UA:    return std::make_unique<UACartridge<0x12E0, 0x0220, 0x0240, 0x02C0, 0x02A0>>();
         case CartType::A26_0840:  return std::make_unique<UACartridge<0x1840, 0x0800, 0x0840>>();
-        case CartType::A26_32IN1: return std::make_unique<MultiCartridge<32, 0x0800>>();
+        case CartType::A26_AR:    return std::make_unique<SuperchargerCartridge>();
+        case CartType::A26_32IN1: return std::make_unique<MultiCartridge<32>>();
+        case CartType::A26_8IN1:  return std::make_unique<MultiCartridge<8>>();
+        case CartType::A26_4IN1:  return std::make_unique<MultiCartridge<4>>();
+        case CartType::A26_2IN1:  return std::make_unique<MultiCartridge<2>>();
+        case CartType::A26_0FA0:  return std::make_unique<UACartridge<0x16E0, 0x06A0, 0x06C0, 0x06A0, 0x06C0, 1>>();
+        case CartType::A26_3EP:   return std::make_unique<TigervisionPlusCartridge>();
+        case CartType::A26_FA2:   return std::make_unique<HarmonyCartridge>();
 
         default:
             return nullptr;
@@ -79,6 +89,7 @@ Cartridge::make(CartType type, std::span<const u8> image)
 
         // Image files may be a little too short or too long
         result->rom.init(result->romSize(isize(image.size())), 0);
+        image = image.subspan(std::min(usize(result->romOffset(isize(image.size()))), image.size()));
         std::copy_n(image.begin(), std::min(isize(image.size()), result->rom.size), result->rom.ptr);
 
         result->ram.init(result->ramSize(), 0);

@@ -26,10 +26,13 @@ namespace tiara {
  *     UA             0220, 0240      UA Limited
  *                    02C0, 02A0      Digivision
  *     0840           0800, 0840      EconoBanking
+ *     0FA0           0FA0, 0FC0      JVP, Fotomania
  *
- * Digivision uses the mirrored addresses in reverse order.
+ * Digivision uses the mirrored addresses in reverse order. The programs on 0FA0
+ * cartridges start in the second bank.
  */
-template <u16 mask, u16 hotspot0, u16 hotspot1, u16 mirror0 = hotspot0, u16 mirror1 = hotspot1>
+template <u16 mask, u16 hotspot0, u16 hotspot1, u16 mirror0 = hotspot0, u16 mirror1 = hotspot1,
+isize firstBank = 0>
 class UACartridge final : public Cartridge {
 
     isize romSize(isize imageSize) const override { return 0x2000; }
@@ -37,6 +40,8 @@ class UACartridge final : public Cartridge {
 public:
 
     std::unique_ptr<Cartridge> clone() const override { return std::make_unique<UACartridge>(*this); }
+
+    void reset() override { Cartridge::reset(); bank[0] = firstBank; }
 
     u8 spy(u16 addr) const override { return readRom(bank[0], 0x1000, addr); }
 

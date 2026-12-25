@@ -124,6 +124,9 @@ protected:
     // Returns the Rom size of this cartridge type in bytes
     virtual isize romSize(isize imageSize) const = 0;
 
+    // Returns the number of bytes to skip at the beginning of an image
+    virtual isize romOffset(isize imageSize) const { return 0; }
+
     // Returns the RAM size of this cartridge type in bytes
     virtual isize ramSize() const { return 0; }
 

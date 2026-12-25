@@ -21,6 +21,14 @@ TYPES_BY_TITLE = {
     "8 in 1": "8IN1",
     "32 in 1 Console ROM": "32IN1",
     "32 in 1 Game Cartridge": "32IN1",
+    "4 Game in One - Ice Hockey, Phantom UFO, Spy Vs. Spy, Cosmic Avenger": "4IN1",
+    "4 Game in One - Rodeo Champ, Open Sesame, Bobby Is Going Home, Festival": "4IN1",
+}
+
+TYPES_BY_SHA1 = {
+
+    # Listed as "Challenge (HES)", but also contains Surfer's Paradise
+    "1191ed3cac491bab487ab3c3b52ecf56bd817b58": "2IN1",
 }
 
 CONTROLLERS = {"joystick": "JOYSTICK", "paddle": "PADDLE", "keyboard": "KEYPAD", "gun": "LIGHTGUN"}
@@ -38,6 +46,17 @@ ADDITIONS = {
     "72253f0527156608a6468ebd95e71f7c6d3f37b0": (
         "TESTBR Test Cartridge (2026) (Juliano Giacomeli)",
         "TESTBR Test Cartridge", "Juliano Giacomeli", 2026, "A26_4K", "NTSC", "JOYSTICK"),
+
+    # Brazilian cartridges. PAL-M has the timing of NTSC
+    "a5c52b75bb065ad6cfeda07b82f5a22f89b776ed": (
+        "Motocross and Pole Position (1983) (JVP) (PAL-M)",
+        "Motocross and Pole Position", "JVP", 1983, "A26_2IN1", "NTSC", "JOYSTICK"),
+    "7434fa04de681a3a852edf08aa187d8497ce58f8": (
+        "2-in-1 - Freeway and Tennis (Brazil) (PAL-M)",
+        "2-in-1 - Freeway and Tennis", "", 0, "A26_2IN1", "NTSC", "JOYSTICK"),
+    "f8e4f7b0f34f18c1a84b97f1b3fbe6f342b16103": (
+        "2-in-1 - Frostbite and River Raid (Genus) (PAL-M)",
+        "2-in-1 - Frostbite and River Raid", "Genus", 0, "A26_2IN1", "NTSC", "JOYSTICK"),
 }
 
 HEADER = """\
@@ -155,6 +174,7 @@ def main():
         title = title_of(name)
         kind = TYPES.get(entry["cartridgeType"]) or TYPES_BY_TITLE.get(title)
         sha1 = entry["sha1"].lower()
+        kind = TYPES_BY_SHA1.get(sha1, kind)
 
         # The bank-switched types don't exist in 4 KB
         if kind in ("E0", "FE") and entry["size"] != 8192:
