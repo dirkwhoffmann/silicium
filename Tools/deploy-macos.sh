@@ -27,7 +27,7 @@
 # Notarisation (--notarize) is bolted on as a final stage rather than folded
 # into the signing above, and deliberately so. The hardened runtime that
 # notarisation requires STRIPS every DYLD_* variable from the environment --
-# and DYLD_PRINT_LIBRARIES is precisely the mechanism check 5 below uses to
+# and DYLD_PRINT_LIBRARIES is precisely the mechanism check 6 below uses to
 # prove no second Qt is being loaded. Sign hardened up front and that check
 # reads an empty log and reports a pass it never measured, which is the exact
 # failure this script exists to prevent. So the bundle is proved first under
@@ -118,6 +118,20 @@ make_test_cartridge()
         head -c 4089 /dev/zero
         printf '\x00\xf0\x00\xf0'
     } > "$OUT_DIR/smoke-test.a26"
+}
+
+# Lists the binaries of a bundle with the oldest macOS version each one runs on
+# ("27.0 Frameworks/..."), sorted by version. All files go into a few otool calls,
+# because a call per file takes minutes. A universal binary has one line per
+# architecture. Files that are not binaries are skipped.
+list_min_macos()
+{
+    { find "$1/Contents" -type f -print0 | xargs -0 otool -l 2>/dev/null || true; } | awk -v root="$1/Contents/" '
+        /^[^ \t].*:$/ { name = substr($0, 1, length($0) - 1); cmd = ""
+                        if (index(name, root) == 1) name = substr(name, length(root) + 1) }
+        $1 == "cmd"  { cmd = $2 }
+        cmd == "LC_BUILD_VERSION" && $1 == "minos"        { print $2, name }
+        cmd == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2, name }' | sort -V
 }
 
 say()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
@@ -351,7 +365,32 @@ for app in "${APPS[@]}"; do
         printf '    FAIL  signature invalid\n'; failures=$((failures + 1))
     fi
 
-    # 5. The one check that reflects what dyld really does. The static checks
+    # 5. Nothing in the bundle needs a newer macOS than the app states.
+    #    Homebrew builds its libraries for the macOS version it runs on, so an
+    #    upgrade can raise the requirement without any change in this project.
+    stated="$(plutil -extract LSMinimumSystemVersion raw "$bundle/Contents/Info.plist" 2>/dev/null || true)"
+    versions="$(list_min_macos "$bundle")"
+    needed="$(printf '%s\n' "$versions" | tail -n 1)"
+    needed="${needed%% *}"
+
+    if [ -z "$stated" ] || [ -z "$needed" ]; then
+        printf '    FAIL  could not determine the required macOS version\n'
+        failures=$((failures + 1))
+    elif [ "$(printf '%s\n%s\n' "$stated" "$needed" | sort -V | tail -n 1)" = "$stated" ] \
+        || [ "$stated" = "$needed.0" ] || [ "$stated.0" = "$needed" ]; then
+        printf '    ok    runs on macOS %s (libraries need %s)\n' "$stated" "$needed"
+    else
+        printf '    FAIL  app states macOS %s, but these files need a newer version:\n' "$stated"
+        printf '%s\n' "$versions" | while read -r v f; do
+            if [ "$(printf '%s\n%s\n' "$stated" "$v" | sort -V | tail -n 1)" != "$stated" ]; then
+                printf '          %s  %s\n' "$v" "$f"
+            fi
+        done
+        printf '          (raise SILICIUM_MACOS_VERSION in CMakeLists.txt)\n'
+        failures=$((failures + 1))
+    fi
+
+    # 6. The one check that reflects what dyld really does. The static checks
     #    above all passed once on a bundle that was loading a second Qt from
     #    Homebrew, so this is the one that settles it.
     if [ "$DO_SMOKE_TEST" -eq 1 ]; then
@@ -653,7 +692,7 @@ cat <<EOF
     start a machine.
 
     Signed with "$IDENTITY", notarized and stapled. They open by
-    double-click on any Mac running macOS $(sed -n 's/^set(CMAKE_OSX_DEPLOYMENT_TARGET "\(.*\)").*/\1/p' "$ROOT_DIR/CMakeLists.txt") or later --
+    double-click on any Mac running macOS $(plutil -extract LSMinimumSystemVersion raw "$OUT_DIR/Silicium.app/Contents/Info.plist") or later --
     no quarantine flag to clear, and no right-click-Open dance.
 
     To confirm on the target machine before handing it out:

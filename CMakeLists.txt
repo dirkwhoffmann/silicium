@@ -1,5 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
-set(CMAKE_OSX_DEPLOYMENT_TARGET "15.0")
+
+# The oldest macOS version the apps run on. It must not be lower than what the
+# bundled Homebrew libraries need (Tools/deploy-macos.sh checks this). The CI
+# passes a lower value, because its machines run older versions of macOS.
+if(NOT DEFINED SILICIUM_MACOS_VERSION)
+    set(SILICIUM_MACOS_VERSION "27.2")
+endif()
+set(CMAKE_OSX_DEPLOYMENT_TARGET "${SILICIUM_MACOS_VERSION}")
+
 project(silicium)
 
 set(CMAKE_CXX_STANDARD 20)

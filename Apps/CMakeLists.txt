@@ -39,9 +39,9 @@
 # (see Cores/VCCore/vcconfig.h).
 
 set(SI_VERSION_MAJOR    0)
-set(SI_VERSION_MINOR    2)
+set(SI_VERSION_MINOR    9)
 set(SI_VERSION_SUBMINOR 0)
-set(SI_VERSION_BETA     1)
+set(SI_VERSION_BETA     0)
 
 # @ONLY: the template contains no ${...} of its own, and restricting
 # substitution to @VAR@ keeps it that way if C++ preprocessor text is ever
@@ -95,11 +95,7 @@ function(si_app_icon target icon)
     set(source "${SI_ASSETS_DIR}/icons/${icon}.icon")
     set(output "${CMAKE_CURRENT_BINARY_DIR}/${icon}")
 
-    if(CMAKE_OSX_DEPLOYMENT_TARGET)
-        set(deployment "${CMAKE_OSX_DEPLOYMENT_TARGET}")
-    else()
-        set(deployment "15.0")
-    endif()
+    set(deployment "${CMAKE_OSX_DEPLOYMENT_TARGET}")
 
     # Only Xcode 26 and newer can compile an Icon Composer icon. With an older
     # actool (e.g., on a CI runner) the catalog would not be produced and the

@@ -64,6 +64,7 @@ jobs:
           cmake -S . -B build -G Ninja \
                 -DSILICIUM_BUILD_APPS=OFF \
                 -DCMAKE_BUILD_TYPE=${{ matrix.build }} \
+                -DSILICIUM_MACOS_VERSION=15.0 \
                 ${{ runner.os != 'Windows' && '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache' || '' }}
 
       - name: Build
@@ -148,6 +149,7 @@ jobs:
         run: |
           cmake -S . -B build -G Ninja \
                 -DCMAKE_BUILD_TYPE=Release \
+                -DSILICIUM_MACOS_VERSION=15.0 \
                 -DCMAKE_PREFIX_PATH="${QT_ROOT_DIR};${{ steps.sdl.outputs.prefix }}" \
                 ${{ runner.os != 'Windows' && '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache' || '' }}
 
