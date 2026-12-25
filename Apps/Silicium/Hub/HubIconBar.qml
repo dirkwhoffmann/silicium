@@ -47,22 +47,14 @@ ToolBar {
         anchors.rightMargin: Style.mediumSpacing
         spacing: Style.smallSpacing
 
+        /*
         SuButton {
 
             action: actions.sidebar
             accentedUp: false
             phosphor: "sidebar-simple"
         }
-
-        SuButton {
-
-            action: actions.preferences
-            symbol: "settings"
-            tooltip: qsTr("Open Preferences")
-        }
-
-        HSpacer {
-        }
+        */
 
         SuButton {
 
@@ -105,6 +97,16 @@ ToolBar {
                 : HubController.overlay === "logger" ? 1
                 : HubController.overlay === "dashboard" ? 2 : -1
             onActivated: (index) => [actions.info, actions.logger, actions.dashboard][index].trigger()
+        }
+
+        HSpacer {
+        }
+
+        SuButton {
+
+            action: actions.preferences
+            symbol: "settings"
+            tooltip: qsTr("Open Preferences")
         }
     }
 }

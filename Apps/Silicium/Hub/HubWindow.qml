@@ -111,12 +111,22 @@ SiWindow {
 
     showToolbar: actions.toolbar.checked
 
-    titleBarContent: SuSymbolButton {
+    titleBarContent: [
 
-        symbol: "page_header"
-        color: Palette.secondary
-        onClicked: actions.toolbar.trigger()
-    }
+        SuSymbolButton {
+
+            phosphor: "sidebar-simple"
+            color: Palette.secondary
+            onClicked: actions.sidebar.trigger()
+        },
+
+        SuSymbolButton {
+
+            symbol: "page_header"
+            color: Palette.secondary
+            onClicked: actions.toolbar.trigger()
+        }
+    ]
 
     toolbar: HubIconBar {
 
