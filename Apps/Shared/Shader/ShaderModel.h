@@ -55,13 +55,16 @@ class ShaderModel : public QObject {
     int shader() const;
     void setShader(int index);
 
-    /* Descriptions of all settings: The groups of the selected shader, followed
-     * by the resampler and the texture debugger. Each group has a 'title', an
-     * 'enableKey' (may be empty), and 'settings'. Each setting has a 'key', a
-     * 'title', and either 'min', 'max', and 'step', or 'names' and 'tags'.
+    /* Descriptions of all settings: The groups that apply to all shaders
+     * (resampler and texture debugger) and the groups of the selected shader.
+     * Each group has a 'title', an 'enableKey' (may be empty), and 'settings'.
+     * Each setting has a 'key', a 'title', and either 'min', 'max', and 'step',
+     * or 'names' and 'tags'.
      */
-    Q_PROPERTY(QVariantList groups READ groups NOTIFY shaderChanged)
-    QVariantList groups() const;
+    Q_PROPERTY(QVariantList generalGroups READ generalGroups CONSTANT)
+    Q_PROPERTY(QVariantList shaderGroups READ shaderGroups NOTIFY shaderChanged)
+    QVariantList generalGroups() const;
+    QVariantList shaderGroups() const;
 
     // The current values, their textual representations, and whether they have an effect
     Q_PROPERTY(QVariantMap values READ values NOTIFY changed)

@@ -22,9 +22,6 @@ ColumnLayout {
     required property var model
     required property var group
 
-    // Width of the controls on the right side
-    property int controlWidth: 340
-
     property bool expanded: true
 
     readonly property bool checkable: group.enableKey !== ""
@@ -75,18 +72,19 @@ ColumnLayout {
 
             SuText {
 
-                Layout.fillWidth: true
                 text: root.group.title
                 font.bold: true
                 color: Palette.primary
-                elide: Text.ElideRight
             }
 
             SuText {
 
                 readonly property int count: root.group.settings.length
 
+                Layout.fillWidth: true
                 text: root.checkable ? root.group.enableKey : count + (count === 1 ? " option" : " options")
+                horizontalAlignment: Text.AlignRight
+                elide: Text.ElideLeft
                 font.pixelSize: Style.small
                 color: Palette.tertiary
             }
@@ -101,7 +99,7 @@ ColumnLayout {
 
         model: root.group.settings
 
-        delegate: RowLayout {
+        delegate: ColumnLayout {
 
             id: row
 
@@ -113,24 +111,26 @@ ColumnLayout {
 
             visible: root.expanded
             enabled: root.model.available[key] ?? false
-            spacing: Style.mediumSpacing
+            spacing: Style.tinySpacing
 
             Layout.fillWidth: true
-            Layout.preferredHeight: 44
-            Layout.leftMargin: Style.largeSpacing
+            Layout.topMargin: Style.mediumSpacing
+            Layout.leftMargin: Style.mediumSpacing
             Layout.rightMargin: Style.mediumSpacing
 
-            ColumnLayout {
+            //
+            // Title
+            //
+
+            RowLayout {
 
                 Layout.fillWidth: true
-                spacing: 0
+                spacing: Style.mediumSpacing
 
                 SuText {
 
-                    Layout.fillWidth: true
                     text: row.modelData.title
                     color: row.enabled ? Palette.primary : Palette.disabled
-                    elide: Text.ElideRight
                 }
 
                 // The name in RetroShell
@@ -140,7 +140,8 @@ ColumnLayout {
                     text: row.key
                     font.pixelSize: Style.small
                     color: row.enabled ? Palette.tertiary : Palette.disabled
-                    elide: Text.ElideRight
+                    horizontalAlignment: Text.AlignRight
+                    elide: Text.ElideLeft
                 }
             }
 
@@ -153,7 +154,7 @@ ColumnLayout {
                 id: comboBox
                 visible: row.isMenu
                 model: row.modelData.names
-                Layout.preferredWidth: root.controlWidth
+                Layout.fillWidth: true
 
                 onActivated: (index) => root.model.set(row.key, row.modelData.tags[index])
 
@@ -173,8 +174,8 @@ ColumnLayout {
 
                 visible: !row.isMenu
                 spacing: Style.smallSpacing
-                Layout.fillWidth: false
-                Layout.preferredWidth: root.controlWidth
+                Layout.fillWidth: true
+                Layout.preferredHeight: comboBox.implicitHeight
 
                 SuSlider {
 

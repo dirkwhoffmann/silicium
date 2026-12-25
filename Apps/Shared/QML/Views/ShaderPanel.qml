@@ -13,11 +13,12 @@ import QtQuick.Dialogs
 import QtQuick.Layouts
 import Sulfur
 
-/* The shader settings: A menu with all available shaders, followed by the
- * settings of the selected shader, the resampler, and the texture debugger.
- * 'model' provides everything that is shown (see ShaderModel).
+/* The shader settings. The left column contains the general settings (resampler
+ * and texture debugger). The right column contains a menu with all available
+ * shaders, followed by the settings of the selected shader. 'model' provides
+ * everything that is shown (see ShaderModel).
  */
-ColumnLayout {
+RowLayout {
 
     id: root
 
@@ -32,7 +33,7 @@ ColumnLayout {
 
     Layout.fillWidth: true
     Layout.alignment: Qt.AlignTop
-    spacing: Style.mediumSpacing
+    spacing: Style.largeSpacing
 
     FileDialog {
 
@@ -61,55 +62,85 @@ ColumnLayout {
     }
 
     //
-    // Shader selection
+    // General settings (left column)
     //
 
-    RowLayout {
+    ColumnLayout {
 
+        // Both columns have the same width
         Layout.fillWidth: true
-        Layout.leftMargin: Style.mediumSpacing
-        Layout.rightMargin: Style.mediumSpacing
+        Layout.preferredWidth: 1
+        Layout.alignment: Qt.AlignTop
         spacing: Style.mediumSpacing
 
-        SuText {
+        Repeater {
 
-            text: "Shader:"
-            color: Palette.primary
-        }
+            model: root.model.generalGroups
 
-        SuComboBox {
+            delegate: ShaderGroup {
 
-            id: shaderSelector
-            model: root.model.shaders
-            Layout.preferredWidth: 220
+                required property var modelData
 
-            onActivated: (index) => root.model.shader = index
-
-            Binding {
-                target: shaderSelector
-                property: "currentIndex"
-                value: root.model.shader
-                restoreMode: Binding.RestoreNone
+                model: root.model
+                group: modelData
             }
         }
-
-        HSpacer { }
     }
 
     //
-    // Settings
+    // Shader settings (right column)
     //
 
-    Repeater {
+    ColumnLayout {
 
-        model: root.model.groups
+        Layout.fillWidth: true
+        Layout.preferredWidth: 1
+        Layout.alignment: Qt.AlignTop
+        spacing: Style.mediumSpacing
 
-        delegate: ShaderGroup {
+        RowLayout {
 
-            required property var modelData
+            // Same height as the group header in the left column
+            Layout.fillWidth: true
+            Layout.preferredHeight: 36
+            Layout.leftMargin: Style.mediumSpacing
+            Layout.rightMargin: Style.mediumSpacing
+            spacing: Style.mediumSpacing
 
-            model: root.model
-            group: modelData
+            SuText {
+
+                text: "Shader:"
+                color: Palette.primary
+            }
+
+            SuComboBox {
+
+                id: shaderSelector
+                model: root.model.shaders
+                Layout.fillWidth: true
+
+                onActivated: (index) => root.model.shader = index
+
+                Binding {
+                    target: shaderSelector
+                    property: "currentIndex"
+                    value: root.model.shader
+                    restoreMode: Binding.RestoreNone
+                }
+            }
+        }
+
+        Repeater {
+
+            model: root.model.shaderGroups
+
+            delegate: ShaderGroup {
+
+                required property var modelData
+
+                model: root.model
+                group: modelData
+            }
         }
     }
 }

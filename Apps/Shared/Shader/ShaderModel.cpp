@@ -16,14 +16,27 @@
 
 using namespace shaderlib;
 
-// Applies a function to all groups of a shader, the resampler, and the debugger
+// Applies a function to the groups that apply to all shaders
+template <typename Func> static void
+forEachGeneralGroup(Func func)
+{
+    func(ShaderLibrary::resamplerSettings());
+    func(Debugger::settings());
+}
+
+// Applies a function to the groups of a shader
+template <typename Func> static void
+forEachShaderGroup(const std::string &shader, Func func)
+{
+    if (auto *entry = ShaderLibrary::find(shader)) for (auto &group : entry->groups) func(group);
+}
+
+// Applies a function to all groups
 template <typename Func> static void
 forEachGroup(const std::string &shader, Func func)
 {
-    if (auto *entry = ShaderLibrary::find(shader)) for (auto &group : entry->groups) func(group);
-
-    func(ShaderLibrary::resamplerSettings());
-    func(Debugger::settings());
+    forEachGeneralGroup(func);
+    forEachShaderGroup(shader, func);
 }
 
 static QVariantMap
@@ -49,6 +62,24 @@ describe(const Setting &setting)
     result["tags"] = tags;
 
     return result;
+}
+
+static QVariantMap
+describe(const SettingGroup &group)
+{
+    QVariantList settings;
+    for (auto &setting : group.settings) {
+
+        // The check box of the group shows this setting
+        if (setting.key != group.enableKey) settings << describe(setting);
+    }
+
+    return {
+
+        { "title", QString::fromStdString(group.title) },
+        { "enableKey", QString::fromStdString(group.enableKey) },
+        { "settings", settings }
+    };
 }
 
 void
@@ -113,27 +144,18 @@ ShaderModel::setShader(int index)
 }
 
 QVariantList
-ShaderModel::groups() const
+ShaderModel::generalGroups() const
 {
     QVariantList result;
+    forEachGeneralGroup([&](const SettingGroup &group) { result << describe(group); });
+    return result;
+}
 
-    forEachGroup(m_settings.shader(), [&](const SettingGroup &group) {
-
-        QVariantList settings;
-        for (auto &setting : group.settings) {
-
-            // The check box of the group shows this setting
-            if (setting.key != group.enableKey) settings << describe(setting);
-        }
-
-        result << QVariantMap {
-
-            { "title", QString::fromStdString(group.title) },
-            { "enableKey", QString::fromStdString(group.enableKey) },
-            { "settings", settings }
-        };
-    });
-
+QVariantList
+ShaderModel::shaderGroups() const
+{
+    QVariantList result;
+    forEachShaderGroup(m_settings.shader(), [&](const SettingGroup &group) { result << describe(group); });
     return result;
 }
 
