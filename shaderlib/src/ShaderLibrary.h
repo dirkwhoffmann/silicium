@@ -29,6 +29,9 @@ class ShaderLibrary {
         // Name in the settings panel
         std::string name;
 
+        // Brief description in the settings panel
+        std::string description;
+
         // The settings of this shader
         SettingGroups groups;
 

@@ -171,6 +171,12 @@ ShaderModel::postprocessingGroups() const
     return result;
 }
 
+QString
+ShaderModel::description() const
+{
+    return QString::fromStdString(ShaderLibrary::shaders()[size_t(shader())].description);
+}
+
 QVariantList
 ShaderModel::generalGroups() const
 {

@@ -55,6 +55,10 @@ class ShaderModel : public QObject {
     int shader() const;
     void setShader(int index);
 
+    // Brief description of the selected shader
+    Q_PROPERTY(QString description READ description NOTIFY shaderChanged)
+    QString description() const;
+
     /* Descriptions of all settings: The groups that apply to all shaders
      * (resampler and texture debugger) and the groups of the selected shader.
      * Each group has a 'title', an 'enableKey' (may be empty), and 'settings'.

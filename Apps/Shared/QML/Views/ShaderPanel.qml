@@ -116,7 +116,7 @@ ColumnLayout {
 
             SuText {
 
-                text: "POSTROCESSING"
+                text: "POSTPROCESSING"
                 color: Palette.tertiary
                 font.bold: true
                 font.pixelSize: Style.regular
@@ -161,33 +161,30 @@ ColumnLayout {
 
             SuText {
 
-                text: "EFFECTS"
+                text: "EFFECT SHADER"
                 color: Palette.tertiary
                 font.bold: true
                 font.pixelSize: Style.regular
                 elide: Text.ElideRight
             }
 
-            RowLayout {
+            ColumnLayout {
 
+                // Width of the label in front of the shader menu
+                readonly property int labelWidth: 48
+
+                id: shaderColumn
                 Layout.fillWidth: true
                 Layout.topMargin: Style.mediumSpacing
                 Layout.bottomMargin: Style.mediumSpacing
-                Layout.leftMargin: Style.mediumSpacing
-                Layout.rightMargin: Style.mediumSpacing
                 spacing: Style.mediumSpacing
 
-                SuText {
-
-                    text: "Type:"
-                    color: Palette.primary
-                }
-
-                SuComboBox {
+                SuLabeledComboBox {
 
                     id: shaderSelector
+                    // l: "Type:"
+                    // lwidth: shaderColumn.labelWidth
                     model: root.model.shaders
-                    Layout.preferredWidth: 220
 
                     onActivated: (index) => root.model.shader = index
 
@@ -199,7 +196,13 @@ ColumnLayout {
                     }
                 }
 
-                HSpacer {
+                // Description of the selected shader
+                SuText {
+
+                    Layout.fillWidth: true
+                    text: root.model.description
+                    color: Palette.secondary
+                    wrapMode: Text.WordWrap
                 }
             }
         }
@@ -213,6 +216,8 @@ ColumnLayout {
 
             SuText {
 
+                // Keeps the width of the column if the shader has no options
+                Layout.fillWidth: true
                 text: root.model.shader === 0 ? "" : "OPTIONS"
                 color: Palette.tertiary
                 font.bold: true

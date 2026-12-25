@@ -43,11 +43,31 @@ ShaderLibrary::shaders()
 {
     static const std::vector<Entry> entries {
 
-        { "none", "None", { }, [] { return std::make_unique<Passthrough>(); } },
-        { "sankara", "Sankara", Sankara::settings(), [] { return std::make_unique<Sankara>(); } },
-        { "crteasy", "CRT Easy", CrtEasy::settings(), [] { return std::make_unique<CrtEasy>(); } },
-        { "colorfilter", "Color Filter", ColorFilter::settings(), [] { return std::make_unique<ColorFilter>(); } },
-        { "colorsplitter", "Color Splitter", ColorSplitter::settings(), [] { return std::make_unique<ColorSplitter>(); } }
+        {
+            "none", "None",
+            "", // "Shows the picture without any effects.",
+            { }, [] { return std::make_unique<Passthrough>(); }
+        },
+        {
+            "sankara", "Sankara",
+            "Sankara was developed by Dirk W. Hoffmann as part of the RetroVisor project. It processes the input texture through a sophisticated pipeline that simulates composite video output and the characteristics of a cathode-ray tube (CRT), including scanlines, bloom, and a dot mask.",
+            Sankara::settings(), [] { return std::make_unique<Sankara>(); }
+        },
+        {
+            "crteasy", "CRT Easy",
+            "The CRT Easymode shader is part of the RetroArch and Libretro shader collection. It provides a lightweight CRT simulation with a flat-screen presentation and customizable scanlines, shadow-mask, and aperture-grille effects.",
+            CrtEasy::settings(), [] { return std::make_unique<CrtEasy>(); }
+        },
+        {
+            "colorfilter", "Color Filter",
+            "A simple filter simulating the appearance of a monochrome monitor by converting the image to shades of a single color and applying a soft blur.",
+            ColorFilter::settings(), [] { return std::make_unique<ColorFilter>(); }
+        },
+        {
+            "colorsplitter", "Color Splitter",
+            "A simple filter splitting the image into individual color channels, which can be viewed or replaced independently.",
+            ColorSplitter::settings(), [] { return std::make_unique<ColorSplitter>(); }
+        }
     };
     return entries;
 }
