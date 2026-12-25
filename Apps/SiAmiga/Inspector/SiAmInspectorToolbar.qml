@@ -112,7 +112,6 @@ ToolBar {
 
             SuSegmentedControl {
 
-                minSegmentWidth: 34
                 currentIndex: -1   // momentary: nothing stays selected
                 model: [
                     { action: root.actions.stepInto, symbol: "step_into" },

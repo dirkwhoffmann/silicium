@@ -153,9 +153,9 @@ MetricsHistory::start(Platform platform)
         auto *series = new MetricSeries(info, this);
         const auto key = info.title + "/" + info.subtitle;
 
-        series->setGauge(m_gauges.contains(key));
+        series->setGauge(m_styles.value(key, info.gauge));
         connect(series, &MetricSeries::gaugeChanged, this, [this, series, key] {
-            if (series->gauge()) m_gauges.insert(key); else m_gauges.remove(key);
+            m_styles[key] = series->gauge();
         });
         m_series << series;
     }
@@ -215,13 +215,13 @@ MetricsHistory::describe(Platform platform)
         result << MetricSeriesInfo {
             title, "Memory Accesses", "", maximum, false,
             { { metric, { { "location", location }, { "type", "read"  } } },
-              { metric, { { "location", location }, { "type", "write" } } } } };
+              { metric, { { "location", location }, { "type", "write" } } } }, 0, false, false };
     };
 
     // Adds a DMA channel
     auto addDMA = [&](const QString &title, const QString &channel, double maximum, bool logScale = false) {
         result << MetricSeriesInfo {
-            title + " DMA", "Memory Accesses", "", maximum, logScale, { { prefix + "activity_" + channel } } };
+            title + " DMA", "Memory Accesses", "", maximum, logScale, { { prefix + "activity_" + channel } }, 0, false, false };
     };
 
     addShare("Host", "CPU Load", "cpu_load");

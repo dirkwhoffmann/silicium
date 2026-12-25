@@ -72,7 +72,7 @@ ToolBar {
 
         SuSegmentedControl {
 
-            minSegmentWidth: 34
+            // minSegmentWidth: 34
             model: [
                 {
                     symbol: "info",

@@ -15,7 +15,6 @@
 #include <QList>
 #include <QObject>
 #include <QPointF>
-#include <QSet>
 
 using retro::vault::Platform;
 
@@ -54,6 +53,9 @@ struct MetricSeriesInfo {
 
     // Indicates that medium values are best (affects the colors of the gauge)
     bool centered = false;
+
+    // The initial display style (gauge or area graph)
+    bool gauge = true;
 };
 
 /* The recent history of one or two related values
@@ -75,7 +77,7 @@ class MetricSeries : public QObject {
     QList<Sample> m_samples;
 
     // Display style (area graph or gauge)
-    bool m_gauge = false;
+    bool m_gauge = m_info.gauge;
 
   public:
 
@@ -168,8 +170,8 @@ class MetricsHistory : public QObject {
     QList<MetricSeries *> m_series;
     QElapsedTimer m_clock;
 
-    // Remembers which series are displayed as a gauge
-    QSet<QString> m_gauges;
+    // Remembers the display styles chosen by the user (true = gauge)
+    QMap<QString, bool> m_styles;
 
   public:
 

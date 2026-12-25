@@ -49,7 +49,7 @@ Item {
     property int minSegmentWidth: 28
 
     // Fixed width for every segment, overriding each segment's natural
-    // (label-driven) width. 0 keeps the default per-segment sizing.
+    // width (driven by the label or, for icons, by the height). 0 keeps the default per-segment sizing.
     property int segmentWidth: 0
 
     // Control-size level (see Size)
@@ -138,11 +138,14 @@ Item {
                 height: row.height
                 action: entry.action ?? null
                 enabled: (entry.enabled ?? true) && (entry.action ? entry.action.enabled : true)
-                leftPadding: [8, 10, 12][root.size]
-                rightPadding: [8, 10, 12][root.size]
+                leftPadding: hasIcon ? 0 : [8, 10, 12][root.size]
+                rightPadding: leftPadding
+
+                // Segments with an icon are as wide as a SuButton with an icon
                 implicitWidth: root.segmentWidth > 0
                     ? root.segmentWidth
-                    : Math.max(label.implicitWidth + leftPadding + rightPadding, root.minSegmentWidth)
+                    : Math.max(hasIcon ? root.implicitHeight + 8
+                                       : label.implicitWidth + leftPadding + rightPadding, root.minSegmentWidth)
 
                 onClicked: root.activated(index)
 

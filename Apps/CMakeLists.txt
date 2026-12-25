@@ -548,4 +548,12 @@ add_subdirectory(SiAmiga)
 add_subdirectory(Si2600)
 add_subdirectory(Shared)
 
+#
+# Dependencies
+#
+
+# The Hub launches the emulators and exchanges data with them. Building the Hub
+# therefore builds them, too. Otherwise, it might launch outdated versions.
+add_dependencies(silicium SiC64 SiAmiga Si2600)
+
 target_sources(silicium PRIVATE debug.cpp)
