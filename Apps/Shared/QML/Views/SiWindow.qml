@@ -29,6 +29,12 @@ Window {
     // An optional item between the title bar and the content
     property alias toolbar: toolbarSlot.data
 
+    // Shows or hides the toolbar
+    property bool showToolbar: true
+
+    // Optional items on the right side of the title bar (e.g., small buttons)
+    property alias titleBarContent: titleBarSlot.data
+
     // The title that is drawn in the title bar
     property string titleText: ""
 
@@ -65,6 +71,16 @@ Window {
             horizontalAlignment: Text.AlignHCenter
         }
 
+        Row {
+
+            id: titleBarSlot
+
+            anchors.right: parent.right
+            anchors.rightMargin: Style.mediumSpacing
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: Style.smallSpacing
+        }
+
         Rectangle {
 
             anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
@@ -78,7 +94,8 @@ Window {
         id: toolbarSlot
 
         anchors { left: parent.left; right: parent.right; top: titleBar.bottom }
-        height: Math.max(0, ...Array.from(children, c => c.implicitHeight))
+        height: root.showToolbar ? Math.max(0, ...Array.from(children, c => c.implicitHeight)) : 0
+        visible: root.showToolbar
 
         // The toolbar spans the window
         onChildrenChanged: {

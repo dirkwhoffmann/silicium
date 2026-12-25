@@ -23,6 +23,7 @@ Item {
     property alias onboardingAmiga: onboardingAmigaAction
     property alias onboardingAtari: onboardingAtariAction
     property alias onboardingToggle: onboardingToggleAction
+    property alias toolbar: toolbarAction
     property alias sidebar: sidebarAction
     property alias info: infoAction
     property alias logger: loggerAction
@@ -112,6 +113,15 @@ Item {
                 root.startOnboarding("c64", "welcome")
             }
         }
+    }
+
+    Action {
+
+        // Checked if the toolbar is visible
+        id: toolbarAction
+        checkable: true
+        checked: true
+        text: checked ? "Hide Toolbar" : "Show Toolbar"
     }
 
     Action {

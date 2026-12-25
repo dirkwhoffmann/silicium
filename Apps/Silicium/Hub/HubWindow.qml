@@ -109,6 +109,15 @@ SiWindow {
     // Toolbar
     //
 
+    showToolbar: actions.toolbar.checked
+
+    titleBarContent: SuSymbolButton {
+
+        symbol: "page_header"
+        color: Palette.secondary
+        onClicked: actions.toolbar.trigger()
+    }
+
     toolbar: HubIconBar {
 
         id: iconBar
