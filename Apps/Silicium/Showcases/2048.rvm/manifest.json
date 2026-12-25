@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "2048",
+    "meta": {
+        "author": "Carlos Duarte do Nascimento (Chester)",
+        "description": "Released for the Atari 2600 in 2014, 2048 is a port of the popular number puzzle by Carlos Duarte do Nascimento, better known as Chester. Move the joystick to slide all tiles in one direction. Tiles with the same number merge, and the goal is to form the 2048 tile. Press the fire button of the left joystick to play alone, or the one of the right joystick to share the board with a second player. The game fits into a cartridge of only 2 KB. It is distributed under the MIT license. The source code is available at github.com/chesterbr/2048-2600."
+    },
+    "platform": "ATARI2600",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}

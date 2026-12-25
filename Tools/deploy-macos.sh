@@ -97,8 +97,8 @@ done
 # The machine apps (SiC64, SiAmiga, Si2600) are normally started by the Hub with a
 # machine to open, and quit on their own without one. The launch checks
 # therefore give them a showcase; otherwise they would be measuring that
-# rather than the bundle. There is no showcase for the Atari 2600, so Si2600
-# gets a generated cartridge (see make_test_cartridge). Sets launch_args.
+# rather than the bundle. Si2600 gets a generated cartridge instead (see
+# make_test_cartridge). Sets launch_args.
 set_launch_args()
 {
     case "$1" in

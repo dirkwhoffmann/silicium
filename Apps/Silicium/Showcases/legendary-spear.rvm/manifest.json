@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Legendary Spear",
+    "meta": {
+        "author": "DChristianson",
+        "description": "Released for the Atari 2600 in 2021, Legendary Spear is a homebrew action game developed by DChristianson. The player controls a lone samurai who rides against wave after wave of enemy cavalry. The game was inspired by classics such as Stampede, Megamania, and Joust, and fits into a cartridge of only 2 KB. It is distributed under the MIT license. The source code is available at github.com/DChristianson/legendary-spear."
+    },
+    "platform": "ATARI2600",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798156800,
+    "modified": 1798156800
+}
