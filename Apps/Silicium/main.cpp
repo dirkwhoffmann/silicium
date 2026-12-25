@@ -191,6 +191,9 @@ main(int argc, char *argv[])
     qmlRegisterType<HubSidebarController>("Silicium.Controllers", 1, 0, "HubSidebarController");
     qmlRegisterType<OnboardingController>("Silicium.Controllers", 1, 0, "OnboardingController");
 
+    qmlRegisterUncreatableType<MetricsHistory>("Silicium.Controllers", 1, 0, "MetricsHistory", "Provided by the HubController");
+    qmlRegisterUncreatableType<MetricSeries>("Silicium.Controllers", 1, 0, "MetricSeries", "Provided by the MetricsHistory");
+
     // Register meta types
     qRegisterMetaType<EmulationKey>("EmulationKey");
 

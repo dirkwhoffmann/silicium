@@ -55,6 +55,9 @@ class HubController : public Controller {
     QString m_panel = "splash";
     QString m_overlay = "";
 
+    // Indicates whether live data is needed (true while the dashboard is visible)
+    bool m_liveData = false;
+
 
     //
     // Initializing
@@ -115,6 +118,8 @@ class HubController : public Controller {
 
     Q_PROPERTY(QString panel READ getPanel WRITE setPanel NOTIFY panelChanged)
     Q_PROPERTY(QString overlay READ getOverlay WRITE setOverlay NOTIFY overlayChanged)
+    Q_PROPERTY(bool liveData READ getLiveData WRITE setLiveData NOTIFY liveDataChanged)
+    Q_PROPERTY(MetricsHistory *metricsHistory READ metricsHistory CONSTANT)
 
   private:
 
@@ -123,6 +128,11 @@ class HubController : public Controller {
 
     QString getOverlay() const { return m_overlay; }
     void setOverlay(const QString &value);
+
+    bool getLiveData() const { return m_liveData; }
+    void setLiveData(bool value);
+
+    MetricsHistory *metricsHistory() { return &m_metricsHistory; }
 
 
     //
@@ -339,6 +349,7 @@ class HubController : public Controller {
 
     void panelChanged();
     void overlayChanged();
+    void liveDataChanged();
     void selectionChanged();
     void stateChanged();
     void libraryChanged();

@@ -25,6 +25,7 @@ Item {
     property alias onboardingToggle: onboardingToggleAction
     property alias info: infoAction
     property alias logger: loggerAction
+    property alias dashboard: dashboardAction
     property alias clone: cloneAction
     property alias move: moveAction
     property alias reset: resetAction
@@ -118,6 +119,15 @@ Item {
         text: "Inspect Virtual Machine"
         onTriggered: {
             hc.overlay = hc.overlay === "info" ? "" : "info"
+        }
+    }
+
+    Action {
+
+        id: dashboardAction
+        text: "Show Dashboard"
+        onTriggered: {
+            hc.overlay = hc.overlay === "dashboard" ? "" : "dashboard"
         }
     }
 

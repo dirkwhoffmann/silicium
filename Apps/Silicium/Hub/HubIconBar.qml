@@ -82,11 +82,17 @@ ToolBar {
                 {
                     phosphor: "clipboard",
                     tooltip: HubController.overlay === "logger" ? qsTr("Close Logger") : qsTr("Open Logger")
+                },
+                {
+                    phosphor: "chart-line",
+                    enabled: HubController.selected !== "",
+                    tooltip: HubController.overlay === "dashboard" ? qsTr("Close Dashboard") : qsTr("Open Dashboard")
                 }
             ]
             currentIndex: HubController.overlay === "info" ? 0
-                : HubController.overlay === "logger" ? 1 : -1
-            onActivated: (index) => (index === 0 ? actions.info : actions.logger).trigger()
+                : HubController.overlay === "logger" ? 1
+                : HubController.overlay === "dashboard" ? 2 : -1
+            onActivated: (index) => [actions.info, actions.logger, actions.dashboard][index].trigger()
         }
     }
 }

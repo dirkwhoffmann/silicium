@@ -46,6 +46,16 @@ Rectangle {
         }
     }
 
+    // Only gather live data while the dashboard is visible
+    Binding {
+
+        target: HubController
+        property: "liveData"
+        value: HubController.overlay === "dashboard"
+               && root.Window.visibility !== Window.Hidden
+               && root.Window.visibility !== Window.Minimized
+    }
+
     // Kept outside of the stack, so the pages can fade out without it
     Image {
 
@@ -128,6 +138,12 @@ Rectangle {
         }
     }
 
+    Component {
+        id: dashboardComponent
+        HubDashboard {
+        }
+    }
+
     function updateStack() {
 
         let targetComponent;
@@ -136,6 +152,8 @@ Rectangle {
             targetComponent = infoComponent;
         } else if (HubController.overlay === "logger") {
             targetComponent = loggerComponent;
+        } else if (HubController.overlay === "dashboard") {
+            targetComponent = dashboardComponent;
         } else if (HubController.panel === "preview") {
             targetComponent = previewComponent;
         } else if (HubController.panel === "assistant") {

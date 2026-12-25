@@ -95,7 +95,7 @@ HubController::HubController() : Controller()
     // Gather live data from the selected machine
     connect(this, &HubController::selectionChanged,     this, &HubController::updateMetricsClient);
     connect(this, &HubController::openChanged,          this, &HubController::updateMetricsClient);
-    connect(&prefs, &Preferences::advancedPrefsChanged, this, &HubController::updateMetricsClient);
+    connect(this, &HubController::liveDataChanged,      this, &HubController::updateMetricsClient);
     connect(&m_metricsClient, &MetricsClient::portNeeded, this, [this](int proposal) {
         if (auto *proc = findProcess(m_metricsSource)) sendRpc(proc->process, "provideMetrics", proposal);
     });
@@ -283,6 +283,16 @@ HubController::setOverlay(const QString &value)
 
         m_overlay = value;
         emit overlayChanged();
+    }
+}
+
+void
+HubController::setLiveData(bool value)
+{
+    if (m_liveData != value) {
+
+        m_liveData = value;
+        emit liveDataChanged();
     }
 }
 
@@ -1411,8 +1421,7 @@ HubController::notifyRVMChanged(UUID vUUID)
 void
 HubController::updateMetricsClient()
 {
-    // Until there is a dashboard, the data is only shown in the verbose log
-    const auto *proc = preferences().getLogVerbosity() >= 2 && m_vUUID ? findProcess(m_vUUID) : nullptr;
+    const auto *proc = m_liveData ? findProcess(m_vUUID) : nullptr;
     const auto *source = proc ? proc->process : nullptr;
 
     if (m_metricsSource == source) return;
