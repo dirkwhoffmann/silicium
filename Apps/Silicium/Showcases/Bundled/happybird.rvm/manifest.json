@@ -7,7 +7,7 @@
         "description": "Released for the Atari 2600 in 2023, Paul's HappyBird is a colorful action game written in C by Bruno Steux. Press the fire button to make the bird flap its wings, and steer it through the gaps between the pipes. The game has an amateur and a pro mode, which are selected with the left difficulty switch, and it can be paused with the Color/BW switch. It is distributed under the GNU General Public License, version 3. The source code is available at github.com/steux/happybird."
     },
     "platform": "ATARI2600",
-    "screenshot": "screenshot.png",
+    "screenshot": "screenshot.jpg",
     "version": "0.1b1",
     "created": 1798156800,
     "modified": 1798156800
