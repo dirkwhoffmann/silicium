@@ -260,7 +260,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Nearest", "Interpolate", "Resample"]
-                SuHelpButton { onClicked: root.help("") }
+                SuHelpButton { onClicked: root.help("sid-interpolation.md") }
                 currentIndex: config.SID_SAMPLING
                 onCurrentIndexChanged: config.SID_SAMPLING = currentIndex
             }

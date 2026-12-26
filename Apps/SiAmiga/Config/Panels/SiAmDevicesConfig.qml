@@ -190,7 +190,7 @@ SettingsPage {
                     model: root.driveTypeNames
                     currentIndex: config.DF0_TYPE
                     onCurrentIndexChanged: config.DF0_TYPE = currentIndex
-                    SuHelpButton { onClicked: root.help("") }
+                    SuHelpButton { onClicked: root.help("amiga-floppy-drives.md") }
                 }
             }
 
@@ -297,7 +297,7 @@ SettingsPage {
                         ToolTip.text: root.hdWarningText(config.HD0_CONTROLLER)
                         HoverHandler { id: hd0WarningHover }
                     }
-                    SuHelpButton { onClicked: root.help("") }
+                    SuHelpButton { onClicked: root.help("amiga-hard-drives.md") }
                 }
             }
 
@@ -408,7 +408,7 @@ SettingsPage {
                 Layout.fillWidth: true
                 model: ["No device"]
                 currentIndex: 0
-                SuHelpButton { onClicked: root.help("") }
+                SuHelpButton { opacity: 0 }
             }
 
             SuLabeledComboBox {
@@ -439,7 +439,7 @@ SettingsPage {
                 model: root.joystickTypeNames
                 currentIndex: config.JOY1_TYPE
                 onCurrentIndexChanged: config.JOY1_TYPE = currentIndex
-                SuHelpButton { onClicked: root.help("") }
+                SuHelpButton { onClicked: root.help("amiga-joystick.md") }
             }
 
             SuLabeledComboBox {
@@ -479,7 +479,7 @@ SettingsPage {
                     controlEnabled: config.JOY1_AUTOFIRE
                     value: config.JOY1_AUTOFIRE_DELAY
                     onMoved: (value) => root.setAutofireDelay(Math.round(value))
-                    SuHelpButton { onClicked: root.help("") }
+                    SuHelpButton { onClicked: root.help("amiga-autofire.md") }
                 }
             }
 
@@ -503,7 +503,7 @@ SettingsPage {
                 }
 
                 HSpacer {}
-                SuHelpButton { onClicked: root.help("") }
+                SuHelpButton { onClicked: root.help("amiga-autofire.md") }
             }
         }
 
@@ -524,7 +524,7 @@ SettingsPage {
                 model: root.serialDeviceNames
                 currentIndex: config.SER_DEVICE
                 onCurrentIndexChanged: config.SER_DEVICE = currentIndex
-                SuHelpButton { onClicked: root.help("") }
+                SuHelpButton { onClicked: root.help("amiga-serial-port.md") }
             }
         }
     }

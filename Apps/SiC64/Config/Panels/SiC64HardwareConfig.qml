@@ -278,7 +278,7 @@ SettingsPage {
 
                 l: "RAM pattern:"
                 lwidth: root.labelWidth
-                model: ["VICE", "CSS", "Zeroes", "Ones", "Random"]
+                model: ["VICE", "CCS", "Zeroes", "Ones", "Random"]
 
                 SuHelpButton {
                     onClicked: root.help("ram-pattern.md")
