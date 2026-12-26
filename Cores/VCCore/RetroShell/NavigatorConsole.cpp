@@ -1,18 +1,20 @@
 // -----------------------------------------------------------------------------
-// This file is part of vAmiga
+// This file is part of VirtualC64
 //
 // Copyright (C) Dirk W. Hoffmann. www.dirkwhoffmann.de
-// Licensed under the Mozilla Public License v2
+// This FILE is dual-licensed. You are free to choose between:
 //
-// See https://mozilla.org/MPL/2.0 for license information
+//     - The GNU General Public License v3 (or any later version)
+//     - The Mozilla Public License v2
+//
+// SPDX-License-Identifier: GPL-3.0-or-later OR MPL-2.0
 // -----------------------------------------------------------------------------
 
-#include "vaconfig.h"
+#include "vcconfig.h"
 #include "Console.h"
 #include "RSError.h"
 #include "Emulator.h"
 #include "Codecs.h"
-#include "HDFFile.h"
 #include "utl/chrono.h"
 #include "utl/support.h"
 #include "utl/io.h"
@@ -20,15 +22,17 @@
 #include <format>
 #include <regex>
 
-namespace vamiga {
+namespace vc64 {
 
+using retro::vault::DeviceError;
 using retro::vault::FSError;
 using retro::vault::cbm::FSFormat;
 using retro::vault::cbm::FSPattern;
 using retro::vault::cbm::PETName;
+using retro::vault::TSLink;
 
 string
-Console::cbmPrompt()
+Console::navPrompt()
 {
     std::stringstream ss;
 
@@ -51,7 +55,7 @@ Console::cbmPrompt()
 }
 
 void
-Console::cbmAutoComplete(Tokens &argv)
+Console::navAutoComplete(Tokens &argv)
 {
     // Only proceed if there is anything to complete
     if (argv.empty()) return;
@@ -64,7 +68,7 @@ Console::cbmAutoComplete(Tokens &argv)
             // If that didn't work, try to auto-complete with a file name
             try {
 
-                auto prefix = cbmAutoCompleteFilename(argv.back(), cmd->flags);
+                auto prefix = navAutoCompleteFilename(argv.back(), cmd->flags);
                 if (prefix.size() > argv.back().size()) argv.back() = prefix;
 
             } catch (...) { }
@@ -73,11 +77,11 @@ Console::cbmAutoComplete(Tokens &argv)
 }
 
 string
-Console::cbmAutoCompleteFilename(const string &input, usize flags) const
+Console::navAutoCompleteFilename(const string &input, usize flags) const
 {
     try {
 
-        cbmRequireFormattedFS();
+        navRequireFormattedFS();
 
         // Find matching items
         auto matches = cbmFs->searchDir(FSPattern(input + "*"));
@@ -98,7 +102,7 @@ Console::cbmAutoCompleteFilename(const string &input, usize flags) const
 }
 
 void
-Console::cbmHelp(std::ostream &os, const string &argv, isize tabs)
+Console::navHelp(std::ostream &os, const string &argv, isize tabs)
 {
     try {
 
@@ -154,7 +158,7 @@ Console::cbmHelp(std::ostream &os, const string &argv, isize tabs)
 }
 
 BlockNr
-Console::cbmParseBlock(const std::string &argv)
+Console::navParseBlock(const std::string &argv)
 {
     if (auto pos = argv.find(':'); pos != std::string::npos) {
 
@@ -181,91 +185,119 @@ Console::cbmParseBlock(const std::string &argv)
     }
 
     throw CoreError(CoreError::OPT_INV_ARG,
-                    "0..." + std::to_string(cbmFs->blocks()));
+                    "0..." + std::to_string(cbmFs->blocks() - 1));
 }
 
 BlockNr
-Console::cbmParseBlock(const Arguments &argv, const string &token, BlockNr fallback)
+Console::navParseBlock(const Arguments &argv, const string &token, BlockNr fallback)
 {
-    auto nr = argv.contains(token) ? BlockNr(cbmParseBlock(argv.at(token))) : fallback;
+    auto nr = argv.contains(token) ? BlockNr(navParseBlock(argv.at(token))) : fallback;
 
     if (!cbmFs->tryFetch(nr)) {
-        throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(cbmFs->blocks()));
+        throw CoreError(CoreError::OPT_INV_ARG, "0..." + std::to_string(cbmFs->blocks() - 1));
     }
     return nr;
 }
 
 BlockNr
-Console::cbmParseBlock(const Arguments &argv, const string &token)
+Console::navParseBlock(const Arguments &argv, const string &token)
 {
-    return cbmParseBlock(argv, token, cb);
+    return navParseBlock(argv, token, cb);
 }
 
 BlockNr
-Console::cbmParseFile(const string &arg)
+Console::navParseFile(const string &arg)
 {
     return cbmFs->seek(arg);
 }
 
 BlockNr
-Console::cbmParseFile(const Arguments &argv, const string &token)
+Console::navParseFile(const Arguments &argv, const string &token)
 {
     assert(argv.contains(token));
-    return cbmParseFile(argv.at(token));
+    return navParseFile(argv.at(token));
 }
 
 BlockNr
-Console::cbmParseFile(const Arguments &argv, const string &token, BlockNr fallback)
+Console::navParseFile(const Arguments &argv, const string &token, BlockNr fallback)
 {
-    return argv.contains(token) ? cbmParseFile(argv, token) : fallback;
+    return argv.contains(token) ? navParseFile(argv, token) : fallback;
 }
 
 BlockNr
-Console::cbmParseFileOrBlock(const string &arg)
+Console::navParseFileOrBlock(const string &arg)
 {
-    try { return cbmParseFile(arg); } catch (...) { return cbmParseBlock(arg); }
+    try { return navParseFile(arg); } catch (...) { return navParseBlock(arg); }
 }
 
 BlockNr
-Console::cbmParseFileOrBlock(const Arguments &argv, const string &token)
+Console::navParseFileOrBlock(const Arguments &argv, const string &token)
 {
     assert(argv.contains(token));
-    return cbmParseFileOrBlock(argv.at(token));
+    return navParseFileOrBlock(argv.at(token));
 }
 
 BlockNr
-Console::cbmParseFileOrBlock(const Arguments &argv, const string &token, BlockNr fallback)
+Console::navParseFileOrBlock(const Arguments &argv, const string &token, BlockNr fallback)
 {
-    return argv.contains(token) ? cbmParseFileOrBlock(argv, token) : fallback;
+    return argv.contains(token) ? navParseFileOrBlock(argv, token) : fallback;
 }
 
 void
-Console::cbmImport(const fs::path &path, bool recursive, bool contents)
+Console::navImport(Drive &drive)
 {
+    if (!drive.hasDisk()) throw DeviceError(DeviceError::DSK_MISSING);
+
+    // Create the new file system first, so that a failure keeps the old one
+    auto img = Codec::makeD64(drive);
+    auto vol = make_unique<Volume>(*img);
+    auto fs  = make_unique<FileSystem>(*vol);
+
+    // Replace the old file system from top to bottom
+    cbmFs  = nullptr;
+    cbmVol = nullptr;
+    d64    = std::move(img);
+    cbmVol = std::move(vol);
+    cbmFs  = std::move(fs);
+
+    // Select the BAM as current working block
+    cb = cbmFs->bam();
+}
+
+void
+Console::navImport(const fs::path &path)
+{
+    navRequireFormattedFS();
+
+    if (!fs::exists(path)) throw IOError(IOError::FILE_NOT_FOUND, path);
     cbmFs->importer.import(path);
 }
 
 void
-Console::cbmRequireFS() const
+Console::navExport(Drive &drive)
+{
+    navRequireFormattedFS();
+
+    D64File img(cbmFs->getTraits().bytes);
+    cbmFs->exporter.exportVolume(img);
+    drive.insertDisk(make_unique<FloppyDisk>(img));
+}
+
+void
+Console::navRequireFS() const
 {
     if (!cbmFs) throw RSError(RSError::GENERIC, "No file system present");
 }
 
 void
-Console::cbmRequireFormattedFS() const
+Console::navRequireFormattedFS() const
 {
-    cbmRequireFS();
+    navRequireFS();
     cbmFs->require.isFormatted();
 }
 
-void
-Console::cbmExportBlocks(fs::path path)
-{
-    cbmFs->exporter.exportVolume(path);
-}
-
 std::pair<DumpOpt,DumpFmt>
-Console::cbmParseDumpOpts(const Arguments &argv)
+Console::navParseDumpOpts(const Arguments &argv)
 {
     DumpOpt opt; DumpFmt fmt;
 
@@ -308,7 +340,7 @@ Console::cbmParseDumpOpts(const Arguments &argv)
 }
 
 void
-Console::initCBMNavigatorCommands(RSCommand &root)
+Console::initNavigatorCommands(RSCommand &root)
 {
     std::vector<string> help;
 
@@ -337,35 +369,6 @@ Console::initCBMNavigatorCommands(RSCommand &root)
 
 
     //
-    // Console management
-    //
-
-    root.add({
-
-        .tokens = { "." },
-        .chelp  = { "Switch to the next console" },
-        .flags  = rs::hidden,
-
-        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-            shell.enterCommander();
-        }
-    });
-
-    root.add({
-
-        .tokens = { ".." },
-        .chelp  = { "Switch to the previous console" },
-        .flags  = rs::hidden,
-
-        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-            shell.enterDebugger();
-        }
-    });
-
-
-    //
     // Creating
     //
 
@@ -381,7 +384,7 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFS();
+                navRequireFS();
 
                 // Determine the DOS type
                 auto type = FSFormat::NODOS;
@@ -399,62 +402,13 @@ Console::initCBMNavigatorCommands(RSCommand &root)
             }
     });
 
-    /*
-    root.add({
-
-        .tokens = { "mount" },
-        .ghelp  = { "Mounts an Amiga device" }
-    });
-
-    root.add({
-
-        .tokens = { "mount", "df[n]" },
-        .ghelp  = { "Mount floppy drive n" },
-        .chelp  = { "mount { df0 | df1 | df1 | df2 }" },
-        .flags  = vAmigaDOS ? rs::disabled : 0
-    });
-
-    for (isize i = 0; i < 4; i++) {
-
-        root.add({
-
-            .tokens = { "mount", "df" + std::to_string(i) },
-            .chelp  = { "Mount floppy drive" + std::to_string(i) },
-            .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
-            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-                cbmVol = make_unique<Volume>(*df[values[0]]);
-                cbmFs  = make_unique<retro::vault::cbm::FileSystem>(*cbmVol);
-
-                cbmFs->dumpInfo(os);
-
-            }, .payload = {i}
-        });
-    }
-
-    root.add({
-
-        .tokens = { "unmount" },
-        .chelp  = { "Unmount the file system" },
-        .flags  = vAmigaDOS ? rs::disabled : 0,
-        .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-            cbmRequireFS();
-
-            cbmFs->flush();
-            cbmFs = nullptr;
-        }
-    });
-    */
-
     root.add({
 
         .tokens = { "flush" },
         .chelp  = { "Flush the file system cache" },
-        .flags  = vAmigaDOS ? rs::disabled : 0,
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            cbmRequireFS();
+            navRequireFS();
             cbmFs->flush();
         }
     });
@@ -464,45 +418,32 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         .tokens = { "import" },
         .ghelp  = { "Import files" },
         .chelp  = { "Import a file or a folder from the host file system" },
-        .flags  = vAmigaDOS ? rs::hidden : 0,
         .args   = {
             { .name = { "path", "Host file system directory" } },
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
-
-                auto path = args.at("path");
-                auto hostPath = host.makeAbsolute(args.at("path"));
-
-                cbmFs->importer.import(hostPath);
+                navImport(host.makeAbsolute(args.at("path")));
             }
     });
 
     root.add({
 
-        .tokens = { "import", "df[n]" },
+        .tokens = { "import", "drive[n]" },
         .ghelp  = { "Import file system from floppy drive n" },
-        .chelp  = { "import { df0 | df1 | df1 | df2 }" },
-        .flags  = vAmigaDOS ? rs::disabled : 0
+        .chelp  = { "import { drive8 | drive9 }" }
     });
 
-    for (isize i = 0; i < 4; i++) {
+    for (isize i = 8; i <= 9; i++) {
 
         root.add({
 
-            .tokens = { "import", "df" + std::to_string(i) },
-            .chelp  = { "Import file system from floppy drive" + std::to_string(i) },
-            .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
+            .tokens = { "import", "drive" + std::to_string(i) },
+            .chelp  = { "Import file system from floppy drive " + std::to_string(i) },
+            .flags  = rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                d64 = Codec::makeD64(*df[values[0]]);
-                cbmVol = make_unique<Volume>(*d64);
-                cbmFs  = make_unique<retro::vault::cbm::FileSystem>(*cbmVol);
-
-                // Select the BAM as current working block
-                cb = cbmFs->bam();
-
+                navImport(values[0] == 9 ? drive9 : drive8);
                 cbmFs->dumpStatfs(os);
 
             }, .payload = {i}
@@ -513,89 +454,60 @@ Console::initCBMNavigatorCommands(RSCommand &root)
 
         .tokens = { "import", "block" },
         .chelp  = { "Import a block from a file" },
-        .flags  = vAmigaDOS ? rs::disabled : 0,
         .args   = {
             { .name = { "path", "File path" } },
             { .name = { "nr", "Block number" }, .flags = rs::opt }
         },
             .func   = [&] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFS();
+                navRequireFS();
 
                 auto path = host.makeAbsolute(args.at("path"));
-                auto nr = cbmParseBlock(args, "nr", cb);
+                auto nr = navParseBlock(args, "nr", cb);
 
                 cbmFs->importer.importBlock(nr, path);
             }
     });
 
-    if constexpr (vAmigaDOS) {
+    root.add({
 
-        root.add({
+        .tokens = { "export" },
+        .ghelp  = { "Export files or blocks" },
+        .chelp  = { "Export a file or directory to the host file system" },
+        .flags  = rs::ac,
+        .args   = {
+            { .name = { "pattern", "File name pattern" } },
+            { .name = { "path", "Host file system location" } }
+        },
+            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            .tokens = { "export" },
-            .ghelp  = { "Export the volume, files, directories, or blocks" },
-            .chelp  = { "Export the volume, single files or directories" },
-            .flags  = rs::ac,
-            .args   = {
-                { .name = { "file", "Export item" }, .flags = rs::opt },
-                { .name = { "r", "Export subdirectories" }, .flags = rs::flag }
-            },
-                .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
+                navRequireFormattedFS();
 
-                    cbmRequireFormattedFS();
-
-                    throw FSError(FSError::FS_UNSUPPORTED);
-                }
-        });
-
-    } else {
-
-        root.add({
-
-            .tokens = { "export" },
-            .ghelp  = { "Export files or blocks" },
-            .chelp  = { "Export a file or directory to the host file system" },
-            .flags  = rs::ac,
-            .args   = {
-                { .name = { "pattern", "File name pattern" } },
-                { .name = { "path", "Host file system location" } }
-            },
-                .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-                    cbmRequireFormattedFS();
-
-                    auto path = args.at("path");
-                    auto hostPath = host.makeAbsolute(args.at("path"));
-
-                    auto pattern = FSPattern(args.at("pattern"));
-                    cbmFs->exporter.exportFiles(pattern, hostPath);
-                }
-        });
-    }
+                auto path = host.makeAbsolute(args.at("path"));
+                auto pattern = FSPattern(args.at("pattern"));
+                cbmFs->exporter.exportFiles(pattern, path);
+            }
+    });
 
     root.add({
 
-        .tokens = { "export", "df[n]" },
+        .tokens = { "export", "drive[n]" },
         .ghelp  = { "Export the file system to floppy drive n" },
-        .chelp  = { "export { df0 | df1 | df1 | df2 }" },
-        .flags  = vAmigaDOS ? rs::disabled : 0
+        .chelp  = { "export { drive8 | drive9 }" }
     });
 
-    for (isize i = 0; i < 4; i++) {
+    for (isize i = 8; i <= 9; i++) {
 
         root.add({
 
-            .tokens = { "export", "df" + std::to_string(i) },
-            .chelp  = { "Export the file system to floppy drive" + std::to_string(i) },
-            .flags  = vAmigaDOS ? rs::disabled : rs::shadowed,
+            .tokens = { "export", "drive" + std::to_string(i) },
+            .chelp  = { "Export the file system to floppy drive " + std::to_string(i) },
+            .flags  = rs::shadowed,
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                D64File d64(cbmFs->getTraits().bytes);
-                cbmFs->exporter.exportVolume(d64);
-                df[values[0]]->insertImage(d64, false);
+                navExport(values[0] == 9 ? drive9 : drive8);
 
             }, .payload = {i}
         });
@@ -606,25 +518,17 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         .tokens = { "export", "block" },
         .chelp  = { "Export a block to a file" },
         .args   = {
-            { .name = { "path", "File path" }, .flags = vAmigaDOS ? rs::disabled : 0 },
+            { .name = { "path", "File path" } },
             { .name = { "nr", "Block number" }, .flags = rs::opt }
         },
             .func   = [&] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                auto nr = cbmParseBlock(args, "nr", cb);
+                auto nr = navParseBlock(args, "nr", cb);
 
-                if constexpr (vAmigaDOS) {
-
-                    cbmFs->exporter.exportBlock(nr, "blob");
-                    msgQueue.put(Msg::RSH_EXPORT, shell.objid);
-
-                } else {
-
-                    auto path = host.makeAbsolute(args.at("path"));
-                    cbmFs->exporter.exportBlock(nr, path);
-                }
+                auto path = host.makeAbsolute(args.at("path"));
+                cbmFs->exporter.exportBlock(nr, path);
             }
     });
 
@@ -641,7 +545,7 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         .args   = { },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            cbmRequireFormattedFS();
+            navRequireFormattedFS();
 
             // Read directory
             auto dir = cbmFs->readDir();
@@ -672,6 +576,8 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
+                navRequireFS();
+
                 if (args.contains("b")) {
                     cbmFs->dumpBlocks(os);
                 } else {
@@ -690,33 +596,12 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                auto block = cbmParseFileOrBlock(args, "file", cb);
+                auto block = navParseFileOrBlock(args, "file", cb);
                 cbmFs->doctor.dump(block, os);
             }
     });
-
-    /*
-    root.add({
-
-        .tokens = { "file" },
-        .ghelp  = { "Manage files" },
-        .chelp  = { "Inspect a single file" },
-        .flags  = rs::ac,
-        .args   = {
-            { .name = { "path", "File path" }, .flags = rs::opt },
-            { .name = { "v", "Verbose output" }, .flags = rs::flag },
-        },
-            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-                cbmRequireFormattedFS();
-
-                auto &file = cbmFs->fetch(cbmParseFile(args, "path"));
-                args.contains("v") ? file.dumpBlocks(os) : file.dumpInfo(os);
-            }
-    });
-    */
 
     root.add({
 
@@ -734,10 +619,10 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                auto nr    = cbmParseBlock(args, "nr", cb);
-                auto opt   = cbmParseDumpOpts(args);
+                auto nr    = navParseBlock(args, "nr", cb);
+                auto opt   = navParseDumpOpts(args);
                 auto lines = args.contains("lines") ? parseNum(args.at("lines")) : LONG_MAX;
                 auto t     = args.contains("t");
 
@@ -747,25 +632,6 @@ Console::initCBMNavigatorCommands(RSCommand &root)
                 t ? tail(ss, os, lines) : head(ss, os, lines);
             }
     });
-
-    /*
-    root.add({
-
-        .tokens = { "block" },
-        .ghelp  = { "Manage blocks" },
-        .chelp  = { "Inspect a block" },
-        .args   = {
-            { .name = { "nr", "Block number" }, .flags = rs::opt },
-        },
-            .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
-
-                cbmRequireFormattedFS();
-
-                auto nr = cbmParseBlock(args, "nr");
-                cbmFs->doctor.dump(nr, os);
-            }
-    });
-    */
 
     root.add({
 
@@ -777,8 +643,8 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
-                auto file = cbmParseFile(args, "file");
+                navRequireFormattedFS();
+                auto file = navParseFile(args, "file");
 
                 Buffer<u8> buffer;
                 cbmFs->extractData(file, buffer);
@@ -803,9 +669,9 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
-                auto file  = cbmParseFile(args, "file");
-                auto opt   = cbmParseDumpOpts(args);
+                navRequireFormattedFS();
+                auto file  = navParseFile(args, "file");
+                auto opt   = navParseDumpOpts(args);
                 auto lines = args.contains("lines") ? parseNum(args.at("lines")) : LONG_MAX;
                 auto t     = args.contains("t");
 
@@ -831,13 +697,13 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
                 bool strict = args.contains("s");
 
                 if (args.contains("nr")) {
 
-                    auto nr = cbmParseBlock(args, "nr");
+                    auto nr = navParseBlock(args, "nr");
 
                     if (args.contains("r")) cbmFs->doctor.rectify(nr, strict);
                     if (auto errors = cbmFs->doctor.xray(nr, strict, os); !errors) {
@@ -863,7 +729,7 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
                 if (args.contains("r")) cbmFs->doctor.rectifyBitmap();
                 if (auto errors = cbmFs->doctor.xrayBitmap(os); !errors) {
@@ -889,9 +755,9 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                cb = cbmParseFileOrBlock(args, "file");
+                cb = navParseFileOrBlock(args, "file");
             }
     });
 
@@ -901,7 +767,7 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         .chelp  = { "Take the TS link to the next block" },
         .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-            cbmRequireFormattedFS();
+            navRequireFormattedFS();
 
             auto ts = cbmFs->fetch(cb).tsLink();
             if (auto b = cbmFs->getTraits().blockNr(ts)) {
@@ -928,7 +794,7 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
                 auto oldName = PETName<16>(args.at("source"));
                 auto newName = PETName<16>(args.at("target"));
@@ -955,9 +821,9 @@ Console::initCBMNavigatorCommands(RSCommand &root)
         },
             .func   = [this] (std::ostream &os, const Arguments &args, const std::vector<isize> &values) {
 
-                cbmRequireFormattedFS();
+                navRequireFormattedFS();
 
-                auto &path = cbmFs->fetch(cbmParseFile(args, "path"));
+                auto &path = cbmFs->fetch(navParseFile(args, "path"));
                 cbmFs->rm(path.nr);
             }
     });
