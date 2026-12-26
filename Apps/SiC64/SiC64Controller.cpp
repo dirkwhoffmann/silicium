@@ -1234,9 +1234,9 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
             m_infoIsDirty = true;
 
             // The panels show what the core holds, so the refresh also drops a
-            // rejected value. Tell the user why it was not applied.
+            // rejected value. This is an internal error, which only goes to the log.
             if (exception) {
-                reportConfigError(msg.config, exception);
+                logConfigError(msg.config, exception);
             }
             break;
         }
@@ -1498,14 +1498,14 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
 }
 
 void
-SiC64Controller::reportConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception)
+SiC64Controller::logConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception)
 {
     const QString detail = cfg.option < 0 ?
-        tr("configuration scheme") :
+        QStringLiteral("configuration scheme") :
         QString::fromUtf8(vc64::OptEnum::key(vc64::Opt(cfg.option))) + " = " + QString::number(cfg.value) +
-        (cfg.id >= 0 ? " (" + tr("component") + " " + QString::number(cfg.id) + ")" : QString());
+        (cfg.id >= 0 ? " (component " + QString::number(cfg.id) + ")" : QString());
 
-    showError(tr("Failed to change the configuration."), detail + ": " + errorText(exception));
+    qCWarning(siLog).noquote() << "Failed to change the configuration." << detail + ": " + errorText(exception);
 }
 
 void

@@ -573,8 +573,8 @@ private:
     // Carries out a single-stepping request and reports a failure to the user
     void step(const std::function<void()> &action);
 
-    // Tells the user that a configuration request has failed
-    void reportConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception);
+    // Logs a failed configuration request
+    void logConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
 
     // Loads a snapshot of this VM's own RVM (see SNAPSHOT_RESTORED)

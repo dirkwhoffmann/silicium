@@ -949,14 +949,14 @@ SiAmController::shrinkSnapshotStorage(int count)
 }
 
 void
-SiAmController::reportConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception)
+SiAmController::logConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception)
 {
     const QString detail = cfg.option < 0 ?
-        tr("configuration scheme") :
+        QStringLiteral("configuration scheme") :
         QString::fromUtf8(vamiga::OptEnum::key(vamiga::Opt(cfg.option))) + " = " + QString::number(cfg.value) +
-        (cfg.id >= 0 ? " (" + tr("component") + " " + QString::number(cfg.id) + ")" : QString());
+        (cfg.id >= 0 ? " (component " + QString::number(cfg.id) + ")" : QString());
 
-    showError(tr("Failed to change the configuration."), detail + ": " + errorText(exception));
+    qCWarning(siLog).noquote() << "Failed to change the configuration." << detail + ": " + errorText(exception);
 }
 
 void
@@ -1414,9 +1414,9 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
             m_infoIsDirty = true;
 
             // The panels show what the core holds, so the refresh also drops a
-            // rejected value. Tell the user why it was not applied.
+            // rejected value. This is an internal error, which only goes to the log.
             if (exception) {
-                reportConfigError(msg.config, exception);
+                logConfigError(msg.config, exception);
             }
             break;
 

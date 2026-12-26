@@ -22,6 +22,9 @@ SettingsPage {
     readonly property SiC64Controller controller: SiC64Controller
     readonly property var config: controller.configController
 
+    // A drive can't be connected without a ROM
+    readonly property bool hasDriveRom: config.hasVC1541Rom
+
     readonly property int labelWidth: 100
     readonly property int comboWidth: 220
     readonly property int sectionWidth: 320
@@ -61,6 +64,7 @@ SettingsPage {
             size: root.sectionWidth
             checkable: true
             checked: config.DRIVE8_CONNECTED
+            checkEnabled: root.hasDriveRom || config.DRIVE8_CONNECTED
             onClicked: config.DRIVE8_CONNECTED = checked;
 
             SuLabeledComboBox {
@@ -69,10 +73,13 @@ SettingsPage {
                 l: "Config:"
                 lwidth: root.labelWidth
                 model: ["Derive from ROM", "Custom"]
-                enabled: drive8.enabled && root.config.DRIVE8_CONNECTED
+                controlEnabled: drive8.enabled && root.config.DRIVE8_CONNECTED
                 currentIndex: root.config.DRIVE8_AUTO_CONFIG ? 0 : 1
                 onCurrentIndexChanged: root.config.DRIVE8_AUTO_CONFIG = currentIndex === 0;
-                HSpacer { size: 20 }
+                SuWarning {
+                    active: !root.hasDriveRom
+                    text: "The drive can't be connected because no floppy drive ROM is installed."
+                }
             }
 
             SuLabeledComboBox {
@@ -80,7 +87,7 @@ SettingsPage {
                 l: "Type:"
                 lwidth: root.labelWidth
                 model: ["Commodore 1541", "Commodore 1541C", "Commodore 1541 II"]
-                enabled: autoConfig8.enabled && autoConfig8.currentIndex === 1
+                enabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: root.config.DRIVE8_TYPE
                 onCurrentIndexChanged: root.config.DRIVE8_TYPE = currentIndex;
                 SuHelpButton { onClicked: root.help("vc1541-models.md") }
@@ -92,7 +99,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
-                enabled: autoConfig8.enabled && autoConfig8.currentIndex === 1
+                enabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: config.DRIVE8_RAM
                 onCurrentIndexChanged: config.DRIVE8_RAM = currentIndex;
                 SuHelpButton { onClicked: root.help("vc1541-ram.md") }
@@ -103,7 +110,7 @@ SettingsPage {
                 l: "Parallel Cable:"
                 lwidth: root.labelWidth
                 model: ["None", "Standard", "Dolphin"]
-                enabled: autoConfig8.enabled && autoConfig8.currentIndex === 1
+                enabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: config.DRIVE8_PARCABLE
                 onCurrentIndexChanged: config.DRIVE8_PARCABLE = currentIndex;
                 SuHelpButton { onClicked: root.help("vc1541-parallel-cable.md") }
@@ -121,6 +128,7 @@ SettingsPage {
             size: root.sectionWidth
             checkable: true
             checked: config.DRIVE9_CONNECTED
+            checkEnabled: root.hasDriveRom || config.DRIVE9_CONNECTED
             onClicked: config.DRIVE9_CONNECTED = checked;
 
             SuLabeledComboBox {
@@ -129,10 +137,13 @@ SettingsPage {
                 l: "Config:"
                 lwidth: root.labelWidth
                 model: ["Derive from ROM", "Custom"]
-                enabled: drive9.enabled && root.config.DRIVE9_CONNECTED
+                controlEnabled: drive9.enabled && root.config.DRIVE9_CONNECTED
                 currentIndex: root.config.DRIVE9_AUTO_CONFIG ? 0 : 1
                 onCurrentIndexChanged: root.config.DRIVE9_AUTO_CONFIG = currentIndex === 0;
-                HSpacer { size: 20 }
+                SuWarning {
+                    active: !root.hasDriveRom
+                    text: "The drive can't be connected because no floppy drive ROM is installed."
+                }
             }
 
             SuLabeledComboBox {
@@ -141,7 +152,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["Commodore 1541", "Commodore 1541C", "Commodore 1541 II"]
-                enabled: autoConfig9.enabled && autoConfig9.currentIndex === 1
+                enabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 currentIndex: root.config.DRIVE9_TYPE
                 onCurrentIndexChanged: root.config.DRIVE9_TYPE = currentIndex;
                 SuHelpButton { onClicked: root.help("vc1541-models.md") }
@@ -153,7 +164,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
-                enabled: autoConfig9.enabled && autoConfig9.currentIndex === 1
+                enabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 SuHelpButton { onClicked: root.help("vc1541-ram.md") }
                 currentIndex: config.DRIVE9_RAM
                 onCurrentIndexChanged: config.DRIVE9_RAM = currentIndex;
@@ -165,7 +176,7 @@ SettingsPage {
                 lwidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "Standard", "Dolphin"]
-                enabled: autoConfig9.enabled && autoConfig9.currentIndex === 1
+                enabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 SuHelpButton { onClicked: root.help("vc1541-parallel-cable.md") }
                 currentIndex: config.DRIVE9_PARCABLE
                 onCurrentIndexChanged: config.DRIVE9_PARCABLE = currentIndex;

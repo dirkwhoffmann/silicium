@@ -289,13 +289,9 @@ SettingsPage {
                     isItemEnabled: (text, type) => root.isAvailable(type, 0)
                     currentIndex: config.HD0_CONTROLLER
                     onActivated: (type) => root.pickHdController(hd0Type, 0, type)
-                    SuSymbol {
-                        opacity: root.isAvailable(config.HD0_CONTROLLER, 0) ? 0 : 1
-                        symbol: "warning"
-                        color: Palette.statusWarning
-                        ToolTip.visible: hd0WarningHover.hovered && opacity > 0
-                        ToolTip.text: root.hdWarningText(config.HD0_CONTROLLER)
-                        HoverHandler { id: hd0WarningHover }
+                    SuWarning {
+                        active: !root.isAvailable(config.HD0_CONTROLLER, 0)
+                        text: root.hdWarningText(config.HD0_CONTROLLER)
                     }
                     SuHelpButton { onClicked: root.help("amiga-hard-drives.md") }
                 }
@@ -319,13 +315,9 @@ SettingsPage {
                     isItemEnabled: (text, type) => root.isAvailable(type, 1)
                     currentIndex: config.HD1_CONTROLLER
                     onActivated: (type) => root.pickHdController(hd1Type, 1, type)
-                    SuSymbol {
-                        opacity: root.isAvailable(config.HD1_CONTROLLER, 1) ? 0 : 1
-                        symbol: "warning"
-                        color: Palette.statusWarning
-                        ToolTip.visible: hd1WarningHover.hovered && opacity > 0
-                        ToolTip.text: root.hdWarningText(config.HD1_CONTROLLER)
-                        HoverHandler { id: hd1WarningHover }
+                    SuWarning {
+                        active: !root.isAvailable(config.HD1_CONTROLLER, 1)
+                        text: root.hdWarningText(config.HD1_CONTROLLER)
                     }
                     SuHelpButton { opacity: 0 }
                 }
@@ -349,13 +341,9 @@ SettingsPage {
                     isItemEnabled: (text, type) => root.isAvailable(type, 2)
                     currentIndex: config.HD2_CONTROLLER
                     onActivated: (type) => root.pickHdController(hd2Type, 2, type)
-                    SuSymbol {
-                        opacity: root.isAvailable(config.HD2_CONTROLLER, 2) ? 0 : 1
-                        symbol: "warning"
-                        color: Palette.statusWarning
-                        ToolTip.visible: hd2WarningHover.hovered && opacity > 0
-                        ToolTip.text: root.hdWarningText(config.HD2_CONTROLLER)
-                        HoverHandler { id: hd2WarningHover }
+                    SuWarning {
+                        active: !root.isAvailable(config.HD2_CONTROLLER, 2)
+                        text: root.hdWarningText(config.HD2_CONTROLLER)
                     }
                     SuHelpButton { opacity: 0 }
                 }
@@ -379,13 +367,9 @@ SettingsPage {
                     isItemEnabled: (text, type) => root.isAvailable(type, 3)
                     currentIndex: config.HD3_CONTROLLER
                     onActivated: (type) => root.pickHdController(hd3Type, 3, type)
-                    SuSymbol {
-                        opacity: root.isAvailable(config.HD3_CONTROLLER, 3) ? 0 : 1
-                        symbol: "warning"
-                        color: Palette.statusWarning
-                        ToolTip.visible: hd3WarningHover.hovered && opacity > 0
-                        ToolTip.text: root.hdWarningText(config.HD3_CONTROLLER)
-                        HoverHandler { id: hd3WarningHover }
+                    SuWarning {
+                        active: !root.isAvailable(config.HD3_CONTROLLER, 3)
+                        text: root.hdWarningText(config.HD3_CONTROLLER)
                     }
                     SuHelpButton { opacity: 0 }
                 }

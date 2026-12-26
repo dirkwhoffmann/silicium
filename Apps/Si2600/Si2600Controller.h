@@ -472,8 +472,8 @@ private:
     // Updates all open inspectors
     void refreshInspectors();
 
-    // Tells the user that a configuration request has failed
-    void reportConfigError(const tiara::ConfigMsg &cfg, std::exception_ptr exception);
+    // Logs a failed configuration request
+    void logConfigError(const tiara::ConfigMsg &cfg, std::exception_ptr exception);
 
 signals:
 

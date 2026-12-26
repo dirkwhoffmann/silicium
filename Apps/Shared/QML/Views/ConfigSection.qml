@@ -27,6 +27,8 @@ Pane {
     property int spacerHeight: -1
     property bool checkable: false
     property alias checked: checkbox.checked
+    // Whether the check box can be clicked
+    property bool checkEnabled: true
     property alias layout: mainLayout
     property alias rowSpacing: accessoryContainer.spacing
     default property alias content: accessoryContainer.data
@@ -68,7 +70,7 @@ Pane {
 
                 id: checkbox
                 visible: root.checkable
-                enabled: root.enabled
+                enabled: root.enabled && root.checkEnabled
                 Layout.fillWidth: false
                 Layout.alignment: Qt.AlignVCenter
                 onClicked: root.clicked()

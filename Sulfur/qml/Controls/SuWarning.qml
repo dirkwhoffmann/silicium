@@ -1,0 +1,30 @@
+import QtQuick
+import QtQuick.Controls
+import Sulfur
+
+/* A warning symbol that explains the problem in a tooltip.
+ *
+ * The explanation goes into the text property.
+ *
+ * It is meant to be placed to the right of a control, like a help button. It
+ * keeps its place while it is hidden, so the control doesn't change its size
+ * when a warning shows up.
+ */
+SuSymbol {
+
+    id: root
+
+    // Set to true to show the warning
+    property bool active: false
+
+    opacity: active ? 1 : 0
+    symbol: "warning"
+    color: Palette.statusWarning
+
+    ToolTip.visible: hover.hovered && active
+    ToolTip.text: root.text
+
+    HoverHandler {
+        id: hover
+    }
+}

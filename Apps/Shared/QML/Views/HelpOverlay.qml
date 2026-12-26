@@ -70,6 +70,7 @@ Rectangle {
 
                 readOnly: true
                 background: null
+                color: Palette.primary
 
                 text: root.markdown
                 textFormat: TextEdit.MarkdownText

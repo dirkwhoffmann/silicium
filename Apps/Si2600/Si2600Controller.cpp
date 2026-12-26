@@ -1087,11 +1087,11 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
         case Msg::CONFIG:
 
             /* The panels show what the core holds, so the refresh also drops a
-             * rejected value. Tell the user why it was not applied.
+             * rejected value. This is an internal error, which only goes to the log.
              */
             m_configIsDirty = true;
             m_infoIsDirty = true;
-            if (exception) reportConfigError(msg.config, exception);
+            if (exception) logConfigError(msg.config, exception);
             break;
 
         case Msg::SHADER_SETTING:
@@ -1257,14 +1257,14 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
 }
 
 void
-Si2600Controller::reportConfigError(const ConfigMsg &cfg, std::exception_ptr exception)
+Si2600Controller::logConfigError(const ConfigMsg &cfg, std::exception_ptr exception)
 {
     const QString detail = cfg.option < 0 ?
-        tr("configuration scheme") :
+        QStringLiteral("configuration scheme") :
         QString::fromUtf8(OptEnum::key(Opt(cfg.option))) + " = " + QString::number(cfg.value) +
-        (cfg.id >= 0 ? " (" + tr("component") + " " + QString::number(cfg.id) + ")" : QString());
+        (cfg.id >= 0 ? " (component " + QString::number(cfg.id) + ")" : QString());
 
-    emit showError(tr("Failed to change the configuration."), detail + ": " + errorText(exception));
+    qCWarning(siLog).noquote() << "Failed to change the configuration." << detail + ": " + errorText(exception);
 }
 
 void
