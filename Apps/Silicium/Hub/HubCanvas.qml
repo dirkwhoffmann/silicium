@@ -19,6 +19,7 @@ Rectangle {
     id: root
     required property HubSidebarController sidebarController
     required property OnboardingController onboardingController
+    required property HubActions actions
 
     SplitView.fillWidth: true
     SplitView.fillHeight: true
@@ -123,6 +124,7 @@ Rectangle {
         id: previewComponent
         HubPreview {
             sidebarController: root.sidebarController
+            actions: root.actions
         }
     }
 

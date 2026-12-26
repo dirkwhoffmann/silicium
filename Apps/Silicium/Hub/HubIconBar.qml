@@ -161,9 +161,9 @@ ToolBar {
 
             SuButton {
 
-                action: actions.preferences
+                action: actions.settings
                 symbol: "settings"
-                tooltip: qsTr("Open Preferences")
+                tooltip: qsTr("Settings")
             }
         }
     }

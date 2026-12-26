@@ -12,13 +12,19 @@ Item {
     required property OnboardingController oc
     required property var preferencesWindow
     required property var aboutWindow
+    required property var creditsWindow
+    required property var window
     required property var openRVMDialog
     required property var cloneDialog
     required property var moveDialog
     required property var resetDialog
 
     property alias showAbout: showAboutAction
-    property alias preferences: preferencesAction
+    property alias showCredits: showCreditsAction
+    property alias website: websiteAction
+    property alias reportIssue: reportIssueAction
+    property alias settings: settingsAction
+    property alias quit: quitAction
     property alias open: openAction
     property alias onboarding: onboardingAction
     property alias onboardingC64: onboardingC64Action
@@ -30,6 +36,13 @@ Item {
     property alias info: infoAction
     property alias logger: loggerAction
     property alias dashboard: dashboardAction
+    property alias previous: previousAction
+    property alias next: nextAction
+    property alias fullScreen: fullScreenAction
+    property alias start: startAction
+    property alias restore: restoreAction
+    property alias machine: machineActions
+    property alias snapshot: snapshotActions
     property alias clone: cloneAction
     property alias move: moveAction
     property alias reset: resetAction
@@ -49,8 +62,8 @@ Item {
 
     Action {
 
-        id: preferencesAction
-        text: "Open Preferences"
+        id: settingsAction
+        text: "Settings..."
         shortcut: StandardKey.Preferences
         onTriggered: {
 
@@ -62,8 +75,38 @@ Item {
 
     Action {
 
+        // Asks first if virtual machines are running (see HubWindow)
+        id: quitAction
+        text: "Quit Silicium"
+        shortcut: StandardKey.Quit
+        onTriggered: root.window.close()
+    }
+
+    Action {
+
+        id: showCreditsAction
+        text: "Credits"
+        onTriggered: creditsWindow.open()
+    }
+
+    Action {
+
+        id: websiteAction
+        text: "Silicium Website"
+        onTriggered: Qt.openUrlExternally("https://dirkwhoffmann.github.io/Silicium")
+    }
+
+    Action {
+
+        id: reportIssueAction
+        text: "Report an Issue"
+        onTriggered: Qt.openUrlExternally("https://github.com/dirkwhoffmann/silicium/issues")
+    }
+
+    Action {
+
         id: openAction
-        text: "Open Virtual Machine"
+        text: "Open..."
         shortcut: StandardKey.Open
         onTriggered: openRVMDialog.open()
     }
@@ -86,7 +129,8 @@ Item {
     Action {
 
         id: onboardingAction
-        text: "New Virtual Machine"
+        text: "New Virtual Machine..."
+        shortcut: StandardKey.New
         onTriggered: root.startOnboarding("c64", "welcome")
     }
 
@@ -135,7 +179,8 @@ Item {
         id: toolbarAction
         checkable: true
         checked: true
-        text: checked ? "Hide Toolbar" : "Show Toolbar"
+        text: "Toolbar"
+        shortcut: "Ctrl+Alt+T"
     }
 
     Action {
@@ -144,35 +189,160 @@ Item {
         id: sidebarAction
         checkable: true
         checked: true
-        text: checked ? "Hide Sidebar" : "Show Sidebar"
+        text: "Sidebar"
+        shortcut: "Ctrl+Alt+S"
     }
 
-    Action {
+    // Shows or hides an overlay. Checked if the overlay is visible.
+    component OverlayAction: Action {
+
+        required property string overlay
+
+        checkable: true
+        checked: root.hc.overlay === overlay
+        onTriggered: {
+
+            root.hc.overlay = root.hc.overlay === overlay ? "" : overlay
+
+            // Triggering the action has replaced the binding
+            checked = Qt.binding(() => root.hc.overlay === overlay)
+        }
+    }
+
+    OverlayAction {
 
         id: infoAction
-        text: "Inspect Virtual Machine"
-        onTriggered: {
-            hc.overlay = hc.overlay === "info" ? "" : "info"
-        }
+        overlay: "info"
+        text: "Info"
+        shortcut: "Ctrl+1"
+        enabled: root.hc.selected !== ""
     }
 
-    Action {
-
-        id: dashboardAction
-        text: "Show Dashboard"
-        onTriggered: {
-            hc.overlay = hc.overlay === "dashboard" ? "" : "dashboard"
-        }
-    }
-
-    Action {
+    OverlayAction {
 
         id: loggerAction
-        text: "Show Application Log"
+        overlay: "logger"
+        text: "Logger"
+        shortcut: "Ctrl+2"
+    }
+
+    OverlayAction {
+
+        id: dashboardAction
+        overlay: "dashboard"
+        text: "Dashboard"
+        shortcut: "Ctrl+3"
+        enabled: root.hc.selected !== ""
+    }
+
+    // Select the previous or the next item (machines or snapshots)
+    Action {
+
+        id: previousAction
+
+        function target() {
+            return root.hc.sSelected ? root.sc.prevSnap(root.hc.selected) : root.sc.prevVM(root.hc.selected)
+        }
+
+        text: root.hc.sSelected ? "Previous Snapshot" : "Previous Machine"
+        icon.name: "chevron_left"
+        shortcut: "Ctrl+Up"
+        enabled: root.hc.vCount >= 0 && target() !== ""
         onTriggered: {
-            hc.overlay = hc.overlay === "logger" ? "" : "logger"
+
+            // Look it up again. The list may have changed.
+            const uuid = target()
+            if (uuid !== "") root.hc.selected = uuid
         }
     }
+
+    Action {
+
+        id: nextAction
+
+        function target() {
+            return root.hc.sSelected ? root.sc.nextSnap(root.hc.selected) : root.sc.nextVM(root.hc.selected)
+        }
+
+        text: root.hc.sSelected ? "Next Snapshot" : "Next Machine"
+        icon.name: "chevron_right"
+        shortcut: "Ctrl+Down"
+        enabled: root.hc.vCount >= 0 && target() !== ""
+        onTriggered: {
+
+            // Look it up again. The list may have changed.
+            const uuid = target()
+            if (uuid !== "") root.hc.selected = uuid
+        }
+    }
+
+    Action {
+
+        id: fullScreenAction
+        text: "Full Screen"
+        shortcut: Qt.platform.os === "osx" ? "Ctrl+Meta+F" : "F11"
+        checkable: true
+        checked: root.window.visibility === Window.FullScreen
+        onTriggered: {
+
+            root.window.visibility === Window.FullScreen ? root.window.showNormal() : root.window.showFullScreen()
+
+            // Triggering the action has replaced the binding
+            checked = Qt.binding(() => root.window.visibility === Window.FullScreen)
+        }
+    }
+
+    //
+    // Actions for the selected machine or snapshot
+    //
+
+    // Sent if the user wants to edit the name of an item in the sidebar
+    signal editName(string uuid)
+
+    HubItemActions {
+
+        id: machineActions
+        actions: root
+        isVM: root.hc.vSelected
+        uuid: isVM ? root.hc.vInfo.uuid : ""
+        name: root.hc.vInfo.name ?? ""
+        readOnly: root.hc.vInfo.readonly ?? true
+        onEditName: root.editName(uuid)
+    }
+
+    HubItemActions {
+
+        id: snapshotActions
+        actions: root
+        isSnapshot: root.hc.sSelected
+        uuid: isSnapshot ? root.hc.sInfo.uuid : ""
+        name: root.hc.sInfo.name ?? ""
+        onEditName: root.editName(uuid)
+    }
+
+    Action {
+
+        // Shows the window of the machine if it is already running
+        id: startAction
+        text: "Start"
+        icon.name: "power_settings_circle"
+        shortcut: "Ctrl+R"
+        enabled: root.hc.vSelected
+        onTriggered: root.hc.open()
+    }
+
+    Action {
+
+        id: restoreAction
+        text: "Restore"
+        icon.name: root.hc.numOpen >= 0 && root.hc.isOpen ? "refresh" : "play_circle"
+        enabled: root.hc.sSelected
+        onTriggered: root.hc.open()
+    }
+
+    //
+    // Actions with a dialog
+    //
 
     Action {
 
@@ -236,6 +406,9 @@ Item {
         onTriggered: {
             console.log("HubWindow: renameAction")
             hc.renameVM(uuid, newName)
+
+            // Update the information about the selected item
+            if (hc.selected === uuid) hc.select(uuid)
         }
     }
 }

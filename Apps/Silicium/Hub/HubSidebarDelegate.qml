@@ -46,13 +46,10 @@ ItemDelegate {
     property bool isSelected: uuid === HubController.selected
     property bool editing: false
 
-    // Silicium's own folder is out of sight. Its files don't stay behind.
-    readonly property bool isOwned: isVM && !readOnly && HubController.ownsVM(uuid)
-
     // Cancel editing when the user clicks on another item
     onIsSelectedChanged: if (!isSelected) { editing = false }
 
-    readonly property var auxAction: isSnapshot ? deleteAction : isPlatform ? onboardingAction : null
+    readonly property var auxAction: isSnapshot ? itemActions.deleteSnapshot : isPlatform ? onboardingAction : null
 
     visible: !isHidden
     width: ListView.view.width
@@ -63,116 +60,37 @@ ItemDelegate {
         id: delegateHover
     }
 
-    Action {
+    // Lets the user edit the name
+    function editName() {
 
-        id: renameAction
-        icon.name: "edit_square"
-        text: "Rename"
-        enabled: !readOnly
-
-        onTriggered: {
-
-            myDelegate.editing = true
-            editor.forceActiveFocus()
-            editor.selectAll()
-        }
+        editing = true
+        editor.forceActiveFocus()
+        editor.selectAll()
     }
 
-    Action {
+    HubItemActions {
 
-        id: removeAction
-        icon.name: "ink_eraser"
-        text: "Remove from library"
-        enabled: !readOnly
-
-        onTriggered: {
-
-            HubController.removeVM(uuid)
-        }
-    }
-
-    Action {
-
-        id: trashAction
-        icon.name: "delete"
-        text: "Move to Trash"
-        enabled: !readOnly
-
-        // No need to ask. The file can be recovered from the trash.
-        onTriggered: HubController.removeVM(uuid)
+        id: itemActions
+        actions: root.actions
+        uuid: myDelegate.uuid
+        name: myDelegate.title
+        isVM: myDelegate.isVM
+        isSnapshot: myDelegate.isSnapshot
+        readOnly: myDelegate.readOnly
+        onEditName: myDelegate.editName()
     }
 
     Action {
 
         id: resetAction
         icon.name: "ink_eraser"
-        text: "Reset library"
+        text: "Reset Library"
 
         onTriggered: {
 
             root.actions.reset.uuid = uuid
             root.actions.reset.trigger()
         }
-    }
-
-    Action {
-
-        id: deleteAction
-        icon.name: "delete"
-        text: "Delete"
-        enabled: !readOnly
-
-        onTriggered: HubController.removeVM(uuid)
-    }
-
-    Action {
-
-        id: cloneAction
-        icon.name: "content_copy"
-        text: "Clone"
-
-        onTriggered: {
-
-            root.actions.clone.uuid = uuid
-            root.actions.clone.trigger()
-        }
-    }
-
-    Action {
-
-        id: moveAction
-        icon.name: "drive_file_move"
-        text: "Move..."
-        enabled: !readOnly
-
-        onTriggered: {
-
-            root.actions.move.uuid = uuid
-            root.actions.move.name = title
-            root.actions.move.folder = HubController.folderOf(uuid)
-            root.actions.move.trigger()
-        }
-    }
-
-    Action {
-
-        id: showInFinderAction
-        icon.name: "folder_open"
-        text: Qt.platform.os === "osx" ? "Show in Finder"
-            : Qt.platform.os === "windows" ? "Show in Explorer" : "Show in File Manager"
-        enabled: !readOnly
-
-        onTriggered: HubController.showInFinder(uuid)
-    }
-
-    Action {
-
-        id: copyPathAction
-        icon.name: "content_paste"
-        text: "Copy Path"
-        enabled: !readOnly
-
-        onTriggered: HubController.copyPath(uuid)
     }
 
     Action {
@@ -203,46 +121,46 @@ ItemDelegate {
 
         SuMenuItem {
             visible: (isVM || isSnapshot) && !readOnly
-            action: renameAction
+            action: itemActions.rename
         }
 
         SuMenuItem {
             visible: isVM
-            action: cloneAction
+            action: itemActions.clone
         }
 
         SuMenuItem {
             visible: isVM && !readOnly
-            action: moveAction
+            action: itemActions.move
         }
 
         SuMenuItem {
             visible: isVM && !readOnly
-            action: showInFinderAction
+            action: itemActions.showInFinder
         }
 
         SuMenuItem {
             visible: isVM && !readOnly
-            action: copyPathAction
+            action: itemActions.copyPath
         }
 
         SuMenuItem {
-            visible: isVM && !readOnly && !isOwned
-            action: removeAction
+            visible: isVM && !readOnly && !itemActions.isOwned
+            action: itemActions.remove
         }
 
         SuMenuSeparator {
-            visible: isOwned
+            visible: itemActions.isOwned
         }
 
         SuMenuItem {
-            visible: isOwned
-            action: trashAction
+            visible: itemActions.isOwned
+            action: itemActions.trash
         }
 
         SuMenuItem {
             visible: isSnapshot
-            action: deleteAction
+            action: itemActions.deleteSnapshot
         }
 
         SuMenuItem {
@@ -427,7 +345,7 @@ ItemDelegate {
 
                             doubleClickTimer.stop()
                             slowClickTimer.stop()
-                            renameAction.trigger()
+                            itemActions.rename.trigger()
                             return
                         }
 

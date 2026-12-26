@@ -16,15 +16,14 @@ import Sulfur
 
 Pane {
 
+    id: root
+
+    required property HubActions actions
+
     Layout.fillWidth: true
     padding: Style.smallSpacing
 
     background: Rectangle { color: Palette.surface }
-
-    SiCredits {
-
-        id: credits
-    }
 
     RowLayout {
 
@@ -86,7 +85,7 @@ Pane {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
-                    onClicked: credits.open()
+                    onClicked: root.actions.showCredits.trigger()
                 }
             }
         }

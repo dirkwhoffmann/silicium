@@ -25,7 +25,12 @@ Shortcuts::instance()
 QString
 Shortcuts::nativeText(const QVariant &shortcut) const
 {
-    auto seq = shortcut.value<QKeySequence>();
+    // QML passes standard keys (e.g., StandardKey.Open) as numbers
+    const auto id = shortcut.metaType().id();
+    const bool isStandardKey = id == QMetaType::Int || id == QMetaType::Double || shortcut.metaType().flags().testFlag(QMetaType::IsEnumeration);
+
+    const auto seq = isStandardKey ? QKeySequence(static_cast<QKeySequence::StandardKey>(shortcut.toInt()))
+                                   : shortcut.value<QKeySequence>();
     return seq.isEmpty() ? QString() : seq.toString(QKeySequence::NativeText);
 }
 

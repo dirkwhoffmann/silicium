@@ -11,6 +11,9 @@ MenuItem {
     // has a checkmark to show somewhere; otherwise it's just stray padding.
     readonly property real indicatorMargin: (root.menu && root.menu.hasCheckmark) ? 24 : Style.mediumSpacing
 
+    // Shows the icon of the action
+    property bool showIcon: true
+
     // The color of the item's content
     readonly property color color: root.highlighted ? Palette.accentText
                                  : root.enabled ? Palette.primary
@@ -30,7 +33,7 @@ MenuItem {
         SuSymbol {
 
             Layout.alignment: Qt.AlignVCenter
-            visible: symbol !== ""
+            visible: root.showIcon && symbol !== ""
             symbol: root.action ? root.action.icon.name : ""
             width: Style.large
             height: Style.large

@@ -50,6 +50,27 @@ Item {
 
     Connections {
 
+        target: root.actions
+
+        function onEditName(uuid) {
+
+            // Make sure the item is visible
+            root.actions.sidebar.checked = true
+            if (HubController.sSelected) sidebarController.sidebarModel.expand(HubController.vInfo.uuid)
+
+            // Edit the name once the list has been laid out
+            Qt.callLater(function() {
+
+                const row = sidebarController.sidebarModel.rowOf(uuid)
+                if (row < 0) return
+                treeView.positionViewAtIndex(row, ListView.Contain)
+                treeView.itemAtIndex(row)?.editName()
+            })
+        }
+    }
+
+    Connections {
+
         target: Preferences
 
         function onGeneralPrefsChanged() {
@@ -166,6 +187,7 @@ Item {
 
         HubVersionInfo {
 
+            actions: root.actions
         }
     }
 }

@@ -20,6 +20,7 @@ Pane {
     id: root
 
     required property HubSidebarController sidebarController
+    required property HubActions actions
     readonly property var vInfo: HubController.vInfo
     readonly property var sInfo: HubController.sInfo
 
@@ -30,8 +31,6 @@ Pane {
 
     // Virtual machine properties
     readonly property string vUUID: vInfo.uuid ?? ""
-    readonly property string vUUIDprev: sidebarController.prevVM(vUUID)
-    readonly property string vUUIDnext: sidebarController.nextVM(vUUID)
     readonly property string vName: vInfo.name ?? ""
     readonly property string vAuthor: vInfo.author ?? ""
     readonly property string vDescription: vInfo.description ?? ""
@@ -43,15 +42,9 @@ Pane {
 
     // Snapshot properties
     readonly property string sUUID: sInfo.uuid ?? ""
-    readonly property string sUUIDprev: sidebarController.prevSnap(sUUID)
-    readonly property string sUUIDnext: sidebarController.nextSnap(sUUID)
     readonly property string sName: sInfo.name ?? ""
     readonly property string sScreenshot: sInfo.screenshotUrl ?? ""
     readonly property string sCreated:sInfo.created ?? ""
-
-    // Prev/Next item
-    readonly property string prev: sSelected ? sUUIDprev : vUUIDprev
-    readonly property string next: sSelected ? sUUIDnext : vUUIDnext
 
     padding: 0
 
@@ -61,52 +54,6 @@ Pane {
 
     opacity: vUUID ? 1 : 0
     visible: opacity > 0
-
-    //
-    // Actions
-    //
-
-    Action {
-        id: powerAction
-        text: "Power"
-        onTriggered: HubController.open(vUUID)
-        icon.name: "power_settings_circle"
-    }
-
-    Action {
-        id: snapshotAction
-        text: "Restore Snapshot"
-        onTriggered: HubController.open(vUUID, sUUID)
-        icon.name: HubController.isOpen ? "refresh" : "play_circle"
-    }
-
-    Action {
-        id: deleteAction
-        text: "Delete"
-        onTriggered: {
-            let toDelete = sUUID
-            let toSelect = next !== "" ? next : prev
-            HubController.select(toSelect)
-            HubController.remove(toDelete)
-        }
-        icon.name: "delete"
-    }
-
-    Action {
-        id: prevAction
-        text: "Prev"
-        enabled: prev !== ""
-        onTriggered: HubController.selected = prev
-        icon.name: "chevron_left"
-    }
-
-    Action {
-        id: nextAction
-        text: "Next"
-        enabled: next !== ""
-        onTriggered: HubController.selected = next
-        icon.name: "chevron_right"
-    }
 
     //
     // Background (screenshot)
@@ -180,10 +127,10 @@ Pane {
             height: 80
             Layout.alignment: Qt.AlignHCenter
             Layout.bottomMargin: Style.largeSpacing
-            leftAction: vSelected ? powerAction : snapshotAction
-            rightAction: null // sSelected ? deleteAction : null
-            prevAction: prevAction
-            nextAction: nextAction
+            leftAction: vSelected ? root.actions.start : root.actions.restore
+            rightAction: null
+            prevAction: root.actions.previous
+            nextAction: root.actions.next
             title: (vSelected ? vInfo.name : sSelected ? sInfo.name : "") ?? ""
             created: (vSelected ? vInfo.created : sSelected ? sInfo.created : "") ?? ""
             modified: (vSelected ? vInfo.modified : sSelected ? sInfo.modified : "") ?? ""

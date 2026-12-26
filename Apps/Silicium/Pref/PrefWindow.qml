@@ -20,7 +20,7 @@ SiWindow {
 
     property int currentIndex: 0
 
-    titleText: "Preferences"
+    titleText: "Settings"
     visible: false
     width: 860
     height: 440 + titleBarInset

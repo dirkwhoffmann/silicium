@@ -91,6 +91,11 @@ SiWindow {
         tagline: qsTr("C64, Amiga, and Atari 2600 Virtual Machines")
     }
 
+    SiCredits {
+
+        id: credits
+    }
+
     //
     // Actions and Dialogs
     //
@@ -110,6 +115,8 @@ SiWindow {
         oc: oc
         preferencesWindow: preferences
         aboutWindow: about
+        creditsWindow: credits
+        window: root
         openRVMDialog: dialogs.openRVM
         cloneDialog: dialogs.clone
         moveDialog: dialogs.move
@@ -208,6 +215,7 @@ SiWindow {
             id: canvas
             sidebarController: sc
             onboardingController: oc
+            actions: actions
         }
     }
 
