@@ -153,7 +153,7 @@ Preferences::loadAppearanceSettings()
     // Stored under "menuType" before the setting was renamed
     chromePlacement = s.value("chromePlacement", s.value("menuType", 0)).toInt();
     chromeTitleBar = s.value("chromeTitleBar", s.value("titleBar", 0)).toInt();
-    toolbarStyle = s.value("toolbarStyle", 0).toInt();
+    toolbarStyle = s.value("toolbarStyle", 1).toInt();
     statusbar    = s.value("statusbar", 1).toInt();
     resizeMode   = s.value("resizeMode", 0).toInt();
 

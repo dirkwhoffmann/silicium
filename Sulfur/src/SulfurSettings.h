@@ -57,7 +57,7 @@ class SulfurSettings : public QObject {
     int m_fontTheme = 0;
     int m_dataFontTheme = 0;
     int m_terminalFontTheme = 0;
-    int m_toolbarStyle = 0;
+    int m_toolbarStyle = 1;
     bool m_debug = false;
     QUrl m_dialogIcon;
     QUrl m_dialogBadge;
