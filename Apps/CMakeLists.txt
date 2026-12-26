@@ -268,17 +268,18 @@ qt_add_resources(silicium "assets_files"
         FILES ${ASSET_RESOURCES})
 
 # The showcase virtual machines are Silicium (Hub) content only -- SiC64 has no
-# use for them -- so they live under Silicium/ rather than Assets. BASE =
-# Silicium keeps their resource prefix at :/Showcases/..., which is what
+# use for them -- so they live under Silicium/ rather than Assets. Only those in
+# the Bundled folder become a part of the app (see Silicium/Showcases/README.md).
+# PREFIX and BASE map them to :/Showcases/..., which is what
 # HubController::setupShowcases() reads.
 # Finder litter would otherwise be embedded in the binary and extracted into
 # the showcase folder at runtime (see the same filter above).
-file(GLOB_RECURSE SHOWCASE_RESOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Silicium/Showcases/*")
+file(GLOB_RECURSE SHOWCASE_RESOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/Silicium/Showcases/Bundled/*")
 list(FILTER SHOWCASE_RESOURCES EXCLUDE REGEX "/\\.DS_Store$")
 
 qt_add_resources(silicium "showcase_files"
-        PREFIX "/"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Silicium"
+        PREFIX "/Showcases"
+        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Silicium/Showcases/Bundled"
         FILES ${SHOWCASE_RESOURCES})
 
 file(GLOB_RECURSE SILICIUM_QML_SOURCES CONFIGURE_DEPENDS

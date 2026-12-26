@@ -102,16 +102,22 @@ Item {
         id: resetDialog
 
         property string uuid: ""
+        // The number of machines to remove and how many of them go to the trash
         property int count: 0
+        property int trashed: 0
+
+        function machines(n) { return n === 1 ? "One virtual machine" : n + " virtual machines" }
 
         parent: window.contentItem
         titleText: "Reset Library"
         badgeSource: Assets.iconUrl(Assets.Help)
-        bodyText: (count === 1 ? "One virtual machine" : count + " virtual machines")
-            + " will be moved to the Trash, including all snapshots and disks stored inside."
-            + " Machines you have saved in other folders are only removed from the library."
+        bodyText: machines(count) + " will be removed from the library."
+            + (trashed === 0 ? " The files stay on disk."
+               : trashed === count ? " The files will be moved to the Trash, including all snapshots and disks stored inside."
+               : " " + machines(trashed) + " will also be moved to the Trash, including all snapshots and disks stored inside."
+                 + " The files of all others stay on disk.")
         buttons: Dialog.Cancel | Dialog.Ok
-        okLabel: "Move to Trash"
+        okLabel: trashed > 0 ? "Move to Trash" : "Remove"
 
         onAccepted: hc.resetLibrary(uuid)
     }

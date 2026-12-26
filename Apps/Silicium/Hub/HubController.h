@@ -240,7 +240,10 @@ class HubController : public Controller {
      */
     Q_INVOKABLE bool ownsVM(const QString &quuid) const;
 
-    // Counts the machines resetLibrary() would move to the trash
+    // Counts the machines resetLibrary() would remove
+    Q_INVOKABLE int numRemovedByReset(const QString &quuid) const;
+
+    // Counts the machines resetLibrary() would also move to the trash
     Q_INVOKABLE int numTrashedByReset(const QString &quuid) const;
 
     /* Removes a virtual machine or a snapshot. A machine in Silicium's own

@@ -759,6 +759,12 @@ HubController::customVMs(const QString &section) const
 }
 
 int
+HubController::numRemovedByReset(const QString &quuid) const
+{
+    return int(std::ranges::count_if(customVMs(quuid), [&](const auto &uuid) { return !isOpen(uuid); }));
+}
+
+int
 HubController::numTrashedByReset(const QString &quuid) const
 {
     return int(std::ranges::count_if(customVMs(quuid), [&](const auto &uuid) {

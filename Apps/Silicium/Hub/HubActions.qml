@@ -375,7 +375,7 @@ Item {
         }
     }
 
-    // Empties a section of the sidebar. Asks first if files are affected.
+    // Empties a section of the sidebar. Asks first if there is something to remove.
     Action {
 
         id: resetAction
@@ -384,13 +384,14 @@ Item {
         property string uuid: ""
 
         onTriggered: {
-            const count = hc.numTrashedByReset(uuid)
+            const count = hc.numRemovedByReset(uuid)
             if (count === 0) {
                 hc.resetLibrary(uuid)
                 return
             }
             resetDialog.uuid = uuid
             resetDialog.count = count
+            resetDialog.trashed = hc.numTrashedByReset(uuid)
             resetDialog.open()
         }
     }
