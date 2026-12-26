@@ -16,10 +16,6 @@ import Sulfur
 
 Pane {
 
-    id: root
-
-    required property HubActions actions
-
     Layout.fillWidth: true
     padding: Style.smallSpacing
 
@@ -72,21 +68,6 @@ Pane {
                 font.pixelSize: Style.tiny
                 font.bold: false
                 color: Palette.tertiary
-            }
-            SuText {
-                text: "Credits"
-                font.pixelSize: Style.tiny
-                font.bold: false
-                font.underline: creditsArea.containsMouse
-                color: creditsArea.containsMouse ? Palette.primary : Palette.tertiary
-
-                MouseArea {
-                    id: creditsArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.actions.showCredits.trigger()
-                }
             }
         }
     }

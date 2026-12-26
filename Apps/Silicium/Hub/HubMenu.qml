@@ -27,7 +27,7 @@ SuMenuBar {
     // The icons are meant for the context menus
     component Item: SuMenuItem { showIcon: false }
 
-    // Resets a section of the sidebar
+    // Resets a section of the sidebar or the entire library
     component ResetItem: Item {
 
         required property string section
@@ -64,16 +64,6 @@ SuMenuBar {
 
         Item { action: root.actions.onboarding }
 
-        SuMenu {
-
-            title: qsTr("New for")
-
-            // Native menus show the text of an action, even if it is overridden
-            Item { text: qsTr("C64..."); onTriggered: root.actions.onboardingC64.trigger() }
-            Item { text: qsTr("Amiga..."); onTriggered: root.actions.onboardingAmiga.trigger() }
-            Item { text: qsTr("Atari 2600..."); onTriggered: root.actions.onboardingAtari.trigger() }
-        }
-
         Item { action: root.actions.open }
         SuMenuSeparator { }
 
@@ -81,6 +71,8 @@ SuMenuBar {
 
             title: qsTr("Reset Library")
 
+            ResetItem { text: qsTr("All"); section: root.actions.sc.CATEGORY_VM }
+            SuMenuSeparator { }
             ResetItem { text: qsTr("C64"); section: root.actions.sc.CATEGORY_C64 }
             ResetItem { text: qsTr("Amiga"); section: root.actions.sc.CATEGORY_AMIGA }
             ResetItem { text: qsTr("Atari 2600"); section: root.actions.sc.CATEGORY_ATARI }

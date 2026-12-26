@@ -141,6 +141,25 @@ ApplicationWindow {
             font.pixelSize: Style.small
         }
 
+        SuText {
+
+            visible: !root.hasError
+            Layout.alignment: Qt.AlignHCenter
+            text: qsTr("Credits")
+            color: creditsArea.containsMouse ? Palette.primary : Palette.secondary
+            font.pixelSize: Style.small
+            font.underline: creditsArea.containsMouse
+
+            MouseArea {
+
+                id: creditsArea
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: credits.open()
+            }
+        }
+
         RoundButton {
 
             readonly property url repository: "https://github.com/dirkwhoffmann/silicium"
@@ -157,14 +176,6 @@ ApplicationWindow {
             background: Rectangle { color: "transparent" }
             SuToolTip { text: gitHubButton.repository }
             onClicked: Qt.openUrlExternally(gitHubButton.repository)
-        }
-
-        SuButton {
-
-            visible: !root.hasError
-            Layout.alignment: Qt.AlignHCenter
-            text: qsTr("Credits")
-            onClicked: credits.open()
         }
 
         SuText {

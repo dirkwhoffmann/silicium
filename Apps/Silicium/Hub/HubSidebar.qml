@@ -187,7 +187,6 @@ Item {
 
         HubVersionInfo {
 
-            actions: root.actions
         }
     }
 }
