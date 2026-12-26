@@ -27,6 +27,7 @@ SulfurBridge::install(Assets::Icon appIcon)
         sulfur.setFontTheme(prefs.getFontTheme());
         sulfur.setDataFontTheme(prefs.getDataFontTheme());
         sulfur.setTerminalFontTheme(prefs.getTerminalFontTheme());
+        sulfur.setToolbarStyle(prefs.getToolbarStyle());
         // (The developer getters are private; the property is not)
         sulfur.setDebug(prefs.property("qtDebug").toBool());
     };

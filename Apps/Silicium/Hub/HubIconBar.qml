@@ -32,11 +32,37 @@ ToolBar {
     // If true, the toolbar and the menu share a single row
     readonly property bool compact: customMenu && Preferences.chromeLayout === 1
 
+    // The buttons for the overlays, drawn in one of two styles
+    readonly property int overlayIndex: HubController.overlay === "info" ? 0
+        : HubController.overlay === "logger" ? 1
+        : HubController.overlay === "dashboard" ? 2 : -1
+
+    readonly property var overlayItems: [
+        {
+            symbol: "info",
+            enabled: HubController.selected !== "",
+            tooltip: HubController.overlay === "info" ? qsTr("Hide Info") : qsTr("Show Info")
+        },
+        {
+            phosphor: "clipboard",
+            tooltip: HubController.overlay === "logger" ? qsTr("Close Logger") : qsTr("Open Logger")
+        },
+        {
+            phosphor: "chart-line",
+            enabled: HubController.selected !== "",
+            tooltip: HubController.overlay === "dashboard" ? qsTr("Close Dashboard") : qsTr("Open Dashboard")
+        }
+    ]
+
+    function triggerOverlay(index) {
+        [actions.info, actions.logger, actions.dashboard][index].trigger()
+    }
+
     // Selects what is shown in the shared row
     property bool menuSelected: false
 
-    topPadding: Style.mediumSpacing
-    bottomPadding: Style.mediumSpacing
+    topPadding: Style.toolbarPadding
+    bottomPadding: Style.toolbarPadding
     implicitHeight: contentColumn.implicitHeight + topPadding + bottomPadding
 
     background: Rectangle {
@@ -55,8 +81,8 @@ ToolBar {
 
         id: contentColumn
         anchors.fill: parent
-        anchors.margins: Style.mediumSpacing
-        spacing: Style.smallSpacing
+        anchors.margins: Style.toolbarPadding
+        spacing: Style.toolbarSpacing
 
         //
         // Menu row
@@ -65,9 +91,9 @@ ToolBar {
         RowLayout {
 
             visible: root.customMenu && (!root.compact || root.menuSelected)
-            spacing: Style.smallSpacing
+            spacing: Style.toolbarSpacing
 
-            SuButton {
+            SuBarButton {
 
                 visible: root.compact
                 phosphor: "list"
@@ -93,9 +119,9 @@ ToolBar {
         RowLayout {
 
             visible: !root.compact || !root.menuSelected
-            spacing: Style.smallSpacing
+            spacing: Style.toolbarSpacing
 
-            SuButton {
+            SuBarButton {
 
                 visible: root.compact
                 phosphor: "list"
@@ -104,7 +130,7 @@ ToolBar {
             }
 
             /*
-            SuButton {
+            SuBarButton {
 
                 action: actions.sidebar
                 accentedUp: false
@@ -112,14 +138,14 @@ ToolBar {
             }
             */
 
-            SuButton {
+            SuBarButton {
 
                 action: actions.open
                 symbol: "folder"
                 tooltip: "Open Virtual Machine"
             }
 
-            SuButton {
+            SuBarButton {
 
                 action: actions.onboardingToggle
                 symbol: "add"
@@ -132,33 +158,35 @@ ToolBar {
             }
 
             SuSegmentedControl {
-            
-                model: [
-                    {
-                        symbol: "info",
-                        enabled: HubController.selected !== "",
-                        tooltip: HubController.overlay === "info" ? qsTr("Hide Info") : qsTr("Show Info")
-                    },
-                    {
-                        phosphor: "clipboard",
-                        tooltip: HubController.overlay === "logger" ? qsTr("Close Logger") : qsTr("Open Logger")
-                    },
-                    {
-                        phosphor: "chart-line",
-                        enabled: HubController.selected !== "",
-                        tooltip: HubController.overlay === "dashboard" ? qsTr("Close Dashboard") : qsTr("Open Dashboard")
-                    }
-                ]
-                currentIndex: HubController.overlay === "info" ? 0
-                    : HubController.overlay === "logger" ? 1
-                    : HubController.overlay === "dashboard" ? 2 : -1
-                onActivated: (index) => [actions.info, actions.logger, actions.dashboard][index].trigger()
+
+                visible: Style.largeToolbar
+                model: root.overlayItems
+                currentIndex: root.overlayIndex
+                onActivated: (index) => root.triggerOverlay(index)
+            }
+
+            Repeater {
+
+                model: Style.largeToolbar ? [] : root.overlayItems
+
+                delegate: SuBarButton {
+
+                    required property int index
+                    required property var modelData
+
+                    symbol: modelData.symbol ?? ""
+                    phosphor: modelData.phosphor ?? ""
+                    enabled: modelData.enabled ?? true
+                    tooltip: modelData.tooltip
+                    highlighted: index === root.overlayIndex
+                    onClicked: root.triggerOverlay(index)
+                }
             }
 
             HSpacer {
             }
 
-            SuButton {
+            SuBarButton {
 
                 action: actions.settings
                 symbol: "settings"

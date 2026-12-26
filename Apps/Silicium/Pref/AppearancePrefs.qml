@@ -313,5 +313,37 @@ PrefPage {
             }
         }
 
+        HelpWrapper {
+
+            SuLabeledComboBox {
+
+                id: toolbarStyle
+                l: "Toolbar:"
+                lwidth: root.labelWidth
+                controlWidth: root.comboWidth
+                model: [
+                    "Small icons",
+                    "Large buttons"
+                ]
+
+                currentIndex: Preferences.toolbarStyle
+                onCurrentIndexChanged: Preferences.toolbarStyle = currentIndex
+
+                SuHelpButton {
+
+                    id: toolbarStyleHelp
+                    checkable: true
+                    alignment: Qt.AlignLeft
+                }
+
+                HSpacer { }
+            }
+
+            HelpBox {
+
+                visibleTarget: toolbarStyleHelp.checked
+                text: "The look of the toolbar in the main window and in the emulator windows. \"Small icons\" shows flat icons in a slim bar. \"Large buttons\" shows each icon on a button with a frame, which makes the bar taller."
+            }
+        }
     }
 }

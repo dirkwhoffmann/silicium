@@ -10,7 +10,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import QtQuick.Effects
 import Sulfur
 
 Button {
@@ -52,63 +51,11 @@ Button {
         ? implicitHeight + 8
         : Math.max(80, contentItem.implicitWidth + leftPadding + rightPadding)
 
-    background: Rectangle {
+    background: SuBezel {
 
         implicitHeight: root.implicitHeight
-        radius: Style.radius
-
-        //
-        // Border
-        //
-
-        border.color: root.borderColor
-        border.width: 1
-
-        //
-        // Main Gradient
-        //
-
-        gradient: Gradient {
-
-            GradientStop {
-                position: 0.0
-                color: root.bgColor.lighter(1.4)
-            }
-            GradientStop {
-                position: 1.0
-                color: root.bgColor.darker(1.05)
-            }
-        }
-
-        //
-        // Drop Shadow
-        //
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-
-            shadowEnabled: true
-            shadowColor: "#40000000"
-            shadowBlur: 0.1
-            shadowVerticalOffset: 1
-            shadowHorizontalOffset: 1
-        }
-
-        //
-        // Bevel
-        //
-
-        Rectangle {
-
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.topMargin: 1
-            anchors.leftMargin: 4
-            anchors.rightMargin: 4
-            height: 1
-            color: "#80ffffff"
-        }
+        color: root.bgColor
+        borderColor: root.borderColor
     }
 
     SuToolTip {

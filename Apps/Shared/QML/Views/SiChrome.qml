@@ -266,8 +266,9 @@ Item {
     component CommandBar: ColumnLayout {
 
         Layout.fillWidth: true
+        Layout.margins: Style.toolbarPadding
         visible: root.showCommandBar
-        spacing: 0
+        spacing: Style.toolbarSpacing
 
         //
         // Menu row
@@ -325,7 +326,9 @@ Item {
 
             visible: root.showToolbar
             Layout.fillWidth: true
-            implicitHeight: toolbarRow.implicitHeight
+            // In compact mode, both rows need the same height
+            implicitHeight: Math.max(toolbarRow.implicitHeight,
+                                     root.compact && root.customMenu ? Style.barItemHeight : 0)
 
             RowLayout {
 

@@ -50,6 +50,7 @@ class Preferences : public QObject {
     int chromeLayout;
     int chromePlacement;
     int chromeTitleBar;
+    int toolbarStyle;
     int statusbar;
     int resizeMode;
 
@@ -295,6 +296,7 @@ class Preferences : public QObject {
     Q_PROPERTY(int chromeLayout READ getChromeLayout WRITE setChromeLayout NOTIFY appearancePrefsChanged)
     Q_PROPERTY(int chromePlacement READ getChromePlacement WRITE setChromePlacement NOTIFY appearancePrefsChanged)
     Q_PROPERTY(int chromeTitleBar READ getChromeTitleBar WRITE setChromeTitleBar NOTIFY appearancePrefsChanged)
+    Q_PROPERTY(int toolbarStyle READ getToolbarStyle WRITE setToolbarStyle NOTIFY appearancePrefsChanged)
     Q_PROPERTY(int statusbar READ getStatusbar WRITE setStatusbar NOTIFY appearancePrefsChanged)
     Q_PROPERTY(int resizeMode READ getResizeMode WRITE setResizeMode NOTIFY appearancePrefsChanged)
 
@@ -310,6 +312,8 @@ class Preferences : public QObject {
     void setChromePlacement(int value) { setAppearanceProperty(chromePlacement, value); }
     int getChromeTitleBar() const { return chromeTitleBar; }
     void setChromeTitleBar(int value) { setAppearanceProperty(chromeTitleBar, value); }
+    int getToolbarStyle() const { return toolbarStyle; }
+    void setToolbarStyle(int value) { setAppearanceProperty(toolbarStyle, value); }
     int getStatusbar() const { return statusbar; }
     void setStatusbar(int value) { setAppearanceProperty(statusbar, value); }
     int getResizeMode() const { return resizeMode; }

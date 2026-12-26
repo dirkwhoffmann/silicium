@@ -41,6 +41,9 @@ class SulfurSettings : public QObject {
     Q_PROPERTY(int dataFontTheme READ dataFontTheme WRITE setDataFontTheme NOTIFY changed)
     Q_PROPERTY(int terminalFontTheme READ terminalFontTheme WRITE setTerminalFontTheme NOTIFY changed)
 
+    // Look of the toolbars: 0 = small flat icons, 1 = large buttons (see Style.qml)
+    Q_PROPERTY(int toolbarStyle READ toolbarStyle WRITE setToolbarStyle NOTIFY changed)
+
     // Draws layout debug aids (see DebugRect, HSpacer, VSpacer)
     Q_PROPERTY(bool debug READ debug WRITE setDebug NOTIFY changed)
 
@@ -54,6 +57,7 @@ class SulfurSettings : public QObject {
     int m_fontTheme = 0;
     int m_dataFontTheme = 0;
     int m_terminalFontTheme = 0;
+    int m_toolbarStyle = 0;
     bool m_debug = false;
     QUrl m_dialogIcon;
     QUrl m_dialogBadge;
@@ -82,6 +86,9 @@ public:
 
     int terminalFontTheme() const { return m_terminalFontTheme; }
     void setTerminalFontTheme(int value) { update(m_terminalFontTheme, value); }
+
+    int toolbarStyle() const { return m_toolbarStyle; }
+    void setToolbarStyle(int value) { update(m_toolbarStyle, value); }
 
     bool debug() const { return m_debug; }
     void setDebug(bool value) { update(m_debug, value); }

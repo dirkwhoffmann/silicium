@@ -3,8 +3,12 @@ import Sulfur
 
 SuBarItem {
 
+    id: control
+
+    property string tooltip: text
+
     SuToolTip {
 
-        text: parent.text
+        text: control.tooltip
     }
 }

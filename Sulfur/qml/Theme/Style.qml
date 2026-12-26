@@ -45,6 +45,11 @@ QtObject {
     readonly property int barItemHeight: 28
     readonly property int fontSize: 16
 
+    // Toolbars show either small flat icons or large buttons with a frame
+    readonly property bool largeToolbar: SulfurSettings.toolbarStyle === 1
+    readonly property int toolbarPadding: largeToolbar ? mediumSpacing : 0
+    readonly property int toolbarSpacing: largeToolbar ? smallSpacing : 0
+
     //
     // Animations
     //

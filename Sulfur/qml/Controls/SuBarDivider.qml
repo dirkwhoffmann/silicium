@@ -6,7 +6,7 @@ Rectangle {
 
     id: divider
 
-    width: 1
+    implicitWidth: Style.largeToolbar ? Style.toolbarSpacing : 1
     Layout.fillHeight: true
     Layout.topMargin: 5
     Layout.bottomMargin: 5
