@@ -11,11 +11,13 @@ Item {
     required property HubSidebarController sc
     required property OnboardingController oc
     required property var preferencesWindow
+    required property var aboutWindow
     required property var openRVMDialog
     required property var cloneDialog
     required property var moveDialog
     required property var resetDialog
 
+    property alias showAbout: showAboutAction
     property alias preferences: preferencesAction
     property alias open: openAction
     property alias onboarding: onboardingAction
@@ -32,6 +34,18 @@ Item {
     property alias move: moveAction
     property alias reset: resetAction
     property alias rename: renameAction
+
+    Action {
+
+        id: showAboutAction
+        text: "About Silicium"
+        onTriggered: {
+
+            aboutWindow.show()
+            aboutWindow.raise()
+            aboutWindow.requestActivate()
+        }
+    }
 
     Action {
 

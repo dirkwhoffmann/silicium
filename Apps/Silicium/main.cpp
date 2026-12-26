@@ -22,6 +22,7 @@
 #include "QuickStart.h"
 #include "Silicium.h"
 
+#include <QCommandLineParser>
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQuickStyle>
@@ -139,6 +140,42 @@ startLogger(int argc, char *argv[])
     qCDebug(siLog).noquote() << "Running with Qt Version:" << qVersion();
 }
 
+/* Parses the command line and returns the machines to open.
+ *
+ *   Silicium [files] [-n true|false]
+ *
+ * Unknown options are ignored, because the operating system or a debugger may
+ * add some.
+ */
+static QStringList
+parseArguments(const QGuiApplication &app)
+{
+    QCommandLineOption nativeOption(
+            QStringList() << "n" << "native",
+            "Enables native OS integration, such as the native menu bar on macOS. Defaults to true.",
+            "true|false", "true");
+
+    QCommandLineParser parser;
+    parser.setSingleDashWordOptionMode(QCommandLineParser::ParseAsLongOptions);
+    parser.addOption(nativeOption);
+
+    if (!parser.parse(app.arguments())) {
+        qCWarning(siLog).noquote() << parser.errorText();
+    }
+
+    const QString native = parser.value(nativeOption).toLower();
+    if (native != "true" && native != "false") {
+        qCWarning(siLog) << "Invalid value for --native: expected true or false";
+    }
+
+    AppController::instance().setNative(native != "false");
+
+    // Only macOS has native menus
+    AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
+
+    return parser.positionalArguments();
+}
+
 int
 main(int argc, char *argv[])
 {
@@ -157,9 +194,7 @@ main(int argc, char *argv[])
      * exactly as if Finder had handed them over. The hub then launches SiC64
      * or SiAmiga, depending on the platform recorded in the RVM.
      */
-    for (const auto &arg : QCoreApplication::arguments().mid(1)) {
-
-        if (arg.startsWith('-')) continue;
+    for (const auto &arg : parseArguments(app)) {
 
         const QFileInfo info(arg);
         if (!info.exists()) {
@@ -178,7 +213,7 @@ main(int argc, char *argv[])
 
     // Configure app appearance
     QQuickStyle::setStyle("Fusion");
-    QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, true);
+    QCoreApplication::setAttribute(Qt::AA_DontUseNativeMenuBar, AppController::instance().getCustomMenu());
 #ifndef Q_OS_MACOS
     // On macOS, this call would replace the bundle icon in the Dock
     app.setWindowIcon(QIcon(":/images/si-icon.png"));

@@ -12,6 +12,7 @@ import QtQuick.Controls
 import QtQuick.Dialogs
 import QtQuick.Layouts
 import QtQuick.Effects
+import Silicium.Assets
 import Silicium.Controllers
 import Silicium.Preferences
 import siliciumUI
@@ -81,6 +82,15 @@ SiWindow {
         id: preferences
     }
 
+    SiAbout {
+
+        id: about
+        visible: false
+        appName: "Silicium"
+        iconSource: Assets.iconUrl(Assets.SiIcon)
+        tagline: qsTr("C64, Amiga, and Atari 2600 Virtual Machines")
+    }
+
     //
     // Actions and Dialogs
     //
@@ -99,6 +109,7 @@ SiWindow {
         sc: HubController.sidebarController
         oc: oc
         preferencesWindow: preferences
+        aboutWindow: about
         openRVMDialog: dialogs.openRVM
         cloneDialog: dialogs.clone
         moveDialog: dialogs.move
@@ -106,7 +117,21 @@ SiWindow {
     }
 
     //
-    // Toolbar
+    // Native menu bar (see HubIconBar for the custom one)
+    //
+
+    Loader {
+
+        active: !AppController.customMenu
+
+        sourceComponent: HubMenu {
+
+            actions: actions
+        }
+    }
+
+    //
+    // Toolbar and custom menu bar
     //
 
     showToolbar: actions.toolbar.checked
