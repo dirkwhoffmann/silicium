@@ -29,6 +29,8 @@ Pane {
     property alias checked: checkbox.checked
     // Whether the check box can be clicked
     property bool checkEnabled: true
+    // If set, a warning symbol with this tooltip is shown next to the header
+    property string warning: ""
     property alias layout: mainLayout
     property alias rowSpacing: accessoryContainer.spacing
     default property alias content: accessoryContainer.data
@@ -85,6 +87,22 @@ Pane {
                 font.pixelSize: Style.regular
                 horizontalAlignment: Text.AlignLeft
                 elide: Text.ElideRight
+            }
+
+            // The symbol is higher than the text. The wrapper has no height, which
+            // keeps the symbol from enlarging the header.
+            Item {
+
+                Layout.preferredWidth: warningSymbol.implicitWidth
+                Layout.alignment: Qt.AlignVCenter
+
+                SuWarning {
+
+                    id: warningSymbol
+                    anchors.centerIn: parent
+                    active: root.warning !== ""
+                    text: root.warning
+                }
             }
 
             HSpacer {}
