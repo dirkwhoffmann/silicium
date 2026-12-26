@@ -7,7 +7,7 @@
         "description": "Written for the Atari 2600 by Thomas Jentzsch between 2000 and 2002, Thrust is based on the classic C64 game by Jeremy C. Smith. Your mission is to steal Klystron Pods from the storage planets of the Intergalactic Empire. Move the joystick left or right to rotate the ship, push it up to thrust, and press the fire button to shoot. Pull it down to activate the shield and the tractor beam, which collects fuel and pods. The Select switch chooses one of five game variations. Included with the kind permission of Thomas Jentzsch for non-commercial use."
     },
     "platform": "ATARI2600",
-    "screenshot": "screenshot.png",
+    "screenshot": "screenshot.jpg",
     "version": "0.1b1",
     "created": 1798156800,
     "modified": 1798156800
