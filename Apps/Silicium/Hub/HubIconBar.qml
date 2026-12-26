@@ -71,7 +71,6 @@ ToolBar {
 
                 visible: root.compact
                 phosphor: "list"
-                tooltip: qsTr("Show Toolbar")
                 onClicked: root.menuSelected = false
             }
 
