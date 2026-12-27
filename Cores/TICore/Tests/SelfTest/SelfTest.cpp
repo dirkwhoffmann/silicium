@@ -711,7 +711,7 @@ testCartridges()
         if (second) rom[0x1FFD] = 0xF0;
         cart = Cartridge::make(CartType::A26_F8, rom);
         cart->reset();
-        EXPECT(cart->getBank() == second);
+        EXPECT(cart->getBank() == isize(second));
     }
 
     // Snapshots and clones contain the RAM and the selected bank
@@ -1657,7 +1657,7 @@ testLogicAnalyzer()
 
         // Probes
         equal &= it.values[0] == it.state.intim;
-        equal &= it.values[1] == (it.hpos < 68);
+        equal &= it.values[1] == (it.hpos < 68 ? 1 : 0);
         equal &= it.values[2] == -1 && it.values[3] == -1;
 
         // Only write accesses reach a TIA register
