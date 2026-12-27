@@ -8,22 +8,25 @@
 // -----------------------------------------------------------------------------
 
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Layouts
 import QtQuick.Effects
-import Silicium.Controllers
 import Sulfur
 
-// Slide-down variant of the virtual Amiga keyboard. Instead of opening in a
-// separate window, the keyboard drops down from the top edge of the
-// emulator window. Pressing a key with the left mouse button dismisses the
-// sheet; pressing it with the right mouse button (which toggles a key
-// without releasing it) leaves the sheet open.
-
+/* A sheet with a virtual keyboard that slides down from the top edge of the
+ * window. The keyboard is put inside:
+ *
+ *     KeyboardSheet {
+ *
+ *         id: sheet
+ *         SomeKeyboardPanel { onKeyActivated: sheet.shown = false }
+ *     }
+ */
 Item {
 
     id: root
 
-    readonly property SiAmController controller: SiAmController
+    default property alias content: container.data
+
     property bool shown: false
 
     // Top edge the sheet slides down from. Set to the canvas top (below the
@@ -31,8 +34,8 @@ Item {
     // overlapped by them.
     property real slideTop: 0
 
-    width: panel.implicitWidth + 2 * Style.largeSpacing
-    height: panel.implicitHeight + 2 * Style.largeSpacing
+    width: container.implicitWidth + 2 * Style.largeSpacing
+    height: container.implicitHeight + 2 * Style.largeSpacing
 
     /* How far the sheet has slid out (0 = hidden, 1 = shown). Only this is
      * animated, not y itself: y also follows slideTop, which jumps when the
@@ -77,15 +80,10 @@ Item {
         MouseArea { anchors.fill: parent; acceptedButtons: Qt.LeftButton | Qt.RightButton }
     }
 
-    SiAmKeyboardPanel {
+    // As large as the keyboard inside
+    RowLayout {
 
-        id: panel
-
+        id: container
         anchors.centerIn: parent
-
-        onKeyActivated: function(button) {
-
-            if (button === Qt.LeftButton) root.shown = false
-        }
     }
 }

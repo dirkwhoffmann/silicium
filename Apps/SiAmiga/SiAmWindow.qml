@@ -310,12 +310,19 @@ VMWindow {
         id: configWindow
     }
 
-    SiAmKeyboardSheet {
+    KeyboardSheet {
 
         id: keyboardSheet
         anchors.horizontalCenter: parent.horizontalCenter
         slideTop: overlayArea.y
         z: 2
+
+        SiAmKeyboardPanel {
+
+            // A left click presses the key and dismisses the sheet. A right
+            // click only toggles the key, so the sheet stays open.
+            onKeyActivated: (button) => { if (button === Qt.LeftButton) keyboardSheet.shown = false }
+        }
     }
 
     SiAmKeyboardWindow {

@@ -15,7 +15,7 @@ import Sulfur
 
 // Visual content of the virtual C64 keyboard, shared by the standalone
 // keyboard window (SiC64KeyboardWindow) and the slide-down keyboard sheet
-// (SiC64KeyboardSheet).
+// (KeyboardSheet).
 
 ColumnLayout {
 

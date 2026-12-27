@@ -46,6 +46,29 @@ Item {
 
     Behavior on opacity { NumberAnimation { duration: root.fadeTime } }
 
+    // The item that had the keyboard focus before the box came up
+    property Item previousFocus: null
+
+    onActiveChanged: active ? grabFocus() : returnFocus()
+
+    function grabFocus() {
+
+        if (blocker.activeFocus) return
+
+        root.previousFocus = root.Window.activeFocusItem
+        blocker.forceActiveFocus()
+    }
+
+    function returnFocus() {
+
+        // Leave the focus alone if something else has taken it meanwhile
+        const item = blocker.activeFocus ? root.previousFocus : null
+
+        root.previousFocus = null
+        blocker.focus = false
+        if (item && item.visible && item.enabled) item.forceActiveFocus()
+    }
+
     // Takes in everything the items below would have got
     MouseArea {
 
@@ -61,9 +84,8 @@ Item {
     // Keeps the keyboard from reaching the items below
     FocusScope {
 
+        id: blocker
         anchors.fill: parent
-        focus: root.active
-        onFocusChanged: if (focus) forceActiveFocus()
 
         Keys.onPressed: (event) => event.accepted = true
         Keys.onReleased: (event) => event.accepted = true

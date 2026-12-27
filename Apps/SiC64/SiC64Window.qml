@@ -292,12 +292,19 @@ VMWindow {
         id: configWindow
     }
 
-    SiC64KeyboardSheet {
+    KeyboardSheet {
 
         id: keyboardSheet
         anchors.horizontalCenter: parent.horizontalCenter
         slideTop: overlayArea.y
         z: 2
+
+        SiC64KeyboardPanel {
+
+            // A left click presses the key and dismisses the sheet. A right
+            // click only toggles the key, so the sheet stays open.
+            onKeyActivated: (button) => { if (button === Qt.LeftButton) keyboardSheet.shown = false }
+        }
     }
 
     SiC64KeyboardWindow {
