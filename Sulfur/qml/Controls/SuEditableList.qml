@@ -23,7 +23,8 @@ import Sulfur
  *     }
  *
  * The list never changes the model. It reports what the user wants, and the
- * caller updates the model.
+ * caller updates the model. A field the user is typing in stays open when that
+ * happens.
  */
 Rectangle {
 
@@ -31,7 +32,7 @@ Rectangle {
 
     // The entries: a list of objects with a text (see 'textRole') and an
     // 'enabled' flag
-    property alias model: list.model
+    property var model: []
 
     // Name of the object member that holds the text
     property string textRole: "text"
@@ -55,7 +56,54 @@ Rectangle {
     signal edited(int row, var value)
     signal added(var value)
 
+    onModelChanged: root.sync()
+    onTextRoleChanged: root.sync()
+    Component.onCompleted: root.sync()
+
     function isValid(value) { return value !== undefined && !Number.isNaN(value) }
+
+    /* Brings the rows in line with the model. The rows are changed in place,
+     * because the list view would rebuild all of them if it was given a new
+     * model, and a field the user is typing in would be lost.
+     */
+    function sync() {
+
+        const entries = root.model ?? []
+        const grown = entries.length > rows.count
+
+        for (let i = 0; i < entries.length; i++) {
+
+            const entry = { entryText: String(entries[i][root.textRole]), entryEnabled: Boolean(entries[i].enabled) }
+
+            if (i >= rows.count) {
+                rows.append(entry)
+                continue
+            }
+            if (rows.get(i).entryText !== entry.entryText) {
+
+                // The user is editing an entry that is no longer there
+                if (list.editingRow === i) list.editingRow = -1
+                rows.setProperty(i, "entryText", entry.entryText)
+            }
+            if (rows.get(i).entryEnabled !== entry.entryEnabled) {
+                rows.setProperty(i, "entryEnabled", entry.entryEnabled)
+            }
+        }
+        if (entries.length < rows.count) {
+
+            if (list.editingRow >= entries.length) list.editingRow = -1
+            rows.remove(entries.length, rows.count - entries.length)
+
+            // If a scrolled list becomes empty, the view leaves the row for new
+            // entries out of sight. Setting the model anew puts it in place.
+            if (rows.count === 0) { list.model = null; list.model = rows }
+        }
+
+        // Keep the field for the next entry in view
+        if (grown && list.addingNew) Qt.callLater(list.positionViewAtEnd)
+    }
+
+    ListModel { id: rows }
 
     implicitWidth: 200
     implicitHeight: 120
@@ -112,6 +160,12 @@ Rectangle {
                 id: list
                 anchors.fill: parent
                 clip: true
+                model: rows
+
+                // There is no current row. Otherwise, the first entry of an
+                // empty list would become it and take the focus away from
+                // the field for new entries.
+                currentIndex: -1
 
                 // Row height, captured once from a real delegate instance
                 // rather than derived from contentHeight -- contentHeight
@@ -169,6 +223,7 @@ Rectangle {
 
                             // Pressing Return reports the new entry;
                             // the field then clears, ready for another.
+                            // Return in the empty field or Escape closes it.
                             SuTextField {
 
                                 Layout.fillWidth: true
@@ -183,9 +238,15 @@ Rectangle {
                                 // even before it's first shown.
                                 Component.onCompleted: list.rowH = implicitHeight
 
-                                onVisibleChanged: if (visible) forceActiveFocus()
+                                onVisibleChanged: {
+                                    if (visible) { text = ""; forceActiveFocus() }
+                                    else focus = false
+                                }
+                                Keys.onEscapePressed: list.addingNew = false
 
                                 onAccepted: {
+
+                                    if (text === "") { list.addingNew = false; return }
 
                                     const value = root.parse(text)
                                     if (root.isValid(value)) root.added(value)
@@ -218,8 +279,12 @@ Rectangle {
 
                 delegate: Rectangle {
 
-                    required property var modelData
+                    required property string entryText
+                    required property bool entryEnabled
                     required property int index
+
+                    // A row that is being removed has index -1
+                    readonly property bool editing: index >= 0 && index === list.editingRow
 
                     width: ListView.view.width
                     // Follows list.rowH (established by the footer's
@@ -243,7 +308,7 @@ Rectangle {
                             Layout.alignment: Qt.AlignVCenter
                             size: Size.tiny
                             awesome: root.toggleIcon
-                            color: modelData.enabled ? Palette.accent : Palette.disabled
+                            color: entryEnabled ? Palette.accent : Palette.disabled
                             onClicked: root.toggled(index)
                         }
                         Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
@@ -255,20 +320,25 @@ Rectangle {
                         Value {
 
                             Layout.fillWidth: true
-                            visible: list.editingRow !== index
-                            text: modelData[root.textRole]
-                            color: modelData.enabled ? Palette.primary : Palette.disabled
+                            visible: !editing
+                            text: entryText
+                            color: entryEnabled ? Palette.primary : Palette.disabled
                             TapHandler { onTapped: list.editingRow = index }
                         }
 
                         SuTextField {
 
                             Layout.fillWidth: true
-                            visible: list.editingRow === index
+                            visible: editing
                             size: Size.regular
-                            text: modelData[root.textRole]
 
-                            onVisibleChanged: if (visible) { selectAll(); forceActiveFocus() }
+                            // A hidden field must not keep the focus. It
+                            // would still receive what the user types.
+                            onVisibleChanged: {
+                                if (visible) { text = entryText; selectAll(); forceActiveFocus() }
+                                else focus = false
+                            }
+                            Keys.onEscapePressed: list.editingRow = -1
 
                             onAccepted: {
                                 // Leave edit mode first, because this row may
@@ -286,7 +356,7 @@ Rectangle {
                             // which Qt then reports as a binding loop on
                             // 'visible' (it flips true/false/true again
                             // before the update settles).
-                            onActiveFocusChanged: if (!activeFocus && list.editingRow === index) list.editingRow = -1
+                            onActiveFocusChanged: if (!activeFocus && editing) list.editingRow = -1
                         }
 
                         Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
