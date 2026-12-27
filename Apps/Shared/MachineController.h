@@ -11,6 +11,7 @@
 
 #include "Controller.h"
 #include "RVMFile.h"
+#include <QJsonValue>
 #include <QUrl>
 #include <filesystem>
 #include <optional>
@@ -18,10 +19,16 @@
 /* Base class of the controllers that run a virtual machine (SiC64Controller,
  * SiAmController, Si2600Controller).
  *
- * It takes care of the RVM the machine is stored in: saving the workspace,
- * saving and restoring snapshots, "Save As", and hibernating. The class doesn't
- * know the emulator core. It reaches it by the functions starting with "core",
- * which the derived classes provide.
+ * It takes care of
+ *
+ *   - the state of the machine and its window (power state, RetroShell, debug
+ *     panel, number format, and who gets the keyboard and the mouse),
+ *   - the RVM the machine is stored in (saving the workspace, saving and
+ *     restoring snapshots, "Save As", and hibernating), and
+ *   - the connection with the Hub.
+ *
+ * The class doesn't know the emulator core. It reaches it by the functions
+ * starting with "core", which the derived classes provide.
  */
 class MachineController : public Controller {
 
@@ -42,7 +49,44 @@ protected:
      */
     std::optional<RVM> rvm;
 
+    // State of the metrics server (Prometheus)
+    struct MetricsServer {
+
+        bool enabled;
+        bool running;
+        bool failed;
+        int port;
+    };
+
+
+    //
+    // State
+    //
+
+    // State of the virtual machine
+    VMState m_state = VMState::HIBERNATED;
+
+    // Number format of the inspectors
+    // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
+    int m_format = 0;
+
+    // Indicates that retroShellTextChanged() has to be emitted (see tick() in
+    // the derived classes)
+    bool m_retroShellIsDirty = false;
+
 private:
+
+    // Describes why the emulator has paused (empty if there is nothing to tell)
+    QString m_infoMessage;
+
+    // Indicates whether RetroShell is open
+    bool m_retroShell = false;
+
+    // Indicates whether the debug panel is visible
+    bool m_debugPanel = false;
+
+    // Indicates if the emulator window shows the entire texture
+    bool m_zoomedOut = false;
 
     /* Saves that the emulator thread carries out. A flag is set while one is
      * under way. A workspace save (see saveWorkspaceAsync), a "Save As" (see
@@ -63,7 +107,110 @@ private:
 
 public:
 
-    using Controller::Controller;
+    explicit MachineController(QObject *parent = nullptr);
+
+
+    //
+    // Querying the state of the machine
+    //
+
+public:
+
+    Q_PROPERTY(VMState state READ getState NOTIFY stateChanged)
+    Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
+    Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
+    Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
+    Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
+
+    VMState getState() const { return m_state; }
+    bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
+    bool isRunning() const { return m_state == VMState::RUNNING; }
+    bool isPaused() const { return m_state == VMState::PAUSED; }
+
+    // Describes the latest event reported by the core (e.g., why it paused)
+    QString infoMessage() const { return m_infoMessage; }
+
+protected:
+
+    // Changes the state and keeps the computer awake if necessary
+    void setState(VMState state);
+
+    void setInfoMessage(const QString &message);
+
+
+    //
+    // Managing the display state
+    //
+
+public:
+
+    Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
+    Q_PROPERTY(bool zoomedOut READ isZoomedOut WRITE setZoomedOut NOTIFY zoomedOutChanged)
+    Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
+
+    bool getDebugPanel() const { return m_debugPanel; }
+    void setDebugPanel(bool value);
+    Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
+
+    // Shows the entire texture, including the blank areas. Not saved
+    bool isZoomedOut() const { return m_zoomedOut; }
+    void setZoomedOut(bool value) {
+
+        if (m_zoomedOut != value) { m_zoomedOut = value; emit zoomedOutChanged(); }
+    }
+
+    // Number format of the inspectors (see m_format)
+    int format() const { return m_format; }
+    void setFormat(int value);
+
+    bool isHex() const { return m_format == 0 || m_format == 1; }
+    bool isPadded() const { return m_format == 1 || m_format == 3; }
+
+
+    //
+    // Working with RetroShell
+    //
+
+public:
+
+    Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
+    Q_PROPERTY(QString retroShellText READ getRetroShellText NOTIFY retroShellTextChanged)
+    Q_PROPERTY(int cursorPos READ getCursorPos NOTIFY retroShellTextChanged)
+
+    bool getRetroShell() const { return m_retroShell; }
+    void setRetroShell(bool value);
+
+    QString getRetroShellText() const { return coreShellText(); }
+    int getCursorPos() const { return coreShellCursor(); }
+
+    Q_INVOKABLE void pressRetroShellKey(int key, int modifiers, const QString &text);
+
+
+    //
+    // Capturing the keyboard and the mouse
+    //
+
+public:
+
+    Q_PROPERTY(bool keyboardCaptured READ keyboardCaptured NOTIFY captureChanged)
+    Q_PROPERTY(bool mouseCaptured READ mouseCaptured NOTIFY captureChanged)
+
+    bool keyboardCaptured() const { return inputManager.getCaptureKeyboard(); }
+    bool mouseCaptured() const { return inputManager.getCaptureMouse(); }
+
+    Q_INVOKABLE void captureMouse() { inputManager.setCaptureMouse(true); }
+    Q_INVOKABLE void releaseMouse() { inputManager.setCaptureMouse(false); }
+    Q_INVOKABLE void captureOrReleaseMouse() { mouseCaptured() ? releaseMouse() : captureMouse(); }
+
+    // Methods from InputManagerDelegate
+    void shakeDetected() override;
+    void warpToCenter() override;
+
+protected:
+
+    // Hands the keyboard to the virtual machine or back to the app, from the
+    // window's focus and whether RetroShell is up. Call after either changes.
+    void updateKeyboardCapture();
 
 
     //
@@ -144,6 +291,32 @@ public:
 
 
     //
+    // Talking to the Hub
+    //
+
+public:
+
+    /* Hands a fatal error to the Hub. Fatal errors are the ones this window
+     * cannot recover from, so the Hub -- which outlives us -- shows the dialog
+     * instead (see HubController::processRpcPacket()).
+     */
+    Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
+
+private:
+
+    // Sends a JSON-RPC notification to the Hub. Failures are only logged
+    void notifyHub(const QString &method, const QJsonValue &params);
+
+    /* Makes the metrics server (Prometheus) available to the Hub. If the server
+     * is off, or its port is used by another program, it is started on the
+     * proposed port. Once the server is running, the Hub is informed about the
+     * port with a "metricsPort" notification. Until then, the Hub repeats the
+     * request.
+     */
+    void provideMetrics(int port);
+
+
+    //
     // Processing messages (called by the derived classes)
     //
 
@@ -163,6 +336,10 @@ protected:
 
     // Hands the snapshot capacity from the preferences to the core
     void applySnapshotLimit();
+
+    // Called when the RPC server has received a packet from the Hub or sent one
+    void rpcDidReceive(const std::string &payload);
+    void rpcDidSend(const std::string &payload);
 
 
     //
@@ -184,6 +361,31 @@ protected:
     virtual void coreLoadSnapshot(const utl::UUID &uuid) = 0;
     virtual void coreRemoveSnapshot(const utl::UUID &uuid) = 0;
     virtual void coreSetSnapshotLimit(int count) = 0;
+
+    // Sends a packet through the RPC server. Throws an exception on failure
+    virtual void coreSendRpc(const std::string &packet) = 0;
+
+    // Manage the metrics server
+    virtual MetricsServer coreMetricsServer() const = 0;
+    virtual void coreStartMetricsServer(int port) = 0;
+
+    // Access RetroShell
+    virtual QString coreShellText() const = 0;
+    virtual int coreShellCursor() const = 0;
+
+    // Types a special key (returns false if 'key' is none) or a character
+    virtual bool corePressShellKey(int key, int modifiers) = 0;
+    virtual void corePressShellKey(char c) = 0;
+
+    // Translates a Qt key into a special key of RetroShell. Each core has its
+    // own enumeration, which is passed as template parameter.
+    template <class RSKey> static std::optional<RSKey> shellKey(int key, int modifiers);
+
+    // Releases all keys the machine sees as held down
+    virtual void releaseHeldKeys() = 0;
+
+    // Updates all inspectors on screen
+    virtual void refreshInspectors() = 0;
 
     // The name "Save As" proposes for a machine that has none
     virtual QString defaultName() const { return { }; }
@@ -208,6 +410,15 @@ private:
 
 signals:
 
+    void stateChanged();
+    void infoMessageChanged();
+    void debugPanelChanged();
+    void zoomedOutChanged();
+    void formatChanged();
+    void retroShellChanged();
+    void retroShellTextChanged();
+    void captureChanged();
+
     // The RVM or its manifest has changed
     void rvmChanged();
 
@@ -217,3 +428,37 @@ signals:
     // Emitted when the user has to be asked before the oldest snapshot goes
     void snapshotLimitReached();
 };
+
+template <class RSKey> std::optional<RSKey>
+MachineController::shellKey(int key, int modifiers)
+{
+    if (modifiers & Qt::ControlModifier) {
+
+        switch (key) {
+
+            case Qt::Key_A: return RSKey::HOME;
+            case Qt::Key_E: return RSKey::END;
+            case Qt::Key_K: return RSKey::CUT;
+            default:        break;
+        }
+    }
+
+    switch (key) {
+
+        case Qt::Key_Up:        return RSKey::UP;
+        case Qt::Key_Down:      return RSKey::DOWN;
+        case Qt::Key_Left:      return RSKey::LEFT;
+        case Qt::Key_Right:     return RSKey::RIGHT;
+        case Qt::Key_PageUp:    return RSKey::PAGE_UP;
+        case Qt::Key_PageDown:  return RSKey::PAGE_DOWN;
+        case Qt::Key_Home:      return RSKey::HOME;
+        case Qt::Key_End:       return RSKey::END;
+        case Qt::Key_Backspace: return RSKey::BACKSPACE;
+        case Qt::Key_Delete:    return RSKey::DEL;
+        case Qt::Key_Return:
+        case Qt::Key_Enter:     return RSKey::RETURN;
+        case Qt::Key_Tab:
+        case Qt::Key_Backtab:   return RSKey::TAB;
+        default:                return { };
+    }
+}

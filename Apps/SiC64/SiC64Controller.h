@@ -80,30 +80,8 @@ class SiC64Controller : public MachineController {
     // Virtual machine state
     //
 
-    // Current state
-    VMState m_state = VMState::HIBERNATED;
-
-    // Describes why the emulator has paused (empty if there is nothing to tell)
-    QString m_infoMessage;
-    void setInfoMessage(const QString &message);
-
     // Translates a message of the core into such a description
     static QString pauseReason(const vc64::Message &msg);
-
-    // Indicates whether RetroShell is open
-    bool m_retroShell = false;
-
-    // Indicates whether the debug panel is visible
-    bool m_debugPanel = false;
-
-
-    //
-    // Shared inspector state
-    //
-
-    // Number format of the inspectors
-    // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded.
-    int m_format = 0;
 
 
     //
@@ -114,10 +92,6 @@ class SiC64Controller : public MachineController {
     bool m_configIsDirty = false;
     bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
-    bool m_retroShellIsDirty = false;
-
-    // Indicates if the emulator window shows the entire texture
-    bool m_zoomedOut = false;
 
     /* Triggers tick() while the window is open. The frames of the emulator
      * window can't be used for this, because the system draws them rarely or
@@ -177,10 +151,6 @@ public:
 
 public:
 
-    Q_PROPERTY(VMState state READ getState WRITE setState NOTIFY stateChanged)
-    VMState getState() const { return m_state; }
-    void setState(VMState state);
-
     void start() override;
     Q_INVOKABLE void stop() override;
 
@@ -203,18 +173,6 @@ public:
 
 public:
 
-    Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
-    Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
-    Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
-    Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
-
-    bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
-    bool isRunning() { return m_state == VMState::RUNNING; }
-    bool isPaused() { return m_state == VMState::PAUSED; }
-
-    // Describes the latest event reported by the core (e.g., why it paused)
-    QString infoMessage() const { return m_infoMessage; }
-
     Q_INVOKABLE void powerOn();
     Q_INVOKABLE void powerOff();
     Q_INVOKABLE void powerOnOrOff() { isPoweredOn() ? powerOff() : powerOn(); }
@@ -236,26 +194,6 @@ public:
     //
     // Handling subcomponents
     //
-
-    // Shows the entire texture, including the blank areas. Not saved
-    Q_PROPERTY(bool zoomedOut READ isZoomedOut WRITE setZoomedOut NOTIFY zoomedOutChanged)
-
-    bool isZoomedOut() const { return m_zoomedOut; }
-    void setZoomedOut(bool value) {
-
-        if (m_zoomedOut != value) { m_zoomedOut = value; emit zoomedOutChanged(); }
-    }
-
-    Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
-    Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
-
-    bool getRetroShell() const { return m_retroShell; }
-    void setRetroShell(bool value);
-
-    bool getDebugPanel() const { return m_debugPanel; }
-    void setDebugPanel(bool value);
-
-    Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
 
     Q_PROPERTY(SiC64ActivityController *activityController READ getActivityController CONSTANT)
     Q_PROPERTY(SiC64XRayController *xrayController READ getXRayController CONSTANT)
@@ -294,61 +232,6 @@ public:
 
 
     //
-    // Managing the shared display state
-    //
-
-public:
-
-    // Hands the keyboard to the virtual machine or back to the app, from the
-    // window's focus and whether RetroShell is up. Call after either changes.
-    void updateKeyboardCapture();
-
-    // Shared inspector display format (see m_format above)
-    Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
-
-    int format() const { return m_format; }
-    void setFormat(int value);
-
-    // Updates all inspectors on screen
-    void refreshInspectors();
-
-    bool isHex() const { return m_format == 0 || m_format == 1; }
-    bool isPadded() const { return m_format == 1 || m_format == 3; }
-
-
-    //
-    // Working with RetroShell
-    //
-
-public:
-
-    Q_PROPERTY(QString retroShellText READ getRetroShellText NOTIFY retroShellTextChanged)
-    Q_PROPERTY(int cursorPos READ getCursorPos NOTIFY retroShellTextChanged)
-
-    QString getRetroShellText();
-    int getCursorPos();
-
-    Q_INVOKABLE void pressRetroShellKey(int key, int modifiers, const QString &text);
-
-
-    //
-    // Controlling input devices
-    //
-
-public:
-
-    Q_PROPERTY(bool keyboardCaptured READ keyboardCaptured NOTIFY captureChanged)
-    Q_PROPERTY(bool mouseCaptured READ mouseCaptured NOTIFY captureChanged)
-
-    Q_INVOKABLE void captureMouse();
-    Q_INVOKABLE void releaseMouse();
-    Q_INVOKABLE void captureOrReleaseMouse() { mouseCaptured() ? releaseMouse() : captureMouse(); }
-
-    bool mouseCaptured();
-    bool keyboardCaptured();
-
-
-    //
     // Methods from InputManagerDelegate
     //
 
@@ -363,9 +246,6 @@ public:
     void mouseDxDy(int port, u64 timestamp, float dx, float dy) override;
     void mouseButton(int port, u64 timestamp, int button, bool down) override;
 
-    void shakeDetected() override;
-
-    void warpToCenter() override;
     void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) override;
 
 
@@ -392,6 +272,15 @@ protected:
     void coreLoadSnapshot(const utl::UUID &uuid) override { core().c64.loadSnapshotAsync(uuid); }
     void coreRemoveSnapshot(const utl::UUID &uuid) override { core().c64.removeSnapshot(uuid); }
     void coreSetSnapshotLimit(int count) override { core().c64.setSnapshotLimit(count); }
+    void coreSendRpc(const std::string &packet) override;
+    MetricsServer coreMetricsServer() const override;
+    void coreStartMetricsServer(int port) override;
+    QString coreShellText() const override;
+    int coreShellCursor() const override;
+    bool corePressShellKey(int key, int modifiers) override;
+    void corePressShellKey(char c) override { core().retroShell.press(c); }
+    void releaseHeldKeys() override { core().keyboard.releaseAll(); }
+    void refreshInspectors() override;
 
 
     //
@@ -411,23 +300,11 @@ public:
 
 private:
 
-    // Processes incoming RPC messages
-    void rpcReceive(const std::string &payload);
-
-    /* Makes the metrics server (Prometheus) available to the Hub. If the server
-     * is off, or its port is used by another program, it is started on the
-     * proposed port. Once the server is running, the Hub is informed about the
-     * port with a "metricsPort" notification. Until then, the Hub repeats the
-     * request.
-     */
-    void provideMetrics(int port);
-
     // Carries out a single-stepping request and reports a failure to the user
     void step(const std::function<void()> &action);
 
     // Logs a failed configuration request
     void logConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception);
-    void rpcSend(const std::string &payload);
 
     // Called within the message receiver
     void didPowerOn();
@@ -436,31 +313,12 @@ private:
     void didPause();
     void didShutdown();
 
-public:
-
-    /* Hands a fatal error to the Hub by sending a "fatalError" JSON-RPC
-     * notification through the RPC server. Fatal errors are the ones this
-     * window cannot recover from, so the Hub -- which outlives us -- shows
-     * the dialog instead (see HubController::processRpcPacket()). Unlike the
-     * other notifications, the payload is an object: the Hub's error dialog
-     * takes a title and a body.
-     */
-    Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
-
 signals:
 
     // Breakpoints, watchpoints, or beam traps have changed
     void guardsChanged();
 
-    void stateChanged();
-    void infoMessageChanged();
-    void retroShellChanged();
-    void debugPanelChanged();
-    void captureChanged();
     void shutdown();
     void cpuStateChanged();
-    void retroShellTextChanged();
     void rendererChanged();
-    void zoomedOutChanged();
-    void formatChanged();
 };

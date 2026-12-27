@@ -9,14 +9,149 @@
 
 #include "MachineController.h"
 #include "Logger.h"
+#include "SleepGuard.h"
+#include <QCursor>
 #include <QDesktopServices>
 #include <QFile>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QRegularExpression>
 #include <QStandardPaths>
 #include <stdexcept>
 
 namespace fs = std::filesystem;
 using retro::vault::RVMFile;
+
+MachineController::MachineController(QObject *parent) : Controller(parent)
+{
+    // Keep the mouseCaptured/keyboardCaptured properties in sync with the
+    // input manager, which owns the actual capture state.
+    connect(&inputManager, &InputManager::captureMouseChanged,    this, &MachineController::captureChanged);
+    connect(&inputManager, &InputManager::captureKeyboardChanged, this, &MachineController::captureChanged);
+}
+
+void
+MachineController::setState(VMState state)
+{
+    // Keep the computer awake while the machine is running
+    if (state == VMState::RUNNING && preferences().getPreventSleepWhileRunning()) {
+        SleepGuard::preventSleep(this);
+    } else {
+        SleepGuard::allowSleep(this);
+    }
+
+    if (m_state != state) {
+
+        m_state = state;
+        emit stateChanged();
+    }
+}
+
+void
+MachineController::setInfoMessage(const QString &message)
+{
+    if (m_infoMessage == message) return;
+
+    m_infoMessage = message;
+    emit infoMessageChanged();
+}
+
+void
+MachineController::setDebugPanel(bool value)
+{
+    if (m_debugPanel != value) {
+
+        m_debugPanel = value;
+        emit debugPanelChanged();
+    }
+}
+
+void
+MachineController::setFormat(int value)
+{
+    if (m_format != value) {
+
+        m_format = value;
+        emit formatChanged();
+
+        refreshInspectors();
+    }
+}
+
+void
+MachineController::setRetroShell(bool value)
+{
+    if (m_retroShell != value) {
+
+        m_retroShell = value;
+        updateKeyboardCapture();
+        emit retroShellChanged();
+    }
+}
+
+void
+MachineController::pressRetroShellKey(int key, int modifiers, const QString &text)
+{
+    if (key == Qt::Key_Escape) {
+
+        setRetroShell(false);
+
+    } else if (!corePressShellKey(key, modifiers) && !text.isEmpty()) {
+
+        // Not a special key
+        corePressShellKey(text.toUtf8().at(0));
+    }
+
+    m_retroShellIsDirty = true;
+}
+
+void
+MachineController::updateKeyboardCapture()
+{
+    /* Decides who owns the keyboard: the virtual machine, or the app.
+     *
+     * The window has to be active, so keystrokes never reach the machine from
+     * behind another window. And nothing in the app may be taking text --
+     * RetroShell is a console, and while it is up the keys are its own. The
+     * emulator does not merely stop consuming them then, it stops receiving
+     * them (see InputManager::keyDownEventFilter), because otherwise a typed
+     * command would land in both places at once.
+     *
+     * Derived here from the two states rather than tracked as its own flag, so
+     * it cannot fall out of step with either.
+     */
+    const bool capture = m_window && m_window->isActive() && !m_retroShell;
+
+    // Lift all keys when the keyboard is taken away. The machine won't see
+    // their releases any more, which would leave them stuck.
+    if (keyboardCaptured() && !capture) releaseHeldKeys();
+
+    inputManager.setCaptureKeyboard(capture);
+}
+
+void
+MachineController::shakeDetected()
+{
+    if (preferences().getReleaseMouseByShaking()) {
+        inputManager.setCaptureMouse(false);
+    }
+}
+
+void
+MachineController::warpToCenter()
+{
+    if (m_window) {
+
+        // Calculate the center of the window in local coordinates
+        QPoint localCenter(m_window->width() / 2, m_window->height() / 2);
+
+        // Map local center to global screen coordinates
+        QPoint globalCenter = m_window->mapToGlobal(localCenter);
+
+        // Warp the cursor back to the center
+        QCursor::setPos(globalCenter);
+    }
+}
 
 QString
 MachineController::getUUID() const
@@ -313,6 +448,96 @@ MachineController::browseSnapshots()
 
         emit showError(tr("Failed to open the snapshot folder."), e.what());
     }
+}
+
+void
+MachineController::notifyFatalError(const QString &title, const QString &text)
+{
+    // The Hub's error dialog takes a title and a body
+    notifyHub("fatalError", QJsonObject { { "title", title }, { "text", text } });
+}
+
+void
+MachineController::notifyHub(const QString &method, const QJsonValue &params)
+{
+    const QJsonObject rpc {
+        { "jsonrpc", "2.0" },
+        { "method", method },
+        { "params", params }
+    };
+    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
+
+    // Never throw from here. A fatal error is reported on a path that has already
+    // gone wrong, and losing the report is better than causing a second failure.
+    try {
+
+        coreSendRpc(packet.toStdString());
+
+    } catch (const std::exception &e) {
+
+        qCWarning(siLog).noquote() << "Failed to send" << method << "to the Hub:" << e.what();
+    }
+}
+
+void
+MachineController::provideMetrics(int port)
+{
+    const auto server = coreMetricsServer();
+
+    if (server.running) {
+
+        notifyHub("metricsPort", server.port);
+
+    } else if (!server.enabled || server.failed) {
+
+        coreStartMetricsServer(port);
+    }
+}
+
+void
+MachineController::rpcDidReceive(const std::string &payload)
+{
+    if (payload.empty()) return;
+
+    // Surface all received RPC traffic in the logger window as debug output
+    qCDebug(siLog).noquote() << "RPC recv:" << payload;
+
+    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
+    if (!doc.isObject()) return;
+
+    const QJsonObject rpc = doc.object();
+    const QString method = rpc["method"].toString();
+
+    if (method == "prefsChanged") {
+
+        // Re-read the changed settings group from the shared file
+        preferences().reloadGroup(rpc["params"].toString());
+
+    } else if (method == "raise") {
+
+        // The Hub found this instance already running and wants its window
+        // brought to the front instead of launching a second one
+        if (m_window) {
+
+            m_window->raise();
+            m_window->requestActivate();
+        }
+
+    } else if (method == "provideMetrics") {
+
+        provideMetrics(rpc["params"].toInt());
+    }
+
+    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
+}
+
+void
+MachineController::rpcDidSend(const std::string &payload)
+{
+    if (payload.empty()) return;
+
+    // Surface all sent RPC traffic in the logger window as debug output
+    qCDebug(siLog).noquote() << "RPC: Sent" << payload;
 }
 
 QUrl

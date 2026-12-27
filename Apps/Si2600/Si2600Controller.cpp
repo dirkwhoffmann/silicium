@@ -17,10 +17,7 @@
 #include "Carts/CartManager.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QCursor>
 #include <QDir>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QMetaObject>
 #include <QTimer>
 
@@ -45,7 +42,10 @@ Si2600Controller::Si2600Controller()
 {
     LogTask task("Creating Si2600Controller...");
 
-    connect(&inputManager, &InputManager::captureMouseChanged, this, &Si2600Controller::captureChanged);
+    // Start values that differ from the other apps
+    m_state = VMState::OFF;
+    m_format = 1;
+
     connect(&m_tickTimer, &QTimer::timeout, this, &Si2600Controller::tick);
 
     m_configController    = std::make_unique<Si2600ConfigController>(this);
@@ -223,23 +223,6 @@ Si2600Controller::attachWindow(QQuickWindow *window)
 }
 
 void
-Si2600Controller::setState(VMState state)
-{
-    if (m_state != state) {
-
-        m_state = state;
-
-        if (state == VMState::RUNNING && preferences().getPreventSleepWhileRunning()) {
-            SleepGuard::preventSleep(this);
-        } else {
-            SleepGuard::allowSleep(this);
-        }
-
-        emit stateChanged();
-    }
-}
-
-void
 Si2600Controller::windowDidOpen()
 {
     qCDebug(siLog) << "Opening the emulator window...";
@@ -297,88 +280,6 @@ Si2600Controller::windowDidClose()
     m_audio.stop();
 
     core().halt();
-}
-
-void
-Si2600Controller::notifyFatalError(const QString &title, const QString &text)
-{
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" },
-        { "method", "fatalError" },
-        { "params", QJsonObject { { "title", title }, { "text", text } } }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-    try {
-
-        core().sendRpc(packet.toStdString());
-
-    } catch (std::exception &exc) {
-
-        qCWarning(siLog).noquote() << "Failed to report fatal error:" << exc.what();
-    }
-}
-
-void
-Si2600Controller::rpcReceive(const string &payload)
-{
-    if (payload.empty()) return;
-
-    // Surface all received RPC traffic in the logger window as debug output.
-    qCDebug(siLog).noquote() << "RPC recv:" << payload;
-
-    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
-    if (!doc.isObject()) return;
-
-    const QJsonObject rpc = doc.object();
-    const QString method = rpc["method"].toString();
-
-    if (method == "prefsChanged") {
-
-        // Re-read the changed settings group from the shared file.
-        preferences().reloadGroup(rpc["params"].toString());
-
-    } else if (method == "raise") {
-
-        // The Hub found this instance already running and wants its window
-        // brought to the front instead of launching a second one.
-        if (m_window) {
-            m_window->raise();
-            m_window->requestActivate();
-        }
-    } else if (method == "provideMetrics") {
-
-        provideMetrics(rpc["params"].toInt());
-    }
-
-    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
-}
-
-void
-Si2600Controller::provideMetrics(int port)
-{
-    const auto state = core().remoteManager.getInfo().promInfo.state;
-
-    if (state == SrvState::LISTENING || state == SrvState::CONNECTED) {
-
-        const QJsonObject rpc {
-            { "jsonrpc", "2.0" },
-            { "method", "metricsPort" },
-            { "params", m_configController->promServerPort() }
-        };
-        const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-        try {
-            core().sendRpc(packet.toStdString());
-        } catch (const std::exception &exc) {
-            qCWarning(siLog).noquote() << "Failed to report the metrics port:" << exc.what();
-        }
-
-    } else if (!m_configController->promServerEnable() || state == SrvState::INVALID) {
-
-        m_configController->setPromServerPort(port);
-        m_configController->setPromServerEnable(true);
-    }
 }
 
 void
@@ -493,119 +394,11 @@ Si2600Controller::setRenderer(Si2600Renderer *ptr)
 }
 
 void
-Si2600Controller::setRetroShell(bool value)
-{
-    if (m_retroShell != value) {
-
-        m_retroShell = value;
-        updateKeyboardCapture();
-        emit retroShellChanged();
-    }
-}
-
-void
-Si2600Controller::setDebugPanel(bool value)
-{
-    if (m_debugPanel != value) {
-
-        m_debugPanel = value;
-        emit debugPanelChanged();
-    }
-}
-
-void
-Si2600Controller::setFormat(int value)
-{
-    if (m_format != value) {
-
-        m_format = value;
-        emit formatChanged();
-
-        refreshInspectors();
-    }
-}
-
-void
 Si2600Controller::refreshInspectors()
 {
     for (auto *child : findChildren<Si2600InspectorController *>(Qt::FindDirectChildrenOnly)) {
         if (child->isActive()) child->refresh();
     }
-}
-
-void
-Si2600Controller::updateKeyboardCapture()
-{
-    /* The machine gets the keyboard if the window is active and RetroShell is
-     * closed. Otherwise, a typed command would control the console, too.
-     */
-    const bool capture = m_window && m_window->isActive() && !m_retroShell;
-
-    // The window won't see the release of a key that is still held down
-    if (inputManager.getCaptureKeyboard() && !capture) releaseHeldKeys();
-
-    inputManager.setCaptureKeyboard(capture);
-}
-
-QString
-Si2600Controller::getRetroShellText() const
-{
-    return QString::fromStdString(core().retroShell.text());
-}
-
-int
-Si2600Controller::getCursorPos() const
-{
-    return int(core().retroShell.cursorRel());
-}
-
-void
-Si2600Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
-{
-    const bool shift = modifiers & Qt::ShiftModifier;
-    const bool ctrl  = modifiers & Qt::ControlModifier;
-
-    auto rsKey = [&]() -> std::optional<RSKey> {
-
-        if (ctrl) {
-
-            switch (key) {
-
-                case Qt::Key_A: return RSKey::HOME;
-                case Qt::Key_E: return RSKey::END;
-                case Qt::Key_K: return RSKey::CUT;
-                default:        break;
-            }
-        }
-        switch (key) {
-
-            case Qt::Key_Up:        return RSKey::UP;
-            case Qt::Key_Down:      return RSKey::DOWN;
-            case Qt::Key_Left:      return RSKey::LEFT;
-            case Qt::Key_Right:     return RSKey::RIGHT;
-            case Qt::Key_PageUp:    return RSKey::PAGE_UP;
-            case Qt::Key_PageDown:  return RSKey::PAGE_DOWN;
-            case Qt::Key_Home:      return RSKey::HOME;
-            case Qt::Key_End:       return RSKey::END;
-            case Qt::Key_Backspace: return RSKey::BACKSPACE;
-            case Qt::Key_Delete:    return RSKey::DEL;
-            case Qt::Key_Return:
-            case Qt::Key_Enter:     return RSKey::RETURN;
-            case Qt::Key_Tab:
-            case Qt::Key_Backtab:   return RSKey::TAB;
-            default:                return { };
-        }
-    };
-
-    if (key == Qt::Key_Escape) {
-        setRetroShell(false);
-    } else if (auto k = rsKey()) {
-        core().retroShell.press(*k, shift || key == Qt::Key_Backtab);
-    } else if (!text.isEmpty()) {
-        core().retroShell.press(text.toUtf8().at(0));
-    }
-
-    m_retroShellIsDirty = true;
 }
 
 ControlPortDevice
@@ -689,14 +482,6 @@ Si2600Controller::mouseDxDy(int port, u64 timestamp, float dx, float dy)
 }
 
 void
-Si2600Controller::shakeDetected()
-{
-    if (preferences().getReleaseMouseByShaking()) {
-        inputManager.setCaptureMouse(false);
-    }
-}
-
-void
 Si2600Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 {
     switch (connectedDevice(port)) {
@@ -757,12 +542,6 @@ Si2600Controller::movePaddles()
 }
 
 void
-Si2600Controller::warpToCenter()
-{
-    if (m_window) QCursor::setPos(m_window->mapToGlobal(QPoint(m_window->width() / 2, m_window->height() / 2)));
-}
-
-void
 Si2600Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 {
     core().setAsync(Opt::HOST_SAMPLE_RATE, format.sampleRate());
@@ -770,15 +549,6 @@ Si2600Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
     sink->start([](QSpan<float> buffer) {
         core().audioPort.copyInterleaved(buffer.data(), buffer.size() / 2);
     });
-}
-
-void
-Si2600Controller::setInfoMessage(const QString &message)
-{
-    if (m_infoMessage == message) return;
-
-    m_infoMessage = message;
-    emit infoMessageChanged();
 }
 
 QString
@@ -817,6 +587,55 @@ Si2600Controller::coreRVM() const
 {
     if (auto info = core().getRVMInfo()) return RVM { info->path, info->manifest };
     return { };
+}
+
+QString
+Si2600Controller::coreShellText() const
+{
+    return QString::fromStdString(core().retroShell.text());
+}
+
+int
+Si2600Controller::coreShellCursor() const
+{
+    return int(core().retroShell.cursorRel());
+}
+
+bool
+Si2600Controller::corePressShellKey(int key, int modifiers)
+{
+    const auto rshKey = shellKey<RSKey>(key, modifiers);
+    if (!rshKey) return false;
+
+    core().retroShell.press(*rshKey, (modifiers & Qt::ShiftModifier) || key == Qt::Key_Backtab);
+    return true;
+}
+
+void
+Si2600Controller::coreSendRpc(const std::string &packet)
+{
+    core().sendRpc(packet);
+}
+
+MachineController::MetricsServer
+Si2600Controller::coreMetricsServer() const
+{
+    const auto state = core().remoteManager.getInfo().promInfo.state;
+
+    return MetricsServer {
+
+        .enabled = m_configController->promServerEnable(),
+        .running = state == SrvState::LISTENING || state == SrvState::CONNECTED,
+        .failed  = state == SrvState::INVALID,
+        .port    = m_configController->promServerPort()
+    };
+}
+
+void
+Si2600Controller::coreStartMetricsServer(int port)
+{
+    m_configController->setPromServerPort(port);
+    m_configController->setPromServerEnable(true);
 }
 
 QString
@@ -948,12 +767,12 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
         case Msg::SRV_RECEIVE:
 
             // Only the RPC server talks to the Hub. The others serve their own clients.
-            if (msg.value == i64(ServerType::RPC)) rpcReceive(attachment);
+            if (msg.value == i64(ServerType::RPC)) rpcDidReceive(attachment);
             break;
 
         case Msg::SRV_SEND:
 
-            if (msg.value == i64(ServerType::RPC)) qCDebug(siLog).noquote() << "RPC: Sent" << attachment;
+            if (msg.value == i64(ServerType::RPC)) rpcDidSend(attachment);
             break;
 
         case Msg::SNAPSHOT_RESTORED:

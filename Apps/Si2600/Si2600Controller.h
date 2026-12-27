@@ -86,34 +86,13 @@ class Si2600Controller : public MachineController {
     // State
     //
 
-    // State of the virtual machine
-    VMState m_state = VMState::OFF;
-
-    // Describes why the emulator has paused (empty if there is nothing to tell)
-    QString m_infoMessage;
-    void setInfoMessage(const QString &message);
-
     // Translates a message of the core into such a description
     static QString pauseReason(const tiara::Message &msg);
-
-    // Indicates whether RetroShell is open
-    bool m_retroShell = false;
-
-    // Indicates whether the debug panel is visible
-    bool m_debugPanel = false;
-
-    // Number format of the inspectors
-    // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
-    int m_format = 1;
-
-    // Indicates if the emulator window shows the entire texture
-    bool m_zoomedOut = false;
 
     // Coalescing update signals
     bool m_configIsDirty = false;
     bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
-    bool m_retroShellIsDirty = false;
 
     /* Triggers tick() while the window is open. The frames of the emulator
      * window can't be used for this, because the system draws them rarely or
@@ -159,9 +138,6 @@ public:
 
 public:
 
-    Q_PROPERTY(VMState state READ getState NOTIFY stateChanged)
-    VMState getState() const { return m_state; }
-
     /* Connects the controller with the window. The machine is powered on once
      * the scene graph is ready. It is halted when the window is destroyed.
      */
@@ -169,19 +145,8 @@ public:
 
 private:
 
-    void setState(VMState state);
     void windowDidOpen();
     void windowDidClose();
-
-
-    //
-    // Interface required by VMWindow
-    //
-
-public:
-
-    // Reports a fatal error to the Hub, which shows it to the user
-    Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
 
 
     //
@@ -198,25 +163,15 @@ protected:
     void coreLoadSnapshot(const utl::UUID &uuid) override { core().loadSnapshotAsync(uuid); }
     void coreRemoveSnapshot(const utl::UUID &uuid) override { core().removeSnapshot(uuid); }
     void coreSetSnapshotLimit(int count) override { core().setSnapshotLimit(count); }
+    void coreSendRpc(const std::string &packet) override;
+    MetricsServer coreMetricsServer() const override;
+    void coreStartMetricsServer(int port) override;
+    QString coreShellText() const override;
+    int coreShellCursor() const override;
+    bool corePressShellKey(int key, int modifiers) override;
+    void corePressShellKey(char c) override { core().retroShell.press(c); }
+    void refreshInspectors() override;
     QString defaultName() const override;
-
-
-    //
-    // Talking to the Hub
-    //
-
-private:
-
-    // Processes a JSON-RPC packet of the Hub
-    void rpcReceive(const std::string &payload);
-
-    /* Makes the metrics server (Prometheus) available to the Hub. If the server
-     * is off, or its port is used by another program, it is started on the
-     * proposed port. Once the server is running, the Hub is informed about the
-     * port with a "metricsPort" notification. Until then, the Hub repeats the
-     * request.
-     */
-    void provideMetrics(int port);
 
 
     //
@@ -224,18 +179,6 @@ private:
     //
 
 public:
-
-    Q_PROPERTY(bool isPoweredOn READ isPoweredOn NOTIFY stateChanged)
-    Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
-    Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
-    Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
-
-    bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
-    bool isRunning() const { return m_state == VMState::RUNNING; }
-    bool isPaused() const { return m_state == VMState::PAUSED; }
-
-    // Describes the latest event reported by the core (e.g., why it paused)
-    QString infoMessage() const { return m_infoMessage; }
 
     Q_INVOKABLE void powerOnOrOff();
     Q_INVOKABLE void run();
@@ -307,71 +250,10 @@ public:
 
 
     //
-    // Managing the display state
-    //
-
-public:
-
-    Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
-    Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
-    Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
-
-    // Shows the entire texture, including the blank areas. Not saved
-    Q_PROPERTY(bool zoomedOut READ isZoomedOut WRITE setZoomedOut NOTIFY zoomedOutChanged)
-
-    bool isZoomedOut() const { return m_zoomedOut; }
-    void setZoomedOut(bool value) {
-
-        if (m_zoomedOut != value) { m_zoomedOut = value; emit zoomedOutChanged(); }
-    }
-
-    bool getRetroShell() const { return m_retroShell; }
-    void setRetroShell(bool value);
-
-    bool getDebugPanel() const { return m_debugPanel; }
-    void setDebugPanel(bool value);
-    Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
-
-    int format() const { return m_format; }
-    void setFormat(int value);
-
-    bool isHex() const { return m_format == 0 || m_format == 1; }
-    bool isPadded() const { return m_format == 1 || m_format == 3; }
-
-private:
-
-    // Hands the keyboard to the machine or back to the app, depending on the
-    // focus of the window and the visibility of RetroShell
-    void updateKeyboardCapture();
-
-
-    //
-    // Working with RetroShell
-    //
-
-public:
-
-    Q_PROPERTY(QString retroShellText READ getRetroShellText NOTIFY retroShellTextChanged)
-    Q_PROPERTY(int cursorPos READ getCursorPos NOTIFY retroShellTextChanged)
-
-    QString getRetroShellText() const;
-    int getCursorPos() const;
-
-    Q_INVOKABLE void pressRetroShellKey(int key, int modifiers, const QString &text);
-
-
-    //
     // Controlling input devices
     //
 
 public:
-
-    Q_PROPERTY(bool mouseCaptured READ mouseCaptured NOTIFY captureChanged)
-
-    Q_INVOKABLE void captureMouse() { inputManager.setCaptureMouse(true); }
-    Q_INVOKABLE void releaseMouse() { inputManager.setCaptureMouse(false); }
-    Q_INVOKABLE void captureOrReleaseMouse() { mouseCaptured() ? releaseMouse() : captureMouse(); }
-    bool mouseCaptured() const { return inputManager.getCaptureMouse(); }
 
     // Methods from InputManagerDelegate
     void keyDown(QKeyEvent *event, KeyModifier modifiers) override { keyEvent(event, true); }
@@ -379,9 +261,7 @@ public:
     void capsLock(bool state) override;
     void mouseDxDy(int port, u64 timestamp, float dx, float dy) override;
     void mouseButton(int port, u64 timestamp, int button, bool down) override;
-    void shakeDetected() override;
     void joystickMotion(int port, u64 timestamp, bool state[5], bool prev[5]) override;
-    void warpToCenter() override;
 
     /* Turns the paddles that are controlled by a joystick or by keys. They keep
      * turning as long as the stick is held, so this function is called once per
@@ -401,7 +281,7 @@ private:
     void holdSwitch(tiara::PanelSwitch s, bool down);
 
     // Releases everything that is held down by a key
-    void releaseHeldKeys();
+    void releaseHeldKeys() override;
 
     // The buttons and keypad keys that are held down by a key
     std::set<tiara::PanelSwitch> m_heldSwitches;
@@ -431,9 +311,6 @@ public:
 
 private:
 
-    // Updates all open inspectors
-    void refreshInspectors();
-
     // Logs a failed configuration request
     void logConfigError(const tiara::ConfigMsg &cfg, std::exception_ptr exception);
 
@@ -442,15 +319,7 @@ signals:
     // Breakpoints, watchpoints, or beam traps have changed
     void guardsChanged();
 
-    void stateChanged();
-    void infoMessageChanged();
-    void retroShellChanged();
-    void debugPanelChanged();
-    void captureChanged();
-    void retroShellTextChanged();
     void rendererChanged();
-    void formatChanged();
-    void zoomedOutChanged();
 
     // Lets the window go away. VMWindow calls this signal like a method.
     void shutdown();

@@ -20,10 +20,7 @@
 #include "utl/abilities/Hashable.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QCursor>
 #include <QDir>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QMetaObject>
 #include <QStandardPaths>
 #include <fstream>
@@ -60,10 +57,6 @@ SiC64Controller::SiC64Controller()
 {
     LogTask task("Creating SiC64Controller...");
 
-    // Keep the mouseCaptured/keyboardCaptured properties in sync with the
-    // input manager, which owns the actual capture state.
-    connect(&inputManager, &InputManager::captureMouseChanged,    this, &SiC64Controller::captureChanged);
-    connect(&inputManager, &InputManager::captureKeyboardChanged, this, &SiC64Controller::captureChanged);
     connect(&m_tickTimer, &QTimer::timeout, this, &SiC64Controller::tick);
 
     m_configController    = make_unique<SiC64ConfigController>(this);
@@ -102,18 +95,6 @@ SiC64Controller::SiC64Controller()
      */
     for (auto *child : findChildren<Controller *>(Qt::FindDirectChildrenOnly)) {
         adopt(child);
-    }
-}
-
-void
-SiC64Controller::setFormat(int value)
-{
-    if (m_format != value) {
-
-        m_format = value;
-        emit formatChanged();
-
-        refreshInspectors();
     }
 }
 
@@ -283,40 +264,6 @@ SiC64Controller::stop()
 }
 
 void
-SiC64Controller::setState(VMState state)
-{
-    if (m_state != state) {
-
-        m_state = state;
-        emit stateChanged();
-    }
-}
-
-bool
-SiC64Controller::mouseCaptured()
-{
-    return inputManager.getCaptureMouse();
-}
-
-bool
-SiC64Controller::keyboardCaptured()
-{
-    return inputManager.getCaptureKeyboard();
-}
-
-void
-SiC64Controller::captureMouse()
-{
-    inputManager.setCaptureMouse(true);
-}
-
-void
-SiC64Controller::releaseMouse()
-{
-    inputManager.setCaptureMouse(false);
-}
-
-void
 SiC64Controller::attachWindow(QQuickWindow *window)
 {
     m_window = window;
@@ -344,126 +291,6 @@ SiC64Controller::attachWindow(QQuickWindow *window)
     });
 
     updateKeyboardCapture();
-}
-
-void
-SiC64Controller::updateKeyboardCapture()
-{
-    /* Decides who owns the keyboard: the virtual machine, or the app.
-     *
-     * The window has to be active, so keystrokes never reach the machine from
-     * behind another window. And nothing in the app may be taking text --
-     * RetroShell is a console, and while it is up the keys are its own. The
-     * emulator does not merely stop consuming them then, it stops receiving
-     * them (see InputManager::keyDownEventFilter), because otherwise a typed
-     * command would land in both places at once.
-     *
-     * Derived here from the two states rather than tracked as its own flag, so
-     * it cannot fall out of step with either.
-     */
-    const bool capture = m_window && m_window->isActive() && !m_retroShell;
-
-    // Lift all keys when the keyboard is taken away. The machine won't see
-    // their releases any more, which would leave them stuck.
-    if (keyboardCaptured() && !capture) core().keyboard.releaseAll();
-
-    inputManager.setCaptureKeyboard(capture);
-}
-
-void
-SiC64Controller::setRetroShell(bool value)
-{
-    if (m_retroShell != value) {
-
-        m_retroShell = value;
-        updateKeyboardCapture();
-        emit retroShellChanged();
-    }
-}
-
-void
-SiC64Controller::setDebugPanel(bool value)
-{
-    if (m_debugPanel != value) {
-
-        m_debugPanel = value;
-        emit debugPanelChanged();
-    }
-}
-
-void
-SiC64Controller::warpToCenter()
-{
-    if (m_window) {
-
-        // Calculate the center of the window in local coordinates
-        QPoint localCenter(m_window->width() / 2, m_window->height() / 2);
-
-        // Map local center to global screen coordinates
-        QPoint globalCenter = m_window->mapToGlobal(localCenter);
-
-        // Warp the cursor back to the center
-        QCursor::setPos(globalCenter);
-    }
-}
-
-QString
-SiC64Controller::getRetroShellText()
-{
-    return QString::fromStdString(core().retroShell.text());
-}
-
-int
-SiC64Controller::getCursorPos()
-{
-    const auto &info = core().retroShell.getInfo();
-    return (int)info.cursorRel;
-}
-
-void
-SiC64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
-{
-    const bool shift = modifiers & Qt::ShiftModifier;
-    const bool ctrl  = modifiers & Qt::ControlModifier;
-
-    if (ctrl) {
-
-        switch (key) {
-
-            case Qt::Key_A: core().retroShell.press(RSKey::HOME, shift); return;
-            case Qt::Key_E: core().retroShell.press(RSKey::END, shift); return;
-            case Qt::Key_K: core().retroShell.press(RSKey::CUT, shift); return;
-            default:        break;
-        }
-    }
-
-    switch (key) {
-
-        case Qt::Key_Up:        core().retroShell.press(RSKey::UP, shift); break;
-        case Qt::Key_Down:      core().retroShell.press(RSKey::DOWN, shift); break;
-        case Qt::Key_Left:      core().retroShell.press(RSKey::LEFT, shift); break;
-        case Qt::Key_Right:     core().retroShell.press(RSKey::RIGHT, shift); break;
-        case Qt::Key_PageUp:    core().retroShell.press(RSKey::PAGE_UP, shift); break;
-        case Qt::Key_PageDown:  core().retroShell.press(RSKey::PAGE_DOWN, shift); break;
-        case Qt::Key_Home:      core().retroShell.press(RSKey::HOME, shift); break;
-        case Qt::Key_End:       core().retroShell.press(RSKey::END, shift); break;
-        case Qt::Key_Backspace: core().retroShell.press(RSKey::BACKSPACE, shift); break;
-        case Qt::Key_Delete:    core().retroShell.press(RSKey::DEL, shift); break;
-        case Qt::Key_Return:    core().retroShell.press(RSKey::RETURN, shift); break;
-        case Qt::Key_Enter:     core().retroShell.press(RSKey::RETURN, shift); break;
-        case Qt::Key_Tab:       core().retroShell.press(RSKey::TAB, shift); break;
-        case Qt::Key_Backtab:   core().retroShell.press(RSKey::TAB, true); break;
-        case Qt::Key_Escape:    setRetroShell(false); break;
-
-        default:
-            if (!text.isEmpty()) {
-                char c = text.toUtf8().at(0);
-                core().retroShell.press(c);
-            }
-            break;
-    }
-
-    m_retroShellIsDirty = true;
 }
 
 void
@@ -550,14 +377,6 @@ void
 SiC64Controller::stopRenderer()
 {
     if (m_renderer) m_renderer->stop();
-}
-
-void
-SiC64Controller::shakeDetected()
-{
-    if (preferences().getReleaseMouseByShaking()) {
-        inputManager.setCaptureMouse(false);
-    }
 }
 
 void
@@ -755,31 +574,6 @@ SiC64Controller::toggleWarp()
 }
 
 void
-SiC64Controller::notifyFatalError(const QString &title, const QString &text)
-{
-    // Same fire-and-forget notification pattern as the packets above, but
-    // with an object payload -- the Hub needs both halves of the message.
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" },
-        { "method", "fatalError" },
-        { "params", QJsonObject { { "title", title }, { "text", text } } }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-    // Never throw from here: this is the last thing that happens on a path
-    // that has already gone wrong, and losing the report is better than
-    // replacing it with a second failure.
-    try {
-
-        core().remoteManager.send(ServerType::RPC, packet.toStdString());
-
-    } catch (std::exception &exc) {
-
-        qCWarning(siLog).noquote() << "Failed to report fatal error:" << exc.what();
-    }
-}
-
-void
 SiC64Controller::didPowerOn()
 {
     // Updating the state and refreshing the ROM info is bookkeeping. It used to share a try block with the run() call below, so
@@ -813,7 +607,6 @@ void
 SiC64Controller::didPowerOff()
 {
     setInfoMessage("");
-    SleepGuard::allowSleep(this);
     setState(VMState::OFF);
 }
 
@@ -821,31 +614,19 @@ void
 SiC64Controller::didRun()
 {
     setInfoMessage("");
-    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep(this);
     setState(VMState::RUNNING);
 }
 
 void
 SiC64Controller::didPause()
 {
-    SleepGuard::allowSleep(this);
     setState(VMState::PAUSED);
 }
 
 void
 SiC64Controller::didShutdown()
 {
-    SleepGuard::allowSleep(this);
     setState(VMState::HALTED);
-}
-
-void
-SiC64Controller::setInfoMessage(const QString &message)
-{
-    if (m_infoMessage == message) return;
-
-    m_infoMessage = message;
-    emit infoMessageChanged();
 }
 
 QString
@@ -884,6 +665,55 @@ SiC64Controller::coreRVM() const
 {
     if (auto info = core().c64.getRVMInfo()) return RVM { info->path, info->manifest };
     return { };
+}
+
+QString
+SiC64Controller::coreShellText() const
+{
+    return QString::fromStdString(core().retroShell.text());
+}
+
+int
+SiC64Controller::coreShellCursor() const
+{
+    return int(core().retroShell.getInfo().cursorRel);
+}
+
+bool
+SiC64Controller::corePressShellKey(int key, int modifiers)
+{
+    const auto rshKey = shellKey<RSKey>(key, modifiers);
+    if (!rshKey) return false;
+
+    core().retroShell.press(*rshKey, (modifiers & Qt::ShiftModifier) || key == Qt::Key_Backtab);
+    return true;
+}
+
+void
+SiC64Controller::coreSendRpc(const std::string &packet)
+{
+    core().remoteManager.send(ServerType::RPC, packet);
+}
+
+MachineController::MetricsServer
+SiC64Controller::coreMetricsServer() const
+{
+    const auto state = core().remoteManager.getInfo().promInfo.state;
+
+    return MetricsServer {
+
+        .enabled = m_configController->promServerEnable(),
+        .running = state == SrvState::LISTENING || state == SrvState::CONNECTED,
+        .failed  = state == SrvState::INVALID,
+        .port    = m_configController->promServerPort()
+    };
+}
+
+void
+SiC64Controller::coreStartMetricsServer(int port)
+{
+    m_configController->setPromServerPort(port);
+    m_configController->setPromServerEnable(true);
 }
 
 void
@@ -1171,13 +1001,13 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
              * 'attachment' for exactly this reason.
              */
             // Only the RPC server talks to the Hub. The others serve their own clients.
-            if (msg.value == i64(ServerType::RPC)) rpcReceive(attachment);
+            if (msg.value == i64(ServerType::RPC)) rpcDidReceive(attachment);
             break;
         }
 
         case Msg::SRV_SEND: {
 
-            if (msg.value == i64(ServerType::RPC)) rpcSend(attachment);
+            if (msg.value == i64(ServerType::RPC)) rpcDidSend(attachment);
             break;
         }
 
@@ -1197,77 +1027,6 @@ SiC64Controller::logConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr e
         (cfg.id >= 0 ? " (component " + QString::number(cfg.id) + ")" : QString());
 
     qCWarning(siLog).noquote() << "Failed to change the configuration." << detail + ": " + errorText(exception);
-}
-
-void
-SiC64Controller::rpcReceive(const string &payload)
-{
-    if (payload.empty()) return;
-
-    // Surface all received RPC traffic in the logger window as debug output.
-    qCDebug(siLog).noquote() << "RPC recv:" << payload;
-
-    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
-    if (!doc.isObject()) return;
-
-    const QJsonObject rpc = doc.object();
-    const QString method = rpc["method"].toString();
-
-    if (method == "prefsChanged") {
-
-        // Re-read the changed settings group from the shared file.
-        preferences().reloadGroup(rpc["params"].toString());
-
-    } else if (method == "raise") {
-
-        // The Hub found this instance already running and wants its window
-        // brought to the front instead of launching a second one.
-        if (m_window) {
-            m_window->raise();
-            m_window->requestActivate();
-        }
-    } else if (method == "provideMetrics") {
-
-        provideMetrics(rpc["params"].toInt());
-    }
-
-    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
-}
-
-void
-SiC64Controller::provideMetrics(int port)
-{
-    const auto state = core().remoteManager.getInfo().promInfo.state;
-
-    if (state == SrvState::LISTENING || state == SrvState::CONNECTED) {
-
-        const QJsonObject rpc {
-            { "jsonrpc", "2.0" },
-            { "method", "metricsPort" },
-            { "params", m_configController->promServerPort() }
-        };
-        const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-        try {
-            core().remoteManager.send(ServerType::RPC, packet.toStdString());
-        } catch (const std::exception &exc) {
-            qCWarning(siLog).noquote() << "Failed to report the metrics port:" << exc.what();
-        }
-
-    } else if (!m_configController->promServerEnable() || state == SrvState::INVALID) {
-
-        m_configController->setPromServerPort(port);
-        m_configController->setPromServerEnable(true);
-    }
-}
-
-void
-SiC64Controller::rpcSend(const string &payload)
-{
-    if (payload.empty()) return;
-
-    // Surface all sent RPC traffic in the logger window as debug output.
-    qCDebug(siLog).noquote() << "RPC: Sent" << payload;
 }
 
 void

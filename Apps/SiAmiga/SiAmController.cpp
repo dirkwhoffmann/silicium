@@ -19,12 +19,9 @@
 #include "utl/abilities/Hashable.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
-#include <QCursor>
 #include <QDir>
 #include <QThreadPool>
 #include <QFile>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QMetaObject>
 #include <QStandardPaths>
 
@@ -58,10 +55,6 @@ SiAmController::SiAmController()
 {
     LogTask task("Creating SiAmController...");
 
-    // Keep the mouseCaptured/keyboardCaptured properties in sync with the
-    // input manager, which owns the actual capture state.
-    connect(&inputManager, &InputManager::captureMouseChanged,    this, &SiAmController::captureChanged);
-    connect(&inputManager, &InputManager::captureKeyboardChanged, this, &SiAmController::captureChanged);
     connect(&m_tickTimer, &QTimer::timeout, this, &SiAmController::tick);
 
     // Connect control port 0 to the mouse (device 1, see
@@ -277,113 +270,11 @@ SiAmController::stop()
 }
 
 void
-SiAmController::setState(VMState state)
-{
-    if (m_state != state) {
-
-        m_state = state;
-        emit stateChanged();
-    }
-}
-
-void
-SiAmController::setDebugPanel(bool value)
-{
-    if (m_debugPanel != value) {
-
-        m_debugPanel = value;
-        emit debugPanelChanged();
-    }
-}
-
-void
-SiAmController::setFormat(int value)
-{
-    if (m_format != value) {
-
-        m_format = value;
-        emit formatChanged();
-
-        refreshInspectors();
-    }
-}
-
-void
 SiAmController::refreshInspectors()
 {
     for (auto *child : findChildren<SiAmInspectorController *>(Qt::FindDirectChildrenOnly)) {
         if (child->isActive()) child->refresh();
     }
-}
-
-void
-SiAmController::setRetroShell(bool value)
-{
-    if (m_retroShell != value) {
-
-        m_retroShell = value;
-        updateKeyboardCapture();
-        emit retroShellChanged();
-    }
-}
-
-QString
-SiAmController::getRetroShellText()
-{
-    return QString::fromStdString(core().retroShell.text());
-}
-
-int
-SiAmController::getCursorPos()
-{
-    const auto &info = core().retroShell.getInfo();
-    return (int)info.cursorRel;
-}
-
-void
-SiAmController::pressRetroShellKey(int key, int modifiers, const QString &text)
-{
-    const bool shift = modifiers & Qt::ShiftModifier;
-    const bool ctrl  = modifiers & Qt::ControlModifier;
-
-    if (ctrl) {
-
-        switch (key) {
-
-            case Qt::Key_A: core().retroShell.press(RSKey::HOME, shift); return;
-            case Qt::Key_E: core().retroShell.press(RSKey::END, shift); return;
-            case Qt::Key_K: core().retroShell.press(RSKey::CUT, shift); return;
-            default:        break;
-        }
-    }
-
-    switch (key) {
-
-        case Qt::Key_Up:        core().retroShell.press(RSKey::UP, shift); break;
-        case Qt::Key_Down:      core().retroShell.press(RSKey::DOWN, shift); break;
-        case Qt::Key_Left:      core().retroShell.press(RSKey::LEFT, shift); break;
-        case Qt::Key_Right:     core().retroShell.press(RSKey::RIGHT, shift); break;
-        case Qt::Key_PageUp:    core().retroShell.press(RSKey::PAGE_UP, shift); break;
-        case Qt::Key_PageDown:  core().retroShell.press(RSKey::PAGE_DOWN, shift); break;
-        case Qt::Key_Home:      core().retroShell.press(RSKey::HOME, shift); break;
-        case Qt::Key_End:       core().retroShell.press(RSKey::END, shift); break;
-        case Qt::Key_Backspace: core().retroShell.press(RSKey::BACKSPACE, shift); break;
-        case Qt::Key_Delete:    core().retroShell.press(RSKey::DEL, shift); break;
-        case Qt::Key_Return:    core().retroShell.press(RSKey::RETURN, shift); break;
-        case Qt::Key_Enter:     core().retroShell.press(RSKey::RETURN, shift); break;
-        case Qt::Key_Tab:       core().retroShell.press(RSKey::TAB, shift); break;
-        case Qt::Key_Backtab:   core().retroShell.press(RSKey::TAB, true); break;
-        case Qt::Key_Escape:    setRetroShell(false); break;
-
-        default:
-            if (!text.isEmpty()) {
-                char c = text.toUtf8().at(0);
-                core().retroShell.press(c);
-            }
-            break;
-    }
-
-    m_retroShellIsDirty = true;
 }
 
 void
@@ -414,22 +305,6 @@ SiAmController::attachWindow(QQuickWindow *window)
     });
 
     updateKeyboardCapture();
-}
-
-void
-SiAmController::updateKeyboardCapture()
-{
-    // Decides who owns the keyboard: the virtual machine, or the app. See
-    // SiC64Controller::updateKeyboardCapture() for the full rationale --
-    // derived from window-active/RetroShell state rather than tracked as
-    // its own flag, so it cannot fall out of step with either.
-    const bool capture = m_window && m_window->isActive() && !m_retroShell;
-
-    // Lift all keys when the keyboard is taken away. The machine won't see
-    // their releases any more, which would leave them stuck.
-    if (keyboardCaptured() && !capture) m_keyboardController->releaseHeldKeys();
-
-    inputManager.setCaptureKeyboard(capture);
 }
 
 void
@@ -677,77 +552,6 @@ SiAmController::logConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr 
 }
 
 void
-SiAmController::rpcReceive(const string &payload)
-{
-    if (payload.empty()) return;
-    qCDebug(siLog).noquote() << "RPC recv:" << payload;
-    const auto doc = QJsonDocument::fromJson(QByteArray::fromStdString(payload));
-    if (!doc.isObject()) return;
-    const QJsonObject rpc = doc.object();
-    const QString method = rpc["method"].toString();
-
-    if (method == "prefsChanged") {
-        preferences().reloadGroup(rpc["params"].toString());
-    } else if (method == "raise") {
-        if (m_window) { m_window->raise(); m_window->requestActivate(); }
-    } else if (method == "provideMetrics") {
-
-        provideMetrics(rpc["params"].toInt());
-    }
-
-    // loadSnapshot and rvmChanged are handled by the core (see RpcServer)
-}
-
-void
-SiAmController::provideMetrics(int port)
-{
-    const auto state = core().remoteManager.getInfo().promInfo.state;
-
-    if (state == SrvState::LISTENING || state == SrvState::CONNECTED) {
-
-        const QJsonObject rpc {
-            { "jsonrpc", "2.0" },
-            { "method", "metricsPort" },
-            { "params", m_configController->promServerPort() }
-        };
-        const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-
-        try {
-            core().remoteManager.send(ServerType::RPC, packet.toStdString());
-        } catch (const std::exception &exc) {
-            qCWarning(siLog).noquote() << "Failed to report the metrics port:" << exc.what();
-        }
-
-    } else if (!m_configController->promServerEnable() || state == SrvState::INVALID) {
-
-        m_configController->setPromServerPort(port);
-        m_configController->setPromServerEnable(true);
-    }
-}
-
-void
-SiAmController::rpcSend(const string &payload)
-{
-    if (payload.empty()) return;
-    qCDebug(siLog).noquote() << "RPC: Sent" << payload;
-}
-
-void
-SiAmController::notifyFatalError(const QString &title, const QString &text)
-{
-    const QJsonObject rpc {
-        { "jsonrpc", "2.0" }, { "method", "fatalError" },
-        { "params", QJsonObject { { "title", title }, { "text", text } } }
-    };
-    const QByteArray packet = QJsonDocument(rpc).toJson(QJsonDocument::Compact) + '\n';
-    try {
-        core().remoteManager.send(ServerType::RPC, packet.toStdString());
-    } catch (std::exception &exc) {
-        qCWarning(siLog).noquote() << "Failed to report fatal error:" << exc.what();
-    }
-}
-
-void
 SiAmController::run()
 {
     try {
@@ -847,30 +651,6 @@ SiAmController::toggleWarp()
         case Warp::NEVER:  m_configController->setWarpMode(int(Warp::ALWAYS)); break;
         case Warp::ALWAYS: m_configController->setWarpMode(int(Warp::AUTO));   break;
     }
-}
-
-bool
-SiAmController::mouseCaptured()
-{
-    return inputManager.getCaptureMouse();
-}
-
-void
-SiAmController::captureMouse()
-{
-    inputManager.setCaptureMouse(true);
-}
-
-void
-SiAmController::releaseMouse()
-{
-    inputManager.setCaptureMouse(false);
-}
-
-bool
-SiAmController::keyboardCaptured()
-{
-    return inputManager.getCaptureKeyboard();
 }
 
 void
@@ -980,30 +760,6 @@ SiAmController::padButton(int port, u64 timestamp, PadButton button, bool down)
 }
 
 void
-SiAmController::shakeDetected()
-{
-    if (preferences().getReleaseMouseByShaking()) {
-        inputManager.setCaptureMouse(false);
-    }
-}
-
-void
-SiAmController::warpToCenter()
-{
-    if (m_window) {
-
-        // Calculate the center of the window in local coordinates
-        QPoint localCenter(m_window->width() / 2, m_window->height() / 2);
-
-        // Map local center to global screen coordinates
-        QPoint globalCenter = m_window->mapToGlobal(localCenter);
-
-        // Warp the cursor back to the center
-        QCursor::setPos(globalCenter);
-    }
-}
-
-void
 SiAmController::resetKeyboardMatrix()
 {
     core().putAsync(Cmd::KEY_RELEASE_ALL);
@@ -1030,38 +786,25 @@ void
 SiAmController::didPowerOff()
 {
     setInfoMessage("");
-    SleepGuard::allowSleep(this);
     setState(VMState::OFF);
-}
-
-void
-SiAmController::setInfoMessage(const QString &message)
-{
-    if (m_infoMessage == message) return;
-
-    m_infoMessage = message;
-    emit infoMessageChanged();
 }
 
 void
 SiAmController::didRun()
 {
     setInfoMessage("");
-    if (preferences().getPreventSleepWhileRunning()) SleepGuard::preventSleep(this);
     setState(VMState::RUNNING);
 }
 
 void
 SiAmController::didPause()
 {
-    SleepGuard::allowSleep(this);
     setState(VMState::PAUSED);
 }
 
 void
 SiAmController::didShutdown()
 {
-    SleepGuard::allowSleep(this);
     setState(VMState::HALTED);
 }
 
@@ -1085,6 +828,55 @@ SiAmController::coreRVM() const
 {
     if (auto info = core().amiga.getRVMInfo()) return RVM { info->path, info->manifest };
     return { };
+}
+
+QString
+SiAmController::coreShellText() const
+{
+    return QString::fromStdString(core().retroShell.text());
+}
+
+int
+SiAmController::coreShellCursor() const
+{
+    return int(core().retroShell.getInfo().cursorRel);
+}
+
+bool
+SiAmController::corePressShellKey(int key, int modifiers)
+{
+    const auto rshKey = shellKey<RSKey>(key, modifiers);
+    if (!rshKey) return false;
+
+    core().retroShell.press(*rshKey, (modifiers & Qt::ShiftModifier) || key == Qt::Key_Backtab);
+    return true;
+}
+
+void
+SiAmController::coreSendRpc(const std::string &packet)
+{
+    core().remoteManager.send(ServerType::RPC, packet);
+}
+
+MachineController::MetricsServer
+SiAmController::coreMetricsServer() const
+{
+    const auto state = core().remoteManager.getInfo().promInfo.state;
+
+    return MetricsServer {
+
+        .enabled = m_configController->promServerEnable(),
+        .running = state == SrvState::LISTENING || state == SrvState::CONNECTED,
+        .failed  = state == SrvState::INVALID,
+        .port    = m_configController->promServerPort()
+    };
+}
+
+void
+SiAmController::coreStartMetricsServer(int port)
+{
+    m_configController->setPromServerPort(port);
+    m_configController->setPromServerEnable(true);
 }
 
 void
@@ -1314,12 +1106,12 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
              * 'attachment' for exactly this reason.
              */
             // Only the RPC server talks to the Hub. The others serve their own clients.
-            if (msg.value == i64(ServerType::RPC)) rpcReceive(attachment);
+            if (msg.value == i64(ServerType::RPC)) rpcDidReceive(attachment);
             break;
 
         case Msg::SRV_SEND:
 
-            if (msg.value == i64(ServerType::RPC)) rpcSend(attachment);
+            if (msg.value == i64(ServerType::RPC)) rpcDidSend(attachment);
             break;
 
         default:
