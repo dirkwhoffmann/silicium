@@ -118,6 +118,7 @@ protected:
     void corePause() override { core().pauseAsync(); }
     void coreHardReset() override { core().hardResetAsync(); }
     void coreSoftReset() override { core().softResetAsync(); }
+    void setupModel(int model) override { m_configController->setupModel(model); }
     std::optional<RVM> coreRVM() const override;
     void coreSaveWorkspace() override { core().hibernateAsync(true, false); }
     void coreSaveAs(const std::filesystem::path &path) override { core().saveVmAsAsync(path); }

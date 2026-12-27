@@ -14,6 +14,7 @@
 #include "SiAmMediaController.h"
 #include "RomFile.h"
 #include "Roms/RomManager.h"
+#include <algorithm>
 #include <QFileInfo>
 
 using namespace vamiga;
@@ -509,18 +510,20 @@ SiAmConfigController::setDmaColor(Opt opt, const QColor &c)
 namespace {
 
 // Checks whether the machine is configured with the given preset options
-bool matches(VAmiga &core, const OptionList &options, Opt ignore = Opt(-1))
+bool matches(VAmiga &core, const OptionList &options, const std::vector<Opt> &ignore = {})
 {
     for (auto &[option, value, id] : options) {
 
+        if (std::ranges::find(ignore, option) != ignore.end()) continue;
+
         // Options for all components are checked for the first component
-        if (option != ignore && core.get(option, std::max(id, isize(0))) != value) return false;
+        if (core.get(option, std::max(id, isize(0))) != value) return false;
     }
     return true;
 }
 
 // Returns the preset that fits the current configuration, or -1
-template <class Preset> int currentPreset(VAmiga &core, Preset last, Opt ignore = Opt(-1))
+template <class Preset> int currentPreset(VAmiga &core, Preset last, const std::vector<Opt> &ignore = {})
 {
     for (long i = 0; i <= long(last); i++) {
 
@@ -601,8 +604,9 @@ SiAmConfigController::summary() const
         auto value = [&](Opt opt, isize id = 0) { return core.get(opt, id); };
         bool pal = value(Opt::AMIGA_VIDEO_FORMAT) == i64(TV::PAL);
 
-        // The video format is not part of the model (see setupModel)
-        auto model = currentPreset(core, ModelPreset::CDTV, Opt::AMIGA_VIDEO_FORMAT);
+        // The video format is not part of the model (see setupModel), and the
+        // address of the extension Rom depends on the installed Rom
+        auto model = currentPreset(core, ModelPreset::CDTV, { Opt::AMIGA_VIDEO_FORMAT, Opt::MEM_EXT_START });
 
         result["modelPreset"]   = model;
         result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);

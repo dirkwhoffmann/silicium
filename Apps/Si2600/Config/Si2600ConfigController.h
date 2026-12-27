@@ -58,6 +58,14 @@ public:
     Q_INVOKABLE void toggleVideoFormat();
 
     Q_INVOKABLE void setupConsole(int revision);
+
+    /* The console the machine is set up as: 0 = automatic (the TV standard is
+     * detected from the game), 1 = NTSC, 2 = PAL, 3 = SECAM, -1 = other
+     */
+    Q_PROPERTY(int model READ model NOTIFY summaryChanged)
+    int model() const;
+    void setupModel(int model);
+
     Q_INVOKABLE void setupMonitor(int monitor);
     Q_INVOKABLE void setupProfile(int profile);
 

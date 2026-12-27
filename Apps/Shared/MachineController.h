@@ -74,6 +74,7 @@ protected:
         QString description;
         QString files;
         QString system; // With article, e.g., "a C64"
+        QStringList models;
     };
 
 
@@ -236,6 +237,14 @@ public:
     Q_INVOKABLE void runOrPause() { isPaused() ? run() : pause(); }
     Q_INVOKABLE void reset();
     Q_INVOKABLE void softReset();
+
+    // The models the machine can be set up as (see setupModel)
+    Q_PROPERTY(QStringList models READ models CONSTANT)
+    QStringList models() const { return appInfo().models; }
+
+    // Sets the machine up as a certain model and switches it on. A machine that
+    // is switched on already is restarted.
+    Q_INVOKABLE void powerOnModel(int model);
 
 
     //
@@ -450,6 +459,9 @@ protected:
 
     // Describes the app
     virtual AppInfo appInfo() const = 0;
+
+    // Sets the machine up as one of the models listed in appInfo()
+    virtual void setupModel(int model) = 0;
 
     // Starts the machine when the window opens, and halts the emulator thread
     // when it closes

@@ -31,13 +31,13 @@ Item {
         anchors.fill: parent
         spacing: Style.toolbarSpacing
 
+        SuBarButton {
+
+            phosphor: "gear"
+            action: root.window.actions.config
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-
-                phosphor: "gear"
-                action: root.window.actions.config
-            }
 
             SuBarButton {
 
@@ -188,6 +188,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
+        }
+
+        ModelButton {
+
+            models: root.amiga.models
+            currentIndex: menuOpen ? root.amiga.configController.summary.modelPreset ?? -1 : -1
+            poweredOn: root.amiga.isPoweredOn
+            onSelected: (index) => root.amiga.powerOnModel(index)
         }
     }
 }

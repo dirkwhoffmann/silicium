@@ -296,6 +296,7 @@ protected:
     void corePause() override { core().pauseAsync(); }
     void coreHardReset() override { core().hardResetAsync(); }
     void coreSoftReset() override { core().softResetAsync(); }
+    void setupModel(int model) override { m_configController->setupModel(model); }
     std::optional<RVM> coreRVM() const override;
     void coreSaveWorkspace() override { core().amiga.saveVmAsync(); }
     void coreSaveAs(const std::filesystem::path &path) override { core().amiga.saveVmAsAsync(path); }

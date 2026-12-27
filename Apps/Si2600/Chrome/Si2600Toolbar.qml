@@ -41,13 +41,13 @@ Item {
         anchors.fill: parent
         spacing: Style.toolbarSpacing
 
+        SuBarButton {
+
+            action: root.window.actions.config
+            phosphor: "gear"
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-
-                action: root.window.actions.config
-                phosphor: "gear"
-            }
 
             SuBarButton {
 
@@ -195,6 +195,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
+        }
+
+        ModelButton {
+
+            models: root.atari.models
+            currentIndex: menuOpen ? root.atari.configController.model ?? -1 : -1
+            poweredOn: root.atari.isPoweredOn
+            onSelected: (index) => root.atari.powerOnModel(index)
         }
     }
 }

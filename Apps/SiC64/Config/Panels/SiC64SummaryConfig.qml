@@ -53,7 +53,7 @@ SettingsPage {
                 enabled: !root.locked
 
                 Repeater {
-                    model: ["Early C64", "C64", "C64 II"]
+                    model: root.controller.models
                     PresetItem {
                         required property int index
                         required property string modelData

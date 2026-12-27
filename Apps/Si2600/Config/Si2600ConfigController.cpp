@@ -608,6 +608,32 @@ Si2600ConfigController::setupConsole(int revision)
     emit configChanged();
 }
 
+int
+Si2600ConfigController::model() const
+{
+    if (tiaAutoDetect()) return 0;
+
+    switch (TIARevision(get(Opt::TIA_REVISION))) {
+
+        case TIARevision::NTSC:  return 1;
+        case TIARevision::PAL:   return 2;
+        case TIARevision::SECAM: return 3;
+        default:                 return -1;
+    }
+}
+
+void
+Si2600ConfigController::setupModel(int model)
+{
+    static constexpr TIARevision revisions[] = { TIARevision::NTSC, TIARevision::PAL, TIARevision::SECAM };
+
+    if (model < 0 || model > 3) return;
+
+    // The detection would replace the chosen console after a few frames
+    setTiaAutoDetect(model == 0);
+    if (model > 0) setupConsole(int(revisions[model - 1]));
+}
+
 void
 Si2600ConfigController::setupMonitor(int monitor)
 {

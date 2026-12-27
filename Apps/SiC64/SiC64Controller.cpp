@@ -379,7 +379,8 @@ SiC64Controller::appInfo() const
         .platform    = Platform::C64,
         .description = "SiC64 - Commodore 64 emulator",
         .files       = "The virtual machine (.rvm) to load, or media (.d64, .tap, .crt, .prg, ...) to run in a new one.",
-        .system      = "a C64"
+        .system      = "a C64",
+        .models      = { "Early C64", "C64", "C64 II" }
     };
 }
 

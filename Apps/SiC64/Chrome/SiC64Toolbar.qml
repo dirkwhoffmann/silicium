@@ -41,15 +41,15 @@ Item {
         anchors.fill: parent
         spacing: Style.toolbarSpacing
 
+        SuBarButton {
+
+            action: root.window.actions.config
+            // symbol: "settings"
+            // awesome: "gear"
+            phosphor: "gear"
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-
-                action: root.window.actions.config
-                // symbol: "settings"
-                // awesome: "gear"
-                phosphor: "gear"
-            }
 
             SuBarButton {
 
@@ -190,6 +190,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
+        }
+
+        ModelButton {
+
+            models: root.c64.models
+            currentIndex: menuOpen ? root.c64.configController.summary.model ?? -1 : -1
+            poweredOn: root.c64.isPoweredOn
+            onSelected: (index) => root.c64.powerOnModel(index)
         }
     }
 }

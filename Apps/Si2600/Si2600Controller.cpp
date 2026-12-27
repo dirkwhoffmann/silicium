@@ -373,7 +373,9 @@ Si2600Controller::appInfo() const
         .platform    = Platform::ATARI2600,
         .description = "Si2600 - Atari 2600 emulator",
         .files       = "The virtual machine (.rvm) or cartridges (.a26, .bin) to load.",
-        .system      = "an Atari 2600"
+        .system      = "an Atari 2600",
+        .models      = { "Atari 2600 (Automatic)", "Atari 2600 (NTSC)",
+                         "Atari 2600 (PAL)", "Atari 2600 (SECAM)" }
     };
 }
 

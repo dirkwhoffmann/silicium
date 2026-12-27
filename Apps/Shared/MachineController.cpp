@@ -275,6 +275,16 @@ MachineController::softReset()
 }
 
 void
+MachineController::powerOnModel(int model)
+{
+    // The hardware can only be changed while the machine is switched off. The
+    // core carries out the requests one after another.
+    powerOff();
+    setupModel(model);
+    powerOn();
+}
+
+void
 MachineController::didPowerOff()
 {
     setInfoMessage("");
