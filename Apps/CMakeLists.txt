@@ -19,10 +19,6 @@
 #   core, which was originally developed over many years as a standalone macOS
 #   application.
 #
-#   The Amiga backend has not yet been integrated into Silicium. It is planned
-#   for a future major release after alpha testing of the C64 backend has been
-#   completed successfully.
-#
 # Si2600 – Atari 2600 backend
 #
 #   This application is the Atari 2600 emulator. It is based on the Tiara core.

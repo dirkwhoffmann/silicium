@@ -64,7 +64,7 @@ Pane {
                 }
             }
             SuText {
-                text: "Build with Qt " + AppController.qtVersion
+                text: "Built with Qt " + AppController.qtVersion
                 font.pixelSize: Style.tiny
                 font.bold: false
                 color: Palette.tertiary
