@@ -11,6 +11,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 import Silicium.Assets
+import Silicium.Preferences
 import Sulfur
 
 /* Shows the most important components of the app and their licenses. The list on
@@ -27,6 +28,10 @@ SiWindow {
     property var items: []
 
     readonly property var item: items[list.currentIndex] ?? {}
+
+    // Follow the user's theme, even if opened from the About window (always dark)
+    Palette.appearance: Preferences.appearance
+    Palette.theme: Preferences.colorTheme
 
     titleText: qsTr("Credits")
     visible: false
@@ -158,95 +163,100 @@ SiWindow {
             Layout.fillHeight: true
             spacing: Style.smallSpacing
 
-            SuText {
+            SiBox {
 
                 Layout.fillWidth: true
-                text: root.item.name ?? ""
-                font.pixelSize: Style.large
-                font.bold: true
-                elide: Text.ElideRight
-            }
+                spacing: Style.smallSpacing
 
-            SuText {
+                SuText {
 
-                Layout.fillWidth: true
-                text: root.item.copyright ?? ""
-                textFormat: Text.PlainText
-                wrapMode: Text.WordWrap
-            }
+                    Layout.fillWidth: true
+                    text: root.item.name ?? ""
+                    font.pixelSize: Style.large
+                    font.bold: true
+                    elide: Text.ElideRight
+                }
 
-            SuText {
+                SuText {
 
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.item.license ? qsTr("License: %1").arg(root.item.license) : ""
-                wrapMode: Text.WordWrap
-            }
+                    Layout.fillWidth: true
+                    text: root.item.copyright ?? ""
+                    textFormat: Text.PlainText
+                    wrapMode: Text.WordWrap
+                }
 
-            SuText {
+                SuText {
 
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.item.url ?? ""
-                color: Palette.accent
-                font.underline: linkArea.containsMouse
-                elide: Text.ElideRight
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.item.license ? qsTr("License: %1").arg(root.item.license) : ""
+                    wrapMode: Text.WordWrap
+                }
 
-                MouseArea {
+                SuText {
 
-                    id: linkArea
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.item.url ?? ""
+                    color: Palette.accent
+                    font.underline: linkArea.containsMouse
+                    elide: Text.ElideRight
 
-                    width: Math.min(parent.implicitWidth, parent.width)
-                    height: parent.height
-                    hoverEnabled: true
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: Qt.openUrlExternally(root.item.url)
+                    MouseArea {
+
+                        id: linkArea
+
+                        width: Math.min(parent.implicitWidth, parent.width)
+                        height: parent.height
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: Qt.openUrlExternally(root.item.url)
+                    }
+                }
+
+                SuText {
+
+                    Layout.fillWidth: true
+                    visible: text !== ""
+                    text: root.item.note ?? ""
+                    color: Palette.secondary
+                    wrapMode: Text.WordWrap
                 }
             }
 
-            SuText {
+            HLine {
 
-                Layout.fillWidth: true
-                visible: text !== ""
-                text: root.item.note ?? ""
-                color: Palette.secondary
-                wrapMode: Text.WordWrap
+                Layout.topMargin: Style.smallSpacing
+                visible: scrollView.visible
+                color: Palette.disabled
             }
 
             // The license text
-            Rectangle {
+            ScrollView {
+
+                id: scrollView
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                Layout.topMargin: Style.smallSpacing
                 visible: (root.item.file ?? "") !== ""
-                color: Palette.surface
-                radius: Style.radius
+                contentWidth: availableWidth
 
-                ScrollView {
+                TextArea {
 
-                    id: scrollView
+                    width: scrollView.availableWidth
+                    leftPadding: 0
+                    readOnly: true
+                    selectByMouse: true
+                    background: null
+                    color: Palette.primary
+                    text: root.item.file ? Assets.license(root.item.file) : ""
+                    textFormat: TextEdit.PlainText
+                    wrapMode: TextEdit.Wrap
+                    font.family: Fonts.data
+                    font.pixelSize: Style.tiny
 
-                    anchors.fill: parent
-                    anchors.margins: Style.smallSpacing
-                    contentWidth: availableWidth
-
-                    TextArea {
-
-                        width: scrollView.availableWidth
-                        readOnly: true
-                        selectByMouse: true
-                        background: null
-                        color: Palette.primary
-                        text: root.item.file ? Assets.license(root.item.file) : ""
-                        textFormat: TextEdit.PlainText
-                        wrapMode: TextEdit.Wrap
-                        font.family: Fonts.data
-                        font.pixelSize: Style.tiny
-
-                        // Start at the top if another item is selected
-                        onTextChanged: cursorPosition = 0
-                    }
+                    // Start at the top if another item is selected
+                    onTextChanged: cursorPosition = 0
                 }
             }
 
