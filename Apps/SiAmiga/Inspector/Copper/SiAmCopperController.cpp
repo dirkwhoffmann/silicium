@@ -93,7 +93,7 @@ SiAmCopperController::rebuildList(quint32 start, quint32 end, bool symbolic, int
         SiAmCopperListModel::Row row;
         row.rawAddr = addr;
         row.addr = formatNumber(addr, 6);
-        row.instr = QString::fromStdString(core.agnus.copper.disassemble(addr, symbolic));
+        row.instr = QString::fromStdString(core.agnus.copper.disassemble(addr, symbolic, dasmNumbers()));
         row.illegal = core.agnus.copper.isIllegalInstr(addr);
         row.current = addr == m_coppc0;
         row.extra = i >= nativeLength;

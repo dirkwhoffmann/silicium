@@ -55,7 +55,7 @@ SiAmCPUController::disassembleWindow(quint32 base, quint32 pc0, int &pcRow) cons
     for (int i = 0; i < 256; i++) {
 
         isize len = 0;
-        auto instr = debugger.disassemble(addr, "%i", &len);
+        auto instr = debugger.disassemble(addr, "%i", &len, dasmNumbers());
         auto words = debugger.disassemble(addr, "%b");
         auto addrStr = debugger.disassemble(addr, "%p");
 
@@ -110,9 +110,8 @@ SiAmCPUController::rebuildTrace()
 
     for (isize i = 0; i < count; i++) {
 
-        isize len = 0;
         auto addrStr = debugger.disassembleRecorded(i, "%p");
-        auto instr = debugger.disassembleRecorded(i, "%i", &len);
+        auto instr = debugger.disassembleRecorded(i, "%i", nullptr, dasmNumbers());
         auto flags = debugger.disassembleRecorded(i, "%f");
 
         SiAmTraceModel::Row row;

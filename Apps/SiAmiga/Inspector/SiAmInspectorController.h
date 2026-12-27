@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "VAmiga.h"
 #include "Controller.h"
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
@@ -140,6 +141,9 @@ class SiAmInspectorController : public Controller {
     // here so every future derived controller's refreshData() formats
     // numbers the same way.
     QString formatNumber(qint64 value, int digits) const;
+
+    // The number format for the disassemblers
+    vamiga::DasmNumbers dasmNumbers() const;
 
   private:
 

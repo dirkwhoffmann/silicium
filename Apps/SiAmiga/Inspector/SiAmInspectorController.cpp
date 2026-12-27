@@ -114,6 +114,16 @@ SiAmInspectorController::formatNumber(qint64 value, int digits) const
                : QString("%1").arg(value, width, 10, QChar('0'));
 }
 
+vamiga::DasmNumbers
+SiAmInspectorController::dasmNumbers() const
+{
+    // The number format is shared by all inspectors (see formatNumber())
+    const auto *shared = parent ? parent->getInspectorController() : nullptr;
+    const bool hex = shared ? shared->m_hex : m_hex;
+
+    return hex ? vamiga::DasmNumbers::HEX : vamiga::DasmNumbers::DEC;
+}
+
 void
 SiAmInspectorController::refreshBreakAt()
 {
