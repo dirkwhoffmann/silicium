@@ -285,7 +285,7 @@ Item {
                 id: menuRow
                 anchors.fill: parent
 
-                spacing: 0
+                spacing: Style.toolbarSpacing
 
                 SuBarButton {
 
@@ -293,11 +293,6 @@ Item {
                     phosphor: "list"
                     text: qsTr("Show Toolbar")
                     onClicked: root.menuSwitch = 1
-                }
-
-                SuBarDivider {
-
-                    visible: root.compact
                 }
 
                 Item {
@@ -334,7 +329,7 @@ Item {
 
                 id: toolbarRow
                 anchors.fill: parent
-                spacing: 0
+                spacing: Style.toolbarSpacing
 
                 SuBarButton {
 
@@ -342,11 +337,6 @@ Item {
                     phosphor: "list"
                     text: qsTr("Show Menu")
                     onClicked: root.menuSwitch = 0
-                }
-
-                SuBarDivider {
-
-                    visible: root.compact && root.customMenu
                 }
 
                 Item {

@@ -29,15 +29,13 @@ Item {
         id: row
 
         anchors.fill: parent
-        spacing: 0
+        spacing: Style.toolbarSpacing
 
         SuBarButton {
 
             phosphor: "gear"
             action: root.window.actions.config
         }
-
-        SuBarDivider {}
 
         SuBarButton {
 
@@ -93,8 +91,6 @@ Item {
             }
         }
 
-        SuBarDivider {}
-
         SuBarButton {
 
             phosphor: "terminal-window"
@@ -102,8 +98,6 @@ Item {
             checkable: true
             checked: root.amiga.retroShell
         }
-
-        SuBarDivider {}
 
         SuBarButton {
 
@@ -113,36 +107,24 @@ Item {
             checked: root.window.actions.logger.isOpen
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "database"
             action: root.window.actions.saveWorkspace
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "download-simple"
             action: root.window.actions.saveSnapshot
         }
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "upload-simple"
             action: root.window.actions.loadSnapshot
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarMenu {
 
@@ -153,8 +135,6 @@ Item {
             onDeviceSelected: (index) => AppController.inputManager.port0 = index
         }
 
-        SuBarDivider {}
-
         SuBarMenu {
 
             id: port1Selector
@@ -164,11 +144,7 @@ Item {
             onDeviceSelected: (index) => AppController.inputManager.port1 = index
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "keyboard"
@@ -177,11 +153,7 @@ Item {
             checked: root.window.actions.keyboard.isOpen
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             visible: Preferences.developerMode
@@ -191,21 +163,15 @@ Item {
             checked: root.amiga.debugPanel
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: root.amiga.isPaused ? "play-circle" : "pause-circle"
             action: root.window.actions.pause
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "arrows-clockwise"
             action: root.window.actions.reset
         }
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "power"

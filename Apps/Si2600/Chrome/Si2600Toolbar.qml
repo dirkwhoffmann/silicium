@@ -39,15 +39,13 @@ Item {
         id: row
 
         anchors.fill: parent
-        spacing: 0
+        spacing: Style.toolbarSpacing
 
         SuBarButton {
 
             action: root.window.actions.config
             phosphor: "gear"
         }
-
-        SuBarDivider {}
 
         SuBarButton {
 
@@ -89,8 +87,6 @@ Item {
             }
         }
 
-        SuBarDivider {}
-
         SuBarButton {
 
             action: root.window.actions.retroShell
@@ -98,8 +94,6 @@ Item {
             checkable: true
             checked: root.atari.retroShell
         }
-
-        SuBarDivider {}
 
         SuBarButton {
 
@@ -109,43 +103,29 @@ Item {
             checked: root.window.actions.logger.isOpen
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "folder-open"
             action: root.window.actions.attachCartridge
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "database"
             action: root.window.actions.saveWorkspace
         }
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "download-simple"
             action: root.window.actions.saveSnapshot
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "upload-simple"
             action: root.window.actions.loadSnapshot
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarMenu {
 
@@ -156,8 +136,6 @@ Item {
             onDeviceSelected: (index) => AppController.inputManager.port0 = index
         }
 
-        SuBarDivider {}
-
         SuBarMenu {
 
             id: port1Selector
@@ -167,29 +145,19 @@ Item {
             onDeviceSelected: (index) => AppController.inputManager.port1 = index
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "list"
             action: root.window.actions.pressSelect
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "flag-checkered"
             action: root.window.actions.pressReset
         }
 
-        SuBarDivider {}
-
         HSpacer {}
-
-        SuBarDivider {}
 
         SuBarButton {
             visible: Preferences.developerMode
@@ -199,21 +167,15 @@ Item {
             checked: root.atari.debugPanel
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: root.atari.isPaused ? "play-circle" : "pause-circle"
             action: root.window.actions.pause
         }
 
-        SuBarDivider {}
-
         SuBarButton {
             phosphor: "arrows-clockwise"
             action: root.window.actions.reset
         }
-
-        SuBarDivider {}
 
         SuBarButton {
             phosphor: "power"
