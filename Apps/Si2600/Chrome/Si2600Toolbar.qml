@@ -41,145 +41,160 @@ Item {
         anchors.fill: parent
         spacing: Style.toolbarSpacing
 
-        SuBarButton {
+        SuBarGroup {
 
-            action: root.window.actions.config
-            phosphor: "gear"
-        }
+            SuBarButton {
 
-        SuBarButton {
+                action: root.window.actions.config
+                phosphor: "gear"
+            }
 
-            id: inspectButton
-            phosphor: "magnifying-glass"
-            text: qsTr("Inspector")
-            onClicked: inspectMenu.open()
+            SuBarButton {
 
-            SuMenu {
+                id: inspectButton
+                phosphor: "magnifying-glass"
+                text: qsTr("Inspector")
+                onClicked: inspectMenu.open()
 
-                id: inspectMenu
-                y: inspectButton.height
+                SuMenu {
 
-                SuMenuItem {
-                    action: root.window.actions.openCPUInspector
+                    id: inspectMenu
+                    y: inspectButton.height
+
+                    SuMenuItem {
+                        action: root.window.actions.openCPUInspector
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openMemoryInspector
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openPIAInspector
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openTIAInspector
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openAudioInspector
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openEventsInspector
+                    }
+                    SuMenuSeparator { }
+                    SuMenuItem {
+                        action: root.window.actions.openLogicAnalyzer
+                    }
+                    SuMenuItem {
+                        action: root.window.actions.openXRayInspector
+                    }
                 }
-                SuMenuItem {
-                    action: root.window.actions.openMemoryInspector
-                }
-                SuMenuItem {
-                    action: root.window.actions.openPIAInspector
-                }
-                SuMenuItem {
-                    action: root.window.actions.openTIAInspector
-                }
-                SuMenuItem {
-                    action: root.window.actions.openAudioInspector
-                }
-                SuMenuItem {
-                    action: root.window.actions.openEventsInspector
-                }
-                SuMenuSeparator { }
-                SuMenuItem {
-                    action: root.window.actions.openLogicAnalyzer
-                }
-                SuMenuItem {
-                    action: root.window.actions.openXRayInspector
-                }
+            }
+
+            SuBarButton {
+
+                action: root.window.actions.retroShell
+                phosphor: "terminal-window"
+                checkable: true
+                checked: root.atari.retroShell
+            }
+
+            SuBarButton {
+
+                action: root.window.actions.logger
+                phosphor: "clipboard"
+                checkable: true
+                checked: root.window.actions.logger.isOpen
             }
         }
 
-        SuBarButton {
+        HSpacer {}
 
-            action: root.window.actions.retroShell
-            phosphor: "terminal-window"
-            checkable: true
-            checked: root.atari.retroShell
-        }
+        SuBarGroup {
 
-        SuBarButton {
+            SuBarButton {
+                phosphor: "folder-open"
+                action: root.window.actions.attachCartridge
+            }
 
-            action: root.window.actions.logger
-            phosphor: "clipboard"
-            checkable: true
-            checked: root.window.actions.logger.isOpen
+            SuBarButton {
+                phosphor: "database"
+                action: root.window.actions.saveWorkspace
+            }
+
+            SuBarButton {
+                phosphor: "download-simple"
+                action: root.window.actions.saveSnapshot
+            }
+
+            SuBarButton {
+                phosphor: "upload-simple"
+                action: root.window.actions.loadSnapshot
+            }
         }
 
         HSpacer {}
 
-        SuBarButton {
-            phosphor: "folder-open"
-            action: root.window.actions.attachCartridge
-        }
+        SuBarGroup {
 
-        SuBarButton {
-            phosphor: "database"
-            action: root.window.actions.saveWorkspace
-        }
+            SuBarMenu {
 
-        SuBarButton {
-            phosphor: "download-simple"
-            action: root.window.actions.saveSnapshot
-        }
+                id: port0Selector
+                port: "Control Port 1"
+                deviceModel: AppController.inputManager.deviceList
+                currentIndex: AppController.inputManager.port0
+                onDeviceSelected: (index) => AppController.inputManager.port0 = index
+            }
 
-        SuBarButton {
-            phosphor: "upload-simple"
-            action: root.window.actions.loadSnapshot
-        }
+            SuBarMenu {
 
-        HSpacer {}
-
-        SuBarMenu {
-
-            id: port0Selector
-            port: "Control Port 1"
-            deviceModel: AppController.inputManager.deviceList
-            currentIndex: AppController.inputManager.port0
-            onDeviceSelected: (index) => AppController.inputManager.port0 = index
-        }
-
-        SuBarMenu {
-
-            id: port1Selector
-            port: "Control Port 2"
-            deviceModel: AppController.inputManager.deviceList
-            currentIndex: AppController.inputManager.port1
-            onDeviceSelected: (index) => AppController.inputManager.port1 = index
+                id: port1Selector
+                port: "Control Port 2"
+                deviceModel: AppController.inputManager.deviceList
+                currentIndex: AppController.inputManager.port1
+                onDeviceSelected: (index) => AppController.inputManager.port1 = index
+            }
         }
 
         HSpacer {}
 
-        SuBarButton {
-            phosphor: "list"
-            action: root.window.actions.pressSelect
-        }
+        SuBarGroup {
 
-        SuBarButton {
-            phosphor: "flag-checkered"
-            action: root.window.actions.pressReset
+            SuBarButton {
+                phosphor: "list"
+                action: root.window.actions.pressSelect
+            }
+
+            SuBarButton {
+                phosphor: "flag-checkered"
+                action: root.window.actions.pressReset
+            }
         }
 
         HSpacer {}
 
-        SuBarButton {
-            visible: Preferences.developerMode
-            phosphor: "bug-beetle"
-            action: root.window.actions.debug
-            checkable: true
-            checked: root.atari.debugPanel
-        }
+        SuBarGroup {
 
-        SuBarButton {
-            phosphor: root.atari.isPaused ? "play-circle" : "pause-circle"
-            action: root.window.actions.pause
-        }
+            SuBarButton {
+                visible: Preferences.developerMode
+                phosphor: "bug-beetle"
+                action: root.window.actions.debug
+                checkable: true
+                checked: root.atari.debugPanel
+            }
 
-        SuBarButton {
-            phosphor: "arrows-clockwise"
-            action: root.window.actions.reset
-        }
+            SuBarButton {
+                phosphor: root.atari.isPaused ? "play-circle" : "pause-circle"
+                action: root.window.actions.pause
+            }
 
-        SuBarButton {
-            phosphor: "power"
-            action: root.window.actions.power
+            SuBarButton {
+                phosphor: "arrows-clockwise"
+                action: root.window.actions.reset
+            }
+
+            SuBarButton {
+                phosphor: "power"
+                action: root.window.actions.power
+            }
         }
     }
 }

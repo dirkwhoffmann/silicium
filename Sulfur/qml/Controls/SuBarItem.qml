@@ -91,6 +91,7 @@ AbstractButton {
 
             selected: control.accented
             down: control.down
+            showPressed: true
             first: control.groupIndex === 0
             last: control.groupIndex === control.group.items.length - 1
             nextSelected: control.group.items[control.groupIndex + 1]?.accented ?? false

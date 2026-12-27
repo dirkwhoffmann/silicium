@@ -22,6 +22,9 @@ Item {
     property bool selected: false
     property bool down: false
 
+    // Whether unselected segments get darker while they are pressed
+    property bool showPressed: false
+
     // Position in the frame. Only the outer corners are rounded.
     property bool first: false
     property bool last: false
@@ -38,6 +41,21 @@ Item {
 
         color: root.down ? Palette.accentElevated : Palette.accent
         borderColor: root.down ? Palette.accent : Palette.accentElevated
+
+        topLeftRadius: root.first ? Style.radius : 0
+        bottomLeftRadius: root.first ? Style.radius : 0
+        topRightRadius: root.last ? Style.radius : 0
+        bottomRightRadius: root.last ? Style.radius : 0
+    }
+
+    // Covers the divider on the left, which belongs to the previous segment
+    SuFill {
+
+        anchors.fill: parent
+        anchors.leftMargin: root.first ? 0 : -1
+        visible: root.showPressed && root.down && !root.selected
+
+        color: Palette.widgetElevated
 
         topLeftRadius: root.first ? Style.radius : 0
         bottomLeftRadius: root.first ? Style.radius : 0
