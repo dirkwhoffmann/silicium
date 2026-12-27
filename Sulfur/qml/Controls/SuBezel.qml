@@ -11,44 +11,23 @@ import QtQuick
 import QtQuick.Effects
 import Sulfur
 
-// The frame of a push button: a gradient with a border, a bevel and a shadow
-Rectangle {
+/* The frame of a push button: a filled area with a bevel and a shadow. Child
+ * items are drawn inside the frame, beneath the bevel.
+ */
+SuFill {
 
     id: root
 
-    property color borderColor: Palette.widgetBorder
+    // If false, the bevel and the shadow are omitted
+    property bool raised: true
 
-    color: Palette.widget
-    radius: Style.radius
-
-    //
-    // Border
-    //
-
-    border.color: root.borderColor
-    border.width: 1
-
-    //
-    // Main Gradient
-    //
-
-    gradient: Gradient {
-
-        GradientStop {
-            position: 0.0
-            color: root.color.lighter(1.4)
-        }
-        GradientStop {
-            position: 1.0
-            color: root.color.darker(1.05)
-        }
-    }
+    default property alias content: container.data
 
     //
     // Drop Shadow
     //
 
-    layer.enabled: true
+    layer.enabled: raised
     layer.effect: MultiEffect {
 
         shadowEnabled: true
@@ -59,11 +38,22 @@ Rectangle {
     }
 
     //
+    // Content
+    //
+
+    Item {
+
+        id: container
+        anchors.fill: parent
+    }
+
+    //
     // Bevel
     //
 
     Rectangle {
 
+        visible: root.raised
         anchors.top: parent.top
         anchors.left: parent.left
         anchors.right: parent.right

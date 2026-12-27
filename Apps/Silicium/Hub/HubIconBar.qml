@@ -32,32 +32,6 @@ ToolBar {
     // If true, the toolbar and the menu share a single row
     readonly property bool compact: customMenu && Preferences.chromeLayout === 1
 
-    // The buttons for the overlays, drawn in one of two styles
-    readonly property int overlayIndex: HubController.overlay === "info" ? 0
-        : HubController.overlay === "logger" ? 1
-        : HubController.overlay === "dashboard" ? 2 : -1
-
-    readonly property var overlayItems: [
-        {
-            symbol: "info",
-            enabled: HubController.selected !== "",
-            tooltip: HubController.overlay === "info" ? qsTr("Hide Info") : qsTr("Show Info")
-        },
-        {
-            phosphor: "clipboard",
-            tooltip: HubController.overlay === "logger" ? qsTr("Close Logger") : qsTr("Open Logger")
-        },
-        {
-            phosphor: "chart-line",
-            enabled: HubController.selected !== "",
-            tooltip: HubController.overlay === "dashboard" ? qsTr("Close Dashboard") : qsTr("Open Dashboard")
-        }
-    ]
-
-    function triggerOverlay(index) {
-        [actions.info, actions.logger, actions.dashboard][index].trigger()
-    }
-
     // Selects what is shown in the shared row
     property bool menuSelected: false
 
@@ -157,29 +131,28 @@ ToolBar {
             HSpacer {
             }
 
-            SuSegmentedControl {
+            // The overlays
+            SuBarGroup {
 
-                visible: Style.largeToolbar
-                model: root.overlayItems
-                currentIndex: root.overlayIndex
-                onActivated: (index) => root.triggerOverlay(index)
-            }
+                SuBarButton {
 
-            Repeater {
+                    action: actions.info
+                    symbol: "info"
+                    tooltip: checked ? qsTr("Hide Info") : qsTr("Show Info")
+                }
 
-                model: Style.largeToolbar ? [] : root.overlayItems
+                SuBarButton {
 
-                delegate: SuBarButton {
+                    action: actions.logger
+                    phosphor: "clipboard"
+                    tooltip: checked ? qsTr("Close Logger") : qsTr("Open Logger")
+                }
 
-                    required property int index
-                    required property var modelData
+                SuBarButton {
 
-                    symbol: modelData.symbol ?? ""
-                    phosphor: modelData.phosphor ?? ""
-                    enabled: modelData.enabled ?? true
-                    tooltip: modelData.tooltip
-                    highlighted: index === root.overlayIndex
-                    onClicked: root.triggerOverlay(index)
+                    action: actions.dashboard
+                    phosphor: "chart-line"
+                    tooltip: checked ? qsTr("Close Dashboard") : qsTr("Open Dashboard")
                 }
             }
 

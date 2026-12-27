@@ -6,6 +6,7 @@ import Sulfur
 /* The base of the items in a bar (toolbar, ...). Defines the common style:
  * a small flat icon that turns into a rounded accent-colored button on hover
  * and press, or a large button that looks like SuButton (Style.largeToolbar).
+ * Large items in a SuBarGroup share the frame of the group.
  */
 
 AbstractButton {
@@ -29,6 +30,10 @@ AbstractButton {
     // Flat items also react to the mouse
     readonly property bool active: control.checked || control.pressed || control.hovered || control.highlighted
 
+    // The group the item belongs to and its position in there
+    readonly property Item group: control.parent?.barGroup ?? null
+    readonly property int groupIndex: group ? group.items.indexOf(control) : -1
+
     Layout.preferredWidth: 32
     Layout.preferredHeight: large ? Size.controlHeight(Size.regular) : Style.barItemHeight
     Layout.fillHeight: !large
@@ -51,7 +56,7 @@ AbstractButton {
 
     background: Loader {
 
-        sourceComponent: control.large ? largeBackground : smallBackground
+        sourceComponent: !control.large ? smallBackground : control.group ? groupBackground : largeBackground
     }
 
     Component {
@@ -75,6 +80,20 @@ AbstractButton {
                 : (control.down ? Palette.widgetElevated : Palette.widget)
             borderColor: control.accented ? (control.down ? Palette.accent : Palette.accentElevated)
                 : Palette.widgetBorder
+        }
+    }
+
+    Component {
+
+        id: groupBackground
+
+        SuSegment {
+
+            selected: control.accented
+            down: control.down
+            first: control.groupIndex === 0
+            last: control.groupIndex === control.group.items.length - 1
+            nextSelected: control.group.items[control.groupIndex + 1]?.accented ?? false
         }
     }
 }

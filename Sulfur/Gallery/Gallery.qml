@@ -239,6 +239,15 @@ ApplicationWindow {
                         }
                     }
 
+                    Sample {
+                        caption: "SuBarGroup"
+                        SuBarGroup {
+                            SuBarButton { symbol: "info"; tooltip: "Info"; checkable: true }
+                            SuBarButton { phosphor: "clipboard"; tooltip: "Logger"; checkable: true }
+                            SuBarButton { phosphor: "chart-line"; tooltip: "Disabled"; enabled: false }
+                        }
+                    }
+
                     Sample { caption: "SuHelpButton"; SuHelpButton { checkable: true } }
                     Sample { caption: "SuOverlayButton"; SuOverlayButton { symbol: "play_circle"; size: 48 } }
                 }
