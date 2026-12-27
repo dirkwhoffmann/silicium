@@ -9,7 +9,6 @@
 
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 import Sulfur
 
 /* A square box with a busy indicator in it, looking like a SuBanner. It is
@@ -70,7 +69,7 @@ Item {
         Keys.onReleased: (event) => event.accepted = true
     }
 
-    Rectangle {
+    SuOverlay {
 
         anchors.centerIn: parent
         anchors.verticalCenterOffset: root.topInset / 2
@@ -80,15 +79,6 @@ Item {
         radius: Style.largeSpacing * 2
         color: Palette.overlay
         border.color: Palette.overlayBorder
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-
-            shadowEnabled: true
-            shadowColor: "#80000000"
-            shadowBlur: 0.8
-            shadowVerticalOffset: 4
-        }
 
         SuBusyIndicator {
 

@@ -8,9 +8,6 @@ Item {
 
     property url source
     property color color: Palette.primary
-    property string symbol
-    property string awesome
-    property string phosphor
     property alias fillMode: image.fillMode
 
     implicitWidth: image.implicitWidth
@@ -19,39 +16,11 @@ Item {
     Image {
 
         id: image
-        source: root.source ?? ""
+        source: root.source
         anchors.fill: parent
         visible: false
 
         fillMode: Image.PreserveAspectFit
-    }
-
-    AbstractButton {
-
-        id: symbolButton
-
-        visible: root.awesome !== "" || root.symbol !== "" || root.phosphor !== ""
-        font.family: Fonts.iconFamily(root.symbol, root.phosphor, root.awesome)
-
-        implicitWidth: label.implicitWidth
-        implicitHeight: label.implicitHeight
-
-        contentItem: SuText {
-
-            id: label
-
-            text: Fonts.iconText(root.symbol, root.phosphor, root.awesome)
-            font: symbolButton.font
-
-            color: symbolButton.checked
-                ? Palette.accent
-                : !symbolButton.enabled
-                    ? Palette.tertiary
-                    : root.color
-
-            horizontalAlignment: Text.AlignHCenter
-            verticalAlignment: Text.AlignVCenter
-        }
     }
 
     MultiEffect {

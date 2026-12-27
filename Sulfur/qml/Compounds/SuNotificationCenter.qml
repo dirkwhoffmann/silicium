@@ -14,7 +14,7 @@ Rectangle {
     anchors.right: parent.right
     anchors.bottom: parent.bottom
     anchors.margins: Style.largeSpacing
-    implicitHeight: Math.min(maxHeight, layout.implicitHeight + Style.largeSpacing)
+    implicitHeight: closing ? 0 : Math.min(maxHeight, layout.implicitHeight + Style.largeSpacing)
     implicitWidth: Math.min(400, maxWidth)
 
     ListModel {
@@ -30,18 +30,35 @@ Rectangle {
     readonly property int info: 0
     readonly property int warning: 1
 
+    // Set while the box is shrinking. The messages are removed at the end.
+    property bool closing: false
+
+    onImplicitHeightChanged: if (closing && implicitHeight === 0) finishClosing()
+
     function show(title, message, severity) {
+
+        // Drop the old messages if the box is about to disappear
+        if (closing) finishClosing()
 
         notificationsModel.append({
             "title": title,
             "message": message,
             "severity": severity ?? 0
         })
+
+        // Gives the new message the full time
+        if (watchdogTimer.running) watchdogTimer.restart()
     }
 
     function close() {
 
-        closeAnim.start()
+        closing = true
+    }
+
+    function finishClosing() {
+
+        notificationsModel.clear()
+        closing = false
     }
 
     Timer {
@@ -98,8 +115,6 @@ Rectangle {
                         title: delegate.title
                         message: delegate.message
                         severity: delegate.severity
-
-                        onClose: notificationsModel.remove(delegate.index)
                     }
                 }
             }
@@ -107,7 +122,7 @@ Rectangle {
     }
 
     //
-    // Animations
+    // Animation
     //
 
     Behavior on implicitHeight {
@@ -117,22 +132,6 @@ Rectangle {
             duration: 800
             easing.type: Easing.InOutQuad
         }
-    }
-
-    ParallelAnimation {
-
-        id: closeAnim
-
-        NumberAnimation {
-
-            target: root
-            property: "height"
-            to: 0
-            duration: 800
-            easing.type: Easing.InOutQuad
-        }
-
-        onFinished: notificationsModel.clear()
     }
 
     HoverHandler {

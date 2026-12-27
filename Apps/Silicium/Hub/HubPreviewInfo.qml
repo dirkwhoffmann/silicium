@@ -66,7 +66,7 @@ Rectangle {
         // Main info area
         //
 
-        SiOverlayRect {
+        SuOverlay {
 
             Layout.fillWidth: true
             Layout.fillHeight: true

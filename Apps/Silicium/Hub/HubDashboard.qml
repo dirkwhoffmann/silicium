@@ -35,7 +35,7 @@ Item {
         onTriggered: root.now = root.history.viewTime()
     }
 
-    SiOverlayRect {
+    SuOverlay {
 
         anchors.centerIn: parent
         width: hint.implicitWidth + 2 * Style.largeSpacing

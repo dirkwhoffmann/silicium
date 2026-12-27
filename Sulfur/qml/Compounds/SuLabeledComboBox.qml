@@ -67,19 +67,9 @@ SuLabeled {
      */
     property bool focusable: true
 
-    /* Keeps the inner combo box on whatever currentIndex says.
-     *
-     * A Connections object rather than an onCurrentIndexChanged handler on
-     * root: call sites routinely declare one of those themselves (to write the
-     * new value back to a config option), and a handler declared at the use
-     * site replaces the one declared here rather than running alongside it.
-     */
-    Connections {
-
-        target: root
-        function onCurrentIndexChanged() { root.syncControl() }
-        function onTagsChanged() { root.syncControl() }
-    }
+    // Keep the inner combo box on whatever currentIndex says
+    onCurrentIndexChanged: root.syncControl()
+    onTagsChanged: root.syncControl()
 
     /* Set while syncControl() is driving the inner combo box, so the write-back
      * below can tell a selection the user made from the echo of one this
@@ -121,14 +111,8 @@ SuLabeled {
             }
             onActivated: (index) => root.activated(root.tagAt(index))
 
-            /* Arms the write-back from here rather than from a
-             * Component.onCompleted on root: a call site declaring one of
-             * those replaces the component's own (DevicesPrefs.qml does), and
-             * the write-back would then stay disabled for good. Nothing can
-             * reach this one. Bindings are evaluated before completion runs,
-             * so root.currentIndex already holds whatever the caller bound it
-             * to by the time this fires.
-             */
+            // Enables the write-back. Bindings are evaluated before, so
+            // root.currentIndex already holds the value of the caller.
             Component.onCompleted: { root.initialized = true; root.syncControl() }
         }
     ]

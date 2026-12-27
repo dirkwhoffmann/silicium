@@ -35,7 +35,6 @@ SuBarItem {
     SuToolTip {
 
         text: menu.visible ? "" : port
-        // text: (!control.currentDevice || control.currentDevice.type === 0) ? port : control.currentDevice.name
     }
 
     SuMenu {

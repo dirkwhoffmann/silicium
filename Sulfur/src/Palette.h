@@ -49,7 +49,6 @@ class Palette : public QQuickAttachedPropertyPropagator {
         Disabled,
 
         // Status colors
-        StatusSuccess,
         StatusWarning,
         StatusError,
 
@@ -66,9 +65,7 @@ class Palette : public QQuickAttachedPropertyPropagator {
 
         // Transparent overlays
         Overlay,
-        OverlayElevated,
         OverlayBorder,
-        OverlayBorderElevated,
 
         Count
     };
@@ -111,7 +108,6 @@ private:
     Q_PROPERTY(QColor secondary READ secondary NOTIFY themeChanged FINAL)
     Q_PROPERTY(QColor tertiary READ tertiary NOTIFY themeChanged FINAL)
     Q_PROPERTY(QColor disabled READ disabled NOTIFY themeChanged FINAL)
-    Q_PROPERTY(QColor statusSuccess READ statusSuccess NOTIFY themeChanged FINAL)
     Q_PROPERTY(QColor statusWarning READ statusWarning NOTIFY themeChanged FINAL)
     Q_PROPERTY(QColor statusError READ statusError NOTIFY themeChanged FINAL)
 
@@ -127,9 +123,7 @@ private:
     Q_PROPERTY(QColor insetOdd READ insetOdd NOTIFY themeChanged FINAL)
 
     Q_PROPERTY(QColor overlay READ overlay NOTIFY themeChanged FINAL)
-    Q_PROPERTY(QColor overlayElevated READ overlayElevated NOTIFY themeChanged FINAL)
     Q_PROPERTY(QColor overlayBorder READ overlayBorder NOTIFY themeChanged FINAL)
-    Q_PROPERTY(QColor overlayBorderElevated READ overlayBorderElevated NOTIFY themeChanged FINAL)
 
     Appearance m_appearance = Appearance::Auto;
     bool m_explicitAppearance = false;
@@ -178,7 +172,6 @@ private:
     QColor secondary() const { return getColor(Color::Secondary); }
     QColor tertiary() const { return getColor(Color::Tertiary); }
     QColor disabled() const { return getColor(Color::Disabled); }
-    QColor statusSuccess() const { return getColor(Color::StatusSuccess); }
     QColor statusWarning() const { return getColor(Color::StatusWarning); }
     QColor statusError() const { return getColor(Color::StatusError); }
 
@@ -194,9 +187,7 @@ private:
     QColor insetOdd() const { return getColor(Color::InsetOdd); }
 
     QColor overlay() const { return getColor(Color::Overlay); }
-    QColor overlayElevated() const { return getColor(Color::OverlayElevated); }
     QColor overlayBorder() const { return getColor(Color::OverlayBorder); }
-    QColor overlayBorderElevated() const { return getColor(Color::OverlayBorderElevated); }
 
 Q_SIGNALS:
 

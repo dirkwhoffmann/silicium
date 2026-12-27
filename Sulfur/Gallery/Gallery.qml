@@ -35,6 +35,7 @@ ApplicationWindow {
 
     // A value the controls below share, so that they visibly belong together
     property real level: 0.4
+    property int memory: 512
 
     //
     // A titled group of controls
@@ -395,7 +396,7 @@ ApplicationWindow {
                         spacing: Style.smallSpacing
 
                         SuLabeledTextField { label: "Name:"; labelWidth: 110; controlWidth: 180; text: "Workbench" }
-                        SuLabeledNumberInput { label: "Memory:"; labelWidth: 110; controlWidth: 80; suffix: "KB"; value: 512 }
+                        SuLabeledNumberInput { label: "Memory:"; labelWidth: 110; controlWidth: 80; suffix: "KB"; value: root.memory; onValueEdited: (v) => root.memory = v }
                         SuLabeledCheckBox { label: "Fast RAM:"; labelWidth: 110; checkBoxText: "Enabled"; checked: true }
                         SuLabeledComboBox { label: "Model:"; labelWidth: 110; controlWidth: 180; model: ["A500", "A1000", "A2000"]; currentIndex: 0 }
                         SuLabeledSlider { label: "Volume:"; labelWidth: 110; controlWidth: 180; from: 0; to: 100; value: root.level * 100; onMoved: (v) => root.level = v / 100 }

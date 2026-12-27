@@ -18,7 +18,7 @@ CheckBox {
 
     // Selects the indicator glyph: false (default) draws a checkmark when
     // checked and nothing when unchecked; true draws "1"/"0" instead,
-    // always visible -- the style formerly provided by SiBitBox.
+    // always visible.
     property bool bitStyle: false
 
     Layout.alignment: Qt.AlignVCenter
@@ -32,7 +32,6 @@ CheckBox {
     rightPadding: 0
     spacing: 0
 
-    // onClicked: root.clicked()
 
     // Swallows all mouse events while readOnly, before they reach the
     // control's own press/click handling underneath -- disabled (and so
@@ -71,7 +70,7 @@ CheckBox {
             text: root.bitStyle ? (checked ? "1" : "0") : "check"
             font.family: root.bitStyle ? Fonts.data : Fonts.symbols // awesome
             color: root.bitStyle ? (checked ? Palette.accentText : Palette.primary) : "white"
-            font.pixelSize: root.bitStyle ? [8, 9, 11][size] : Size.indicatorSize(size) - 2
+            font.pixelSize: root.bitStyle ? [8, 9, 11, 14, 17][size] : Size.indicatorSize(size) - 2
             font.bold: !root.bitStyle
             horizontalAlignment: Text.AlignHCenter
             verticalAlignment: Text.AlignVCenter

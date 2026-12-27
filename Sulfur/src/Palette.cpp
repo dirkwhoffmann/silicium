@@ -233,7 +233,6 @@ Palette::computeColor<Palette::Theme::AppDefault>(Color c, bool darkMode) const
             case Color::Tertiary:               return QColor("#80ffffff"); // alpha(Color::Primary, 128);
             case Color::Disabled:               return QColor("#40ffffff"); // alpha(Color::Primary, 64);
 
-            case Color::StatusSuccess:          return QColor("#66ff66");
             case Color::StatusWarning:          return QColor("#ffff66");
             case Color::StatusError:            return QColor("#ff6666");
 
@@ -270,7 +269,6 @@ Palette::computeColor<Palette::Theme::AppDefault>(Color c, bool darkMode) const
             case Color::Tertiary:               return QColor("#80000000");
             case Color::Disabled:               return QColor("#40000000");
 
-            case Color::StatusSuccess:          return QColor("#00aa00");
             case Color::StatusWarning:          return QColor("#cccc00");
             case Color::StatusError:            return QColor("#ff0000");
 
@@ -320,7 +318,6 @@ Palette::computeColor<Palette::Theme::Solaris>(Color c, bool darkMode) const
             case Color::Tertiary:               return QColor("#80FFFFFF");
             case Color::Disabled:               return QColor("#40FFFFFF");
 
-            case Color::StatusSuccess:          return QColor("#66ff66");
             case Color::StatusWarning:          return QColor("#A75376");
             case Color::StatusError:            return QColor("#ff6666");
 
@@ -358,7 +355,6 @@ Palette::computeColor<Palette::Theme::Solaris>(Color c, bool darkMode) const
             case Color::Tertiary:               return QColor("#80000000");
             case Color::Disabled:               return QColor("#40000000");
 
-            case Color::StatusSuccess:          return QColor("#66ff66");
             case Color::StatusWarning:          return QColor("#A75376");
             case Color::StatusError:            return QColor("#ff6666");
 
@@ -400,9 +396,7 @@ Palette::deriveColor(Color c, bool darkMode) const
             case Color::InsetBorder:            return darker(Color::Inset);
             case Color::InsetEven:              return lighter(Color::Inset, 102);
             case Color::InsetOdd:               return darker(Color::Inset, 102);
-            case Color::OverlayElevated:        return lighter(Color::Overlay);
             case Color::OverlayBorder:          return darker(Color::Overlay);
-            case Color::OverlayBorderElevated:  return lighter(Color::OverlayBorder);
             case Color::ToolbarBorder:          return darker(Color::Toolbar);
             case Color::Elevation:              return QColor("#10FFFFFF");
 
@@ -424,9 +418,7 @@ Palette::deriveColor(Color c, bool darkMode) const
             case Color::InsetBorder:            return darker(Color::Inset);
             case Color::InsetEven:              return lighter(Color::Inset, 102);
             case Color::InsetOdd:               return darker(Color::Inset, 102);
-            case Color::OverlayElevated:        return darker(Color::Overlay);
             case Color::OverlayBorder:          return lighter(Color::Overlay);
-            case Color::OverlayBorderElevated:  return darker(Color::OverlayBorder);
             case Color::ToolbarBorder:          return lighter(Color::Toolbar);
             case Color::Elevation:              return QColor("#10000000");
 

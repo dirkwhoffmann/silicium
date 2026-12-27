@@ -8,7 +8,6 @@
 // -----------------------------------------------------------------------------
 
 import QtQuick
-import QtQuick.Effects
 import Sulfur
 
 /* A pill-shaped banner that floats over the machine, like the "Press Esc to
@@ -58,7 +57,7 @@ Item {
 
     Timer { id: timer }
 
-    Rectangle {
+    SuOverlay {
 
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: root.alignment === Qt.AlignVCenter ? parent.verticalCenter : undefined
@@ -71,15 +70,6 @@ Item {
 
         color: Palette.overlay
         border.color: Palette.overlayBorder
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-
-            shadowEnabled: true
-            shadowColor: "#80000000"
-            shadowBlur: 0.8
-            shadowVerticalOffset: 4
-        }
 
         SuLabel {
 

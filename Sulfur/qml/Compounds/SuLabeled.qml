@@ -7,14 +7,9 @@ import Sulfur
 //
 // indent | label | labelSpacing | control | suffixSpacing | suffix | accessorySpacing | accessories
 //
-// A RowLayout itself, rather than an Item wrapping an anchors.fill inner
-// RowLayout -- that older shape derived implicitWidth/Height from a child
-// that was, in turn, sized from this item's own width/height, which is a
-// real (if usually latent) feedback loop once SuLabeled ends up nested
-// inside other flexible layouts (see SiBox/ScrollView for a case where the
-// equivalent pattern actually broke). Being a RowLayout directly gives a
-// correct, non-circular implicit size for free, computed from the children
-// below.
+// This is a RowLayout itself, rather than an Item with a RowLayout inside. The
+// latter would derive its implicit size from a child that is sized by this
+// item, which is a feedback loop.
 
 RowLayout {
 
@@ -34,9 +29,6 @@ RowLayout {
     property int controlWidth: -1
     property int accessorySpacing: Style.smallSpacing
     property bool hide: false
-    // Kept for subclasses/callers that want to tint their own background;
-    // SuLabeled itself no longer draws one (see note below).
-    property bool debug: SulfurSettings.debug
 
     // Explains the control when the mouse is over it
     property string tooltip: ""

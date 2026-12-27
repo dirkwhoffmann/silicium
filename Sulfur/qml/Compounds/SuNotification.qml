@@ -16,14 +16,7 @@ Item {
     implicitWidth: 300
     implicitHeight: delegateItem.implicitHeight
 
-    signal close()
-
     DebugRect {}
-
-    HoverHandler {
-
-        id: hoverHandler
-    }
 
     ColumnLayout {
 
@@ -39,7 +32,6 @@ Item {
         RowLayout {
 
             Layout.fillWidth: true
-            // Layout.preferredHeight: closeSymbol.implicitHeight
             spacing: Style.mediumSpacing
 
             SuSymbol {
@@ -59,18 +51,6 @@ Item {
                 font.pixelSize: Style.regular
                 color: Palette.primary
             }
-
-            /*
-            SuSymbolButton {
-
-                id: closeSymbol
-                visible: hoverHandler.hovered
-                Layout.alignment: Qt.AlignVCenter
-                symbol: "close"
-                onClicked: { console.log("Close clicked"); root.close() }
-            }
-
-             */
         }
 
         //

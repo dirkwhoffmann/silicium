@@ -1,6 +1,5 @@
 import QtQuick
 import QtQuick.Controls
-import QtQuick.Effects
 
 ToolButton {
 
@@ -18,9 +17,9 @@ ToolButton {
     contentItem: SuText {
 
         id: content
-        text: symbol ? symbol : phosphor ? phosphor + Fonts.phosphorSuffix : awesome
+        text: Fonts.iconText(control.symbol, control.phosphor, control.awesome)
         color: control.enabled ? "#fff" : "#ccc"
-        font.family: symbol ? Fonts.symbols : phosphor ? Fonts.phosphor : Fonts.awesome
+        font.family: Fonts.iconFamily(control.symbol, control.phosphor, control.awesome)
         font.pixelSize: 0.8 * control.pixelSize
         scale: control.enabled && hovered ? scaleFactor : 1.0
         horizontalAlignment: Text.AlignHCenter
@@ -33,25 +32,12 @@ ToolButton {
         }
     }
 
-    background: Rectangle {
+    background: SuOverlay {
 
         anchors.fill: parent
-        visible: true
-        anchors.topMargin: 0
         anchors.bottomMargin: 2
-        anchors.leftMargin: 0
-        anchors.rightMargin: 0
         radius: 5
-        color: control.enabled && hovered ? "#E0000000" : "#C0000000"
-        border.color: control.down ? "#90ffffff" :  "#50ffffff"
-
-        layer.enabled: true
-        layer.effect: MultiEffect {
-
-            shadowEnabled: true
-            shadowColor: "#80000000"
-            shadowBlur: 0.8
-            shadowVerticalOffset: 4
-        }
+        hovered: control.enabled && control.hovered
+        down: control.down
     }
 }

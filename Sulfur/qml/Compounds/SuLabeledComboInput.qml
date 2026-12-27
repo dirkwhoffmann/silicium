@@ -94,16 +94,8 @@ SuLabeled {
         if (root.driven) Qt.callLater(root.resync)
     }
 
-    /* Follows the source. A Connections object rather than an onTextChanged
-     * handler on root: a call site declaring one of those would replace the
-     * handler declared here rather than run alongside it (the same reason
-     * SuLabeledComboBox watches its own currentIndex this way).
-     */
-    Connections {
-
-        target: root
-        function onTextChanged() { root.resync() }
-    }
+    // Follows the source
+    onTextChanged: root.resync()
 
     control: [
 
@@ -117,13 +109,9 @@ SuLabeled {
             focusPolicy: root.focusable ? Qt.StrongFocus : Qt.NoFocus
             Layout.fillWidth: true
             Layout.preferredHeight: Size.controlHeight(root.size)
-            onCurrentIndexChanged: root.currentIndexChanged()
 
-            /* Forwarded from here rather than from handlers on root, which a
-             * call site would replace by declaring its own -- these have to
-             * run whatever the call site does, because each one also puts
-             * the field back in step with 'text'.
-             */
+            // Report the user's actions, then put the field back in step
+            // with 'text'
             onActivated: (index) => { root.activated(index); root.scheduleResync() }
             onAccepted: { root.accepted(); root.scheduleResync() }
             onEditingFinished: { root.editingFinished(); root.scheduleResync() }

@@ -101,7 +101,7 @@ SuBezel {
                 height: row.height
                 action: entry.action ?? null
                 enabled: (entry.enabled ?? true) && (entry.action ? entry.action.enabled : true)
-                leftPadding: hasIcon ? 0 : [8, 10, 12][root.size]
+                leftPadding: hasIcon ? 0 : [8, 10, 12, 14, 16][root.size]
                 rightPadding: leftPadding
 
                 // Segments with an icon are as wide as a SuButton with an icon

@@ -3,10 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Sulfur
 
-// A zero-padded 16-bit value -- originally SiAmCIAPanel's own
-// SuLabeledWordView. See SuLabeledByteView for the base/padded defaults and
-// the toggle-following convention; SuLabeledWord24View/SuLabeledWord32View
-// are the wider counterparts.
+// A zero-padded 16-bit value (see SuLabeledByteView)
 SuLabeledNumberView {
 
     size: Size.small

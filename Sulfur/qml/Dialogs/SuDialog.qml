@@ -58,16 +58,7 @@ Dialog {
     // Footer
     //
 
-    footer: SuDialogButtonBox {
-
-        id: buttonBox
-        alignment: Qt.AlignRight
-        spacing: Style.mediumSpacing
-        background: Rectangle { color: "transparent" }
-        topPadding: 0
-        bottomPadding: Style.largeSpacing
-        rightPadding: Style.largeSpacing
-    }
+    footer: SuDialogButtonBox { id: buttonBox }
 
     //
     // Background
@@ -123,7 +114,5 @@ Dialog {
     contentItem: ColumnLayout {
 
         id: container
-        // implicitWidth: childrenRect.width
-        // implicitHeight: childrenRect.height
     }
 }
