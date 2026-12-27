@@ -135,6 +135,10 @@ jobs:
           version: ${{ env.QT_VERSION }}
           modules: qtgraphs qtmultimedia qtquick3d qtquicktimeline qtshadertools
           cache: true
+          # The latest release of the installer (aqtinstall 3.3.0) cannot install
+          # Qt 6.11 on Windows. Remove this line once a newer one is available.
+          # See https://github.com/jurplel/install-qt-action/issues/374
+          aqtsource: ${{ runner.os == 'Windows' && 'git+https://github.com/miurahr/aqtinstall.git@076e1659807d0b362a3ed684d54c2e9c775eb9c7' || '' }}
 
       - name: Install SDL3
         id: sdl
