@@ -149,7 +149,7 @@ class DPCCartridge final : public Cartridge {
         static constexpr u8 table[8] = { 0x00, 0x04, 0x05, 0x09, 0x06, 0x0A, 0x0B, 0x0F };
 
         isize index = 0;
-        for (isize i = 0; i < 3; i++) if (musicMode[i] && flag[5 + i]) index |= 1 << i;
+        for (isize i = 0; i < 3; i++) if (musicMode[i] && flag[5 + i]) index |= isize(1) << i;
         return table[index];
     }
 

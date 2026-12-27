@@ -76,16 +76,19 @@ public:
 
         if (!write || addr > 0x3F) return;
 
-        if (!hasRam || addr == 0x3F) {
+        if constexpr (hasRam) {
 
-            bank[0] = value % banks();
-            bank[2] = false;
+            if (addr == 0x3E) {
 
-        } else if (addr == 0x3E) {
-
-            bank[1] = value % 32;
-            bank[2] = true;
+                bank[1] = value % 32;
+                bank[2] = true;
+                return;
+            }
+            if (addr != 0x3F) return;
         }
+
+        bank[0] = value % banks();
+        bank[2] = false;
     }
 };
 
