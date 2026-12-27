@@ -109,7 +109,10 @@ ColumnLayout {
 
                 // The Commodore key shows the company logo instead of a label
                 readonly property bool commodoreKey: model.nr == 49
-                readonly property bool stacked: model.label.indexOf("\n") !== -1
+
+                // Labels that are too wide for their key in the normal font size
+                readonly property bool smallLabel: model.label.indexOf("\n") !== -1
+                    || model.label === "HOME" || model.label === "RESTORE"
 
                 accentedDown: true
                 x: model.x * (root.keyUnit + root.keyGap)
@@ -127,7 +130,7 @@ ColumnLayout {
                 })[model.label] ?? ""
                 tooltip: ""
                 font.family: model.specialFont ? Fonts.c64 : Fonts.main
-                font.pixelSize: stacked ? Style.tiny : Style.regular
+                font.pixelSize: smallLabel ? Style.tiny : Style.regular
 
                 onPressed: shiftLock ? kc.toggle(model.nr) : kc.press(model.nr)
                 onReleased: {

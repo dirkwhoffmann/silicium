@@ -1,7 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Sulfur
 
 Dialog {
@@ -79,10 +79,13 @@ Dialog {
         radius: Style.radius
         border.color: Palette.surfaceBorder
         layer.enabled: true
-        layer.effect: DropShadow {
-            transparentBorder: true
-            radius: 30; samples: 20
-            color: "#60000000"; verticalOffset: 10
+        layer.effect: MultiEffect {
+
+            shadowEnabled: true
+            shadowColor: "#60000000"
+            blurMax: 64
+            shadowBlur: 1.0
+            shadowVerticalOffset: 10
         }
     }
 

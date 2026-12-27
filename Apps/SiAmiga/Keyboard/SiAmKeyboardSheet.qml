@@ -9,7 +9,7 @@
 
 import QtQuick
 import QtQuick.Controls
-import Qt5Compat.GraphicalEffects
+import QtQuick.Effects
 import Silicium.Controllers
 import Sulfur
 
@@ -64,12 +64,13 @@ Item {
         border.color: Palette.backgroundBorder
 
         layer.enabled: true
-        layer.effect: DropShadow {
+        layer.effect: MultiEffect {
 
-            transparentBorder: true
-            radius: 30; samples: 20
-            color: "#60000000"
-            verticalOffset: 10
+            shadowEnabled: true
+            shadowColor: "#60000000"
+            blurMax: 64
+            shadowBlur: 1.0
+            shadowVerticalOffset: 10
         }
 
         // Absorb clicks so they don't fall through to the emulator canvas
