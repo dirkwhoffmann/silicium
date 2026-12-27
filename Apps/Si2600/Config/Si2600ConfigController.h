@@ -35,8 +35,6 @@ class Si2600ConfigController : public Controller {
 
 
     //
-    // Roms
-    //
     // Summary
     //
 

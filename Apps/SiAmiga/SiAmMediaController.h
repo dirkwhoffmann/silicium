@@ -88,7 +88,7 @@ public:
     Q_INVOKABLE void addIncludedDisks(const QList<QUrl> &urls);
 
     // Shows the disks in Finder, where they can be renamed and deleted
-    Q_INVOKABLE void browseIncludedDisks();
+    Q_INVOKABLE void browseIncludedMedia();
 
 private:
 

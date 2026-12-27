@@ -38,9 +38,8 @@ SiAmInspectorWindow {
     // minimumHeight: 480
 
     readonly property var denise: controller.deniseController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // Registers tab sizing knobs, passed down to SiAmDeniseRegPanel: lw
     // sizes the indented per-bit labels ("HIRES", "BPU", ...); hlw is

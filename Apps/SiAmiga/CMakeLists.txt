@@ -24,7 +24,7 @@ target_sources(SiAmiga PRIVATE
         Inspector/Paula/SiAmPaulaController.cpp
         Inspector/LogicAnalyzer/SiAmLogicAnalyzerController.cpp
         Inspector/XRay/SiAmXRayController.cpp
-        Inspector/XRay/SiAmDmaView.cpp
+        Inspector/XRay/SiAmXRayView.cpp
         Inspector/LogicAnalyzer/SiAmLogicView.cpp
         Inspector/CPU/SiAmInstructionModel.cpp
         Inspector/CPU/SiAmTraceModel.cpp

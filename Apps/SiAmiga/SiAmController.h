@@ -76,7 +76,6 @@ class SiAmController : public Controller {
     std::unique_ptr<SiAmConfigController> m_configController;
     std::unique_ptr<SiAmKeyboardController> m_keyboardController;
     std::unique_ptr<SiAmRemoteController> m_remoteController;
-    std::unique_ptr<SiAmInspectorController> m_inspectorController;
     std::unique_ptr<SiAmInfoController> m_infoController;
     std::unique_ptr<SiAmCIAController> m_ciaController;
     std::unique_ptr<SiAmEventController> m_eventController;
@@ -108,6 +107,10 @@ class SiAmController : public Controller {
 
     // Indicates whether the debug panel is visible
     bool m_debugPanel = false;
+
+    // Number format of the inspectors
+    // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded.
+    int m_format = 0;
 
     /* Saves that the emulator thread carries out. A flag is set while one is
      * under way. A workspace save (see saveWorkspaceAsync), a "Save As" (see
@@ -319,12 +322,22 @@ public:
 
     Q_PROPERTY(bool retroShell READ getRetroShell WRITE setRetroShell NOTIFY retroShellChanged)
     Q_PROPERTY(bool debugPanel READ getDebugPanel WRITE setDebugPanel NOTIFY debugPanelChanged)
+    Q_PROPERTY(int format READ format WRITE setFormat NOTIFY formatChanged)
 
     bool getRetroShell() const { return m_retroShell; }
     void setRetroShell(bool value);
 
     bool getDebugPanel() const { return m_debugPanel; }
     void setDebugPanel(bool value);
+
+    int format() const { return m_format; }
+    void setFormat(int value);
+
+    bool isHex() const { return m_format == 0 || m_format == 1; }
+    bool isPadded() const { return m_format == 1 || m_format == 3; }
+
+    // Updates all inspectors on screen
+    void refreshInspectors();
 
     Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
 
@@ -378,7 +391,6 @@ public:
     Q_PROPERTY(SiAmConfigController *configController READ getConfigController CONSTANT)
     Q_PROPERTY(SiAmKeyboardController *keyboardController READ getKeyboardController CONSTANT)
     Q_PROPERTY(SiAmRemoteController *remoteController READ getRemoteController CONSTANT)
-    Q_PROPERTY(SiAmInspectorController *inspectorController READ getInspectorController CONSTANT)
     Q_PROPERTY(SiAmInfoController *info READ getInfoController CONSTANT)
     Q_PROPERTY(SiAmCIAController *ciaController READ getCIAController CONSTANT)
     Q_PROPERTY(SiAmEventController *eventController READ getEventController CONSTANT)
@@ -388,7 +400,7 @@ public:
     Q_PROPERTY(SiAmAgnusController *agnusController READ getAgnusController CONSTANT)
     Q_PROPERTY(SiAmPaulaController *paulaController READ getPaulaController CONSTANT)
     Q_PROPERTY(SiAmLogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
-    Q_PROPERTY(SiAmXRayController *xrayController READ getXrayController CONSTANT)
+    Q_PROPERTY(SiAmXRayController *xrayController READ getXRayController CONSTANT)
     Q_PROPERTY(SiAmCPUController *cpuController READ getCPUController CONSTANT)
     Q_PROPERTY(SiAmDeniseController *deniseController READ getDeniseController CONSTANT)
     Q_PROPERTY(SiAmPortController *portController READ getPortController CONSTANT)
@@ -401,7 +413,6 @@ public:
     ShaderModel *getShaderModel() const { return m_shaderModel.get(); }
     SiAmKeyboardController *getKeyboardController() const { return m_keyboardController.get(); }
     SiAmRemoteController *getRemoteController() const { return m_remoteController.get(); }
-    SiAmInspectorController *getInspectorController() const { return m_inspectorController.get(); }
     SiAmInfoController *getInfoController() const { return m_infoController.get(); }
     SiAmCIAController *getCIAController() const { return m_ciaController.get(); }
     SiAmEventController *getEventController() const { return m_eventController.get(); }
@@ -411,7 +422,7 @@ public:
     SiAmAgnusController *getAgnusController() const { return m_agnusController.get(); }
     SiAmPaulaController *getPaulaController() const { return m_paulaController.get(); }
     SiAmLogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
-    SiAmXRayController *getXrayController() const { return m_xrayController.get(); }
+    SiAmXRayController *getXRayController() const { return m_xrayController.get(); }
     SiAmCPUController *getCPUController() const { return m_cpuController.get(); }
     SiAmDeniseController *getDeniseController() const { return m_deniseController.get(); }
     SiAmPortController *getPortController() const { return m_portController.get(); }
@@ -617,6 +628,7 @@ signals:
     void warpingChanged();
     void powerLedChanged();
     void debugPanelChanged();
+    void formatChanged();
     void retroShellChanged();
     void retroShellTextChanged();
     void snapshotSaved(const QString &sUUID);

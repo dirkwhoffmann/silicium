@@ -49,7 +49,7 @@ class Si2600MediaController : public Controller {
     // Attaches a cartridge and starts the console. Returns false on failure
     Q_INVOKABLE bool attachCartridge(const QUrl &url);
     Q_INVOKABLE void detachCartridge();
-    Q_INVOKABLE void clearRecentCartridges();
+    Q_INVOKABLE void clearRecentlyAttachedCartridges();
 
     // The cartridges that are kept in the virtual machine (see MediaFolder)
     Q_PROPERTY(QStringList includedCartridges READ includedCartridges NOTIFY includedCartridgesChanged)

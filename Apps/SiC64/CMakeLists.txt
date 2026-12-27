@@ -20,7 +20,7 @@ target_sources(SiC64 PRIVATE
         Inspector/Events/SiC64EventTableModel.cpp
         Inspector/CIA/SiC64CIAController.cpp
         Inspector/XRay/SiC64XRayController.cpp
-        Inspector/XRay/SiC64DmaView.cpp
+        Inspector/XRay/SiC64XRayView.cpp
         Inspector/LogicAnalyzer/SiC64LogicAnalyzerController.cpp
         Inspector/LogicAnalyzer/SiC64LogicView.cpp
         Inspector/CPU/SiC64CPUController.cpp

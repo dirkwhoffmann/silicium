@@ -42,16 +42,24 @@ Si2600CPUController::refreshData()
 QVector<Si2600InstructionModel::Row>
 Si2600CPUController::disassembleWindow(int base, int pc0, int &pcRow) const
 {
-    QVector<Si2600InstructionModel::Row> rows;
-    pcRow = -1;
+    Si2600Controller::Suspended suspended;
+    auto &debugger = Si2600Controller::core().cpu.debugger;
+    auto numbers = dasmNumbers();
 
-    for (auto &line : Si2600Controller::core().disassemble(u16(base), 256)) {
+    QVector<Si2600InstructionModel::Row> rows;
+    rows.reserve(256);
+    pcRow = -1;
+    u16 addr = u16(base);
+
+    for (int i = 0; i < 256; i++) {
+
+        isize len = 0;
 
         Si2600InstructionModel::Row row;
-        row.addrValue = int(line.addr);
-        row.addr = QString::fromStdString(line.addrText);
-        row.bytes = QString::fromStdString(line.bytes);
-        row.instr = QString::fromStdString(line.instr);
+        row.addrValue = int(addr);
+        row.addr = QString::fromStdString(debugger.disassemble(addr, "%p", numbers));
+        row.bytes = QString::fromStdString(debugger.disassemble(addr, "%b", numbers));
+        row.instr = QString::fromStdString(debugger.disassemble(addr, "%i", numbers, &len));
         row.isPC = row.addrValue == pc0;
 
         // 0 = no breakpoint, 1 = enabled breakpoint, 2 = disabled breakpoint
@@ -59,8 +67,10 @@ Si2600CPUController::disassembleWindow(int base, int pc0, int &pcRow) const
             row.breakpoint = m_breakpoints[nr].enabled ? 1 : 2;
         }
 
-        if (row.isPC) pcRow = int(rows.size());
+        if (row.isPC) pcRow = i;
         rows.append(row);
+
+        addr += len > 0 ? u16(len) : 1;
     }
 
     return rows;
@@ -87,15 +97,21 @@ Si2600CPUController::rebuildInstructions(int pc0, bool allowReanchor)
 void
 Si2600CPUController::rebuildTrace()
 {
-    QVector<Si2600TraceModel::Row> rows;
+    Si2600Controller::Suspended suspended;
+    auto &debugger = Si2600Controller::core().cpu.debugger;
+    auto numbers = dasmNumbers();
 
-    for (auto &line : Si2600Controller::core().getTrace()) {
+    QVector<Si2600TraceModel::Row> rows;
+    isize count = debugger.loggedInstructions();
+    rows.reserve(int(count));
+
+    for (isize i = 0; i < count; i++) {
 
         rows.append({
-            .addrValue = int(line.addr),
-            .addr = QString::fromStdString(line.addrText),
-            .flags = QString::fromStdString(line.flags),
-            .instr = QString::fromStdString(line.instr)
+            .addrValue = int(debugger.logEntry(i).pc),
+            .addr = QString::fromStdString(debugger.disassembleRecorded(i, "%p", numbers)),
+            .flags = QString::fromStdString(debugger.disassembleRecorded(i, "%f", numbers)),
+            .instr = QString::fromStdString(debugger.disassembleRecorded(i, "%i", numbers))
         });
     }
 
@@ -105,8 +121,19 @@ Si2600CPUController::rebuildTrace()
 void
 Si2600CPUController::rebuildGuards()
 {
-    m_breakpoints = Si2600Controller::core().getGuards(GuardType::BREAKPOINT);
-    m_watchpoints = Si2600Controller::core().getGuards(GuardType::WATCHPOINT);
+    Si2600Controller::Suspended suspended;
+
+    auto collect = [](const GuardsAPI &guards) {
+
+        std::vector<GuardInfo> result;
+        for (isize i = 0; i < guards.elements(); i++) {
+            if (auto guard = guards.guardNr(i)) result.push_back(*guard);
+        }
+        return result;
+    };
+
+    m_breakpoints = collect(Si2600Controller::core().cpu.breakpoints);
+    m_watchpoints = collect(Si2600Controller::core().cpu.watchpoints);
 }
 
 int
@@ -164,62 +191,65 @@ Si2600CPUController::toggleBreakpoint(int addr)
 void
 Si2600CPUController::addBreakpoint(int addr)
 {
-    Si2600Controller::core().setGuardAtAsync(GuardType::BREAKPOINT, u16(addr));
+    Si2600Controller::core().cpu.breakpoints.setAtAsync(u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::toggleBreakpointNr(int nr)
 {
-    Si2600Controller::core().toggleGuardAsync(GuardType::BREAKPOINT, nr);
+    Si2600Controller::core().cpu.breakpoints.toggleAsync(nr);
     refresh();
 }
 
 void
 Si2600CPUController::removeBreakpointNr(int nr)
 {
-    Si2600Controller::core().removeGuardAsync(GuardType::BREAKPOINT, nr);
+    Si2600Controller::core().cpu.breakpoints.removeAsync(nr);
     refresh();
 }
 
 void
 Si2600CPUController::moveBreakpointNr(int nr, int addr)
 {
-    Si2600Controller::core().moveGuardAsync(GuardType::BREAKPOINT, nr, u16(addr));
+    Si2600Controller::core().cpu.breakpoints.moveToAsync(nr, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::addWatchpoint(int addr)
 {
-    Si2600Controller::core().setGuardAtAsync(GuardType::WATCHPOINT, u16(addr));
+    Si2600Controller::core().cpu.watchpoints.setAtAsync(u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::toggleWatchpointNr(int nr)
 {
-    Si2600Controller::core().toggleGuardAsync(GuardType::WATCHPOINT, nr);
+    Si2600Controller::core().cpu.watchpoints.toggleAsync(nr);
     refresh();
 }
 
 void
 Si2600CPUController::removeWatchpointNr(int nr)
 {
-    Si2600Controller::core().removeGuardAsync(GuardType::WATCHPOINT, nr);
+    Si2600Controller::core().cpu.watchpoints.removeAsync(nr);
     refresh();
 }
 
 void
 Si2600CPUController::moveWatchpointNr(int nr, int addr)
 {
-    Si2600Controller::core().moveGuardAsync(GuardType::WATCHPOINT, nr, u16(addr));
+    Si2600Controller::core().cpu.watchpoints.moveToAsync(nr, u16(addr));
     refresh();
 }
 
 void
 Si2600CPUController::clearTrace()
 {
-    Si2600Controller::core().clearTrace();
+    {
+        Si2600Controller::Suspended suspended;
+        Si2600Controller::core().cpu.debugger.clearLog();
+    }
     refresh();
 }

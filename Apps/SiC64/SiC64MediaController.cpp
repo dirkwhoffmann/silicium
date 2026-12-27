@@ -37,7 +37,7 @@ SiC64MediaController::addIncluded(MediaFolder &folder, const QList<QUrl> &urls)
     } catch (const std::exception &e) {
 
         folder.refresh();
-        showError("Failed to add file.", e.what());
+        emit showError(tr("Failed to add file."), e.what());
     }
 }
 
@@ -47,7 +47,7 @@ SiC64MediaController::browseIncludedMedia()
     // All media reside in the same folder
     try { m_includedDisks.browse(); } catch (const std::exception &e) {
 
-        showError("Failed to open the media folder.", e.what());
+        emit showError(tr("Failed to open the media folder."), e.what());
     }
 }
 
@@ -67,7 +67,7 @@ SiC64MediaController::insertDisk(int drive, const QUrl &url, bool wp)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to insert disk.", e.what());
+        emit showError(tr("Failed to insert disk."), e.what());
     }
 }
 
@@ -84,7 +84,7 @@ SiC64MediaController::flash(const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to flash file.", e.what());
+        emit showError(tr("Failed to flash file."), e.what());
     }
 }
 
@@ -116,7 +116,7 @@ SiC64MediaController::newDisk(int drive, int fsFormat, const QString &name)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to create disk.", e.what());
+        emit showError(tr("Failed to create disk."), e.what());
     }
 }
 
@@ -146,7 +146,7 @@ SiC64MediaController::exportDisk(int drive, const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export disk.", e.what());
+        emit showError(tr("Failed to export disk."), e.what());
     }
 }
 
@@ -166,7 +166,7 @@ SiC64MediaController::exportDiskFolder(int drive, const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export disk.", e.what());
+        emit showError(tr("Failed to export disk."), e.what());
     }
 }
 
@@ -182,7 +182,7 @@ SiC64MediaController::ejectDisk(int drive)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to eject disk.", e.what());
+        emit showError(tr("Failed to eject disk."), e.what());
     }
 }
 
@@ -236,7 +236,7 @@ SiC64MediaController::insertTape(const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to insert tape.", e.what());
+        emit showError(tr("Failed to insert tape."), e.what());
     }
 }
 
@@ -263,7 +263,7 @@ SiC64MediaController::ejectTape()
 
     } catch (const std::exception &e) {
 
-        showError("Failed to eject tape.", e.what());
+        emit showError(tr("Failed to eject tape."), e.what());
     }
 }
 
@@ -277,7 +277,7 @@ SiC64MediaController::exportTape(const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export tape.", e.what());
+        emit showError(tr("Failed to export tape."), e.what());
     }
 }
 
@@ -308,7 +308,7 @@ SiC64MediaController::attachCartridge(const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to attach cartridge.", e.what());
+        emit showError(tr("Failed to attach cartridge."), e.what());
     }
 }
 
@@ -342,7 +342,7 @@ SiC64MediaController::attachReu(int capacity)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to attach REU.", e.what());
+        emit showError(tr("Failed to attach REU."), e.what());
     }
 }
 
@@ -355,7 +355,7 @@ SiC64MediaController::attachGeoRam(int capacity)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to attach GeoRAM.", e.what());
+        emit showError(tr("Failed to attach GeoRAM."), e.what());
     }
 }
 
@@ -375,7 +375,7 @@ SiC64MediaController::exportCartridge(const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export cartridge.", e.what());
+        emit showError(tr("Failed to export cartridge."), e.what());
     }
 }
 

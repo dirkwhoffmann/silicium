@@ -26,9 +26,8 @@ SiAmInspectorWindow {
     currentController: controller.portController
 
     readonly property var po: controller.portController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // Which serial log the log box shows: 0 = Outgoing, 1 = Incoming.
     property int logPage: 0

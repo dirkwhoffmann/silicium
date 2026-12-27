@@ -14,8 +14,7 @@
 #include <vector>
 
 //
-// Port of the old Swift-based emulator's DmaView (DmaView.swift): the live
-// preview of the VICII DMA debugger's texture shown in the X-Ray inspector.
+// Live preview of the VICII DMA debugger's texture shown in the X-Ray inspector.
 //
 // A self-contained QQuickItem that mirrors SiC64Renderer's texture plumbing
 // but for the DMA texture (VideoPort::getXrayTexture). It self-drives off its
@@ -24,7 +23,7 @@
 // wiring beyond the static core() accessor.
 //
 
-class SiC64DmaView : public QQuickItem {
+class SiC64XRayView : public QQuickItem {
 
     Q_OBJECT
 
@@ -39,7 +38,7 @@ class SiC64DmaView : public QQuickItem {
 
   public:
 
-    explicit SiC64DmaView(QQuickItem *parent = nullptr);
+    explicit SiC64XRayView(QQuickItem *parent = nullptr);
 
   protected:
 

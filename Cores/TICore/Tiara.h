@@ -321,6 +321,14 @@ struct CPUDebuggerAPI : API {
      */
     string disassemble(u16 addr, const string &fmt, const DasmStyle &style, isize *len = nullptr) const;
 
+    /** @brief  Disassembles an instruction in a certain number format.
+     *
+     *  @param  numbers Number format of all printed numbers. The variant
+     *                  without this argument uses the format selected by
+     *                  DASM_NUMBERS.
+     */
+    string disassemble(u16 addr, const string &fmt, DasmNumbers numbers, isize *len = nullptr) const;
+
     /** @brief  Disassembles an instruction from the record buffer.
      *
      *  @param  nr      Index of the instruction in the record buffer
@@ -332,6 +340,11 @@ struct CPUDebuggerAPI : API {
     /** @brief  Disassembles a recorded instruction using a specific output style.
      */
     string disassembleRecorded(isize nr, const string &fmt, const DasmStyle &style, isize *len = nullptr) const;
+
+    /** @brief  Disassembles a recorded instruction in a certain number
+     *          format.
+     */
+    string disassembleRecorded(isize nr, const string &fmt, DasmNumbers numbers, isize *len = nullptr) const;
 };
 
 /** CPU API

@@ -70,7 +70,7 @@ SiAmConfigController::loadKickRom(const QUrl &url)
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to load Kickstart ROM.", e.what());
+        emit showError(tr("Failed to load Kickstart ROM."), e.what());
     }
 }
 
@@ -89,7 +89,7 @@ SiAmConfigController::loadExtRom(const QUrl &url)
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to load Kickstart Extension ROM.", e.what());
+        emit showError(tr("Failed to load Kickstart Extension ROM."), e.what());
     }
 }
 
@@ -103,7 +103,7 @@ SiAmConfigController::deleteKickRom()
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to delete Kickstart ROM.", e.what());
+        emit showError(tr("Failed to delete Kickstart ROM."), e.what());
     }
 }
 
@@ -117,7 +117,7 @@ SiAmConfigController::deleteExtRom()
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to delete Kickstart Extension ROM.", e.what());
+        emit showError(tr("Failed to delete Kickstart Extension ROM."), e.what());
     }
 }
 
@@ -788,7 +788,7 @@ SiAmConfigController::setupModel(int model)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the machine.", e.what());
+        emit showError(tr("Failed to set up the machine."), e.what());
     }
 
     queryRoms();
@@ -804,7 +804,7 @@ SiAmConfigController::setupMonitor(int monitor)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the monitor.", e.what());
+        emit showError(tr("Failed to set up the monitor."), e.what());
     }
     emit configChanged();
 }
@@ -818,7 +818,7 @@ SiAmConfigController::setupProfile(int profile)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to apply the profile.", e.what());
+        emit showError(tr("Failed to apply the profile."), e.what());
     }
     emit configChanged();
 }

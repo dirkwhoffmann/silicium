@@ -17,7 +17,7 @@
 #include "SiC64ConfigController.h"
 #include "SiC64InfoController.h"
 #include "Inspector/SiC64InspectorController.h"
-#include "Inspector/XRay/SiC64DmaView.h"
+#include "Inspector/XRay/SiC64XRayView.h"
 #include "Inspector/LogicAnalyzer/SiC64LogicView.h"
 #include "Inspector/SID/SiC64Waveform.h"
 #include "SiC64ActivityController.h"
@@ -74,7 +74,7 @@ main(int argc, char *argv[])
     qmlRegisterType<SiC64ActivityController>("Silicium.Controllers", 1, 0, "SiC64ActivityController");
     qmlRegisterType<SiC64KeyboardController>("Silicium.Controllers", 1, 0, "SiC64KeyboardController");
     qmlRegisterType<SiC64Renderer>("Silicium.Components", 1, 0, "SiC64Renderer");
-    qmlRegisterType<SiC64DmaView>("Silicium.Components", 1, 0, "SiC64DmaView");
+    qmlRegisterType<SiC64XRayView>("Silicium.Components", 1, 0, "SiC64XRayView");
     qmlRegisterType<SiC64LogicView>("Silicium.Components", 1, 0, "SiC64LogicView");
     qmlRegisterType<SiC64Waveform>("Silicium.Components", 1, 0, "SiC64Waveform");
 

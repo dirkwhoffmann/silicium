@@ -150,6 +150,15 @@ public:
     static Si2600Controller &instance();
     static tiara::Tiara &core();
 
+    /* Suspends the emulator thread for the lifetime of the object. The component
+     * API of the core reads the state of the machine without a lock.
+     */
+    struct Suspended {
+
+        Suspended() { core().suspend(); }
+        ~Suspended() { core().resume(); }
+    };
+
     // Launches the emulator thread
     void initialize();
 

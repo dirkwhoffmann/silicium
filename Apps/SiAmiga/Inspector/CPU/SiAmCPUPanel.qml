@@ -22,9 +22,8 @@ SiAmInspectorWindow {
 
     readonly property var cpu: controller.cpuController
     readonly property var cc: controller.configController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // Which page the stack shows: 0 = Program, 1 = Trace, 2 = Debug.
     property int page: 0
@@ -151,9 +150,9 @@ SiAmInspectorWindow {
                                 textRole: "addr"
                                 model: cpu.breakpoints
                                 parse: (text) => Numbers.parse(text, root.numBase)
-                                onToggled: (row) => cpu.toggleBreakpointRow(row)
-                                onRemoved: (row) => cpu.removeBreakpointRow(row)
-                                onEdited: (row, addr) => cpu.moveBreakpointRow(row, addr)
+                                onToggled: (row) => cpu.toggleBreakpointNr(row)
+                                onRemoved: (row) => cpu.removeBreakpointNr(row)
+                                onEdited: (row, addr) => cpu.moveBreakpointNr(row, addr)
                                 onAdded: (addr) => cpu.addBreakpoint(addr)
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true
@@ -174,9 +173,9 @@ SiAmInspectorWindow {
                                 textRole: "addr"
                                 model: cpu.watchpoints
                                 parse: (text) => Numbers.parse(text, root.numBase)
-                                onToggled: (row) => cpu.toggleWatchpointRow(row)
-                                onRemoved: (row) => cpu.removeWatchpointRow(row)
-                                onEdited: (row, addr) => cpu.moveWatchpointRow(row, addr)
+                                onToggled: (row) => cpu.toggleWatchpointNr(row)
+                                onRemoved: (row) => cpu.removeWatchpointNr(row)
+                                onEdited: (row, addr) => cpu.moveWatchpointNr(row, addr)
                                 onAdded: (addr) => cpu.addWatchpoint(addr)
                                 Layout.fillWidth: true
                                 Layout.fillHeight: true

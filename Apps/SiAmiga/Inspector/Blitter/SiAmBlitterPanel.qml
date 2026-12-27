@@ -18,8 +18,8 @@ import Sulfur
 // window (see SiAmInspectorWindow.qml).
 //
 // One deliberate departure from every other ported panel here: number
-// formatting does NOT follow controller.inspectorController's shared hex/
-// decimal toggle. The Swift reference doesn't have (or want) a shared
+// formatting does NOT follow SiAmController's shared format
+// setting. The Swift reference doesn't have (or want) a shared
 // toggle either -- every field has its own fixed formatter (fmt4/fmt8 for
 // BLTCON0/1's sub-fields and the barrel shifters' shift amounts, fmt16 hex
 // for the Blitter Data box's Hold/Old/New registers, fmt16b *binary* for

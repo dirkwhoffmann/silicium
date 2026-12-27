@@ -235,27 +235,27 @@ SiAmCPUController::addBreakpoint(int addr)
 }
 
 void
-SiAmCPUController::toggleBreakpointRow(int row)
+SiAmCPUController::toggleBreakpointNr(int nr)
 {
     auto &breakpoints = SiAmController::core().cpu.breakpoints;
 
-    if (breakpoints.guardNr(row)) {
-        breakpoints.toggleAsync(row);
+    if (breakpoints.guardNr(nr)) {
+        breakpoints.toggleAsync(nr);
         refresh();
     }
 }
 
 void
-SiAmCPUController::removeBreakpointRow(int row)
+SiAmCPUController::removeBreakpointNr(int nr)
 {
-    SiAmController::core().cpu.breakpoints.removeAsync(row);
+    SiAmController::core().cpu.breakpoints.removeAsync(nr);
     refresh();
 }
 
 void
-SiAmCPUController::moveBreakpointRow(int row, int addr)
+SiAmCPUController::moveBreakpointNr(int nr, int addr)
 {
-    SiAmController::core().cpu.breakpoints.moveToAsync(row, (u32)addr);
+    SiAmController::core().cpu.breakpoints.moveToAsync(nr, (u32)addr);
     refresh();
 }
 
@@ -267,27 +267,27 @@ SiAmCPUController::addWatchpoint(int addr)
 }
 
 void
-SiAmCPUController::toggleWatchpointRow(int row)
+SiAmCPUController::toggleWatchpointNr(int nr)
 {
     auto &watchpoints = SiAmController::core().cpu.watchpoints;
 
-    if (watchpoints.guardNr(row)) {
-        watchpoints.toggleAsync(row);
+    if (watchpoints.guardNr(nr)) {
+        watchpoints.toggleAsync(nr);
         refresh();
     }
 }
 
 void
-SiAmCPUController::removeWatchpointRow(int row)
+SiAmCPUController::removeWatchpointNr(int nr)
 {
-    SiAmController::core().cpu.watchpoints.removeAsync(row);
+    SiAmController::core().cpu.watchpoints.removeAsync(nr);
     refresh();
 }
 
 void
-SiAmCPUController::moveWatchpointRow(int row, int addr)
+SiAmCPUController::moveWatchpointNr(int nr, int addr)
 {
-    SiAmController::core().cpu.watchpoints.moveToAsync(row, (u32)addr);
+    SiAmController::core().cpu.watchpoints.moveToAsync(nr, (u32)addr);
     refresh();
 }
 

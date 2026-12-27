@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "Tiara.h"
 #include "Controller.h"
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
@@ -99,7 +100,13 @@ class Si2600InspectorController : public Controller {
     // enabled, the number is extended to the given number of digits.
     QString formatNumber(qint64 value, int digits) const;
 
+    // The number format for the disassembler
+    tiara::DasmNumbers dasmNumbers() const;
+
   private:
+
+    // Returns the trap that is shown in the "Break at" controls
+    static std::optional<tiara::GuardInfo> beamtrap();
 
     // Converts the entered position into a beam trap address
     std::optional<u32> parsePosition(const QString &line, const QString &cycle) const;

@@ -47,7 +47,7 @@ Si2600XRayView::grab()
     auto &core = Si2600Controller::core();
 
     // Skip the lines the TV standard does not use
-    auto height = std::min(isize(Texture::height), isize(core.getVideoTraits().height));
+    auto height = std::min(isize(Texture::height), isize(core.tia.getTraits().height));
 
     core.withXRayTexture([&](const Texture &texture) {
 

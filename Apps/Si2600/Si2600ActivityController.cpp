@@ -35,13 +35,13 @@ Si2600ActivityController::update()
     // The counters run backwards if the machine has been switched on again
     if (latchedTime != utl::Time(0) && cycle >= latchedCycle && frame >= latchedFrame) {
 
-        m_atariMhz = 0.5 * (double(cycle - latchedCycle) / elapsed / 1000000.0 + m_atariMhz);
-        m_atariFps = 0.5 * (double(frame - latchedFrame) / elapsed + m_atariFps);
+        m_machineMhz = 0.5 * (double(cycle - latchedCycle) / elapsed / 1000000.0 + m_machineMhz);
+        m_machineFps = 0.5 * (double(frame - latchedFrame) / elapsed + m_machineFps);
     }
 
     m_hostFps = metrics.fps;
     m_hostLoad = metrics.cpuLoad;
-    m_audioFill = core.getAudioMetrics().fillLevel;
+    m_audioFill = core.audioPort.getMetrics().fillLevel;
 
     latchedTime = now;
     latchedCycle = cycle;
@@ -51,15 +51,15 @@ Si2600ActivityController::update()
 }
 
 QString
-Si2600ActivityController::atariMhzString() const
+Si2600ActivityController::machineMhzString() const
 {
-    return QString("%1 MHz").arg(m_atariMhz, 0, 'f', 2);
+    return QString("%1 MHz").arg(m_machineMhz, 0, 'f', 2);
 }
 
 QString
-Si2600ActivityController::atariFpsString() const
+Si2600ActivityController::machineFpsString() const
 {
-    return QString("%1 Hz").arg(qRound(m_atariFps));
+    return QString("%1 Hz").arg(qRound(m_machineFps));
 }
 
 QString

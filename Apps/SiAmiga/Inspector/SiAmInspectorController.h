@@ -15,25 +15,18 @@
 #include "utl/chrono/Time.h"
 #include <optional>
 
-// Skeleton counterpart to SiC64InspectorController. SiC64's version is the
-// shared base for a whole family of derived, per-panel controllers
-// (SiC64EventController, SiC64CIAController, ...), each sampling its own
-// slice of the core and each getting its own inspector window. SiAmiga
-// doesn't have that per-panel data plumbing yet -- SiAmInspectorWindow.qml
-// hosts every panel (CPU, Bus, CIA, Memory, Agnus, Copper, Blitter, Paula,
-// Denise, Port, Events) as stub content behind one sidebar instead of one
-// window per panel -- so for now there is exactly one instance of this
-// class, owned by SiAmController and shared by every panel, rather than one
-// per panel. It carries the things every future panel controller will need
-// regardless of what it samples: the "is any inspector panel currently
-// visible" flag driving a throttled tick(), the hex/decimal number-format
-// toggle the shared toolbar exposes, and (now that SiAmInfoController
-// exists) the frame:vpos:hpos beam-position readout the toolbar shows --
-// mirrors SiC64InspectorController::refresh() sampling C64Info through
-// SiC64InfoController the same way. Panel-specific data controllers (an
-// eventual SiAmCPUController, SiAmAgnusController, ...) are expected to
-// derive from this the way SiC64's do from SiC64InspectorController, once a
-// given panel grows real content.
+//
+// Base class for the inspector sub-controllers (SiAmCPUController,
+// SiAmCIAController, ...). Hosts everything they share:
+//
+//   - the "active" flag the owning inspector window sets as it shows/hides,
+//   - the ~4 Hz tick() throttle, and
+//   - the beam-position readout (frame:vpos:hpos) shown in every inspector's
+//     toolbar (SiAmInspectorToolbar).
+//
+// Derived controllers add their own panel-specific properties and override
+// refreshData() to sample them.
+//
 class SiAmInspectorController : public Controller {
 
     Q_OBJECT
@@ -56,17 +49,7 @@ class SiAmInspectorController : public Controller {
      */
     static inline int numActive = 0;
 
-    // Number format shown by every panel, toggled from SiAmInspectorToolbar's
-    // format menu. Unlike SiC64 (which routes this through a shared
-    // C64Actions object), SiAmiga's toolbars call controllers directly (see
-    // SiAmToolbar.qml), so these live here as plain properties instead.
-    bool m_hex = true;
-    bool m_padded = false;
-
-    // frame:vpos:hpos readout, formatted per formatNumber() below. Shown in
-    // the shared toolbar (SiAmInspectorToolbar) regardless of which panel
-    // is on screen -- see SiC64InspectorController's own m_beamPosition for
-    // why this lives on the shared base rather than a specific panel.
+    // frame:vpos:hpos readout, formatted per SiAmController::format
     QString m_beamPosition;
 
     // The beam trap shown in the "Break at" controls of the toolbar
@@ -85,17 +68,12 @@ class SiAmInspectorController : public Controller {
     // unless active; otherwise refreshes at most once per refreshInterval().
     void tick();
 
-    // The shortest time between two refreshes, in seconds
-    virtual qreal refreshInterval() const { return 0.25; }
-
     // Refreshes shared state, then the derived controller's own data
-    // (refreshData()). Public so a future format-change action can force an
-    // immediate reformat, mirroring SiC64InspectorController::refresh().
+    // (refreshData()). Public so SiAmController::setFormat() can force an
+    // immediate reformat.
     void refresh();
 
     Q_PROPERTY(bool active READ isActive WRITE setActive NOTIFY activeChanged)
-    Q_PROPERTY(bool hex READ isHex WRITE setHex NOTIFY formatChanged)
-    Q_PROPERTY(bool padded READ isPadded WRITE setPadded NOTIFY formatChanged)
     Q_PROPERTY(QString beamPosition READ beamPosition NOTIFY beamPositionChanged)
 
     Q_PROPERTY(bool breakAtEnabled READ breakAtEnabled NOTIFY breakAtChanged)
@@ -118,28 +96,21 @@ class SiAmInspectorController : public Controller {
     bool isActive() const { return m_active; }
     void setActive(bool value);
 
-    bool isHex() const { return m_hex; }
-    void setHex(bool value);
-
-    bool isPadded() const { return m_padded; }
-    void setPadded(bool value);
-
     QString beamPosition() const { return m_beamPosition; }
 
   protected:
 
+    // Time between two refreshes
+    virtual utl::Time refreshInterval() const { return utl::Time::milliseconds(250); }
+
     // Samples the derived controller's own info and emits its change
     // signal. Called by refresh() after any shared state has been updated.
-    // No-op here -- there is no shared data source yet to sample (see the
-    // class comment).
     virtual void refreshData() { }
 
-    // Formats a value per the hex/padded properties above. 'digits' is the
+    // Formats a value per SiAmController's shared format setting. 'digits' is the
     // field's natural width (e.g. 2 for a byte, 4 for a word), used as the
     // zero-padding width when padding is on and ignored (unpadded)
-    // otherwise. Mirrors SiC64InspectorController::formatNumber(), shared
-    // here so every future derived controller's refreshData() formats
-    // numbers the same way.
+    // otherwise.
     QString formatNumber(qint64 value, int digits) const;
 
     // The number format for the disassemblers
@@ -153,7 +124,6 @@ class SiAmInspectorController : public Controller {
   signals:
 
     void activeChanged();
-    void formatChanged();
     void beamPositionChanged();
     void breakAtChanged();
 };

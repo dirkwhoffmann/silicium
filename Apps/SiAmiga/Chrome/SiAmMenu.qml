@@ -92,7 +92,7 @@ SuMenuBar {
                 action: window.actions.openLogicAnalyzer
             }
             SuMenuItem {
-                action: window.actions.openXRayScanner
+                action: window.actions.openXRayInspector
             }
         }
 
@@ -253,7 +253,7 @@ SuMenuBar {
             readOnly: amiga.readOnly
             onSelected: (url) => window.actions.insertIncludedDiskAction(driveNr, url)
             onAdd: window.actions.addIncludedDisksAction()
-            onBrowse: amiga.media.browseIncludedDisks()
+            onBrowse: amiga.media.browseIncludedMedia()
         }
         SuMenuSeparator { visible: connected }
         SuMenuItem {
@@ -375,7 +375,7 @@ SuMenuBar {
             readOnly: amiga.readOnly
             onSelected: (url) => amiga.media.insertDisc(url)
             onAdd: window.actions.addIncludedDiscsAction()
-            onBrowse: amiga.media.browseIncludedDisks()
+            onBrowse: amiga.media.browseIncludedMedia()
         }
         SuMenuItem {
             text: qsTr("Eject")

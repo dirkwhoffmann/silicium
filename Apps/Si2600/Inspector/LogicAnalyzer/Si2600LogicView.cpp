@@ -31,7 +31,7 @@ Si2600LogicView::refresh()
 
     auto latest = samples.empty() ? -1 : samples.back().cycle;
 
-    samples = core.getLogicTrace();
+    samples = core.logicAnalyzer.getTrace();
     if (samples.size() > columns) samples.erase(samples.begin(), samples.end() - columns);
 
     // The CPU has 13 address lines

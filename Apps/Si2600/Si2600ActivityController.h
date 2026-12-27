@@ -24,8 +24,8 @@ class Si2600ActivityController : public Controller {
 
     Si2600Controller *parent = nullptr;
 
-    double m_atariMhz  = 0.0; // Emulator frequency
-    double m_atariFps  = 0.0; // Emulator refresh rate
+    double m_machineMhz = 0.0; // Emulator frequency
+    double m_machineFps = 0.0; // Emulator refresh rate
     double m_hostLoad  = 0.0; // Host CPU load
     double m_hostFps   = 0.0; // Host refresh rate
     double m_audioFill = 0.0; // Audio fill level
@@ -41,28 +41,28 @@ class Si2600ActivityController : public Controller {
 
     void update();
 
-    Q_PROPERTY(double atariMhz READ atariMhz NOTIFY activityChanged)
-    Q_PROPERTY(double atariFps READ atariFps NOTIFY activityChanged)
+    Q_PROPERTY(double machineMhz READ machineMhz NOTIFY activityChanged)
+    Q_PROPERTY(double machineFps READ machineFps NOTIFY activityChanged)
     Q_PROPERTY(double hostLoad READ hostLoad NOTIFY activityChanged)
     Q_PROPERTY(double hostFps READ hostFps NOTIFY activityChanged)
     Q_PROPERTY(double audioFill READ audioFill NOTIFY activityChanged)
 
-    Q_PROPERTY(QString atariMhzString READ atariMhzString NOTIFY activityChanged)
-    Q_PROPERTY(QString atariFpsString READ atariFpsString NOTIFY activityChanged)
+    Q_PROPERTY(QString machineMhzString READ machineMhzString NOTIFY activityChanged)
+    Q_PROPERTY(QString machineFpsString READ machineFpsString NOTIFY activityChanged)
     Q_PROPERTY(QString hostLoadString READ hostLoadString NOTIFY activityChanged)
     Q_PROPERTY(QString hostFpsString READ hostFpsString NOTIFY activityChanged)
     Q_PROPERTY(QString audioFillString READ audioFillString NOTIFY activityChanged)
 
   private:
 
-    double atariMhz() const { return m_atariMhz; }
-    double atariFps() const { return m_atariFps; }
+    double machineMhz() const { return m_machineMhz; }
+    double machineFps() const { return m_machineFps; }
     double hostLoad() const { return m_hostLoad; }
     double hostFps() const { return m_hostFps; }
     double audioFill() const { return m_audioFill; }
 
-    QString atariMhzString() const;
-    QString atariFpsString() const;
+    QString machineMhzString() const;
+    QString machineFpsString() const;
     QString hostLoadString() const;
     QString hostFpsString() const;
     QString audioFillString() const;

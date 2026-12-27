@@ -19,7 +19,7 @@
 // PixelEngine's xrayTexture ring buffer, painted by XRay::
 // computeOverlay() independently of the real picture -- so it shows DMA
 // usage whenever XRAY_MODE is XRAY_DMA, whether or not XRAY_OVERLAY is
-// also blending it into the display. Mirrors SiC64DmaView, which does the
+// also blending it into the display. Mirrors SiC64XRayView, which does the
 // same for VICII's own separate DMA texture.
 //
 // A self-contained QQuickItem: it self-drives off its window's frameSwapped
@@ -28,7 +28,7 @@
 // beyond the static core() accessor.
 //
 
-class SiAmDmaView : public QQuickItem {
+class SiAmXRayView : public QQuickItem {
 
     Q_OBJECT
 
@@ -41,7 +41,7 @@ class SiAmDmaView : public QQuickItem {
 
   public:
 
-    explicit SiAmDmaView(QQuickItem *parent = nullptr);
+    explicit SiAmXRayView(QQuickItem *parent = nullptr);
 
   protected:
 

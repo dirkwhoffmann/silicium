@@ -18,7 +18,7 @@ import Sulfur
 // preview -- same split as SiC64BusPanel.qml's "DMA Channels" + "Preview"
 // boxes, including the same "Show as overlay" toggle: the X-Ray debugger
 // always paints its raw visualization into its own texture (PixelEngine::
-// xrayTexture, mirrored here by SiAmDmaView) whenever XRAY_MODE is not
+// xrayTexture, mirrored here by SiAmXRayView) whenever XRAY_MODE is not
 // XRAY_NONE, and only additionally blends it into the real picture when
 // XRAY_OVERLAY is also on -- so the preview works independently of whether
 // the live display is affected.
@@ -394,7 +394,7 @@ SiAmInspectorWindow {
                 radius: Style.radius
                 clip: true
 
-                SiAmDmaView {
+                SiAmXRayView {
 
                     // Inset by the corner radius so the texture never
                     // reaches the rounded corners -- the black rectangle

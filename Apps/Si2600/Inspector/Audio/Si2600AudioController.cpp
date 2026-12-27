@@ -14,7 +14,7 @@ void
 Si2600AudioController::refreshData()
 {
     Si2600TIARegController::refreshData();
-    m_metrics = Si2600Controller::core().getAudioMetrics();
+    m_metrics = Si2600Controller::core().audioPort.getMetrics();
 
     emit tiaChanged();
 }

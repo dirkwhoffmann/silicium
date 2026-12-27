@@ -36,9 +36,8 @@ SiAmInspectorWindow {
     currentController: controller.copperController
 
     readonly property var copper: controller.copperController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // SuLabeledWordView (Apps/Shared/QML/Compounds) is used directly below
     // for COPxINS -- widened per usage rather than via a local alias (which

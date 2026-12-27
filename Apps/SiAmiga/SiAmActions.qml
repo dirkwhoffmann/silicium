@@ -27,7 +27,7 @@ Item {
     required property var remoteWindowRef
     required property var cpuInspectorRef
     required property var logicAnalyzerRef
-    required property var xrayScannerRef
+    required property var xrayInspectorRef
     required property var ciaInspectorRef
     required property var memoryInspectorRef
     required property var agnusInspectorRef
@@ -79,7 +79,7 @@ Item {
     property alias config: configAction
     property alias openCPUInspector: openCPUInspectorAction
     property alias openLogicAnalyzer: openLogicAnalyzerAction
-    property alias openXRayScanner: openXRayScannerAction
+    property alias openXRayInspector: openXRayInspectorAction
     property alias openCIAInspector: openCIAInspectorAction
     property alias openMemoryInspector: openMemoryInspectorAction
     property alias openAgnusInspector: openAgnusInspectorAction
@@ -321,13 +321,13 @@ Item {
 
     Action {
 
-        id: openXRayScannerAction
+        id: openXRayInspectorAction
         text: qsTr("XRay...")
         onTriggered: {
 
-            xrayScannerRef.show()
-            xrayScannerRef.raise()
-            xrayScannerRef.requestActivate()
+            xrayInspectorRef.show()
+            xrayInspectorRef.raise()
+            xrayInspectorRef.requestActivate()
         }
     }
 
@@ -732,17 +732,16 @@ Item {
         onTriggered: Qt.quit()
     }
 
-    // Inspector number format (SiAmInspectorToolbar's format menu). Unlike
-    // SiC64Controller's single 0..3 'format' enum, SiAmInspectorController
-    // keeps hex/decimal and padded/unpadded as two independent booleans
-    // (see that class), so each of these sets both rather than one enum.
+    // Inspector number format (SiAmInspectorToolbar's format menu). Values
+    // mirror SiAmController.format: 0 = hex, 1 = hex padded, 2 = decimal,
+    // 3 = decimal padded.
     Action {
 
         id: formatHexAction
         text: qsTr("Hex")
         checkable: true
-        checked: amiga.inspectorController.hex && !amiga.inspectorController.padded
-        onTriggered: { amiga.inspectorController.hex = true; amiga.inspectorController.padded = false }
+        checked: amiga.format === 0
+        onTriggered: amiga.format = 0
     }
 
     Action {
@@ -750,8 +749,8 @@ Item {
         id: formatHexPaddedAction
         text: qsTr("Hex, zero padded")
         checkable: true
-        checked: amiga.inspectorController.hex && amiga.inspectorController.padded
-        onTriggered: { amiga.inspectorController.hex = true; amiga.inspectorController.padded = true }
+        checked: amiga.format === 1
+        onTriggered: amiga.format = 1
     }
 
     Action {
@@ -759,8 +758,8 @@ Item {
         id: formatDecimalAction
         text: qsTr("Decimal")
         checkable: true
-        checked: !amiga.inspectorController.hex && !amiga.inspectorController.padded
-        onTriggered: { amiga.inspectorController.hex = false; amiga.inspectorController.padded = false }
+        checked: amiga.format === 2
+        onTriggered: amiga.format = 2
     }
 
     Action {
@@ -768,7 +767,7 @@ Item {
         id: formatDecimalPaddedAction
         text: qsTr("Decimal, zero padded")
         checkable: true
-        checked: !amiga.inspectorController.hex && amiga.inspectorController.padded
-        onTriggered: { amiga.inspectorController.hex = false; amiga.inspectorController.padded = true }
+        checked: amiga.format === 3
+        onTriggered: amiga.format = 3
     }
 }

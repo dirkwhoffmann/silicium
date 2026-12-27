@@ -120,7 +120,7 @@ class SiC64Controller : public Controller {
     // Shared inspector state
     //
 
-    // Display format (shared by every open inspector window
+    // Number format of the inspectors
     // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded.
     int m_format = 0;
 
@@ -286,12 +286,8 @@ public:
 
     Q_INVOKABLE void toggleDebugPanel() { setDebugPanel(!m_debugPanel); }
 
-    Q_INVOKABLE void openConfigurator() {}
-    Q_INVOKABLE void openInspector() {}
-    Q_INVOKABLE void openKeyboard() {}
-
     Q_PROPERTY(SiC64ActivityController *activityController READ getActivityController CONSTANT)
-    Q_PROPERTY(SiC64XRayController *xrayController READ getXrayController CONSTANT)
+    Q_PROPERTY(SiC64XRayController *xrayController READ getXRayController CONSTANT)
     Q_PROPERTY(SiC64LogicAnalyzerController *logicAnalyzerController READ getLogicAnalyzerController CONSTANT)
     Q_PROPERTY(SiC64CIAController *ciaController READ getCIAController CONSTANT)
     Q_PROPERTY(SiC64CPUController *cpuController READ getCPUController CONSTANT)
@@ -307,7 +303,7 @@ public:
     Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
 
     SiC64ActivityController *getActivityController() const { return m_activityController.get(); }
-    SiC64XRayController *getXrayController() const { return m_xrayController.get(); }
+    SiC64XRayController *getXRayController() const { return m_xrayController.get(); }
     SiC64LogicAnalyzerController *getLogicAnalyzerController() const { return m_logicAnalyzerController.get(); }
     SiC64CIAController *getCIAController() const { return m_ciaController.get(); }
     SiC64CPUController *getCPUController() const { return m_cpuController.get(); }
@@ -341,6 +337,9 @@ public:
 
     int format() const { return m_format; }
     void setFormat(int value);
+
+    // Updates all inspectors on screen
+    void refreshInspectors();
 
     bool isHex() const { return m_format == 0 || m_format == 1; }
     bool isPadded() const { return m_format == 1 || m_format == 3; }

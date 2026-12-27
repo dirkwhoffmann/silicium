@@ -326,13 +326,13 @@ Item {
 
             visible: !root.c64.isPaused
 
-            mhz: root.activity.c64Mhz
-            fps: root.activity.c64Fps
+            mhz: root.activity.machineMhz
+            fps: root.activity.machineFps
             hostLoad: root.activity.hostLoad
             hostFps: root.activity.hostFps
             audioFill: root.activity.audioFill
-            mhzString: root.activity.c64MhzString
-            fpsString: root.activity.c64FpsString
+            mhzString: root.activity.machineMhzString
+            fpsString: root.activity.machineFpsString
             hostLoadString: root.activity.hostLoadString
             hostFpsString: root.activity.hostFpsString
             audioFillString: root.activity.audioFillString

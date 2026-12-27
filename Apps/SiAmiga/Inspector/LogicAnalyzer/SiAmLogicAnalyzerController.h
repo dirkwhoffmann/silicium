@@ -85,7 +85,7 @@ class SiAmLogicAnalyzerController : public SiAmInspectorController {
   protected:
 
     // The trace scrolls by quickly, but not so quickly that it needs more
-    qreal refreshInterval() const override { return 0.1; }
+    utl::Time refreshInterval() const override { return utl::Time::milliseconds(100); }
 
     // Nothing is cached here. The view reads the trace itself when told to.
     void refreshData() override { emit traceChanged(); }

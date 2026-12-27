@@ -245,9 +245,6 @@ Si2600Controller::windowDidOpen()
 {
     qCDebug(siLog) << "Opening the emulator window...";
 
-    // Pass on the initial format
-    core().setAsync(Opt::DASM_NUMBERS, m_format);
-
     if (rvm) {
 
         try {
@@ -263,7 +260,7 @@ Si2600Controller::windowDidOpen()
         }
     }
 
-    for (const auto &command : execCommands) core().execScriptAsync(command);
+    for (const auto &command : execCommands) core().retroShell.execScript(command);
 
     // Start the renderer
     if (m_renderer) m_renderer->start();
@@ -393,7 +390,7 @@ Si2600Controller::hibernateDidFinish(std::exception_ptr exception)
             if (exception) {
                 emit showError(tr("Failed to save the virtual machine."), errorText(exception));
             } else {
-                showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
+                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
             }
         }
         return;
@@ -809,9 +806,6 @@ Si2600Controller::setFormat(int value)
         m_format = value;
         emit formatChanged();
 
-        // The values of this option match the values of m_format
-        core().setAsync(Opt::DASM_NUMBERS, value);
-
         refreshInspectors();
     }
 }
@@ -841,13 +835,15 @@ Si2600Controller::updateKeyboardCapture()
 QString
 Si2600Controller::getRetroShellText() const
 {
-    return QString::fromStdString(core().shellText());
+    Suspended suspended;
+    return QString::fromStdString(core().retroShell.text());
 }
 
 int
 Si2600Controller::getCursorPos() const
 {
-    return int(core().shellCursor());
+    Suspended suspended;
+    return int(core().retroShell.cursorRel());
 }
 
 void
@@ -999,7 +995,8 @@ Si2600Controller::mouseButton(int port, u64 timestamp, int button, bool down)
 
         case ControlPortDevice::JOYSTICK:
 
-            core().joystickAsync(port, down ? GamePadAction::PRESS_FIRE : GamePadAction::RELEASE_FIRE);
+            (port == 0 ? core().controlPort1 : core().controlPort2)
+                .joystick.trigger(down ? GamePadAction::PRESS_FIRE : GamePadAction::RELEASE_FIRE);
             break;
 
         default:
@@ -1058,7 +1055,7 @@ Si2600Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
     core().setAsync(Opt::HOST_SAMPLE_RATE, format.sampleRate());
 
     sink->start([](QSpan<float> buffer) {
-        core().copyInterleaved(buffer.data(), buffer.size() / 2);
+        core().audioPort.copyInterleaved(buffer.data(), buffer.size() / 2);
     });
 }
 
@@ -1236,9 +1233,6 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
 
             // Snapshots of the RVM are restored asynchronously
             if (exception) emit showError(tr("Failed to load the snapshot."), errorText(exception));
-
-            // The number format belongs to the app
-            core().setAsync(Opt::DASM_NUMBERS, m_format);
 
             m_mediaController->refresh();
             m_configIsDirty = true;

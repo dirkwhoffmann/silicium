@@ -74,7 +74,6 @@ SiAmController::SiAmController()
     m_configController = make_unique<SiAmConfigController>(this);
     m_keyboardController = make_unique<SiAmKeyboardController>(this);
     m_remoteController = make_unique<SiAmRemoteController>(this);
-    m_inspectorController = make_unique<SiAmInspectorController>(this);
     m_infoController = make_unique<SiAmInfoController>(this);
     m_ciaController = make_unique<SiAmCIAController>(this);
     m_eventController = make_unique<SiAmEventController>(this);
@@ -156,12 +155,8 @@ SiAmController::initialize()
     // Do the same with the bookmarks and preferences of the CDTV
     core().mem.setBatteryRamPath(QDir(appData).filePath("cdtv.nvr").toStdWString());
 
-    // There is no free, redistributable Kickstart ROM, so the stub plugs in
-    // the AROS Kickstart replacement instead (open-source, bundled under
-    // Assets/Roms and installed into the Rom library above just like
-    // any other bundled Rom -- see installBundledRomFiles()). A real Amiga
-    // backend eventually wants a way to install a user-supplied Kickstart
-    // here.
+    // Start with the AROS Kickstart replacement. It is free, bundled with the
+    // app, and has been copied to the Rom library above.
     if (auto path = romManager.getRomCRC32(retro::vault::CRC32_AROS_20260820)) {
         core().mem.loadRom(*path);
     } else {
@@ -304,6 +299,26 @@ SiAmController::setDebugPanel(bool value)
 }
 
 void
+SiAmController::setFormat(int value)
+{
+    if (m_format != value) {
+
+        m_format = value;
+        emit formatChanged();
+
+        refreshInspectors();
+    }
+}
+
+void
+SiAmController::refreshInspectors()
+{
+    for (auto *child : findChildren<SiAmInspectorController *>(Qt::FindDirectChildrenOnly)) {
+        if (child->isActive()) child->refresh();
+    }
+}
+
+void
 SiAmController::setRetroShell(bool value)
 {
     if (m_retroShell != value) {
@@ -431,7 +446,7 @@ SiAmController::windowDidOpen()
         core().amiga.loadVm(rvm->path);
         refreshRVM();
     } catch (const std::exception &e) {
-        showError("Failed to load workspace.", e.what());
+        emit showError(tr("Failed to load workspace."), e.what());
     }
 
     core().powerOnAsync();
@@ -556,7 +571,7 @@ SiAmController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         setStatus({});
         emit busyChanged();
 
-        showError(tr("Failed to hibernate."), e.what());
+        emit showError(tr("Failed to hibernate."), e.what());
         emit hibernated();
     }
 }
@@ -572,7 +587,7 @@ SiAmController::hibernateDidFinish(std::exception_ptr exception)
             m_savingWorkspace = false;
             setStatus({});
             emit busyChanged();
-            if (exception) showError(tr("Failed to save the workspace."), errorText(exception));
+            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
         }
 
         // The same for "Save As" (see saveAsAsync)
@@ -583,9 +598,9 @@ SiAmController::hibernateDidFinish(std::exception_ptr exception)
             emit busyChanged();
 
             if (exception) {
-                showError(tr("Failed to save the virtual machine."), errorText(exception));
+                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
             } else {
-                showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
+                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
             }
         }
         return;
@@ -596,7 +611,7 @@ SiAmController::hibernateDidFinish(std::exception_ptr exception)
     setStatus({});
     emit busyChanged();
 
-    if (exception) showError(tr("Failed to hibernate."), errorText(exception));
+    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
 
     emit hibernated();
 }
@@ -708,7 +723,7 @@ SiAmController::createHd(int nr, int megabytes, int fsFormat, const std::string 
         m_importingHd = -1;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to create the hard drive."), e.what());
+        emit showError(tr("Failed to create the hard drive."), e.what());
         return false;
     }
 }
@@ -719,7 +734,7 @@ SiAmController::hdImportDidFinish(int nr, std::exception_ptr exception)
     // The core reports this for every import; only ours counts, errors always
     if (nr != m_importingHd) {
 
-        if (exception) showError(tr("Failed to import the files."), errorText(exception));
+        if (exception) emit showError(tr("Failed to import the files."), errorText(exception));
         return;
     }
 
@@ -729,7 +744,7 @@ SiAmController::hdImportDidFinish(int nr, std::exception_ptr exception)
 
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to import the files."), errorText(exception));
+        emit showError(tr("Failed to import the files."), errorText(exception));
         return;
     }
 
@@ -763,7 +778,7 @@ SiAmController::hdAttachDidFinish(int nr, std::exception_ptr exception)
     // The core reports this for every attach; only ours counts, errors always
     if (nr != m_attachingHd) {
 
-        if (exception) showError(tr("Failed to attach the hard drive."), errorText(exception));
+        if (exception) emit showError(tr("Failed to attach the hard drive."), errorText(exception));
         return;
     }
 
@@ -774,7 +789,7 @@ SiAmController::hdAttachDidFinish(int nr, std::exception_ptr exception)
 
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to attach the hard drive."), errorText(exception));
+        emit showError(tr("Failed to attach the hard drive."), errorText(exception));
         return;
     }
 
@@ -804,7 +819,7 @@ SiAmController::saveWorkspaceAsync()
         m_savingWorkspace = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the workspace."), e.what());
+        emit showError(tr("Failed to save the workspace."), e.what());
         return false;
     }
 }
@@ -840,7 +855,7 @@ SiAmController::saveAsAsync(const QUrl &url)
         m_savingAs = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the virtual machine."), e.what());
+        emit showError(tr("Failed to save the virtual machine."), e.what());
         return false;
     }
 }
@@ -868,7 +883,7 @@ SiAmController::saveSnapshotAsync()
         m_savingSnapshot = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the snapshot."), e.what());
+        emit showError(tr("Failed to save the snapshot."), e.what());
         return false;
     }
 }
@@ -885,7 +900,7 @@ SiAmController::snapshotDidSave(std::exception_ptr exception)
 
     if (exception) {
 
-        showError(tr("Failed to save the snapshot."), errorText(exception));
+        emit showError(tr("Failed to save the snapshot."), errorText(exception));
         return;
     }
 
@@ -902,7 +917,7 @@ SiAmController::revertSnapshot()
 {
     auto *info = rvm ? rvm->manifest.lookupLatestSnapshot() : nullptr;
     if (!info) {
-        showError("Failed to load snapshot.", "This virtual machine has no snapshots yet.");
+        emit showError(tr("Failed to load snapshot."), tr("This virtual machine has no snapshots yet."));
         return;
     }
     loadSnapshot(info->uuid);
@@ -918,12 +933,12 @@ SiAmController::browseSnapshots()
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
-            showError("Failed to open the snapshot folder.", QString::fromStdString(folder.string()));
+            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
         }
 
     } catch (const std::exception &e) {
 
-        showError("Failed to open the snapshot folder.", e.what());
+        emit showError(tr("Failed to open the snapshot folder."), e.what());
     }
 }
 
@@ -944,7 +959,7 @@ SiAmController::shrinkSnapshotStorage(int count)
 
     } catch (const std::exception &e) {
 
-        showError(tr("Failed to delete a snapshot."), e.what());
+        emit showError(tr("Failed to delete a snapshot."), e.what());
     }
 }
 
@@ -1023,7 +1038,7 @@ SiAmController::loadSnapshot(const utl::UUID &uuid)
     try {
         core().amiga.loadSnapshotAsync(uuid);
     } catch (const std::exception &e) {
-        showError("Failed to load snapshot.", e.what());
+        emit showError(tr("Failed to load snapshot."), e.what());
     }
 }
 
@@ -1048,7 +1063,7 @@ SiAmController::run()
     try {
         core().runAsync();
     } catch (const std::exception &e) {
-        showError("The emulator refuses to run.", e.what());
+        emit showError(tr("The emulator refuses to run."), e.what());
     }
 }
 
@@ -1071,7 +1086,7 @@ SiAmController::powerOn()
     try {
         core().runAsync();
     } catch (const std::exception &e) {
-        showError("The emulator refuses to power on.", e.what());
+        emit showError(tr("The emulator refuses to power on."), e.what());
     }
 }
 
@@ -1098,12 +1113,12 @@ SiAmController::step(const std::function<void()> &action)
 
         // Stepping while the emulator is running is a harmless misclick
         if (e.payload != vamiga::CoreError::RUNNING) {
-            showError(tr("The emulator refuses to step."), e.what());
+            emit showError(tr("The emulator refuses to step."), e.what());
         }
 
     } catch (const std::exception &e) {
 
-        showError(tr("The emulator refuses to step."), e.what());
+        emit showError(tr("The emulator refuses to step."), e.what());
     }
 }
 
@@ -1317,7 +1332,7 @@ SiAmController::didPowerOn()
         core().runAsync();
     } catch (const std::exception &e) {
         qCCritical(siLog).noquote() << "Failed to power on the virtual machine:" << e.what();
-        emit showFatalError("Failed to power on the virtual machine.", e.what());
+        emit showFatalError(tr("Failed to power on the virtual machine."), e.what());
     }
 }
 
@@ -1368,7 +1383,7 @@ SiAmController::didHdrAttach(i64 nr)
 
     if (info.hasDisk && !info.snapshotable) {
 
-        showNotification(tr("Large hard drive"),
+        emit showNotification(tr("Large hard drive"),
         tr("HD%1 is too large to be saved in snapshots because it exceeds "
             "the %2 MB limit. It is kept in the virtual machine folder only.")
             .arg(nr).arg(hdrSnapshotLimit));
@@ -1388,7 +1403,7 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
         case Msg::SNAPSHOT_RESTORED:
 
             // Snapshots are restored asynchronously (see loadSnapshot)
-            if (exception) showError("Failed to load snapshot.", errorText(exception));
+            if (exception) emit showError(tr("Failed to load snapshot."), errorText(exception));
 
             // The snapshot may contain other settings and Roms
             m_configController->queryRoms();
@@ -1625,7 +1640,6 @@ SiAmController::tick()
     update();
     getActivityController()->update(cpuInfo.clock, amigaInfo.frame,
                                     m_renderer ? m_renderer->frameCount() : 0);
-    getInspectorController()->tick();
     getCIAController()->tick();
     getEventController()->tick();
     getMemoryController()->tick();
@@ -1633,7 +1647,7 @@ SiAmController::tick()
     getBlitterController()->tick();
     getPaulaController()->tick();
     getLogicAnalyzerController()->tick();
-    getXrayController()->tick();
+    getXRayController()->tick();
     getCPUController()->tick();
     getDeniseController()->tick();
     getPortController()->tick();

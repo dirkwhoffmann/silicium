@@ -41,35 +41,13 @@ SiAmInspectorController::setActive(bool value)
 }
 
 void
-SiAmInspectorController::setHex(bool value)
-{
-    if (m_hex != value) {
-
-        m_hex = value;
-        emit formatChanged();
-        refresh();
-    }
-}
-
-void
-SiAmInspectorController::setPadded(bool value)
-{
-    if (m_padded != value) {
-
-        m_padded = value;
-        emit formatChanged();
-        refresh();
-    }
-}
-
-void
 SiAmInspectorController::tick()
 {
     if (!m_active) return;
 
     auto now = utl::Time::now();
 
-    if ((now - lastRefresh).asSeconds() < refreshInterval()) return;
+    if (now - lastRefresh < refreshInterval()) return;
 
     lastRefresh = now;
     refresh();
@@ -79,9 +57,7 @@ void
 SiAmInspectorController::refresh()
 {
     // The beam position comes from the shared AmigaInfo; sample it through
-    // the info controller so every open inspector coalesces onto one query
-    // -- mirrors SiC64InspectorController::refresh() sampling C64Info via
-    // SiC64InfoController.
+    // the info controller so every open inspector coalesces onto one query.
     auto *infoController = parent->getInfoController();
     infoController->requestUpdate(SiAmInfoController::AMIGA, 0.25);
     auto &info = infoController->amigaInfo();
@@ -99,16 +75,8 @@ SiAmInspectorController::refresh()
 QString
 SiAmInspectorController::formatNumber(qint64 value, int digits) const
 {
-    /* The number format is set once, on the shared inspector controller (see
-     * SiAmActions' format actions). The controllers of the individual
-     * inspectors have format flags of their own that nobody changes, so they
-     * go by the shared one.
-     */
-    const auto *shared = parent ? parent->getInspectorController() : nullptr;
-    const bool hex = shared ? shared->m_hex : m_hex;
-    const bool padded = shared ? shared->m_padded : m_padded;
-
-    int width = padded ? digits : 0;
+    bool hex = parent->isHex();
+    int width = parent->isPadded() ? digits : 0;
 
     return hex ? QString("%1").arg(value, width, 16, QChar('0')).toUpper()
                : QString("%1").arg(value, width, 10, QChar('0'));
@@ -117,11 +85,7 @@ SiAmInspectorController::formatNumber(qint64 value, int digits) const
 vamiga::DasmNumbers
 SiAmInspectorController::dasmNumbers() const
 {
-    // The number format is shared by all inspectors (see formatNumber())
-    const auto *shared = parent ? parent->getInspectorController() : nullptr;
-    const bool hex = shared ? shared->m_hex : m_hex;
-
-    return hex ? vamiga::DasmNumbers::HEX : vamiga::DasmNumbers::DEC;
+    return parent->isHex() ? vamiga::DasmNumbers::HEX : vamiga::DasmNumbers::DEC;
 }
 
 void
@@ -145,9 +109,7 @@ SiAmInspectorController::refreshBreakAt()
 std::optional<u32>
 SiAmInspectorController::parsePosition(const QString &line, const QString &cycle) const
 {
-    // The number format is set on the shared inspector controller
-    const auto *shared = parent->getInspectorController();
-    int base = (shared ? shared->m_hex : m_hex) ? 16 : 10;
+    int base = parent->isHex() ? 16 : 10;
     bool lineOk = false, cycleOk = false;
 
     auto v = line.toUInt(&lineOk, base);

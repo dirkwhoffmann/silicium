@@ -46,12 +46,12 @@ SiAmInspectorWindow {
     // Formats a number in the selected format (see SiAmInspectorController::formatNumber)
     function formatNumber(value, digits) {
 
-        const text = value.toString(root.ic.hex ? 16 : 10).toUpperCase()
-        return root.ic.padded ? text.padStart(digits, "0") : text
+        const hex = root.controller.format < 2
+        const text = value.toString(hex ? 16 : 10).toUpperCase()
+        return root.controller.format % 2 === 1 ? text.padStart(digits, "0") : text
     }
 
     readonly property var logicAnalyzer: controller.logicAnalyzerController
-    readonly property var ic: controller.inspectorController
     readonly property var cc: controller.configController
 
     property real zoom: 16
@@ -305,8 +305,8 @@ SiAmInspectorWindow {
 
                             // Leaves the scroll bar, which is always shown, its own strip
                             height: flick.height - hbar.height
-                            hex: root.ic.hex
-                            padded: root.ic.padded
+                            hex: root.controller.format < 2
+                            padded: root.controller.format % 2 === 1
                             symbolic: symbolicBox.checked
                             textColor: Palette.primary
                             hairlineColor: Palette.insetBorder

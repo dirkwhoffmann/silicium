@@ -146,7 +146,7 @@ VMWindow {
         keyboardWindowRef: keyboardWindow
         eventsInspectorRef: eventsInspectorWindow
         ciaInspectorRef: ciaInspectorWindow
-        xrayScannerRef: xrayScannerWindow
+        xrayInspectorRef: xrayInspectorWindow
         logicAnalyzerRef: logicAnalyzerWindow
         cpuInspectorRef: cpuInspectorWindow
         memoryInspectorRef: memoryInspectorWindow
@@ -338,7 +338,7 @@ VMWindow {
 
     SiC64XRayPanel {
 
-        id: xrayScannerWindow
+        id: xrayInspectorWindow
         actions: root.actions
     }
 

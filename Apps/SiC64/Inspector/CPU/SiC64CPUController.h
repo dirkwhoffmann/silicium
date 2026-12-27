@@ -25,8 +25,7 @@
 //   - breakpoints / watchpoints: the guard lists
 //
 // Numeric fields honour the shared format setting (SiC64Controller::format);
-// the disassembler picks it up from the core's DASM_NUMBERS option, which
-// SiC64Controller::setFormat keeps in sync. Track mode (which fills the trace
+// the disassembler gets it as an argument. Track mode (which fills the trace
 // log) is switched on only while this panel is active -- see the activeChanged
 // hook wired up in the constructor.
 //

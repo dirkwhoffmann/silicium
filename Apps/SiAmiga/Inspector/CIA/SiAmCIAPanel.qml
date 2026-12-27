@@ -16,7 +16,7 @@ import Sulfur
 // Port of SiC64CIAPanel.qml. Its own top-level window (see
 // SiAmInspectorWindow.qml), same as SiC64's per-panel inspector windows.
 //
-// Three real differences from the C64 version, all traced back to
+// Two real differences from the C64 version, all traced back to
 // SiAmCIAController's own class comment:
 //
 //  - The chip selector reads "CIA A"/"CIA B", not "CIA 1"/"CIA 2".
@@ -24,9 +24,6 @@ import Sulfur
 //    instead of two BCD hour:min:sec.tenth clocks -- the Amiga CIA's TOD is
 //    a plain cycle counter, not a real-time clock (see CIAController's
 //    'todValue'/'todLatch'/'todAlarm').
-//  - Number formatting reads controller.inspectorController's hex/padded
-//    booleans instead of SiC64Controller's single 0..3 'format' enum (see
-//    SiAmInspectorController).
 SiAmInspectorWindow {
 
     id: root
@@ -35,9 +32,8 @@ SiAmInspectorWindow {
     currentController: controller.ciaController
 
     readonly property var cia: controller.ciaController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // Shared width for every SiBox
     readonly property real columnWidth: Math.max(260,

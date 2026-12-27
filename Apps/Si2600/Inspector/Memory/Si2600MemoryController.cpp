@@ -77,7 +77,7 @@ Si2600MemoryController::refreshData()
 {
     auto &core = Si2600Controller::core();
 
-    m_info = core.getMemInfo();
+    m_info = core.mem.getInfo();
     m_bank = int(core.getBank());
 
     auto base = m_displayedBlock * blockSize;

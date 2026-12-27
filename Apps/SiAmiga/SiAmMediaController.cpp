@@ -83,7 +83,7 @@ SiAmMediaController::insertDisk(int nr, const QUrl &url, bool wp)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to insert disk.", e.what());
+        emit showError(tr("Failed to insert disk."), e.what());
     }
 }
 
@@ -118,16 +118,16 @@ SiAmMediaController::addIncludedDisks(const QList<QUrl> &urls)
     } catch (const std::exception &e) {
 
         m_mediaFolder.refresh();
-        showError("Failed to add disk.", e.what());
+        emit showError(tr("Failed to add disk."), e.what());
     }
 }
 
 void
-SiAmMediaController::browseIncludedDisks()
+SiAmMediaController::browseIncludedMedia()
 {
     try { m_mediaFolder.browse(); } catch (const std::exception &e) {
 
-        showError("Failed to open the media folder.", e.what());
+        emit showError(tr("Failed to open the media folder."), e.what());
     }
 }
 
@@ -161,7 +161,7 @@ SiAmMediaController::newDisk(int nr, int fsFormat, int bootBlock, const QString 
 
     } catch (const std::exception &e) {
 
-        showError("Failed to create disk.", e.what());
+        emit showError(tr("Failed to create disk."), e.what());
     }
 }
 
@@ -174,7 +174,7 @@ SiAmMediaController::ejectDisk(int nr)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to eject disk.", e.what());
+        emit showError(tr("Failed to eject disk."), e.what());
     }
 }
 
@@ -189,7 +189,7 @@ SiAmMediaController::exportDisk(int nr, const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export disk.", e.what());
+        emit showError(tr("Failed to export disk."), e.what());
     }
 }
 
@@ -203,7 +203,7 @@ SiAmMediaController::toggleWriteProtection(int nr)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to change write protection.", e.what());
+        emit showError(tr("Failed to change write protection."), e.what());
     }
 }
 
@@ -228,7 +228,7 @@ SiAmMediaController::setHdSnapshot(int nr, bool value)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to change the snapshot setting.", e.what());
+        emit showError(tr("Failed to change the snapshot setting."), e.what());
     }
 }
 
@@ -248,7 +248,7 @@ SiAmMediaController::setHdWriteThrough(int nr, bool value)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to change the write-through setting.", e.what());
+        emit showError(tr("Failed to change the write-through setting."), e.what());
     }
 }
 
@@ -267,7 +267,7 @@ SiAmMediaController::setHdWriteProtected(int nr, bool value)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to change write protection.", e.what());
+        emit showError(tr("Failed to change write protection."), e.what());
     }
 }
 
@@ -322,7 +322,7 @@ SiAmMediaController::checkForLargeDrive(int nr)
 
     if (info.hasDisk && !info.snapshotable) {
 
-        showNotification(tr("Large hard drive attached"),
+        emit showNotification(tr("Large hard drive attached"),
                          tr("hd%1 exceeds the %2 MB limits a snapshot stores. "
                              "It is kept in the virtual machine folder only.")
                          .arg(nr).arg(hdrSnapshotLimit));
@@ -398,7 +398,7 @@ SiAmMediaController::exportHd(int nr, const QUrl &url)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to export hard drive.", e.what());
+        emit showError(tr("Failed to export hard drive."), e.what());
     }
 }
 
@@ -443,7 +443,7 @@ SiAmMediaController::unpackDiscs(const QList<QUrl> &urls, const QString &title,
 
         } catch (const std::exception &e) {
 
-            showError(title, e.what());
+            emit showError(title, e.what());
         }
     };
 
@@ -513,7 +513,7 @@ SiAmMediaController::ejectDisc()
 
     } catch (const std::exception &e) {
 
-        showError("Failed to eject disc.", e.what());
+        emit showError(tr("Failed to eject disc."), e.what());
     }
 }
 
@@ -570,7 +570,7 @@ SiAmMediaController::installAros(quint32 crc32)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to install AROS.", e.what());
+        emit showError(tr("Failed to install AROS."), e.what());
     }
 }
 
@@ -598,7 +598,7 @@ SiAmMediaController::installDiagRom(quint32 crc32)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to install DiagROM.", e.what());
+        emit showError(tr("Failed to install DiagROM."), e.what());
     }
 }
 
@@ -617,7 +617,7 @@ SiAmMediaController::installEmuTOS()
 
     } catch (const std::exception &e) {
 
-        showError("Failed to install EmuTOS.", e.what());
+        emit showError(tr("Failed to install EmuTOS."), e.what());
     }
 }
 
@@ -636,6 +636,6 @@ SiAmMediaController::installKickslopstart()
 
     } catch (const std::exception &e) {
 
-        showError("Failed to install Kickslopstart.", e.what());
+        emit showError(tr("Failed to install Kickslopstart."), e.what());
     }
 }

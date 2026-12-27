@@ -28,7 +28,7 @@ Si2600MediaController::attachFromLibrary(const std::filesystem::path &path)
 {
     try {
 
-        Si2600Controller::core().attachCartridge(path);
+        Si2600Controller::core().cartPort.attachCartridge(path);
 
     } catch (const std::exception &) {
 
@@ -48,7 +48,7 @@ Si2600MediaController::attachTestCartridge()
 {
     try {
 
-        Si2600Controller::core().attachTestCartridge();
+        Si2600Controller::core().cartPort.attachTestCartridge();
 
     } catch (const std::exception &e) {
 
@@ -95,7 +95,7 @@ Si2600MediaController::detachCartridge()
 {
     try {
 
-        Si2600Controller::core().detachCartridge();
+        Si2600Controller::core().cartPort.detachCartridge();
 
     } catch (const std::exception &e) {
 
@@ -129,7 +129,7 @@ Si2600MediaController::browseIncludedMedia()
 }
 
 void
-Si2600MediaController::clearRecentCartridges()
+Si2600MediaController::clearRecentlyAttachedCartridges()
 {
     m_recentCartridges.clear();
     emit recentCartridgesChanged();
@@ -144,6 +144,9 @@ Si2600MediaController::typeName() const
 void
 Si2600MediaController::refresh()
 {
-    m_info = Si2600Controller::core().getCartridgeInfo();
+    {
+        Si2600Controller::Suspended suspended;
+        m_info = Si2600Controller::core().cartPort.getCartridgeTraits();
+    }
     emit cartridgeChanged();
 }

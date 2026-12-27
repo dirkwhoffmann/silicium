@@ -115,18 +115,15 @@ SiC64Controller::setFormat(int value)
         m_format = value;
         emit formatChanged();
 
-        // The disassembler reads its number format straight from the
-        // DASM_NUMBERS config option, whose values (0 = hex, 1 = hex padded,
-        // 2 = decimal, 3 = decimal padded) line up with m_format.
-        m_configController->setDasmNumbers(value);
+        refreshInspectors();
+    }
+}
 
-        // Reformat any inspector panels that are currently showing
-        m_eventController->refresh();
-        m_ciaController->refresh();
-        m_cpuController->refresh();
-        m_memoryController->refresh();
-        m_vicController->refresh();
-        m_sidController->refresh();
+void
+SiC64Controller::refreshInspectors()
+{
+    for (auto *child : findChildren<SiC64InspectorController *>(Qt::FindDirectChildrenOnly)) {
+        if (child->isActive()) child->refresh();
     }
 }
 
@@ -492,9 +489,6 @@ SiC64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
 void
 SiC64Controller::windowDidOpen()
 {
-    // Pass on the initial number format
-    core().setAsync(Opt::DASM_NUMBERS, m_format);
-
     // Power on the emulator
     core().c64.installOpenRoms();
 
@@ -513,7 +507,7 @@ SiC64Controller::windowDidOpen()
 
     } catch (const std::exception &e) {
 
-        showError("Failed to load workspace.", e.what());
+        emit showError(tr("Failed to load workspace."), e.what());
     }
 
     core().powerOnAsync();
@@ -552,8 +546,7 @@ SiC64Controller::windowDidClose()
     m_audio.stop();
 
     // Halt the emulator thread. The core itself is a static singleton (see
-    // core()), so unlike OldC64Controller::windowDidClose() -- which deletes
-    // its per-VM core -- we stop it rather than destroy it.
+    // core()), so we stop it rather than destroy it.
     core().halt();
 }
 
@@ -673,7 +666,7 @@ SiC64Controller::run()
     try {
         core().runAsync();
     } catch (const std::exception &e) {
-        showError("The emulator refuses to run.", e.what());
+        emit showError(tr("The emulator refuses to run."), e.what());
     }
 }
 
@@ -696,7 +689,7 @@ SiC64Controller::powerOn()
     try {
         core().runAsync();
     } catch (const std::exception &e) {
-        showError("The emulator refuses to power on.", e.what());
+        emit showError(tr("The emulator refuses to power on."), e.what());
     }
 }
 
@@ -729,12 +722,12 @@ SiC64Controller::step(const std::function<void()> &action)
 
         // Stepping while the emulator is running is a harmless misclick
         if (e.payload != vc64::CoreError::RUNNING) {
-            showError(tr("The emulator refuses to step."), e.what());
+            emit showError(tr("The emulator refuses to step."), e.what());
         }
 
     } catch (const std::exception &e) {
 
-        showError(tr("The emulator refuses to step."), e.what());
+        emit showError(tr("The emulator refuses to step."), e.what());
     }
 }
 
@@ -812,7 +805,7 @@ SiC64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
         setStatus({});
         emit busyChanged();
 
-        showError(tr("Failed to hibernate."), e.what());
+        emit showError(tr("Failed to hibernate."), e.what());
         emit hibernated();
     }
 }
@@ -828,7 +821,7 @@ SiC64Controller::hibernateDidFinish(std::exception_ptr exception)
             m_savingWorkspace = false;
             setStatus({});
             emit busyChanged();
-            if (exception) showError(tr("Failed to save the workspace."), errorText(exception));
+            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
         }
 
         // The same for "Save As" (see saveAsAsync)
@@ -839,9 +832,9 @@ SiC64Controller::hibernateDidFinish(std::exception_ptr exception)
             emit busyChanged();
 
             if (exception) {
-                showError(tr("Failed to save the virtual machine."), errorText(exception));
+                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
             } else {
-                showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
+                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
             }
         }
         return;
@@ -852,7 +845,7 @@ SiC64Controller::hibernateDidFinish(std::exception_ptr exception)
     setStatus({});
     emit busyChanged();
 
-    if (exception) showError(tr("Failed to hibernate."), errorText(exception));
+    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
 
     emit hibernated();
 }
@@ -915,7 +908,7 @@ SiC64Controller::saveWorkspaceAsync()
         m_savingWorkspace = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the workspace."), e.what());
+        emit showError(tr("Failed to save the workspace."), e.what());
         return false;
     }
 }
@@ -951,7 +944,7 @@ SiC64Controller::saveAsAsync(const QUrl &url)
         m_savingAs = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the virtual machine."), e.what());
+        emit showError(tr("Failed to save the virtual machine."), e.what());
         return false;
     }
 }
@@ -979,7 +972,7 @@ SiC64Controller::saveSnapshotAsync()
         m_savingSnapshot = false;
         setStatus({});
         emit busyChanged();
-        showError(tr("Failed to save the snapshot."), e.what());
+        emit showError(tr("Failed to save the snapshot."), e.what());
         return false;
     }
 }
@@ -996,7 +989,7 @@ SiC64Controller::snapshotDidSave(std::exception_ptr exception)
 
     if (exception) {
 
-        showError(tr("Failed to save the snapshot."), errorText(exception));
+        emit showError(tr("Failed to save the snapshot."), errorText(exception));
         return;
     }
 
@@ -1018,12 +1011,12 @@ SiC64Controller::browseSnapshots()
         fs::create_directories(folder);
 
         if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
-            showError("Failed to open the snapshot folder.", QString::fromStdString(folder.string()));
+            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
         }
 
     } catch (const std::exception &e) {
 
-        showError("Failed to open the snapshot folder.", e.what());
+        emit showError(tr("Failed to open the snapshot folder."), e.what());
     }
 }
 
@@ -1041,7 +1034,7 @@ SiC64Controller::revertSnapshot()
 
     if (!info) {
 
-        showError("Failed to load snapshot.", "This virtual machine has no snapshots yet.");
+        emit showError(tr("Failed to load snapshot."), tr("This virtual machine has no snapshots yet."));
         return;
     }
 
@@ -1069,7 +1062,7 @@ SiC64Controller::shrinkSnapshotStorage(int count)
 
     } catch (const std::exception &e) {
 
-        showError(tr("Failed to delete a snapshot."), e.what());
+        emit showError(tr("Failed to delete a snapshot."), e.what());
     }
 }
 
@@ -1124,7 +1117,7 @@ SiC64Controller::didPowerOn()
     } catch (const std::exception &e) {
 
         qCCritical(siLog).noquote() << "Failed to power on the virtual machine:" << e.what();
-        emit showFatalError("Failed to power on the virtual machine.", e.what());
+        emit showFatalError(tr("Failed to power on the virtual machine."), e.what());
     }
 }
 
@@ -1444,22 +1437,12 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
         case Msg::SNAPSHOT_RESTORED: {
 
             // Snapshots are restored asynchronously (see loadSnapshot)
-            if (exception) showError("Failed to load snapshot.", errorText(exception));
+            if (exception) emit showError(tr("Failed to load snapshot."), errorText(exception));
 
             // The snapshot may contain other settings and Roms
             m_configController->queryRoms();
             m_configIsDirty = true;
             m_infoIsDirty = true;
-
-            // The number format belongs to the app
-            core().setAsync(Opt::DASM_NUMBERS, m_format);
-            break;
-        }
-
-        case Msg::WORKSPACE_LOADED: {
-
-            // The number format belongs to the app
-            core().setAsync(Opt::DASM_NUMBERS, m_format);
             break;
         }
 
@@ -1603,7 +1586,7 @@ SiC64Controller::loadSnapshot(const utl::UUID &uuid)
 
     } catch (const std::exception &e) {
 
-        showError("Failed to load snapshot.", e.what());
+        emit showError(tr("Failed to load snapshot."), e.what());
     }
 }
 
@@ -1618,7 +1601,7 @@ SiC64Controller::tick()
                                     m_renderer ? m_renderer->frameCount() : 0);
     getEventController()->tick();
     getCIAController()->tick();
-    getXrayController()->tick();
+    getXRayController()->tick();
     getLogicAnalyzerController()->tick();
     getCPUController()->tick();
     getMemoryController()->tick();

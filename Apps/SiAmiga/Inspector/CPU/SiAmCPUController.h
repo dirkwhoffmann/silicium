@@ -129,13 +129,13 @@ class SiAmCPUController : public SiAmInspectorController {
 
     // Breakpoint / watchpoint list editing (the guard tables).
     Q_INVOKABLE void addBreakpoint(int addr);
-    Q_INVOKABLE void toggleBreakpointRow(int row);
-    Q_INVOKABLE void removeBreakpointRow(int row);
-    Q_INVOKABLE void moveBreakpointRow(int row, int addr);
+    Q_INVOKABLE void toggleBreakpointNr(int nr);
+    Q_INVOKABLE void removeBreakpointNr(int nr);
+    Q_INVOKABLE void moveBreakpointNr(int nr, int addr);
     Q_INVOKABLE void addWatchpoint(int addr);
-    Q_INVOKABLE void toggleWatchpointRow(int row);
-    Q_INVOKABLE void removeWatchpointRow(int row);
-    Q_INVOKABLE void moveWatchpointRow(int row, int addr);
+    Q_INVOKABLE void toggleWatchpointNr(int nr);
+    Q_INVOKABLE void removeWatchpointNr(int nr);
+    Q_INVOKABLE void moveWatchpointNr(int nr, int addr);
 
     // Empties the recorded-instruction trace log.
     Q_INVOKABLE void clearTrace();

@@ -19,7 +19,10 @@ Si2600PIAController::Si2600PIAController(Si2600Controller *parent)
 void
 Si2600PIAController::refreshData()
 {
-    m_info = Si2600Controller::core().getPIAInfo();
+    {
+        Si2600Controller::Suspended suspended;
+        m_info = Si2600Controller::core().pia.getInfo();
+    }
     emit piaChanged();
 }
 

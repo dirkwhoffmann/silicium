@@ -17,7 +17,7 @@ using namespace tiara;
 static QColor
 color(int nr)
 {
-    return QColor::fromRgb(QRgb(Si2600Controller::core().getColor(nr)));
+    return QColor::fromRgb(QRgb(Si2600Controller::core().tia.getColor(nr)));
 }
 
 void

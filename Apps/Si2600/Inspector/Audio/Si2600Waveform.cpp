@@ -57,7 +57,7 @@ Si2600Waveform::grab()
 
     // The color is white with full opacity
     buffer.resize(size_t(texW) * size_t(texH));
-    maxAmp = Si2600Controller::core().drawWaveform(buffer.data(), texW, texH, maxAmp, 0xFFFFFFFF, m_channel);
+    maxAmp = Si2600Controller::core().audioPort.draw(buffer.data(), texW, texH, maxAmp, 0xFFFFFFFF, m_channel);
 }
 
 QSGNode *

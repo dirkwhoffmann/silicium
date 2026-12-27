@@ -44,8 +44,7 @@ SiAmInspectorWindow {
     currentController: controller.memoryController
 
     readonly property var mem: controller.memoryController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
 
     // Global row across the whole 256-bank x 4096-row address space, i.e.
     // the row currently scrolled to the top of the dump list. See

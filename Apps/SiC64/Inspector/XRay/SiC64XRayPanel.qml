@@ -16,7 +16,7 @@ import Sulfur
 
 // The X-Ray inspector: the controls of the X-Ray debugger paired with a live
 // preview. The debugger always paints its raw visualization into its own
-// texture (VICII::xrayTexture, mirrored here by SiC64DmaView) whenever
+// texture (VICII::xrayTexture, mirrored here by SiC64XRayView) whenever
 // XRAY_MODE is not XRAY_NONE, and only additionally blends it into the real
 // picture when XRAY_OVERLAY is also on -- so the preview works independently
 // of whether the live display is affected.
@@ -383,7 +383,7 @@ SiC64InspectorWindow {
                 radius: Style.radius
                 clip: true
 
-                SiC64DmaView {
+                SiC64XRayView {
 
                     // Inset by the corner radius so the texture never
                     // reaches the rounded corners -- the black rectangle

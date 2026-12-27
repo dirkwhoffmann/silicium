@@ -15,31 +15,18 @@
 #include <QUrl>
 
 //
-// Port of SiC64InfoController: the single, shared proxy to the emulator's
-// info structs. Panels and the status bar read their data from here rather
-// than querying the core individually -- see SiAmStatusbar.qml's own
-// comment on the Timer-based polling hack it used before this existed, and
-// which requestUpdate()/infoChanged() below are meant to replace.
+// The single, shared proxy to the emulator's info structs. Panels and the
+// status bar read their data from here rather than querying the core
+// individually.
 //
-// Freshness is demand-driven and coalesced exactly as in the C64 version:
-// requestUpdate() asks for data no older than a given interval, and only
-// re-samples a component whose own cached copy has actually aged past it,
-// so several open inspectors (or a statusbar tick) never trigger redundant
-// core queries. refresh() -- called from SiAmController::update() once
-// message dispatch marks something dirty -- forces an immediate sample of
-// everything.
+// Freshness is demand-driven and coalesced: requestUpdate() asks for data no
+// older than a given interval, and only re-samples a component whose own cached
+// copy has aged past it, so several open inspectors never trigger redundant core
+// queries. refresh() -- called from SiAmController::update() once message
+// dispatch marks something dirty -- forces an immediate sample of everything.
 //
-// Component coverage mirrors C64's shape (CPU + machine status + per-drive
-// state get real Q_PROPERTYs; the rest are cached structs only, for a
-// future panel's C++ side to read via the accessors below) rather than its
-// exact subsystem list -- the Amiga's chipset doesn't map onto
-// CPU/CIA/SID/VIC/MEM/DRIVE/DATASETTE/CARTRIDGE at all. What's here instead:
-// CPU, CIA (both chips), AGNUS, DENISE, PAULA, MEMORY, DRIVE (df0..df3),
-// HD (hd0..hd3), CD (cd0), AMIGA (the frame/vpos/hpos beam position, C64Info's
-// counterpart). No DATASETTE or CARTRIDGE component -- an Amiga has
-// neither -- and no server-state properties yet, since vAmiga's
-// RemoteServers haven't been ported to Silicium (see the RemoteServers
-// port plan) the way C64's have.
+// CPU, machine status, and per-drive state get real Q_PROPERTYs; the rest are
+// cached structs only, read by the inspector controllers via the accessors below.
 //
 
 class SiAmController;

@@ -102,13 +102,13 @@ Item {
 
             visible: !root.atari.isPaused
 
-            mhz: root.activity.atariMhz
-            fps: root.activity.atariFps
+            mhz: root.activity.machineMhz
+            fps: root.activity.machineFps
             hostLoad: root.activity.hostLoad
             hostFps: root.activity.hostFps
             audioFill: root.activity.audioFill
-            mhzString: root.activity.atariMhzString
-            fpsString: root.activity.atariFpsString
+            mhzString: root.activity.machineMhzString
+            fpsString: root.activity.machineFpsString
             hostLoadString: root.activity.hostLoadString
             hostFpsString: root.activity.hostFpsString
             audioFillString: root.activity.audioFillString

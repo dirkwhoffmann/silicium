@@ -17,11 +17,9 @@
 #include <QVariantMap>
 
 //
-// Port of Silicium's C64ConfigController, retyped for SiC64's own core
-// (SiC64Controller::core(), a static VirtualC64 singleton) instead of the
-// Hub-managed per-VM core the original controller was handed. The Q_PROPERTY
-// surface matches the original one-for-one, so the ported config panels bind
-// unchanged.
+// Connects the configuration options of the core (vc64::Opt) with the user
+// interface: one Q_PROPERTY per option, backed by a get()/set() pair that goes
+// straight to SiC64Controller::core().
 //
 
 class SiC64Controller;
@@ -270,18 +268,6 @@ signals:
     void setHostFramebufWidth(int value) { set(vc64::Opt::HOST_FRAMEBUF_WIDTH, (i64)value); }
     int hostFramebufHeight() const { return (int)get(vc64::Opt::HOST_FRAMEBUF_HEIGHT); }
     void setHostFramebufHeight(int value) { set(vc64::Opt::HOST_FRAMEBUF_HEIGHT, (i64)value); }
-
-    //
-    // Disassembler
-    //
-
-    // Number format used by the disassembler/inspector panels: 0 = hex,
-    // 1 = hex padded, 2 = decimal, 3 = decimal padded (mirrors
-    // SiC64Controller::format).
-    Q_PROPERTY(int DASM_NUMBERS READ dasmNumbers WRITE setDasmNumbers NOTIFY configChanged)
-
-    int dasmNumbers() const { return (int)get(vc64::Opt::DASM_NUMBERS); }
-    void setDasmNumbers(int value) { set(vc64::Opt::DASM_NUMBERS, (i64)value); }
 
     //
     // Hardware

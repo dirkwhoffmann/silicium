@@ -88,6 +88,13 @@ SiC64InspectorController::formatNumber(qint64 value, int digits) const
                : QString("%1").arg(value, width, 10, QChar('0'));
 }
 
+vc64::DasmNumbers
+SiC64InspectorController::dasmNumbers() const
+{
+    // The values match the values of SiC64Controller::format
+    return vc64::DasmNumbers(parent->format());
+}
+
 void
 SiC64InspectorController::refreshBreakAt()
 {

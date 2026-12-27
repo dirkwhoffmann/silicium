@@ -15,8 +15,8 @@
 #include "utl/common.h"
 
 //
-// Port of Silicium's SiC64ActivityController. update(cycle, emuFrame, gpuFrame)
-// -- called by SiAmController::tick() -- samples
+// Provides the activity values of the status bar. update(cycle, emuFrame,
+// gpuFrame) -- called by SiAmController::tick() -- samples
 // SiAmController::core() and smooths the results into the properties below.
 //
 
@@ -31,8 +31,8 @@ class SiAmActivityController : public Controller {
     // Activity
     double m_ciaA      = 0.0; // CIA A activity
     double m_ciaB      = 0.0; // CIA B activity
-    double m_amigaMhz  = 0.0; // Emulator frequency
-    double m_amigaFps  = 0.0; // Emulator refresh rate
+    double m_machineMhz = 0.0; // Emulator frequency
+    double m_machineFps = 0.0; // Emulator refresh rate
     double m_hostLoad  = 0.0; // Host CPU load
     double m_hostFps   = 0.0; // Host refresh rate
     double m_audioFill = 0.0; // Audio fill level
@@ -60,16 +60,16 @@ class SiAmActivityController : public Controller {
 
     Q_PROPERTY(double ciaA READ ciaA NOTIFY activityChanged)
     Q_PROPERTY(double ciaB READ ciaB NOTIFY activityChanged)
-    Q_PROPERTY(double amigaMhz READ amigaMhz NOTIFY activityChanged)
-    Q_PROPERTY(double amigaFps READ amigaFps NOTIFY activityChanged)
+    Q_PROPERTY(double machineMhz READ machineMhz NOTIFY activityChanged)
+    Q_PROPERTY(double machineFps READ machineFps NOTIFY activityChanged)
     Q_PROPERTY(double hostLoad READ hostLoad NOTIFY activityChanged)
     Q_PROPERTY(double hostFps READ hostFps NOTIFY activityChanged)
     Q_PROPERTY(double audioFill READ audioFill NOTIFY activityChanged)
 
     Q_PROPERTY(QString ciaAString READ ciaAString NOTIFY activityChanged)
     Q_PROPERTY(QString ciaBString READ ciaBString NOTIFY activityChanged)
-    Q_PROPERTY(QString amigaMhzString READ amigaMhzString NOTIFY activityChanged)
-    Q_PROPERTY(QString amigaFpsString READ amigaFpsString NOTIFY activityChanged)
+    Q_PROPERTY(QString machineMhzString READ machineMhzString NOTIFY activityChanged)
+    Q_PROPERTY(QString machineFpsString READ machineFpsString NOTIFY activityChanged)
     Q_PROPERTY(QString hostLoadString READ hostLoadString NOTIFY activityChanged)
     Q_PROPERTY(QString hostFpsString READ hostFpsString NOTIFY activityChanged)
     Q_PROPERTY(QString audioFillString READ audioFillString NOTIFY activityChanged)
@@ -80,16 +80,16 @@ class SiAmActivityController : public Controller {
 
     double ciaA() const { return m_ciaA; }
     double ciaB() const { return m_ciaB; }
-    double amigaMhz() const { return m_amigaMhz * overclocking(); }
-    double amigaFps() const { return m_amigaFps; }
+    double machineMhz() const { return m_machineMhz * overclocking(); }
+    double machineFps() const { return m_machineFps; }
     double hostLoad() const { return m_hostLoad; }
     double hostFps() const { return m_hostFps; }
     double audioFill() const { return m_audioFill; }
 
     QString ciaAString() const;
     QString ciaBString() const;
-    QString amigaMhzString() const;
-    QString amigaFpsString() const;
+    QString machineMhzString() const;
+    QString machineFpsString() const;
     QString hostLoadString() const;
     QString hostFpsString() const;
     QString audioFillString() const;

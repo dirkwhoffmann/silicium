@@ -90,7 +90,7 @@ Item {
                         action: root.window.actions.openLogicAnalyzer
                     }
                     SuMenuItem {
-                        action: root.window.actions.openXRayScanner
+                        action: root.window.actions.openXRayInspector
                     }
                 }
             }

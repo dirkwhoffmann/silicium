@@ -9,6 +9,7 @@
 
 #pragma once
 
+#include "VirtualC64.h"
 #include "Controller.h"
 #include "utl/common.h"
 #include "utl/chrono/Time.h"
@@ -124,6 +125,9 @@ class SiC64InspectorController : public Controller {
     // refreshData() so the format combo box affects every numeric field the
     // same way.
     QString formatNumber(qint64 value, int digits) const;
+
+    // The number format for the disassembler
+    vc64::DasmNumbers dasmNumbers() const;
 
   private:
 

@@ -49,7 +49,7 @@ SiC64ActivityController::update(i64 cycle, i64 emuFrame, i64 gpuFrame)
             auto elapsedCycles = double(cycle - latchedC64Cycle);
             auto alpha         = double(0.5);
 
-            m_c64Mhz = alpha * (elapsedCycles / (elapsedTime / 1000.0)) + (1.0 - alpha) * m_c64Mhz;
+            m_machineMhz = alpha * (elapsedCycles / (elapsedTime / 1000.0)) + (1.0 - alpha) * m_machineMhz;
         }
 
         latchedC64CycleNow = now;
@@ -65,7 +65,7 @@ SiC64ActivityController::update(i64 cycle, i64 emuFrame, i64 gpuFrame)
             auto elapsedFrames = double(emuFrame - latchedEmuFrame);
             auto alpha         = double(0.95);
 
-            m_c64Fps = alpha * (elapsedFrames / elapsedTime) + (1.0 - alpha) * m_c64Fps;
+            m_machineFps = alpha * (elapsedFrames / elapsedTime) + (1.0 - alpha) * m_machineFps;
         }
 
         latchedEmuFrameNow = now;
@@ -107,15 +107,15 @@ SiC64ActivityController::cia2String() const
 }
 
 QString
-SiC64ActivityController::c64MhzString() const
+SiC64ActivityController::machineMhzString() const
 {
-    return QString("%1 MHz").arg(m_c64Mhz, 0, 'f', 2);
+    return QString("%1 MHz").arg(m_machineMhz, 0, 'f', 2);
 }
 
 QString
-SiC64ActivityController::c64FpsString() const
+SiC64ActivityController::machineFpsString() const
 {
-    return QString("%1 Hz").arg(static_cast<int>(m_c64Fps));
+    return QString("%1 Hz").arg(static_cast<int>(m_machineFps));
 }
 
 QString

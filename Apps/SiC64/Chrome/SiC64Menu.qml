@@ -80,7 +80,7 @@ SuMenuBar {
                 action: window.actions.openLogicAnalyzer
             }
             SuMenuItem {
-                action: window.actions.openXRayScanner
+                action: window.actions.openXRayInspector
             }
         }
 

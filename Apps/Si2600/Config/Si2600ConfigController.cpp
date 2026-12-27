@@ -249,7 +249,7 @@ Si2600ConfigController::colorPalette() const
     // The core delivers the colors in the texture format (ARGB)
     QVariantList result;
     for (int i = 0; i < 128; i++) {
-        result.append(QColor::fromRgb(QRgb(Si2600Controller::core().getColor(i))));
+        result.append(QColor::fromRgb(QRgb(Si2600Controller::core().tia.getColor(i))));
     }
     return result;
 }
@@ -257,25 +257,25 @@ Si2600ConfigController::colorPalette() const
 int
 Si2600ConfigController::fps() const
 {
-    return (int)Si2600Controller::core().getVideoTraits().fps;
+    return (int)Si2600Controller::core().tia.getTraits().fps;
 }
 
 double
 Si2600ConfigController::cpuFrequency() const
 {
-    return double(Si2600Controller::core().getVideoTraits().cpuFrequency);
+    return double(Si2600Controller::core().tia.getTraits().cpuFrequency);
 }
 
 int
 Si2600ConfigController::scanlines() const
 {
-    return (int)Si2600Controller::core().getVideoTraits().height;
+    return (int)Si2600Controller::core().tia.getTraits().height;
 }
 
 int
 Si2600ConfigController::uniqueColors() const
 {
-    switch (Si2600Controller::core().getVideoTraits().palette) {
+    switch (Si2600Controller::core().tia.getTraits().palette) {
 
         case TIAPalette::NTSC:  return 128;
         case TIAPalette::PAL:   return 104;
@@ -603,7 +603,7 @@ Si2600ConfigController::setupConsole(int revision)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the console.", e.what());
+        emit showError(tr("Failed to set up the console."), e.what());
     }
     emit configChanged();
 }
@@ -617,7 +617,7 @@ Si2600ConfigController::setupMonitor(int monitor)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the monitor.", e.what());
+        emit showError(tr("Failed to set up the monitor."), e.what());
     }
     emit configChanged();
 }
@@ -631,7 +631,7 @@ Si2600ConfigController::setupProfile(int profile)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to apply the profile.", e.what());
+        emit showError(tr("Failed to apply the profile."), e.what());
     }
     emit configChanged();
 }

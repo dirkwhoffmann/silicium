@@ -66,17 +66,24 @@ Si2600InspectorController::refresh()
     refreshData();
 }
 
+std::optional<tiara::GuardInfo>
+Si2600InspectorController::beamtrap()
+{
+    Si2600Controller::Suspended suspended;
+    return Si2600Controller::core().logicAnalyzer.beamtraps.guardNr(0);
+}
+
 void
 Si2600InspectorController::refreshBreakAt()
 {
-    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+    auto trap = beamtrap();
 
     // The controls show the first trap. They keep their position without one
-    m_breakAtEnabled = !traps.empty() && traps[0].enabled;
-    if (!traps.empty()) {
+    m_breakAtEnabled = trap && trap->enabled;
+    if (trap) {
 
-        m_breakAtLine = int(traps[0].addr >> 16);
-        m_breakAtCycle = int(traps[0].addr & 0xFFFF);
+        m_breakAtLine = int(trap->addr >> 16);
+        m_breakAtCycle = int(trap->addr & 0xFFFF);
     }
 
     // Emitted even without a change to discard rejected input
@@ -100,26 +107,26 @@ Si2600InspectorController::parsePosition(const QString &line, const QString &cyc
 void
 Si2600InspectorController::enableBreakAt(bool value, const QString &line, const QString &cycle)
 {
-    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+    auto trap = beamtrap();
 
-    if (!traps.empty()) {
+    if (trap) {
 
-        if (traps[0].enabled != value) Si2600Controller::core().toggleGuardAsync(GuardType::BEAMTRAP, 0);
+        if (trap->enabled != value) Si2600Controller::core().logicAnalyzer.beamtraps.toggleAsync(0);
 
     } else if (auto addr = parsePosition(line, cycle); value && addr) {
 
-        Si2600Controller::core().setGuardAtAsync(GuardType::BEAMTRAP, *addr);
+        Si2600Controller::core().logicAnalyzer.beamtraps.setAtAsync(*addr);
     }
 }
 
 void
 Si2600InspectorController::moveBreakAt(const QString &line, const QString &cycle)
 {
-    auto traps = Si2600Controller::core().getGuards(GuardType::BEAMTRAP);
+    auto trap = beamtrap();
 
-    if (auto addr = parsePosition(line, cycle); !traps.empty() && addr && *addr != traps[0].addr) {
+    if (auto addr = parsePosition(line, cycle); trap && addr && *addr != trap->addr) {
 
-        Si2600Controller::core().moveGuardAsync(GuardType::BEAMTRAP, 0, *addr);
+        Si2600Controller::core().logicAnalyzer.beamtraps.moveToAsync(0, *addr);
 
     } else {
 
@@ -135,4 +142,11 @@ Si2600InspectorController::formatNumber(qint64 value, int digits) const
 
     return hex ? QString("%1").arg(value, width, 16, QChar('0')).toUpper()
                : QString("%1").arg(value, width, 10, QChar('0'));
+}
+
+tiara::DasmNumbers
+Si2600InspectorController::dasmNumbers() const
+{
+    // The values match the values of Si2600Controller::format
+    return tiara::DasmNumbers(parent->format());
 }

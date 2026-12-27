@@ -283,13 +283,13 @@ Si2600Renderer::updateVideoFormat()
 TexRect
 Si2600Renderer::entire() const
 {
-    return { 0, 0, double(Texture::width), double(controller->core().getVideoTraits().height) };
+    return { 0, 0, double(Texture::width), double(controller->core().tia.getTraits().height) };
 }
 
 TexRect
 Si2600Renderer::largestVisible() const
 {
-    auto traits = controller->core().getVideoTraits();
+    auto traits = controller->core().tia.getTraits();
 
     /* The 160 visible texels and 16 texels of horizontal blank on each side.
      * The latter are black, but a TV shows some of them (see visible()).

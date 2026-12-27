@@ -17,10 +17,9 @@
 #include <QVariantMap>
 
 //
-// Port of Silicium's C64ConfigController (as adapted for SiC64 -- see
-// SiC64ConfigController), retargeted at vamiga::Opt, the config option set
-// vAmiga offers. The shape is the same: one Q_PROPERTY per scalar option,
-// backed by a get()/set() pair that goes straight to SiAmController::core().
+// Connects the configuration options of the core (vamiga::Opt) with the user
+// interface: one Q_PROPERTY per scalar option, backed by a get()/set() pair
+// that goes straight to SiAmController::core().
 //
 // vAmiga has roughly four times the option count of the C64 core (Agnus,
 // Denise, Blitter, RTC, up to four floppy and four hard drives, ...), and
@@ -41,8 +40,7 @@
 // and Type are the two the Devices panel actually binds to, so those eight
 // drives worth (df0..df3, hd0..hd3) get named Q_PROPERTYs below, same as
 // Drive8/Drive9 on the C64 side. driveMechanics/driveRpm/driveSwapDelay
-// stay Q_INVOKABLE(nr) since nothing binds to them yet -- give them the
-// same treatment if a future panel needs to.
+// stay Q_INVOKABLE(nr) since nothing binds to them.
 //
 
 class SiAmController;
@@ -193,14 +191,11 @@ class SiAmConfigController : public Controller {
 
     Q_PROPERTY(int CPU_DASM_REVISION READ dasmRevision WRITE setDasmRevision NOTIFY configChanged)
     Q_PROPERTY(int CPU_DASM_SYNTAX READ dasmSyntax WRITE setDasmSyntax NOTIFY configChanged)
-    Q_PROPERTY(int CPU_DASM_NUMBERS READ dasmNumbers WRITE setDasmNumbers NOTIFY configChanged)
 
     int dasmRevision() const { return (int)get(vamiga::Opt::CPU_DASM_REVISION); }
     void setDasmRevision(int value) { set(vamiga::Opt::CPU_DASM_REVISION, (i64)value); }
     int dasmSyntax() const { return (int)get(vamiga::Opt::CPU_DASM_SYNTAX); }
     void setDasmSyntax(int value) { set(vamiga::Opt::CPU_DASM_SYNTAX, (i64)value); }
-    int dasmNumbers() const { return (int)get(vamiga::Opt::CPU_DASM_NUMBERS); }
-    void setDasmNumbers(int value) { set(vamiga::Opt::CPU_DASM_NUMBERS, (i64)value); }
 
     //
     // Hardware

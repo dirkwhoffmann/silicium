@@ -7,21 +7,21 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#include "SiC64DmaView.h"
+#include "SiC64XRayView.h"
 #include "SiC64Controller.h"
 #include "VirtualC64.h"
 
 #include <QQuickWindow>
 #include <QSGSimpleTextureNode>
 
-SiC64DmaView::SiC64DmaView(QQuickItem *parent)
+SiC64XRayView::SiC64XRayView(QQuickItem *parent)
     : QQuickItem(parent)
 {
     setFlag(ItemHasContents, true);
 }
 
 void
-SiC64DmaView::itemChange(ItemChange change, const ItemChangeData &value)
+SiC64XRayView::itemChange(ItemChange change, const ItemChangeData &value)
 {
     if (change == ItemSceneChange) {
 
@@ -33,7 +33,7 @@ SiC64DmaView::itemChange(ItemChange change, const ItemChangeData &value)
 }
 
 void
-SiC64DmaView::connectToWindow(QQuickWindow *win)
+SiC64XRayView::connectToWindow(QQuickWindow *win)
 {
     // Grab a fresh DMA texture and repaint once per rendered frame, exactly
     // like SiC64Renderer. Because a hidden window emits no frames, this loop
@@ -45,7 +45,7 @@ SiC64DmaView::connectToWindow(QQuickWindow *win)
 }
 
 void
-SiC64DmaView::disconnectFromWindow()
+SiC64XRayView::disconnectFromWindow()
 {
     if (m_frameConnection) {
 
@@ -55,7 +55,7 @@ SiC64DmaView::disconnectFromWindow()
 }
 
 void
-SiC64DmaView::grab()
+SiC64XRayView::grab()
 {
     auto &videoPort = SiC64Controller::core().videoPort;
 
@@ -72,7 +72,7 @@ SiC64DmaView::grab()
 }
 
 QSGNode *
-SiC64DmaView::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
+SiC64XRayView::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
 {
     if (buffer.empty() || width <= 0 || height <= 0) {
         delete node;

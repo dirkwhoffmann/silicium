@@ -87,12 +87,12 @@ SiC64ConfigController::loadRom(const QUrl &url)
 
     } catch (IOError &) {
 
-        emit showError("Failed to load ROM.",
-                       "The file is not recognized as a ROM of the requested type.");
+        emit showError(tr("Failed to load ROM."),
+                       tr("The file is not recognized as a ROM of the requested type."));
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to load ROM.", e.what());
+        emit showError(tr("Failed to load ROM."), e.what());
     }
 }
 
@@ -112,12 +112,12 @@ SiC64ConfigController::loadRom(const QUrl &url, RomType type)
 
     } catch (IOError &) {
 
-        emit showError("Failed to load " + romName(type) + ".",
-                       "The file is not recognized as a ROM of the requested type.");
+        emit showError(tr("Failed to load %1.").arg(romName(type)),
+                       tr("The file is not recognized as a ROM of the requested type."));
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to load " + romName(type) + ".", e.what());
+        emit showError(tr("Failed to load %1.").arg(romName(type)), e.what());
     }
 }
 
@@ -166,7 +166,7 @@ SiC64ConfigController::installOpenRoms()
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to install OpenROMs.", e.what());
+        emit showError(tr("Failed to install OpenROMs."), e.what());
     }
 }
 
@@ -180,7 +180,7 @@ SiC64ConfigController::deleteRom(RomType type)
 
     } catch (std::exception &e) {
 
-        emit showError("Failed to delete " + romName(type) + ".", e.what());
+        emit showError(tr("Failed to delete %1.").arg(romName(type)), e.what());
     }
 }
 
@@ -741,7 +741,7 @@ SiC64ConfigController::setupModel(int model)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the machine.", e.what());
+        emit showError(tr("Failed to set up the machine."), e.what());
     }
     emit configChanged();
 }
@@ -755,7 +755,7 @@ SiC64ConfigController::setupMonitor(int monitor)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the monitor.", e.what());
+        emit showError(tr("Failed to set up the monitor."), e.what());
     }
     emit configChanged();
 }
@@ -769,7 +769,7 @@ SiC64ConfigController::setupProfile(int profile)
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to apply the profile.", e.what());
+        emit showError(tr("Failed to apply the profile."), e.what());
     }
     emit configChanged();
 }
@@ -783,7 +783,7 @@ SiC64ConfigController::setupStandardConfig()
 
     } catch (const std::exception &e) {
 
-        emit showError("Failed to set up the machine.", e.what());
+        emit showError(tr("Failed to set up the machine."), e.what());
     }
     setupMonitor(int(MonitorPreset::TFT));
     setupProfile(int(ProfilePreset::DEFAULT));

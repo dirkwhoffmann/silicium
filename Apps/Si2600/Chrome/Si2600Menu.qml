@@ -156,7 +156,7 @@ SuMenuBar {
             SuMenuSeparator { }
             SuMenuItem {
                 text: qsTr("Clear Menu")
-                onTriggered: atari.media.clearRecentCartridges()
+                onTriggered: atari.media.clearRecentlyAttachedCartridges()
             }
         }
         SiMediaMenu {

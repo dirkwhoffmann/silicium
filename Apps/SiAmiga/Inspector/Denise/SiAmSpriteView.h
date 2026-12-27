@@ -22,7 +22,7 @@
 // straight off the core's DeniseInfo each frame rather than through the
 // throttled SiAmInfoController cache, since the raw sprite data pointer
 // (DeniseInfo::sprite[n].data) is only valid for the instant it was
-// sampled -- a QQuickPaintedItem/QPainter grid rather than SiC64DmaView's
+// sampled -- a QQuickPaintedItem/QPainter grid rather than SiC64XRayView's
 // texture blit, since this is a handful of colored cells, not a whole frame
 // buffer.
 //

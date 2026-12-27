@@ -7,7 +7,7 @@
 // See https://www.gnu.org for license information
 // -----------------------------------------------------------------------------
 
-#include "SiAmDmaView.h"
+#include "SiAmXRayView.h"
 #include "SiAmController.h"
 #include "Constants.h"
 #include "VAmiga.h"
@@ -18,14 +18,14 @@
 static constexpr isize texWidth  = vamiga::Tex::width;
 static constexpr isize texHeight = vamiga::Tex::height;
 
-SiAmDmaView::SiAmDmaView(QQuickItem *parent)
+SiAmXRayView::SiAmXRayView(QQuickItem *parent)
     : QQuickItem(parent)
 {
     setFlag(ItemHasContents, true);
 }
 
 void
-SiAmDmaView::itemChange(ItemChange change, const ItemChangeData &value)
+SiAmXRayView::itemChange(ItemChange change, const ItemChangeData &value)
 {
     if (change == ItemSceneChange) {
 
@@ -37,7 +37,7 @@ SiAmDmaView::itemChange(ItemChange change, const ItemChangeData &value)
 }
 
 void
-SiAmDmaView::connectToWindow(QQuickWindow *win)
+SiAmXRayView::connectToWindow(QQuickWindow *win)
 {
     // Grab a fresh texture and repaint once per rendered frame, exactly like
     // SiAmRenderer. Because a hidden window emits no frames, this loop is
@@ -49,7 +49,7 @@ SiAmDmaView::connectToWindow(QQuickWindow *win)
 }
 
 void
-SiAmDmaView::disconnectFromWindow()
+SiAmXRayView::disconnectFromWindow()
 {
     if (m_frameConnection) {
 
@@ -59,7 +59,7 @@ SiAmDmaView::disconnectFromWindow()
 }
 
 void
-SiAmDmaView::grab()
+SiAmXRayView::grab()
 {
     auto &core = SiAmController::core();
 
@@ -73,7 +73,7 @@ SiAmDmaView::grab()
 }
 
 QSGNode *
-SiAmDmaView::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
+SiAmXRayView::updatePaintNode(QSGNode *node, UpdatePaintNodeData *)
 {
     if (buffer.empty()) {
         delete node;

@@ -29,7 +29,7 @@
 // rasterline. Each column therefore carries the hpos it was recorded at
 // (m_positions), which is what the header row prints.
 //
-// Shaped like SiC64DmaView (self-drives off its window's frameSwapped signal
+// Shaped like SiC64XRayView (self-drives off its window's frameSwapped signal
 // while on screen, so it's naturally idle whenever the Bus inspector is
 // closed, and needs no controller wiring beyond the static core() accessor)
 // but QQuickPaintedItem/QPainter rather than QQuickItem/QSGNode -- this

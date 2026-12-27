@@ -15,7 +15,7 @@
 #include "SiAmInfoController.h"
 #include "Inspector/LogicAnalyzer/SiAmLogicView.h"
 #include "Inspector/Denise/SiAmSpriteView.h"
-#include "Inspector/XRay/SiAmDmaView.h"
+#include "Inspector/XRay/SiAmXRayView.h"
 #include "AppController.h"
 #include "Assets.h"
 #include "Logger.h"
@@ -69,7 +69,7 @@ main(int argc, char *argv[])
     qmlRegisterType<SiAmInfoController>("Silicium.Controllers", 1, 0, "SiAmInfoController");
     qmlRegisterType<SiAmLogicView>("Silicium.Components", 1, 0, "SiAmLogicView");
     qmlRegisterType<SiAmSpriteView>("Silicium.Components", 1, 0, "SiAmSpriteView");
-    qmlRegisterType<SiAmDmaView>("Silicium.Components", 1, 0, "SiAmDmaView");
+    qmlRegisterType<SiAmXRayView>("Silicium.Components", 1, 0, "SiAmXRayView");
 
     // Tell the UI toolkit what the user has set up
     SulfurBridge::install(Assets::Icon::AppVa);

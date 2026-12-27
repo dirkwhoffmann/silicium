@@ -56,13 +56,14 @@ SiC64CPUController::disassembleWindow(int base, int pc0, int &pcRow) const
     rows.reserve(256);
     pcRow = -1;
     u16 addr = u16(base);
+    auto numbers = dasmNumbers();
 
     for (int i = 0; i < 256; i++) {
 
-        auto addrStr = cpu.debugger.disassemble(addr, "%p");
-        auto dataStr = cpu.debugger.disassemble(addr, "%b");
+        auto addrStr = cpu.debugger.disassemble(addr, "%p", numbers);
+        auto dataStr = cpu.debugger.disassemble(addr, "%b", numbers);
         isize len = 0;
-        auto instrStr = cpu.debugger.disassemble(addr, "%i", &len);
+        auto instrStr = cpu.debugger.disassemble(addr, "%i", numbers, &len);
 
         // Breakpoint marker: 0 = none, 1 = enabled, 2 = disabled
         int bp = 0;
@@ -113,12 +114,13 @@ SiC64CPUController::rebuildTrace()
     QVector<SiC64TraceModel::Row> rows;
     isize count = cpu.debugger.loggedInstructions();
     rows.reserve(int(count));
+    auto numbers = dasmNumbers();
 
     for (isize i = 0; i < count; i++) {
 
-        auto addrStr = cpu.debugger.disassembleRecorded(i, "%p");
+        auto addrStr = cpu.debugger.disassembleRecorded(i, "%p", numbers);
         auto flagsStr = cpu.debugger.disassembleRecorded(i, "%f");
-        auto instrStr = cpu.debugger.disassembleRecorded(i, "%i");
+        auto instrStr = cpu.debugger.disassembleRecorded(i, "%i", numbers);
 
         SiC64TraceModel::Row row;
         row.addrValue = int(cpu.debugger.logEntry(i).pc);

@@ -128,6 +128,9 @@ public:
     void checkOption(Opt opt, i64 value) override;
     void setOption(Opt opt, i64 value) override;
 
+    // Returns the current disassembler style with another number format
+    DasmStyle dasmStyle(DasmNumbers numbers) const;
+
 
     //
     // Methods from Peddle

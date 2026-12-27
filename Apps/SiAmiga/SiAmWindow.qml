@@ -177,7 +177,7 @@ VMWindow {
         remoteWindowRef: remoteWindow
         cpuInspectorRef: cpuInspectorWindow
         logicAnalyzerRef: logicAnalyzerWindow
-        xrayScannerRef: xrayScannerWindow
+        xrayInspectorRef: xrayInspectorWindow
         ciaInspectorRef: ciaInspectorWindow
         memoryInspectorRef: memoryInspectorWindow
         agnusInspectorRef: agnusInspectorWindow
@@ -349,7 +349,7 @@ VMWindow {
 
     SiAmXRayPanel {
 
-        id: xrayScannerWindow
+        id: xrayInspectorWindow
         actions: root.actions
     }
 

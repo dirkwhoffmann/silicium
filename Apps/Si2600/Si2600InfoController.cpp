@@ -31,11 +31,14 @@ Si2600InfoController::refresh()
 
     m_lastUpdate = utl::Time::now();
     m_emuInfo = core.getInfo();
-    m_atariInfo = core.getAtariInfo();
-    m_cpuInfo = core.getCPUInfo();
+    {
+        Si2600Controller::Suspended suspended;
+        m_atariInfo = core.atari.getInfo();
+        m_cpuInfo = core.cpu.getInfo();
+    }
     m_revision = TIARevision(core.get(Opt::TIA_REVISION));
     for (long i = 0; i < 5; i++) m_switches[i] = core.getSwitch(PanelSwitch(i));
-    m_srvInfo = core.getServerInfo();
+    m_srvInfo = core.remoteManager.getInfo();
 
     emit infoChanged();
 }

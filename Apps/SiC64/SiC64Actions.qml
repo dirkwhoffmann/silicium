@@ -26,7 +26,7 @@ Item {
     required property var keyboardWindowRef
     required property var eventsInspectorRef
     required property var ciaInspectorRef
-    required property var xrayScannerRef
+    required property var xrayInspectorRef
     required property var logicAnalyzerRef
     required property var cpuInspectorRef
     required property var memoryInspectorRef
@@ -62,7 +62,7 @@ Item {
     property alias quit: quitAction
     property alias openEventsInspector: openEventsInspectorAction
     property alias openCIAInspector: openCIAInspectorAction
-    property alias openXRayScanner: openXRayScannerAction
+    property alias openXRayInspector: openXRayInspectorAction
     property alias openLogicAnalyzer: openLogicAnalyzerAction
     property alias openCPUInspector: openCPUInspectorAction
     property alias openMemoryInspector: openMemoryInspectorAction
@@ -171,13 +171,13 @@ Item {
 
     Action {
 
-        id: openXRayScannerAction
+        id: openXRayInspectorAction
         text: qsTr("XRay...")
         onTriggered: {
 
-            xrayScannerRef.show()
-            xrayScannerRef.raise()
-            xrayScannerRef.requestActivate()
+            xrayInspectorRef.show()
+            xrayInspectorRef.raise()
+            xrayInspectorRef.requestActivate()
         }
     }
 

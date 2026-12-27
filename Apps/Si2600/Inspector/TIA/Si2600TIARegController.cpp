@@ -15,7 +15,10 @@ using namespace tiara;
 void
 Si2600TIARegController::refreshData()
 {
-    m_info = Si2600Controller::core().getTIAInfo();
+    {
+        Si2600Controller::Suspended suspended;
+        m_info = Si2600Controller::core().tia.getInfo();
+    }
     m_lockMask = Si2600Controller::core().get(Opt::TIA_REG_LOCK);
     m_watchMask = Si2600Controller::core().get(Opt::TIA_REG_WATCH);
 }

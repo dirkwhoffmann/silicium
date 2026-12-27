@@ -34,9 +34,8 @@ SiAmInspectorWindow {
     currentController: controller.paulaController
 
     readonly property var paula: controller.paulaController
-    readonly property var ic: controller.inspectorController
-    readonly property int numBase: ic.hex ? 16 : 10
-    readonly property bool numPadded: ic.padded
+    readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
+    readonly property bool numPadded: controller.format === 1 || controller.format === 3
 
     // Shared width for every SiBox (see SiAmCIAPanel)
     readonly property real columnWidth: Math.max(260,
