@@ -19,7 +19,6 @@ target_sources(SiAmiga PRIVATE
         Inspector/Memory/SiAmMemDumpModel.cpp
         Inspector/Copper/SiAmCopperController.cpp
         Inspector/Copper/SiAmCopperListModel.cpp
-        Inspector/SiAmGuardModel.cpp
         Inspector/Blitter/SiAmBlitterController.cpp
         Inspector/Agnus/SiAmAgnusController.cpp
         Inspector/Paula/SiAmPaulaController.cpp

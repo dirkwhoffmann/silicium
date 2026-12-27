@@ -13,8 +13,7 @@
 using namespace vamiga;
 
 SiAmCPUController::SiAmCPUController(SiAmController *parent)
-    : SiAmInspectorController(parent), m_instructionModel(this), m_traceModel(this),
-      m_breakpointsModel(this), m_watchpointsModel(this)
+    : SiAmInspectorController(parent), m_instructionModel(this), m_traceModel(this)
 {
     // The CPU's recorded-instruction log (the Trace table) is only filled
     // while track mode is on. Mirror the Swift reference, which enables it
@@ -133,28 +132,24 @@ SiAmCPUController::rebuildGuards()
     auto &breakpoints = SiAmController::core().cpu.breakpoints;
     auto &watchpoints = SiAmController::core().cpu.watchpoints;
 
-    auto collect = [](auto &guards) {
+    auto collect = [this](auto &guards) {
 
-        QVector<SiAmGuardModel::Row> rows;
-        isize n = guards.elements();
-        rows.reserve(int(n));
-
-        for (isize i = 0; i < n; i++) {
+        QVariantList rows;
+        for (isize i = 0; i < guards.elements(); i++) {
 
             auto guard = guards.guardNr(i);
             if (!guard.has_value()) continue;
 
-            SiAmGuardModel::Row row;
-            row.rawAddr = guard->addr;
-            row.addr = QString("%1").arg((unsigned)guard->addr, 6, 16, QChar('0')).toUpper();
-            row.enabled = guard->enabled;
-            rows.append(row);
+            rows.append(QVariantMap {
+                { "addr", formatNumber(guard->addr, 6) },
+                { "enabled", guard->enabled }
+            });
         }
         return rows;
     };
 
-    m_breakpointsModel.setRows(collect(breakpoints));
-    m_watchpointsModel.setRows(collect(watchpoints));
+    m_breakpoints = collect(breakpoints);
+    m_watchpoints = collect(watchpoints);
 }
 
 void
@@ -240,10 +235,9 @@ void
 SiAmCPUController::toggleBreakpointRow(int row)
 {
     auto &breakpoints = SiAmController::core().cpu.breakpoints;
-    quint32 addr = m_breakpointsModel.addrAt(row);
 
-    if (auto guard = breakpoints.guardAt(addr)) {
-        if (guard->enabled) breakpoints.disableAtAsync(addr); else breakpoints.enableAtAsync(addr);
+    if (breakpoints.guardNr(row)) {
+        breakpoints.toggleAsync(row);
         refresh();
     }
 }
@@ -251,7 +245,7 @@ SiAmCPUController::toggleBreakpointRow(int row)
 void
 SiAmCPUController::removeBreakpointRow(int row)
 {
-    SiAmController::core().cpu.breakpoints.removeAtAsync(m_breakpointsModel.addrAt(row));
+    SiAmController::core().cpu.breakpoints.removeAsync(row);
     refresh();
 }
 
@@ -273,10 +267,9 @@ void
 SiAmCPUController::toggleWatchpointRow(int row)
 {
     auto &watchpoints = SiAmController::core().cpu.watchpoints;
-    quint32 addr = m_watchpointsModel.addrAt(row);
 
-    if (auto guard = watchpoints.guardAt(addr)) {
-        if (guard->enabled) watchpoints.disableAtAsync(addr); else watchpoints.enableAtAsync(addr);
+    if (watchpoints.guardNr(row)) {
+        watchpoints.toggleAsync(row);
         refresh();
     }
 }
@@ -284,7 +277,7 @@ SiAmCPUController::toggleWatchpointRow(int row)
 void
 SiAmCPUController::removeWatchpointRow(int row)
 {
-    SiAmController::core().cpu.watchpoints.removeAtAsync(m_watchpointsModel.addrAt(row));
+    SiAmController::core().cpu.watchpoints.removeAsync(row);
     refresh();
 }
 

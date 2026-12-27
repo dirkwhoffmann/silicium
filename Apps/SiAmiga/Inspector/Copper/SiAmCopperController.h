@@ -11,7 +11,7 @@
 
 #include "Inspector/SiAmInspectorController.h"
 #include "SiAmCopperListModel.h"
-#include "Inspector/SiAmGuardModel.h"
+#include <QVariantList>
 #include "VAmiga.h"
 
 //
@@ -28,7 +28,7 @@
 //   - registers: coppc0/cop1lc/cop2lc/cop1ins/cop2ins/cdang, straight off
 //     CopperInfo.
 //   - breakpoints: every currently-set Copper breakpoint, address only
-//     (see SiAmGuardModel) -- vAmiga tracks these on their own GuardsAPI
+//     -- vAmiga tracks these on their own GuardsAPI
 //     instance (core().agnus.copper.breakpoints), independent of CPU
 //     breakpoints/watchpoints.
 //
@@ -38,9 +38,8 @@
 // address" row) is simplified here to two affordances that fit this
 // codebase's read-oriented ListView style (see the memory panel): tapping
 // a list row's break indicator cycles none -> enabled -> disabled -> none
-// (toggleBreakpoint()), and the Breakpoints box itself offers enable/
-// disable and delete per row (toggleGuardEnabled()/removeGuard()) --
-// there's no inline "type an address to add one" row.
+// (toggleBreakpoint()), and the Breakpoints box itself is an editable list
+// (see SuEditableList).
 //
 // The shared active flag, tick throttle and beam-position readout come
 // from SiAmInspectorController.
@@ -63,7 +62,7 @@ class SiAmCopperController : public SiAmInspectorController {
 
     SiAmCopperListModel m_list1Model;
     SiAmCopperListModel m_list2Model;
-    SiAmGuardModel m_breakpointsModel;
+    QVariantList m_breakpoints;
 
   public:
 
@@ -83,7 +82,7 @@ class SiAmCopperController : public SiAmInspectorController {
 
     Q_PROPERTY(QObject* list1 READ list1 CONSTANT)
     Q_PROPERTY(QObject* list2 READ list2 CONSTANT)
-    Q_PROPERTY(QObject* breakpoints READ breakpoints CONSTANT)
+    Q_PROPERTY(QVariantList breakpoints READ breakpoints NOTIFY copperChanged)
 
     bool symbolic1() const { return m_symbolic1; }
     void setSymbolic1(bool value);
@@ -102,10 +101,7 @@ class SiAmCopperController : public SiAmInspectorController {
     Q_INVOKABLE void toggleBreakpoint2(int row);
 
     // Enables/disables, removes, or relocates the breakpoint at the given
-    // row of the Breakpoints box, or adds a new one at 'addr' -- the
-    // Breakpoints box's own SiAmGuardView trailing "Add address..." row
-    // and per-row address editing drive these the same way the CPU panel's
-    // Breakpoints/Watchpoints boxes do.
+    // row of the Breakpoints box, or adds a new one at 'addr'.
     Q_INVOKABLE void toggleGuardEnabled(int row);
     Q_INVOKABLE void removeGuard(int row);
     Q_INVOKABLE void moveGuard(int row, int addr);
@@ -139,7 +135,7 @@ class SiAmCopperController : public SiAmInspectorController {
 
     QObject *list1() const { return const_cast<SiAmCopperListModel *>(&m_list1Model); }
     QObject *list2() const { return const_cast<SiAmCopperListModel *>(&m_list2Model); }
-    QObject *breakpoints() const { return const_cast<SiAmGuardModel *>(&m_breakpointsModel); }
+    QVariantList breakpoints() const { return m_breakpoints; }
 
     // Rebuilds one list's disassembly rows.
     void rebuildList(quint32 start, quint32 end, bool symbolic, int extraRows, SiAmCopperListModel &model);

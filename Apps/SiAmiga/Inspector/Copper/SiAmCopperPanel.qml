@@ -328,25 +328,30 @@ SiAmInspectorWindow {
             }
 
             //
-            // Breakpoints -- reuses SiAmGuardView (Apps/SiAmiga/
-            // Inspector), the same reusable table the CPU panel's own
-            // Breakpoints/Watchpoints boxes use, which adds its own
-            // trailing "Add address..." row (click to type an address, in
-            // whatever base numBase currently is, then Return to add it) --
-            // rather than this panel's previous plain read-only table.
+            // Breakpoints
             //
 
-            SiAmGuardView {
+            SiBox {
 
                 title: qsTr("Breakpoints")
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                numBase: root.numBase
-                model: copper.breakpoints
-                onToggle: (row) => copper.toggleGuardEnabled(row)
-                onRemove: (row) => copper.removeGuard(row)
-                onMove: (row, addr) => copper.moveGuard(row, addr)
-                onAdd: (addr) => copper.addGuard(addr)
+
+                SuEditableList {
+
+                    title: qsTr("Address")
+                    placeholderText: qsTr("Enter Address...")
+                    toggleIcon: "circle-pause"
+                    textRole: "addr"
+                    model: copper.breakpoints
+                    parse: (text) => Numbers.parse(text, root.numBase)
+                    onToggled: (row) => copper.toggleGuardEnabled(row)
+                    onRemoved: (row) => copper.removeGuard(row)
+                    onEdited: (row, addr) => copper.moveGuard(row, addr)
+                    onAdded: (addr) => copper.addGuard(addr)
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
             }
         }
     }

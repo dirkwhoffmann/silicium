@@ -14,7 +14,7 @@
 using namespace vamiga;
 
 SiAmCopperController::SiAmCopperController(SiAmController *parent)
-    : SiAmInspectorController(parent), m_list1Model(this), m_list2Model(this), m_breakpointsModel(this)
+    : SiAmInspectorController(parent), m_list1Model(this), m_list2Model(this)
 {
     // CopperDebugger only records a list's start/end (current1/current2 in
     // the core) while track mode is on -- see Copper::advance()/jumped(),
@@ -113,23 +113,17 @@ SiAmCopperController::rebuildBreakpoints()
 {
     auto &breakpoints = SiAmController::core().agnus.copper.breakpoints;
 
-    QVector<SiAmGuardModel::Row> rows;
-    isize n = breakpoints.elements();
-    rows.reserve(int(n));
-
-    for (isize i = 0; i < n; i++) {
+    m_breakpoints.clear();
+    for (isize i = 0; i < breakpoints.elements(); i++) {
 
         auto guard = breakpoints.guardNr(i);
         if (!guard.has_value()) continue;
 
-        SiAmGuardModel::Row row;
-        row.rawAddr = guard->addr;
-        row.addr = formatNumber(guard->addr, 6);
-        row.enabled = guard->enabled;
-        rows.append(row);
+        m_breakpoints.append(QVariantMap {
+            { "addr", formatNumber(guard->addr, 6) },
+            { "enabled", guard->enabled }
+        });
     }
-
-    m_breakpointsModel.setRows(rows);
 }
 
 void
@@ -187,24 +181,18 @@ SiAmCopperController::toggleBreakpoint2(int row)
 void
 SiAmCopperController::toggleGuardEnabled(int row)
 {
-    quint32 addr = m_breakpointsModel.addrAt(row);
     auto &breakpoints = SiAmController::core().agnus.copper.breakpoints;
-    auto guard = breakpoints.guardAt(addr);
 
-    if (!guard.has_value()) return;
-
-    if (guard->enabled) breakpoints.disableAtAsync(addr);
-    else breakpoints.enableAtAsync(addr);
-
-    refresh();
+    if (breakpoints.guardNr(row)) {
+        breakpoints.toggleAsync(row);
+        refresh();
+    }
 }
 
 void
 SiAmCopperController::removeGuard(int row)
 {
-    quint32 addr = m_breakpointsModel.addrAt(row);
-    SiAmController::core().agnus.copper.breakpoints.removeAtAsync(addr);
-
+    SiAmController::core().agnus.copper.breakpoints.removeAsync(row);
     refresh();
 }
 

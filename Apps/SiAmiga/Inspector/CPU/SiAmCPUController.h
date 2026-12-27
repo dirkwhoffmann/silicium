@@ -12,7 +12,7 @@
 #include "Inspector/SiAmInspectorController.h"
 #include "SiAmInstructionModel.h"
 #include "SiAmTraceModel.h"
-#include "Inspector/SiAmGuardModel.h"
+#include <QVariantList>
 #include "VAmiga.h"
 
 //
@@ -30,10 +30,7 @@
 //     forward by each instruction's actual byte length, same as SiC64's).
 //   - trace: the CPU's recorded-instruction log (needs track mode, switched
 //     on only while this panel is active -- see the activeChanged hook).
-//   - breakpoints / watchpoints: reuses SiAmGuardModel, the same generic
-//     guard-list model SiAmCopperController's Copper breakpoints already use
-//     (vAmiga's CPUAPI::breakpoints/watchpoints are GuardsAPI instances, the
-//     same type as CopperAPI::breakpoints).
+//   - breakpoints / watchpoints: the guard lists
 //
 // Register/flag/interrupt state (CPUInfo) is read from the shared info
 // controller (SiAmInfoController), like every other panel controller, but
@@ -55,8 +52,8 @@ class SiAmCPUController : public SiAmInspectorController {
 
     SiAmInstructionModel m_instructionModel;
     SiAmTraceModel m_traceModel;
-    SiAmGuardModel m_breakpointsModel;
-    SiAmGuardModel m_watchpointsModel;
+    QVariantList m_breakpoints;
+    QVariantList m_watchpoints;
 
     // Address of the first disassembled row (the window base); the row that
     // holds the program counter, or -1 while it's outside the window.
@@ -83,8 +80,8 @@ class SiAmCPUController : public SiAmInspectorController {
     Q_PROPERTY(QObject* instructions READ instructions CONSTANT)
     Q_PROPERTY(int pcRow READ pcRow NOTIFY cpuChanged)
     Q_PROPERTY(QObject* trace READ trace CONSTANT)
-    Q_PROPERTY(QObject* breakpoints READ breakpoints CONSTANT)
-    Q_PROPERTY(QObject* watchpoints READ watchpoints CONSTANT)
+    Q_PROPERTY(QVariantList breakpoints READ breakpoints NOTIFY cpuChanged)
+    Q_PROPERTY(QVariantList watchpoints READ watchpoints NOTIFY cpuChanged)
 
     Q_PROPERTY(int ird READ ird NOTIFY cpuChanged)
     Q_PROPERTY(int irc READ irc NOTIFY cpuChanged)
@@ -130,9 +127,7 @@ class SiAmCPUController : public SiAmInspectorController {
     Q_INVOKABLE void cycleBreakpoint(int addr);
     Q_INVOKABLE void toggleBreakpoint(int addr);
 
-    // Breakpoint / watchpoint list editing (the guard tables), row-index
-    // based -- matches SiAmCopperController's toggleGuardEnabled/removeGuard
-    // convention rather than growing SiAmGuardModel with a "nr" role.
+    // Breakpoint / watchpoint list editing (the guard tables).
     Q_INVOKABLE void addBreakpoint(int addr);
     Q_INVOKABLE void toggleBreakpointRow(int row);
     Q_INVOKABLE void removeBreakpointRow(int row);
@@ -154,8 +149,8 @@ class SiAmCPUController : public SiAmInspectorController {
     QObject *instructions() const { return const_cast<SiAmInstructionModel *>(&m_instructionModel); }
     int pcRow() const { return m_pcRow; }
     QObject *trace() const { return const_cast<SiAmTraceModel *>(&m_traceModel); }
-    QObject *breakpoints() const { return const_cast<SiAmGuardModel *>(&m_breakpointsModel); }
-    QObject *watchpoints() const { return const_cast<SiAmGuardModel *>(&m_watchpointsModel); }
+    QVariantList breakpoints() const { return m_breakpoints; }
+    QVariantList watchpoints() const { return m_watchpoints; }
 
     int ird() const { return m_ird; }
     int irc() const { return m_irc; }
