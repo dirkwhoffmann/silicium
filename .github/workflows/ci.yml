@@ -67,8 +67,9 @@ jobs:
                 -DSILICIUM_MACOS_VERSION=15.0 \
                 ${{ runner.os != 'Windows' && '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache' || '' }}
 
+      # -k 0 keeps going after a failure, so that one run shows every error
       - name: Build
-        run: cmake --build build --target VAHeadless VC64Headless TiaraHeadless
+        run: cmake --build build --target VAHeadless VC64Headless TiaraHeadless -- -k 0
 
       # The headless runners return a non-zero code if a script line fails
       - name: Smoke test (vAmiga)
