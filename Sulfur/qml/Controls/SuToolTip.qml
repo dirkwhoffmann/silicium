@@ -14,13 +14,20 @@ ToolTip {
     leftPadding: Style.mediumSpacing
     rightPadding: Style.mediumSpacing
 
+    // Longer texts are wrapped
+    property real maxWidth: 400
+
+    implicitWidth: Math.min(label.implicitWidth + leftPadding + rightPadding, maxWidth)
+
     property color primaryColor: Palette.primary
     property color backgroundColor: Palette.background
     property color backgroundBorderColor: Palette.backgroundBorder
 
     contentItem: SuText {
 
+        id: label
         text: root.text
+        wrapMode: Text.Wrap
         font.pixelSize: Style.small
         color: root.primaryColor
     }

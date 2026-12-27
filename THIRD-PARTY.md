@@ -63,21 +63,15 @@ the apps.
 
 | Component | Copyright | License | Remarks |
 |---|---|---|---|
-| [Azeret Mono](https://github.com/displaay/azeret) | Copyright 2021 The Azeret Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
-| [Bellefair](https://github.com/shinntype/bellefair) | Copyright 2015 The Bellefair Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [C64 Pro Mono](http://style64.org/c64-truetype/license) | Copyright (C) 2010-2014 Style | Style's own license | The unmodified font may be included in software that is free of charge. The font must not be sold or be a part of a font collection. |
 | [DejaVu](https://dejavu-fonts.github.io) | Copyright (c) 2003 by Bitstream, Inc.<br>Copyright (c) 2006 by Tavmjong Bah | [Bitstream Vera license](Licenses/DejaVu.txt) |  |
-| [DM Mono](https://github.com/googlefonts/dm-mono) | Copyright 2020 The DM Mono Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
-| [EB Garamond](https://github.com/octaviopardo/EBGaramond12) | Copyright 2017 The EB Garamond Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [Font Awesome Free](https://fontawesome.com) | Copyright (c) 2026 Fonticons, Inc., with Reserved Font Name: "Font Awesome" | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
-| [Inter](https://github.com/rsms/inter) | Copyright 2016 The Inter Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [Josefin Sans](https://github.com/ThomasJockin/JosefinSansFont-master) | Copyright 2010 The Josefin Sans Project Authors, with Reserved Font Name "Josefin Sans" | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [Libertinus Mono](https://github.com/alerque/libertinus) | Copyright (C) 2012-2024 The Libertinus Project Authors, with Reserved Font Name "Linux Libertine", "Biolinum", "STIX Fonts" | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [Material Symbols](https://github.com/google/material-design-icons) | Copyright 2026 Google LLC | [Apache-2.0](Licenses/Apache-2.0.txt) |  |
 | [Phosphor Icons](https://phosphoricons.com) | Copyright (c) 2020-2021 Phosphor Icons | [MIT](Assets/licenses/MIT.txt) |  |
 | [Saira Stencil](https://github.com/Omnibus-Type/Saira) | Copyright 2020 The Saira Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 | [Sofia Sans](https://github.com/lettersoup/Sofia-Sans) | Copyright 2019 The Sofia Sans Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
-| [Sono](https://github.com/sursly/sono) | Copyright 2020 The Sono Project Authors | [OFL-1.1](Licenses/OFL-1.1.txt) |  |
 
 ## ROMs
 

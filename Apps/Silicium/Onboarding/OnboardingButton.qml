@@ -5,7 +5,7 @@ import Sulfur
 RoundButton {
 
     id: root
-    radius: Style.borderRadius
+    radius: Style.radius
 
     property color primary: Palette.primary
     property color disabled: Palette.disabled

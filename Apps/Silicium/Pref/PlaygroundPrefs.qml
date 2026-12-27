@@ -110,7 +110,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
 
@@ -121,7 +120,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
 
@@ -133,7 +131,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
         }
@@ -196,7 +193,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
 
@@ -206,7 +202,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
 
@@ -217,7 +212,6 @@ PrefPage {
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
-                    alignment: Qt.AlignLeft
                 }
             }
         }
@@ -272,7 +266,6 @@ PrefPage {
                     l: "A"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -286,7 +279,6 @@ PrefPage {
                     r: "B"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -301,7 +293,6 @@ PrefPage {
                     r: "B"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -353,7 +344,6 @@ PrefPage {
                     l: "A"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -366,7 +356,6 @@ PrefPage {
                     r: "B"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -380,7 +369,6 @@ PrefPage {
                     r: "B"
 
                     SuHelpButton {
-                        alignment: Qt.AlignLeft
                     }
                 }
             }

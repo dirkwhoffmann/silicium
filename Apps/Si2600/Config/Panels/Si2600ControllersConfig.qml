@@ -31,7 +31,7 @@ SettingsPage {
 
         menuContent: [
 
-            MenuItem {
+            SuMenuItem {
                 text: "Restore factory defaults..."
                 onTriggered: config.restoreControllersDefaults()
             }

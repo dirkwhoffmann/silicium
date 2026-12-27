@@ -76,7 +76,7 @@ Dialog {
     background: Rectangle {
 
         color: Palette.surface
-        radius: Style.borderRadius
+        radius: Style.radius
         border.color: Palette.surfaceBorder
         layer.enabled: true
         layer.effect: DropShadow {

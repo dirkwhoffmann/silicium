@@ -40,7 +40,9 @@ RowLayout {
     // SuLabeled itself no longer draws one (see note below).
     property bool debug: SulfurSettings.debug
 
-    // property alias help: helpButton
+    // Explains the control when the mouse is over it
+    property string tooltip: ""
+
     property alias control: controlContainer.data
     default property alias accessories: accessoryContainer.data
 
@@ -61,8 +63,6 @@ RowLayout {
     // line up a note beneath a check box with the text of the check box)
     readonly property real rightTextX: rightText.x + rightText.leftPadding
 
-    // signal helpClicked()
-
     spacing: 0
 
     // Only expand to fill a parent layout's extra space when this control
@@ -71,6 +71,31 @@ RowLayout {
     // plain RowLayout would.
     Layout.fillWidth: hasFlexControl
     Layout.fillHeight: false
+
+    //
+    // Tooltip
+    //
+
+    HoverHandler {
+
+        id: hoverHandler
+        enabled: root.tooltip !== ""
+    }
+
+    // Only created if needed, because most elements have no tooltip
+    Loader {
+
+        visible: false
+        active: root.tooltip !== ""
+
+        sourceComponent: SuToolTip {
+
+            parent: root
+            text: root.tooltip
+            timeout: -1
+            visible: hoverHandler.hovered
+        }
+    }
 
     //
     // Indent

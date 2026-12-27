@@ -10,7 +10,6 @@ ToolButton {
     property string phosphor
     property real size: 48
     property real scaleFactor: 1.05
-    property real hoverExpansion: 0
     property alias color: content.color
 
     implicitWidth: size
@@ -22,16 +21,10 @@ ToolButton {
         text: symbol ? symbol : phosphor ? phosphor + Fonts.phosphorSuffix : awesome
         color: control.enabled ? "#fff" : "#ccc"
         font.family: symbol ? Fonts.symbols : phosphor ? Fonts.phosphor : Fonts.awesome
-        font.pixelSize: (0.8 * control.size) + (control.enabled && hovered ? hoverExpansion : 0)
+        font.pixelSize: 0.8 * control.size
         scale: control.enabled && hovered ? scaleFactor : 1.0
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-
-        Behavior on font.pixelSize {
-            NumberAnimation {
-                duration: 120
-            }
-        }
 
         Behavior on scale {
             NumberAnimation {

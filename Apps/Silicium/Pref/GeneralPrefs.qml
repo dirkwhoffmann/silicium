@@ -77,7 +77,6 @@ PrefPage {
 
                     id: vmSortModeHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -102,7 +101,6 @@ PrefPage {
 
                     id: hideShowcasesHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -137,7 +135,6 @@ PrefPage {
 
                     id: maxSnapshotsHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -165,7 +162,6 @@ PrefPage {
 
                     id: autoDeleteSnapshotsHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -198,7 +194,6 @@ PrefPage {
 
                     id: hibernateSnapshotHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -226,7 +221,6 @@ PrefPage {
 
                     id: hibernateWorkspaceHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -254,7 +248,6 @@ PrefPage {
 
                     id: showHibernationDialogHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -288,7 +281,6 @@ PrefPage {
 
                     id: ejectWithoutAskingHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -317,7 +309,6 @@ PrefPage {
 
                     id: pauseWhileInBackgroundHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -346,7 +337,6 @@ PrefPage {
 
                     id: preventSleepHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }

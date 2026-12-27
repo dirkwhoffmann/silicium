@@ -161,7 +161,6 @@ PrefPage {
 
                     id: resizeModeHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -196,7 +195,6 @@ PrefPage {
 
                     id: statusbarHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -234,7 +232,6 @@ PrefPage {
 
                     id: chromePlacementHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -267,7 +264,6 @@ PrefPage {
 
                     id: chromeTitleBarHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -300,7 +296,6 @@ PrefPage {
 
                     id: chromeLayoutHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }
@@ -333,7 +328,6 @@ PrefPage {
 
                     id: toolbarStyleHelp
                     checkable: true
-                    alignment: Qt.AlignLeft
                 }
 
                 HSpacer { }

@@ -90,7 +90,7 @@ SiWindow {
 
             background: Rectangle {
                 color: Palette.surface
-                radius: Style.borderRadius
+                radius: Style.radius
             }
 
             ListView {
@@ -127,7 +127,7 @@ SiWindow {
                     background: Rectangle {
 
                         color: highlighted ? Palette.accent : "transparent"
-                        radius: highlighted || hovered ? Style.borderRadius : 0
+                        radius: highlighted || hovered ? Style.radius : 0
                     }
 
                     contentItem: RowLayout {

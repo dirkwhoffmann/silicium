@@ -21,8 +21,12 @@ SuSymbol {
     symbol: "warning"
     color: Palette.statusWarning
 
-    ToolTip.visible: hover.hovered && active
-    ToolTip.text: root.text
+    SuToolTip {
+
+        text: root.text
+        timeout: -1
+        visible: hover.hovered && root.active
+    }
 
     HoverHandler {
         id: hover

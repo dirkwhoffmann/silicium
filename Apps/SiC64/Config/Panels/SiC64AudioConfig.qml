@@ -30,7 +30,7 @@ SettingsPage {
 
         heading: "Audio Settings"
         menuContent: [
-            MenuItem {
+            SuMenuItem {
                 text: "Restore factory defaults..."
                 onTriggered: config.restoreAudioDefaults()
             }
@@ -274,12 +274,7 @@ SettingsPage {
                 currentIndex: config.AUD_ASR ? 1 : 0
                 onActivated: (index) => config.AUD_ASR = index === 1
 
-                HoverHandler {
-                    id: asrHover
-                }
-                ToolTip.visible: asrHover.hovered
-                ToolTip.delay: 500
-                ToolTip.text: config.AUD_ASR
+                tooltip: config.AUD_ASR
                     ? "ASR (Adaptive Sample Rate) dynamically adjusts the sampling rate to maintain audio sync, preventing buffer underflows and overflows caused by drift between emulated and real-time playback rates."
                     : "Synthesizes audio at a constant sampling rate, ignoring drift between emulated and real-time playback rates. This may cause buffer underflows and overflows over time, leading to audio stutter or glitches."
             }

@@ -330,12 +330,7 @@ SettingsPage {
                     currentIndex: config.AUD_SAMPLING_METHOD
                     onCurrentIndexChanged: config.AUD_SAMPLING_METHOD = currentIndex
 
-                    HoverHandler {
-                        id: samplingHover
-                    }
-                    ToolTip.visible: samplingHover.hovered
-                    ToolTip.delay: 500
-                    ToolTip.text: samplingCombo.currentIndex === 0
+                    tooltip: samplingCombo.currentIndex === 0
                         ? "Selects the most recent sample from the ring buffer. Minimizes latency but may introduce jitter when the sample rate fluctuates."
                         : samplingCombo.currentIndex === 1
                             ? "Picks the sample closest to the target timestamp. Improves timing accuracy over the latest-sample method but may still have minor mismatches."
@@ -351,12 +346,7 @@ SettingsPage {
                     currentIndex: config.AUD_ASR ? 1 : 0
                     onCurrentIndexChanged: config.AUD_ASR = currentIndex === 1
 
-                    HoverHandler {
-                        id: asrHover
-                    }
-                    ToolTip.visible: asrHover.hovered
-                    ToolTip.delay: 500
-                    ToolTip.text: config.AUD_ASR
+                    tooltip: config.AUD_ASR
                         ? "ASR (Adaptive Sample Rate) dynamically adjusts the sampling rate to maintain audio sync, preventing buffer underflows and overflows caused by drift between emulated and real-time playback rates."
                         : "Synthesizes audio at a constant sampling rate, ignoring drift between emulated and real-time playback rates. This may cause buffer underflows and overflows over time, leading to audio stutter or glitches."
                 }

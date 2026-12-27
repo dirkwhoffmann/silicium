@@ -81,7 +81,7 @@ Item {
                     background: Rectangle {
                         implicitHeight: 38
                         color: nameField.activeFocus ? "#44ffffff" : "#22ffffff"
-                        radius: Style.borderRadius
+                        radius: Style.radius
                         border.color: nameField.activeFocus ? "white" : "#66ffffff"
                         border.width: nameField.activeFocus ? 2 : 1
                     }

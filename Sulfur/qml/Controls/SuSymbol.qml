@@ -39,11 +39,3 @@ AbstractButton {
         color: root.color
     }
 }
-
-/*
-SuSymbolButton {
-
-    enabled: false
-    color: Palette.primary
-}
-*/

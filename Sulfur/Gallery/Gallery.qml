@@ -133,7 +133,7 @@ ApplicationWindow {
                 SuText { text: "Font" }
 
                 SuSegmentedControl {
-                    model: ["System", "Inter", "Saira", "DejaVu"]
+                    model: ["System", "DejaVu", "Saira"]
                     currentIndex: SulfurSettings.fontTheme
                     onActivated: (index) => SulfurSettings.fontTheme = index
                 }

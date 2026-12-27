@@ -17,14 +17,6 @@ QtObject {
         source: "qrc:/qt/qml/Sulfur/fonts/Font-Awesome-7-Free-Solid-900.otf"
     }
 
-    property FontLoader azeretFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/AzeretMono-VariableFont_wght.ttf"
-    }
-
-    property FontLoader bellefairFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/EBGaramond-VariableFont_wght.ttf"
-    }
-
     property FontLoader c64Font: FontLoader {
         source: "qrc:/qt/qml/Sulfur/fonts/C64_Pro_Mono-STYLE.ttf"
     }
@@ -39,18 +31,6 @@ QtObject {
 
     property FontLoader dejaVuMonoBoldFont: FontLoader {
         source: "qrc:/qt/qml/Sulfur/fonts/DejaVuSansMono-Bold.ttf"
-    }
-
-    property FontLoader dmmonoFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/DMMono-Regular.ttf"
-    }
-
-    property FontLoader garamondFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/EBGaramond-VariableFont_wght.ttf"
-    }
-
-    property FontLoader interFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/Inter-VariableFont_opsz,wght.ttf"
     }
 
     property FontLoader libertinusFont: FontLoader {
@@ -75,10 +55,6 @@ QtObject {
 
     property FontLoader sofiaSemiFont: FontLoader {
         source: "qrc:/qt/qml/Sulfur/fonts/SofiaSansSemiCondensed-VariableFont_wght.ttf"
-    }
-
-    property FontLoader sonoFont: FontLoader {
-        source: "qrc:/qt/qml/Sulfur/fonts/Sono-VariableFont_MONO,wght.ttf"
     }
 
     property FontLoader symbolsFont: FontLoader {
@@ -125,7 +101,6 @@ QtObject {
     readonly property string showcaseTitleFont: sofiaExtraFont.name
     readonly property string showcaseSubtitleFont: sofiaSemiFont.name
     readonly property string showcaseMainFont: josefinFont.name
-    readonly property string sono: sonoFont.name
     readonly property string awesome: awesomeFont.name
     readonly property string symbols: symbolsFont.name
     readonly property string phosphor: phosphorFont.name
@@ -155,6 +130,4 @@ QtObject {
         return sym ? symbols : phos ? phosphor : awesome;
     }
 
-    // Font-specific compensation for large leadings
-    readonly property int vgapFix: SulfurSettings.fontTheme == 2 ? -4 : 0 // DEPRECATED
 }

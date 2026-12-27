@@ -133,8 +133,8 @@ ToolBar {
                 value: root.inspectorController.breakAtLine
                 enabled: root.inspectorController.breakAtEnabled
                 onCommitted: root.inspectorController.moveBreakAt(lineField.text, cycleField.text)
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Rasterline")
+
+                SuToolTip { text: qsTr("Rasterline") }
             }
 
             SuText {
@@ -149,8 +149,8 @@ ToolBar {
                 enabled: root.inspectorController.breakAtEnabled
                 onCommitted: root.inspectorController.moveBreakAt(lineField.text, cycleField.text)
                 Layout.rightMargin: Style.largeSpacing
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Cycle")
+
+                SuToolTip { text: qsTr("Cycle") }
             }
 
             Item {

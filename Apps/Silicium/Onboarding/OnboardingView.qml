@@ -36,7 +36,7 @@ Pane {
         id: root
         implicitWidth: Style.iconLarge
         implicitHeight: Style.iconLarge
-        radius: Style.borderRadius
+        radius: Style.radius
 
         font.pixelSize: 0.8 * implicitWidth
         font.family: Fonts.symbols
@@ -66,7 +66,7 @@ Pane {
         id: root
         implicitWidth: Style.iconLarge
         implicitHeight: Style.iconLarge
-        radius: Style.borderRadius
+        radius: Style.radius
 
         icon.width: root.implicitWidth * 0.8
         icon.height: root.implicitHeight * 0.8

@@ -11,7 +11,6 @@ AbstractButton {
     property string phosphor
     property int size: Size.regular
     property color color: Palette.primary
-    property color hoverColor: Palette.primary
     property color checkedColor: Palette.accent
 
     property real scale: 0.8

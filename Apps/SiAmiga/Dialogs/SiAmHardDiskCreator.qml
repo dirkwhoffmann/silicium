@@ -147,7 +147,7 @@ SuDialog {
             Layout.preferredWidth: 110
             Layout.preferredHeight: 110
             Layout.alignment: Qt.AlignTop
-            radius: Style.borderRadius
+            radius: Style.radius
             color: Palette.surfaceElevated
 
             Image {

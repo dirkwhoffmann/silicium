@@ -6,8 +6,6 @@ import Sulfur
 Item {
     id: root
 
-    readonly property bool debug: false
-
     // Property Aliases
     property alias topText: topLabel.text
     property alias bottomText: bottomLabel.text

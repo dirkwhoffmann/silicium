@@ -17,7 +17,7 @@ Rectangle {
     anchors.bottomMargin: 2
     anchors.leftMargin: 0
     anchors.rightMargin: 0
-    radius: Style.borderRadius
+    radius: Style.radius
     color: root.hovered ? "#E0000000" : "#C0000000"
     border.color: root.down ? "#90ffffff" : "#50ffffff"
 

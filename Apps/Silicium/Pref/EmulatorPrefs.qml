@@ -110,7 +110,6 @@ PrefPage {
                 id: helpButton
                 visible: row.hasHelp
                 checkable: true
-                alignment: Qt.AlignLeft
             }
         }
 
@@ -220,7 +219,6 @@ PrefPage {
                 id: helpButton
                 visible: row.hasHelp
                 checkable: true
-                alignment: Qt.AlignLeft
             }
         }
 

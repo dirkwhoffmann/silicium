@@ -9,7 +9,7 @@ RoundButton {
 
     implicitWidth: 136
     implicitHeight: 136
-    radius: 8 // Style.borderRadius
+    radius: 8 // Style.radius
     checkable: true
 
     // The size of the label
