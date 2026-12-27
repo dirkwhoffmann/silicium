@@ -105,25 +105,12 @@ QtObject {
     readonly property string symbols: symbolsFont.name
     readonly property string phosphor: phosphorFont.name
 
-    // Each Phosphor weight file implements its icons via OpenType ligatures,
-    // and every weight but Regular requires the icon name to carry a
-    // matching suffix (e.g. "gear-bold" instead of "gear") for the
-    // ligature rule to match -- otherwise the font falls back to rendering
-    // the literal letters. Derived from the loaded file's name so callers
-    // (see SuSymbol.qml) don't need to know which weight is active.
-    readonly property string phosphorSuffix: {
-        const src = phosphorFont.source.toString();
-        if (src.indexOf("Phosphor-Bold") !== -1) return "-bold";
-        if (src.indexOf("Phosphor-Fill") !== -1) return "-fill";
-        return "";
-    }
-
     // Icon helpers: map an icon given by one of the three icon-font names
     // (Material symbol, Phosphor, Awesome; first non-empty wins) to the text
     // and font family needed to draw it.
     function iconText(sym, phos, awe) {
         return sym ? sym
-            : phos ? phos + phosphorSuffix
+            : phos ? phos
             : awe ? awe : "";
     }
     function iconFamily(sym, phos, awe) {

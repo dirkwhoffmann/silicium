@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Sulfur
 
 // Read-only numeric display -- the view counterpart to SuNumberInput. Shows

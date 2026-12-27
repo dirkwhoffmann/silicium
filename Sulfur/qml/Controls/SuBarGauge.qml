@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import Sulfur
 
 Item {
@@ -35,7 +34,7 @@ Item {
         Math.round(clampedValue * segments)
 
     readonly property color activeColor:
-        interpolateColor(clampedValue)
+        Qt.alpha(interpolateColor(clampedValue), alpha)
 
     function mixColors(c1, c2, t)
     {
@@ -46,7 +45,7 @@ Item {
             c1.r + (c2.r - c1.r) * t,
             c1.g + (c2.g - c1.g) * t,
             c1.b + (c2.b - c1.b) * t,
-            alpha
+            1.0
         )
     }
 

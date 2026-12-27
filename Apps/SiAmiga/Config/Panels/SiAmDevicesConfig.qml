@@ -71,14 +71,6 @@ SettingsPage {
                ". The drive is connected to the Zorro board."
     }
 
-    /* Stores the user's choice. Picking an entry replaces the combo box's
-     * currentIndex binding with a plain value (see SuLabeledComboBox), so the
-     * binding is restored, which keeps the box following the config.
-     */
-    function pickHdController(combo, n, type) {
-        config["HD" + n + "_CONTROLLER"] = type
-        combo.currentIndex = Qt.binding(() => config["HD" + n + "_CONTROLLER"])
-    }
     // Raw values of the core's JoystickType enum
     readonly property var joystickTypeNames: ["Joystick", "CD32 pad"]
     readonly property var serialDeviceNames: ["No device", "Null modem", "Loopback", "RetroShell", "Commander", "MIDI"]
@@ -282,13 +274,12 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    id: hd0Type
                     controlEnabled: !root.locked && config.HD0_CONNECTED
                     model: root.hdTypeNames
                     tags: root.hdTypeTags
                     isItemEnabled: (text, type) => root.isAvailable(type, 0)
                     currentIndex: config.HD0_CONTROLLER
-                    onActivated: (type) => root.pickHdController(hd0Type, 0, type)
+                    onActivated: (type) => config.HD0_CONTROLLER = type
                     SuWarning {
                         active: !root.isAvailable(config.HD0_CONTROLLER, 0)
                         text: root.hdWarningText(config.HD0_CONTROLLER)
@@ -308,13 +299,12 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    id: hd1Type
                     controlEnabled: !root.locked && config.HD1_CONNECTED
                     model: root.hdTypeNames
                     tags: root.hdTypeTags
                     isItemEnabled: (text, type) => root.isAvailable(type, 1)
                     currentIndex: config.HD1_CONTROLLER
-                    onActivated: (type) => root.pickHdController(hd1Type, 1, type)
+                    onActivated: (type) => config.HD1_CONTROLLER = type
                     SuWarning {
                         active: !root.isAvailable(config.HD1_CONTROLLER, 1)
                         text: root.hdWarningText(config.HD1_CONTROLLER)
@@ -334,13 +324,12 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    id: hd2Type
                     controlEnabled: !root.locked && config.HD2_CONNECTED
                     model: root.hdTypeNames
                     tags: root.hdTypeTags
                     isItemEnabled: (text, type) => root.isAvailable(type, 2)
                     currentIndex: config.HD2_CONTROLLER
-                    onActivated: (type) => root.pickHdController(hd2Type, 2, type)
+                    onActivated: (type) => config.HD2_CONTROLLER = type
                     SuWarning {
                         active: !root.isAvailable(config.HD2_CONTROLLER, 2)
                         text: root.hdWarningText(config.HD2_CONTROLLER)
@@ -360,13 +349,12 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    id: hd3Type
                     controlEnabled: !root.locked && config.HD3_CONNECTED
                     model: root.hdTypeNames
                     tags: root.hdTypeTags
                     isItemEnabled: (text, type) => root.isAvailable(type, 3)
                     currentIndex: config.HD3_CONTROLLER
-                    onActivated: (type) => root.pickHdController(hd3Type, 3, type)
+                    onActivated: (type) => config.HD3_CONTROLLER = type
                     SuWarning {
                         active: !root.isAvailable(config.HD3_CONTROLLER, 3)
                         text: root.hdWarningText(config.HD3_CONTROLLER)

@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Sulfur
 
 // A zero-padded 8-bit value. It is shown in hex by default. A panel whose

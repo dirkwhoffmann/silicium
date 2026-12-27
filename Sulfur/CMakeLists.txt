@@ -20,6 +20,7 @@
 # Layout:
 #
 #     src/         C++: Palette (colors), Shortcuts (shortcut texts),
+#                  Properties (assignments that keep bindings),
 #                  SulfurSettings (what the application tells Sulfur)
 #     qml/Theme    Style, Fonts, Size, Sounds
 #     qml/Controls the controls (buttons, menus, fields, gauges, ...)
@@ -60,6 +61,8 @@ qt_add_qml_module(Sulfur
         SOURCES
         src/Palette.h
         src/Palette.cpp
+        src/Properties.h
+        src/Properties.cpp
         src/Shortcuts.h
         src/Shortcuts.cpp
         src/SulfurSettings.h

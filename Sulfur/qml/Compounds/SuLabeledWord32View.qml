@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Sulfur
 
 // A zero-padded 32-bit value, e.g., a CPU register (see SuLabeledByteView)

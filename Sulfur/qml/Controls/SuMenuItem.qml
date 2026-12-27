@@ -35,8 +35,6 @@ MenuItem {
             Layout.alignment: Qt.AlignVCenter
             visible: root.showIcon && symbol !== ""
             symbol: root.action ? root.action.icon.name : ""
-            width: Style.large
-            height: Style.large
 
             color: root.color
         }

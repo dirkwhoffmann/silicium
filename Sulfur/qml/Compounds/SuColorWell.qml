@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import Sulfur
@@ -38,6 +37,8 @@ Rectangle {
 
         // Live-update as the user drags around in the picker, rather than
         // only reporting the final color on accept.
-        onSelectedColorChanged: root.picked(selectedColor)
+        onSelectedColorChanged: {
+            if (visible && !Qt.colorEqual(selectedColor, root.value)) root.picked(selectedColor)
+        }
     }
 }

@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import QtQuick.Layouts
 import Sulfur
 
@@ -107,7 +106,9 @@ SuLabeled {
             onCurrentIndexChanged: {
                 if (!root.initialized || root.syncing) return
                 const tag = root.tagAt(currentIndex)
-                if (root.currentIndex !== tag) root.currentIndex = tag
+
+                // A plain assignment would destroy the caller's binding
+                if (root.currentIndex !== tag) Properties.assign(root, "currentIndex", tag)
             }
             onActivated: (index) => root.activated(root.tagAt(index))
 

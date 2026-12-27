@@ -8,7 +8,6 @@
 // -----------------------------------------------------------------------------
 
 import QtQuick
-import QtQuick.Controls
 import Sulfur
 
 /* A square box with a busy indicator in it, looking like a SuBanner. It is

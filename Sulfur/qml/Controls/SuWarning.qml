@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Controls
 import Sulfur
 
 /* A warning symbol that explains the problem in a tooltip.

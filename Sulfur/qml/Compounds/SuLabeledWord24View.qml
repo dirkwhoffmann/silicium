@@ -1,6 +1,4 @@
 import QtQuick
-import QtQuick.Controls
-import QtQuick.Layouts
 import Sulfur
 
 // A zero-padded 24-bit value, e.g., a DMA pointer (see SuLabeledByteView)
