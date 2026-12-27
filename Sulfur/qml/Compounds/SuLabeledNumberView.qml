@@ -19,13 +19,8 @@ SuLabeled {
 
             id: control
             size: root.size
-            Layout.fillWidth: hasFlexControl
-            Layout.fillHeight: false
-            Layout.preferredWidth: hasFlexControl ? control.implicitWidth : root.controlWidth
+            Layout.fillWidth: true
             Layout.preferredHeight: control.implicitHeight
-            Layout.minimumWidth: hasFlexControl ? 40 : root.controlWidth
-            Layout.maximumWidth: hasFlexControl ? 9999 : root.controlWidth
-            Layout.alignment: Qt.AlignVCenter
         }
     ]
 }

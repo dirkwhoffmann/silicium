@@ -52,24 +52,19 @@ SuLabeled {
             font.pixelSize: Size.fontSize(root.size)
             selectByMouse: true
 
-            Layout.fillWidth: hasFlexControl
-            Layout.fillHeight: false
-            Layout.preferredWidth: hasFlexControl ? control.implicitWidth : root.controlWidth
+            Layout.fillWidth: true
             Layout.preferredHeight: Size.controlHeight(root.size)
-            Layout.minimumWidth: hasFlexControl ? 40 : root.controlWidth
-            Layout.maximumWidth: hasFlexControl ? 9999 : root.controlWidth
-            Layout.alignment: Qt.AlignVCenter
 
             // Room for the magnifier icon on the left
             leftPadding: height * 1.1
             rightPadding: Size.hPadding(root.size)
 
-            background: Rectangle {
+            background: SuInset {
 
+                flat: true
+                focused: control.activeFocus
                 radius: control.height / 2
                 color: Palette.inset
-                border.width: 1
-                border.color: control.activeFocus ? Palette.insetBorderFocused : Palette.insetBorder
             }
 
             SuSymbol {

@@ -115,13 +115,8 @@ SuLabeled {
             // Qt.StrongFocus is what an editable ComboBox uses by default,
             // so the focusable default leaves existing callers untouched.
             focusPolicy: root.focusable ? Qt.StrongFocus : Qt.NoFocus
-            Layout.fillWidth: hasFlexControl
-            Layout.fillHeight: false
-            Layout.preferredWidth: hasFlexControl ? control.implicitWidth : root.controlWidth
+            Layout.fillWidth: true
             Layout.preferredHeight: Size.controlHeight(root.size)
-            Layout.minimumWidth: hasFlexControl ? 40 : root.controlWidth
-            Layout.maximumWidth: hasFlexControl ? 9999 : root.controlWidth
-            Layout.alignment: Qt.AlignVCenter
             onCurrentIndexChanged: root.currentIndexChanged()
 
             /* Forwarded from here rather than from handlers on root, which a

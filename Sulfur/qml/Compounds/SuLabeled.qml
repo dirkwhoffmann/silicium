@@ -43,7 +43,11 @@ RowLayout {
     // Explains the control when the mouse is over it
     property string tooltip: ""
 
-    property alias control: controlContainer.data
+    // The control. SuLabeled determines its width: A flexible control uses the
+    // available space. The others are 'controlWidth' wide or, if this isn't
+    // set, have their natural width.
+    property alias control: controlFrame.data
+
     default property alias accessories: accessoryContainer.data
 
     property bool hasFlexControl: controlWidth === -1
@@ -140,6 +144,16 @@ RowLayout {
         spacing: 0
         opacity: root.hide ? 0 : 1
         enabled: root.controlEnabled
+
+        RowLayout {
+
+            id: controlFrame
+            spacing: 0
+            Layout.fillWidth: root.hasFlexControl
+            Layout.preferredWidth: root.controlWidth
+            Layout.minimumWidth: root.hasFlexControl ? 40 : root.controlWidth
+            Layout.maximumWidth: root.hasFlexControl ? 9999 : root.controlWidth
+        }
     }
 
     //

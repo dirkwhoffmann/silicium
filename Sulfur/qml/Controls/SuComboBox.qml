@@ -19,10 +19,12 @@ ComboBox {
     property color accentText: Palette.accentText
     property color primary: Palette.primary
     property color disabled: Palette.disabled
-    property color control: Palette.inset
-    property color controlSelected: Palette.insetFocused
-    property color controlBorder: Palette.insetBorder
-    property color controlBorderSelected: Palette.insetBorderFocused
+    property color insetFocused: Palette.insetFocused
+    property color insetBorder: Palette.insetBorder
+    property color insetBorderFocused: Palette.insetBorderFocused
+
+    // Color of the divider lines in the dropdown list
+    property color separatorColor: disabled
 
     // Width of the accent-colored arrow segment, macOS-style
     property real indicatorWidth: 20
@@ -71,16 +73,14 @@ ComboBox {
     // Background (Pill)
     //
 
-    background: Rectangle {
+    background: SuInset {
 
         id: bg
 
         implicitWidth: 100
         implicitHeight: root.implicitHeight
-        radius: Style.radius
-        border.color: root.activeFocus ? root.controlBorderSelected : root.controlBorder
-        border.width: 1
-        color: root.activeFocus ? root.controlSelected : root.control
+        flat: true
+        focused: root.activeFocus
 
         // Accent-colored segment behind the arrow, like a macOS combo box
         Rectangle {
@@ -91,7 +91,7 @@ ComboBox {
             anchors.right: parent.right
             anchors.margins: bg.border.width
             width: root.indicatorWidth - bg.border.width
-            color: root.readOnly ? root.controlBorder : root.accent
+            color: root.readOnly ? root.insetBorder : root.accent
             opacity: root.enabled ? 1.0 : 0.4
             topRightRadius: bg.radius - 1
             bottomRightRadius: bg.radius - 1
@@ -174,7 +174,7 @@ ComboBox {
     SuToolTip {
 
         text: root.displayText
-        visible: root.hovered && label.truncated
+        visible: root.hovered && !root.editable && label.truncated
     }
 
     //
@@ -218,8 +218,8 @@ ComboBox {
 
         background: Rectangle {
 
-            color: root.controlSelected
-            border.color: root.controlBorderSelected
+            color: root.insetFocused
+            border.color: root.insetBorderFocused
             radius: Style.radius
         }
     }
@@ -233,7 +233,7 @@ ComboBox {
         id: item
 
         // A model entry of the shape {separator: true} is drawn as a divider
-        // line that can't be selected (same as in SuComboInput)
+        // line that can't be selected
         readonly property bool isSeparator: typeof modelData === "object" && modelData !== null && modelData.separator === true
 
         width: root.width - 8
@@ -253,7 +253,7 @@ ComboBox {
             width: item.availableWidth
             anchors.verticalCenter: parent.verticalCenter
             height: 1
-            color: item.foreground
+            color: root.separatorColor
         }
 
         contentItem: RowLayout {

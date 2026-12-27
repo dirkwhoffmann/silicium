@@ -44,13 +44,8 @@ SuLabeled {
             minValue: root.minValue
             maxValue: root.maxValue
             onValueEdited: (value) => root.valueEdited(value)
-            Layout.fillWidth: hasFlexControl
-            Layout.fillHeight: false
-            Layout.preferredWidth: hasFlexControl ? control.implicitWidth : root.controlWidth
+            Layout.fillWidth: true
             Layout.preferredHeight: Size.controlHeight(root.size)
-            Layout.minimumWidth: hasFlexControl ? 40 : root.controlWidth
-            Layout.maximumWidth: hasFlexControl ? 9999 : root.controlWidth
-            Layout.alignment: Qt.AlignVCenter
 
             Connections {
 

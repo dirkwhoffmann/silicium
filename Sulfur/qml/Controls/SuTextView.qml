@@ -11,6 +11,10 @@ Item {
 
     property string text: ""
 
+    property alias font: textElement.font
+    property alias horizontalAlignment: textElement.horizontalAlignment
+    property alias elide: textElement.elide
+
     // Control-size level (see Size)
     property int size: Size.regular
 
@@ -21,26 +25,11 @@ Item {
     Layout.fillWidth: true
     Layout.fillHeight: false
 
-    Rectangle {
-
-        anchors.fill: parent
-        radius: 4
-        color: !control.enabled ? Palette.disabled : Palette.inset
-        border.color: Palette.insetBorder
-        border.width: 1
-
-        // Subtle inner shadow, matching SuNumberInput
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: 1
-            radius: 4
-            color: "transparent"
-            border.color: "#15000000"
-        }
-    }
+    SuInset { anchors.fill: parent }
 
     SuText {
 
+        id: textElement
         anchors.fill: parent
         leftPadding: Size.hPadding(control.size)
         rightPadding: Size.hPadding(control.size)
