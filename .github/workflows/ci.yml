@@ -68,7 +68,7 @@ jobs:
                 ${{ runner.os != 'Windows' && '-DCMAKE_CXX_COMPILER_LAUNCHER=ccache -DCMAKE_C_COMPILER_LAUNCHER=ccache' || '' }}
 
       - name: Build
-        run: cmake --build build --target VAHeadless VC64Headless
+        run: cmake --build build --target VAHeadless VC64Headless TiaraHeadless
 
       # The headless runners return a non-zero code if a script line fails
       - name: Smoke test (vAmiga)
@@ -79,8 +79,12 @@ jobs:
         shell: bash
         run: build/Cores/VCCore/VC64Headless${EXE} --smoke
 
+      - name: Smoke test (Tiara)
+        shell: bash
+        run: build/Cores/TICore/TiaraHeadless${EXE} --smoke
+
   #
-  # The Qt apps (Hub, SiC64, SiAmiga). macOS is the reference platform; it
+  # The Qt apps (Hub, SiC64, SiAmiga, Si2600). macOS is the reference platform; it
   # runs on macOS 26, whose Xcode can compile the Icon Composer app icons. Linux
   # and Windows are new and may not build yet, so they are allowed to fail for
   # now. Once they are green, remove 'experimental' for them.
