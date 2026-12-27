@@ -299,7 +299,7 @@ TIA::execute(isize cycle)
 
     bool shb = hc.res;
 
-    if (phi2 && shb) {
+    if constexpr (phi2) if (shb) {
 
         // Fill up the line if it was cut short by RSYNC
         bool jump = x < Texture::width;
@@ -338,7 +338,7 @@ TIA::execute(isize cycle)
     //
     //                             ... <15> <15> <15> <15> <0> <0> <0> <0> ...
 
-    if (phi2 && (hmc > 0 || sec.get())) hmc = (hmc + 1) & 0xF;
+    if constexpr (phi2) if (hmc > 0 || sec.get()) hmc = (hmc + 1) & 0xF;
 
 
     //

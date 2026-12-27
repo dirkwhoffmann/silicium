@@ -176,8 +176,8 @@ AudioPort::generateSamples()
         volL.shift();
         volR.shift();
 
-        l = std::clamp(l * amplitude * volL.current, -1.0, 1.0);
-        r = std::clamp(r * amplitude * volR.current, -1.0, 1.0);
+        l = float(std::clamp(l * amplitude * volL.current, -1.0, 1.0));
+        r = float(std::clamp(r * amplitude * volR.current, -1.0, 1.0));
 
         stream.write(SamplePair { l, r });
     }
