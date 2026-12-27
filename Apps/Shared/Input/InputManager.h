@@ -361,6 +361,9 @@ private:
 
     void recordMouseMotion(u64 timestamp, float x, float y, float dx, float dy);
     void recordMouseButtonEvent(int port, u64 timestamp, int button, bool down);
+
+    // Releases the joystick directions and buttons that are held down by keys
+    void releaseEmulationKeys();
     void recordJoystickEvent(int port, u64 timestamp, const bool state[5], const bool buttons[6]);
     bool isCD32Pad(int port) const { return m_delegate && m_delegate->isCD32Pad(port); }
     void recordGamepadEvent(u64 timestamp, const Gamepad &device);

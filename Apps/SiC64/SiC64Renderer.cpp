@@ -79,7 +79,7 @@ SiC64Renderer::setupRefreshRate()
     auto updateRefreshRate = [this](QScreen *screen) {
         qCDebug(siLog) << "Refresh rate:" << screen->refreshRate();
         auto *config = controller->getConfigController();
-        config->setHostRefreshRate(screen->refreshRate());
+        config->setHostRefreshRate(qRound(screen->refreshRate()));
     };
 
     if (auto screen = window()->screen()) {

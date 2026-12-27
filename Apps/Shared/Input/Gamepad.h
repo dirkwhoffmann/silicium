@@ -47,7 +47,8 @@ struct Gamepad {
     // Emulation keys (up, down, left, right, fire, additional CD32 pad buttons)
     std::array<std::optional<EmulationKey>, 11> keys {};
 
-    // Current joystick state (keyboard emulated devices)
+    // Current joystick state, or the mouse buttons held down by a key (keyboard
+    // emulated devices)
     bool state[5] {};
 
     // Current state of the sticks and buttons (devices managed by SDL). Keyboard

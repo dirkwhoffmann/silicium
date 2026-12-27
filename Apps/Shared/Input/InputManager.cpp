@@ -13,6 +13,7 @@
 #include "Logger.h"
 #include <QCursor>
 #include <algorithm>
+#include <utility>
 #include <QDateTime>
 #include <QGuiApplication>
 #include <QQuickWindow>
@@ -425,7 +426,43 @@ InputManager::setCaptureKeyboard(bool value)
     if (m_captureKeyboard != value) {
 
         m_captureKeyboard = value;
+
+        // The releases may go to another window, which would leave the keys stuck
+        if (!value) releaseEmulationKeys();
+
         emit captureKeyboardChanged();
+    }
+}
+
+void
+InputManager::releaseEmulationKeys()
+{
+    const u64 now = QDateTime::currentMSecsSinceEpoch();
+
+    for (int port = 0; port < 2; port++) {
+
+        auto *device = port == 0 ? getPort0Device() : getPort1Device();
+        if (!device || !device->hasEmulationKeys()) continue;
+
+        switch (device->type) {
+
+            case GamepadType::Mouse:
+
+                for (int i = 0; i < 3; i++) {
+                    if (std::exchange(device->state[i], false)) recordMouseButtonEvent(port, now, i, false);
+                }
+                break;
+
+            case GamepadType::Joystick:
+
+                std::fill(std::begin(device->state), std::end(device->state), false);
+                std::fill(std::begin(device->pad.buttons), std::end(device->pad.buttons), false);
+                recordJoystickEvent(port, now, device->state, device->pad.buttons);
+                break;
+
+            default:
+                break;
+        }
     }
 }
 
@@ -904,6 +941,7 @@ InputManager::emulationKeyFilter(int port, QKeyEvent *event, bool down)
                     // printf("MOUSE EMULATION KEY %d hit\n", *nr);
 
                     if (*nr < 3) {
+                        device->state[*nr] = down;
                         recordMouseButtonEvent(port, time, *nr, down);
                     }
                     break;
