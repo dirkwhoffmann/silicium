@@ -25,9 +25,8 @@ RowLayout {
 
     spacing: Style.tinySpacing
 
-    SuSymbol {
+    SuSymbolButton {
 
-        enabled: true
         size: Size.small
         symbol: root.v.locked ? "lock" : "lock_open_right"
         color: root.v.locked ? Palette.accent : Palette.disabled
@@ -35,9 +34,8 @@ RowLayout {
 
         SuToolTip { text: qsTr("Protect %1 from being written").arg(root.v.name) }
     }
-    SuSymbol {
+    SuSymbolButton {
 
-        enabled: true
         size: Size.small
         symbol: root.v.watched ? "visibility" : "visibility_off"
         color: root.v.watched ? Palette.accent : Palette.disabled

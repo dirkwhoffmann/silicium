@@ -92,7 +92,7 @@ MenuItem {
         symbol: "check"
         width: 20
         height: 20
-        font.bold: true
+        bold: true
         color: root.color
     }
 

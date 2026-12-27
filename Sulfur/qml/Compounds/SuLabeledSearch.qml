@@ -73,7 +73,7 @@ SuLabeled {
                 // Sized to the field height -- set the glyph pixels directly.
                 width: control.height - 6
                 height: control.height - 6
-                scale: 1.0
+                iconScale: 1.0
                 color: Palette.disabled
                 anchors.left: parent.left
                 anchors.leftMargin: 6 // (control.height - size) / 2

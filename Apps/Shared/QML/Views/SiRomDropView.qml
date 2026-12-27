@@ -123,7 +123,7 @@ Item {
             SuSymbolButton {
 
                 symbol: "delete"
-                scale: 1.0
+                iconScale: 1.0
                 size: Size.regular
                 Layout.alignment: parent.alignRight ? Qt.AlignRight : Qt.AlignLeft
                 onClicked: deleteRom()

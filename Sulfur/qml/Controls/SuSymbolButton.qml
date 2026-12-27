@@ -2,38 +2,35 @@ import QtQuick
 import QtQuick.Controls
 import Sulfur
 
+// An icon that can be clicked
 AbstractButton {
 
     id: root
 
+    // Name of the icon in one of the three fonts (first non-empty wins)
     property string symbol
-    property string awesome
     property string phosphor
+    property string awesome
+
+    // Control-size level (see Size)
     property int size: Size.regular
+
     property color color: Palette.primary
     property color checkedColor: Palette.accent
 
-    property real scale: 0.8
+    // Size of the icon in relation to the size of the button
+    property real iconScale: 0.8
 
     implicitWidth: Size.iconSize(size)
     implicitHeight: Size.iconSize(size)
 
-    font.family: Fonts.iconFamily(symbol, phosphor, awesome)
+    contentItem: SuSymbol {
 
-    contentItem: SuText {
-
-        id: label
-
-        anchors.fill: parent
-        horizontalAlignment: Text.AlignHCenter
-        verticalAlignment: Text.AlignVCenter
-        text: Fonts.iconText(symbol, phosphor, awesome)
-        font.family: root.font.family
-        font.bold: root.font.bold
-        font.pixelSize: Math.round(Math.min(width, height) * root.scale)
-
-        color:
-            !root.enabled ? Palette.disabled :
-                root.checked ? root.checkedColor : root.color
+        symbol: root.symbol
+        phosphor: root.phosphor
+        awesome: root.awesome
+        bold: root.font.bold
+        iconScale: root.iconScale
+        color: !root.enabled ? Palette.disabled : root.checked ? root.checkedColor : root.color
     }
 }

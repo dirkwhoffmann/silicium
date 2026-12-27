@@ -215,7 +215,7 @@ ItemDelegate {
                 anchors.centerIn: parent
                 awesome: "lock"
                 color: isSelected ? Palette.accentText : Palette.tertiary
-                scale: 0.75
+                iconScale: 0.75
                 Layout.alignment: Qt.AlignVCenter
             }
 
@@ -257,7 +257,7 @@ ItemDelegate {
 
             awesome: "camera"
             color: isSelected ? Palette.accentText : Palette.tertiary
-            scale: 0.75
+            iconScale: 0.75
             Layout.alignment: Qt.AlignVCenter
         }
 
@@ -450,7 +450,6 @@ ItemDelegate {
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Style.smallSpacing
             symbol: auxAction?.icon.name ?? ""
-            font.pixelSize: Style.large
             color: isSelected ? Palette.accentText : Palette.secondary
             action: auxAction
         }

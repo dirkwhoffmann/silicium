@@ -45,7 +45,7 @@ AbstractButton {
         symbol: control.symbol
         awesome: control.awesome
         phosphor: control.phosphor
-        scale: control.large ? 0.8 : 0.7
+        iconScale: control.large ? 0.8 : 0.7
         opacity: control.large ? 1.0 : 0.8
 
         color: !control.enabled ? Palette.disabled

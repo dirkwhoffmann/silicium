@@ -45,10 +45,8 @@ Item {
             SuSymbol {
 
                 Layout.alignment: Qt.AlignVCenter
-                symbol: root.severity === 0 ? "info-circle" : "circle-exclamation";
-                font.pixelSize: Style.large
-                font.family: Fonts.awesome
-                font.bold: true
+                awesome: root.severity === 0 ? "info-circle" : "circle-exclamation"
+                bold: true
                 color: root.severity === 0 ? Palette.accent : Palette.statusError;
             }
 
@@ -69,7 +67,6 @@ Item {
                 visible: hoverHandler.hovered
                 Layout.alignment: Qt.AlignVCenter
                 symbol: "close"
-                font.pixelSize: Style.huge
                 onClicked: { console.log("Close clicked"); root.close() }
             }
 

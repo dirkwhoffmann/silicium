@@ -8,10 +8,17 @@
 // -----------------------------------------------------------------------------
 
 import QtQuick
+import QtQuick.Controls
 import Sulfur
 
 // An image in the status bar
-SuImageButton {
+ToolButton {
 
+    implicitHeight: 22
+    implicitWidth: 22
+    padding: 0
     icon.color: Palette.tertiary
+    icon.width: 16
+    icon.height: 16
+    background: null
 }

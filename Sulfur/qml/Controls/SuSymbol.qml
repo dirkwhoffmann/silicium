@@ -1,41 +1,39 @@
 import QtQuick
-import QtQuick.Controls
 import Sulfur
 
-AbstractButton {
+/* An icon from one of our icon fonts. For an icon that can be clicked, use
+ * SuSymbolButton.
+ */
+Item {
 
     id: root
 
+    // Name of the icon in one of the three fonts (first non-empty wins)
     property string symbol
-    property string awesome
     property string phosphor
-    property int size: Size.regular
-    property color color: Palette.primary
+    property string awesome
 
-    property real scale: 0.8
+    // Control-size level (see Size)
+    property int size: Size.regular
+
+    property color color: Palette.primary
+    property bool bold: false
+
+    // Size of the icon in relation to the size of this element
+    property real iconScale: 0.8
+
     implicitWidth: Size.iconSize(size)
     implicitHeight: Size.iconSize(size)
-    enabled: false
 
-    font.family: Fonts.iconFamily(symbol, phosphor, awesome)
-
-    contentItem: SuText {
-
-        id: label
+    SuText {
 
         anchors.fill: parent
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
-        // Phosphor icons are selected via ligatures, and non-Regular weights
-        // require a matching name suffix (e.g. "gear-bold") -- see
-        // Fonts.phosphorSuffix.
-        text: Fonts.iconText(symbol, phosphor, awesome)
-        font.family: root.font.family
-        font.bold: root.font.bold
-
-        // Scale icon with button size
-        font.pixelSize: Math.round(Math.min(width, height) * root.scale)
-
+        text: Fonts.iconText(root.symbol, root.phosphor, root.awesome)
+        font.family: Fonts.iconFamily(root.symbol, root.phosphor, root.awesome)
+        font.bold: root.bold
+        font.pixelSize: Math.round(Math.min(width, height) * root.iconScale)
         color: root.color
     }
 }

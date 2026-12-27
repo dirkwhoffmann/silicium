@@ -139,7 +139,6 @@ SettingsPage {
                 Layout.fillWidth: false
                 Layout.alignment: Qt.AlignVCenter
                 phosphor: info.serverStateIcon(serverState)
-                font.pixelSize: Style.large
             }
 
             SuText {

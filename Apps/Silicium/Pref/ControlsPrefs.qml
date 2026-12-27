@@ -171,20 +171,15 @@ PrefPage {
             currentIndex: Preferences.c64KeyMapScheme
             onCurrentIndexChanged: Preferences.c64KeyMapScheme = currentIndex
 
-            SuAccessoryButton {
+            SuButton {
 
                 symbol: "edit"
+                tooltip: "Record key mappings"
                 visible: Preferences.c64KeyMapScheme === 0
                 onClicked: {
                     keyRecorderWindow.show()
                     keyRecorderWindow.raise()
                     keyRecorderWindow.requestActivate()
-                }
-
-                SuToolTip {
-
-                    visible: parent.hovered
-                    text: "Record key mappings"
                 }
             }
 

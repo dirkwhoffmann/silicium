@@ -206,11 +206,10 @@ SiBox {
                             anchors.fill: parent
                             spacing: Style.smallSpacing
 
-                            SuSymbol {
+                            SuSymbolButton {
 
                                 Layout.preferredWidth: 20
                                 Layout.alignment: Qt.AlignVCenter
-                                enabled: true
                                 size: Size.tiny
                                 awesome: guardDelegate.guardEnabled ? "circle-pause" : "circle"
                                 color: guardDelegate.guardEnabled ? Palette.primary : Qt.alpha(Palette.primary, 0.5)
@@ -246,14 +245,13 @@ SiBox {
                             }
 
                             Rectangle { Layout.preferredWidth: 1; Layout.fillHeight: true; color: Palette.surfaceBorder }
-                            SuSymbol {
+                            SuSymbolButton {
 
                                 Layout.preferredWidth: 20
                                 Layout.alignment: Qt.AlignVCenter
-                                enabled: true
                                 size: Size.small
                                 symbol: "delete"
-                                scale: 0.9
+                                iconScale: 0.9
                                 color: Palette.primary
                                 onClicked: root.remove(guardDelegate.index)
                             }

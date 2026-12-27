@@ -60,7 +60,6 @@ Item {
 
             Layout.preferredWidth: Style.iconLarge
             Layout.preferredHeight: Style.iconLarge
-            font.pixelSize: Style.huge
             symbol: "power_settings_new"
             DebugRect {}
             onClicked: root.clicked()

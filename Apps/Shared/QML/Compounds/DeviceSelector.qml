@@ -34,7 +34,6 @@ ComboBox {
         SuSymbol {
 
             symbol: control.model[control.currentIndex].icon
-            font.pixelSize: Style.large
         }
         /*
         Image {
@@ -98,7 +97,6 @@ ComboBox {
             }
             SuSymbol {
                 symbol: modelData.icon
-                font.pixelSize: Style.large
             }
             /*
             Image {

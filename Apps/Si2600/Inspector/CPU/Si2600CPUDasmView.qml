@@ -125,11 +125,10 @@ SiBox {
                         width: parent.width
                         spacing: Style.smallSpacing
 
-                        SuSymbol {
+                        SuSymbolButton {
 
                             Layout.preferredWidth: root.markerColW
                             Layout.alignment: Qt.AlignVCenter
-                            enabled: true
                             size: Size.tiny
                             awesome: breakpoint === 1 ? "circle-pause"
                                 : breakpoint === 2 ? "circle-pause"

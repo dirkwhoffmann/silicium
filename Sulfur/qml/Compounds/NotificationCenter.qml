@@ -148,7 +148,6 @@ Rectangle {
         anchors.topMargin: Style.mediumSpacing
         anchors.rightMargin: Style.mediumSpacing
         symbol: "close"
-        font.pixelSize: Style.huge
         onClicked: root.close()
     }
 }
