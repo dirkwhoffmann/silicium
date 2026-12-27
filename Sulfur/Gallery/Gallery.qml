@@ -249,7 +249,7 @@ ApplicationWindow {
                     }
 
                     Sample { caption: "SuHelpButton"; SuHelpButton { checkable: true } }
-                    Sample { caption: "SuOverlayButton"; SuOverlayButton { symbol: "play_circle"; size: 48 } }
+                    Sample { caption: "SuOverlayButton"; SuOverlayButton { symbol: "play_circle"; pixelSize: 48 } }
                 }
 
                 //
@@ -394,12 +394,12 @@ ApplicationWindow {
 
                         spacing: Style.smallSpacing
 
-                        SuLabeledTextBox { l: "Name:"; lwidth: 110; controlWidth: 180; text: "Workbench" }
-                        SuLabeledNumberInput { l: "Memory:"; lwidth: 110; controlWidth: 80; r: "KB"; intValue: 512 }
-                        SuLabeledCheckBox { l: "Fast RAM:"; lwidth: 110; checkBoxText: "Enabled"; checked: true }
-                        SuLabeledComboBox { l: "Model:"; lwidth: 110; controlWidth: 180; model: ["A500", "A1000", "A2000"]; currentIndex: 0 }
-                        SuLabeledSlider { l: "Volume:"; lwidth: 110; controlWidth: 180; from: 0; to: 100; value: root.level * 100; onMoved: (v) => root.level = v / 100 }
-                        SuLabeledProgressBar { l: "Progress:"; lwidth: 110; controlWidth: 180; from: 0; to: 1; value: root.level }
+                        SuLabeledTextField { label: "Name:"; labelWidth: 110; controlWidth: 180; text: "Workbench" }
+                        SuLabeledNumberInput { label: "Memory:"; labelWidth: 110; controlWidth: 80; suffix: "KB"; value: 512 }
+                        SuLabeledCheckBox { label: "Fast RAM:"; labelWidth: 110; checkBoxText: "Enabled"; checked: true }
+                        SuLabeledComboBox { label: "Model:"; labelWidth: 110; controlWidth: 180; model: ["A500", "A1000", "A2000"]; currentIndex: 0 }
+                        SuLabeledSlider { label: "Volume:"; labelWidth: 110; controlWidth: 180; from: 0; to: 100; value: root.level * 100; onMoved: (v) => root.level = v / 100 }
+                        SuLabeledProgressBar { label: "Progress:"; labelWidth: 110; controlWidth: 180; from: 0; to: 1; value: root.level }
                     }
                 }
 
@@ -431,7 +431,7 @@ ApplicationWindow {
                     }
 
                     Sample {
-                        caption: "NotificationCenter"
+                        caption: "SuNotificationCenter"
                         SuButton { text: "Notify"; onClicked: notifications.show("Sulfur", "A notification, shown by the notification center.", notifications.info) }
                     }
 
@@ -458,7 +458,7 @@ ApplicationWindow {
         alignment: Qt.AlignBottom
     }
 
-    NotificationCenter {
+    SuNotificationCenter {
 
         id: notifications
         maxWidth: root.width - 2 * Style.largeSpacing

@@ -98,8 +98,8 @@ SuDialog {
 
             SuLabeledComboBox {
 
-                l: qsTr("Capacity:")
-                lwidth: root.labelWidth
+                label: qsTr("Capacity:")
+                labelWidth: root.labelWidth
                 model: [qsTr("5.25\" DD")]
                 currentIndex: 0
             }
@@ -107,16 +107,16 @@ SuDialog {
             SuLabeledComboBox {
 
                 id: fsCombo
-                l: qsTr("File system:")
-                lwidth: root.labelWidth
+                label: qsTr("File system:")
+                labelWidth: root.labelWidth
                 model: [qsTr("No File System"), qsTr("CBM DOS")]
             }
 
             SuLabeled {
 
                 id: nameControl
-                l: qsTr("Name:")
-                lwidth: root.labelWidth
+                label: qsTr("Name:")
+                labelWidth: root.labelWidth
                 visible: root.cbmSelected
 
                 control: [

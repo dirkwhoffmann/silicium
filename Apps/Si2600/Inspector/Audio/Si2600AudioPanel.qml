@@ -24,7 +24,7 @@ Si2600InspectorWindow {
     readonly property var audio: controller.audioController
     readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10
     readonly property bool numPadded: controller.format === 1 || controller.format === 3
-    readonly property int lwidth: 90
+    readonly property int labelWidth: 90
 
     // Fetched once per refresh (the getters assemble new lists)
     readonly property var registers: audio.registers
@@ -45,11 +45,11 @@ Si2600InspectorWindow {
             id: number
             size: Size.small
             font.weight: 500
-            lwidth: root.lwidth
+            labelWidth: root.labelWidth
             controlWidth: 32
             base: root.numBase
             padded: root.numPadded
-            l: root.registers[reg.nr].name + ":"
+            label: root.registers[reg.nr].name + ":"
             value: root.registers[reg.nr].value
         }
         Si2600TIAGuards { tia: root.audio; registers: root.registers; nr: reg.nr }
@@ -62,15 +62,15 @@ Si2600InspectorWindow {
 
         property int bits: 0
         property int value: 0
-        property alias l: label.text
+        property alias label: labelText.text
 
         spacing: Style.smallSpacing
 
         SuLabel {
 
-            id: label
+            id: labelText
             size: Size.small
-            Layout.preferredWidth: root.lwidth
+            Layout.preferredWidth: root.labelWidth
             horizontalAlignment: Text.AlignRight
         }
         Repeater {
@@ -110,8 +110,8 @@ Si2600InspectorWindow {
         Reg { nr: unit.audv; bits: 4 }
         Reg { nr: unit.audf; bits: 5 }
         Reg { nr: unit.audc; bits: 4 }
-        ShiftReg { l: qsTr("5-bit shift reg:"); bits: 5; value: root.units[unit.nr].poly5 }
-        ShiftReg { l: qsTr("4-bit shift reg:"); bits: 4; value: root.units[unit.nr].poly4 }
+        ShiftReg { label: qsTr("5-bit shift reg:"); bits: 5; value: root.units[unit.nr].poly5 }
+        ShiftReg { label: qsTr("4-bit shift reg:"); bits: 4; value: root.units[unit.nr].poly4 }
 
         Rectangle {
 
@@ -170,7 +170,7 @@ Si2600InspectorWindow {
                 id: source
                 Layout.topMargin: Style.mediumSpacing
                 size: Size.small
-                l: qsTr("Show:")
+                label: qsTr("Show:")
                 model: [qsTr("Audio units"), qsTr("Audio out")]
                 currentIndex: 0
             }

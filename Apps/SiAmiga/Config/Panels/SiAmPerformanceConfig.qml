@@ -60,8 +60,8 @@ SettingsPage {
             size: root.sectionWidth
 
             SuLabeledComboBox {
-                l: "Activation:"
-                lwidth: root.labelWidth
+                label: "Activation:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: ["During disk activity", "Never", "Always"]
                 currentIndex: config.AMIGA_WARP_MODE
@@ -69,12 +69,12 @@ SettingsPage {
             }
 
             SuLabeledNumberInput {
-                l: "Boot for"
-                lwidth: root.labelWidth
+                label: "Boot for"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "seconds in warp mode."
+                suffix: "seconds in warp mode."
                 controlWidth: 48
-                intValue: config.AMIGA_WARP_BOOT
+                value: config.AMIGA_WARP_BOOT
                 onValueEdited: (value) => config.AMIGA_WARP_BOOT = value
             }
         }
@@ -89,19 +89,19 @@ SettingsPage {
             size: root.sectionWidth
 
             SuLabeledCheckBox {
-                r: "Put idle CIAs to sleep"
+                suffix: "Put idle CIAs to sleep"
                 checked: config.CIA_A_IDLE_SLEEP
                 onClicked: root.setCiaIdleSleep(checked)
             }
 
             SuLabeledCheckBox {
-                r: "Put idle audio backend to sleep"
+                suffix: "Put idle audio backend to sleep"
                 checked: config.AUD_FASTPATH
                 onClicked: config.AUD_FASTPATH = checked
             }
 
             SuLabeledCheckBox {
-                r: "Reduce frame rate in warp mode"
+                suffix: "Reduce frame rate in warp mode"
                 checked: config.DENISE_FRAME_SKIPPING > 0
                 onClicked: config.DENISE_FRAME_SKIPPING = checked ? 16 : 0
             }
@@ -117,18 +117,18 @@ SettingsPage {
             size: root.sectionWidth
 
             SuLabeledCheckBox {
-                l: "Sync mode:"
-                lwidth: root.labelWidth
-                r: "VSYNC"
+                label: "Sync mode:"
+                labelWidth: root.labelWidth
+                suffix: "VSYNC"
                 checked: config.AMIGA_VSYNC
                 onClicked: config.AMIGA_VSYNC = checked
             }
 
             SuLabeledSlider {
-                l: "Speed:"
-                lwidth: root.labelWidth
+                label: "Speed:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "%1 %".arg(config.AMIGA_SPEED_BOOST)
+                suffix: "%1 %".arg(config.AMIGA_SPEED_BOOST)
                 enabled: !config.AMIGA_VSYNC
                 from: 50
                 to: 200
@@ -139,10 +139,10 @@ SettingsPage {
             }
 
             SuLabeledSlider {
-                l: config.AMIGA_RUN_AHEAD < 0 ? "Run behind:" : "Run ahead:"
-                lwidth: root.labelWidth
+                label: config.AMIGA_RUN_AHEAD < 0 ? "Run behind:" : "Run ahead:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "%1 frames".arg(Math.abs(config.AMIGA_RUN_AHEAD))
+                suffix: "%1 frames".arg(Math.abs(config.AMIGA_RUN_AHEAD))
                 from: -config.maxRunBehind
                 to: config.maxRunAhead
                 stepSize: 1

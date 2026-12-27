@@ -223,42 +223,42 @@ SiAmInspectorWindow {
                     readonly property int lw: 32
                     readonly property var info: controller.info
 
-                    SiHex32 { l: qsTr("PC"); lwidth: parent.lw; value: controller.info.pc }
+                    SiHex32 { label: qsTr("PC"); labelWidth: parent.lw; value: controller.info.pc }
                     Item { }
 
-                    SiHex16 { l: qsTr("IRD"); lwidth: parent.lw; value: cpu.ird }
-                    SiHex16 { l: qsTr("IRC"); lwidth: parent.lw; value: cpu.irc }
-                    SiHex32 { l: qsTr("ISP"); lwidth: parent.lw; value: cpu.isp }
-                    SiHex32 { l: qsTr("USP"); lwidth: parent.lw; value: cpu.usp }
+                    SiHex16 { label: qsTr("IRD"); labelWidth: parent.lw; value: cpu.ird }
+                    SiHex16 { label: qsTr("IRC"); labelWidth: parent.lw; value: cpu.irc }
+                    SiHex32 { label: qsTr("ISP"); labelWidth: parent.lw; value: cpu.isp }
+                    SiHex32 { label: qsTr("USP"); labelWidth: parent.lw; value: cpu.usp }
 
-                    SiHex32 { l: qsTr("MSP"); lwidth: parent.lw; value: cpu.msp; visible: !root.below20 }
+                    SiHex32 { label: qsTr("MSP"); labelWidth: parent.lw; value: cpu.msp; visible: !root.below20 }
                     Item { visible: !root.below20 }
 
-                    SiHex32 { l: qsTr("VBR"); lwidth: parent.lw; value: cpu.vbr; visible: !root.below10 }
-                    SiHex16 { l: qsTr("SFC"); lwidth: parent.lw; value: cpu.sfc; visible: !root.below10 }
-                    SiHex16 { l: qsTr("DFC"); lwidth: parent.lw; value: cpu.dfc; visible: !root.below10 }
+                    SiHex32 { label: qsTr("VBR"); labelWidth: parent.lw; value: cpu.vbr; visible: !root.below10 }
+                    SiHex16 { label: qsTr("SFC"); labelWidth: parent.lw; value: cpu.sfc; visible: !root.below10 }
+                    SiHex16 { label: qsTr("DFC"); labelWidth: parent.lw; value: cpu.dfc; visible: !root.below10 }
                     Item { visible: !root.below10 }
 
-                    SiHex32 { l: qsTr("CACR"); lwidth: parent.lw; value: cpu.cacr; visible: !root.below20 }
-                    SiHex32 { l: qsTr("CAAR"); lwidth: parent.lw; value: cpu.caar; visible: !root.below20 }
+                    SiHex32 { label: qsTr("CACR"); labelWidth: parent.lw; value: cpu.cacr; visible: !root.below20 }
+                    SiHex32 { label: qsTr("CAAR"); labelWidth: parent.lw; value: cpu.caar; visible: !root.below20 }
 
-                    SiHex32 { l: qsTr("D0"); lwidth: parent.lw; value: parent.info.dReg(0) }
-                    SiHex32 { l: qsTr("D1"); lwidth: parent.lw; value: parent.info.dReg(1) }
-                    SiHex32 { l: qsTr("D2"); lwidth: parent.lw; value: parent.info.dReg(2) }
-                    SiHex32 { l: qsTr("D3"); lwidth: parent.lw; value: parent.info.dReg(3) }
-                    SiHex32 { l: qsTr("D4"); lwidth: parent.lw; value: parent.info.dReg(4) }
-                    SiHex32 { l: qsTr("D5"); lwidth: parent.lw; value: parent.info.dReg(5) }
-                    SiHex32 { l: qsTr("D6"); lwidth: parent.lw; value: parent.info.dReg(6) }
-                    SiHex32 { l: qsTr("D7"); lwidth: parent.lw; value: parent.info.dReg(7) }
+                    SiHex32 { label: qsTr("D0"); labelWidth: parent.lw; value: parent.info.dReg(0) }
+                    SiHex32 { label: qsTr("D1"); labelWidth: parent.lw; value: parent.info.dReg(1) }
+                    SiHex32 { label: qsTr("D2"); labelWidth: parent.lw; value: parent.info.dReg(2) }
+                    SiHex32 { label: qsTr("D3"); labelWidth: parent.lw; value: parent.info.dReg(3) }
+                    SiHex32 { label: qsTr("D4"); labelWidth: parent.lw; value: parent.info.dReg(4) }
+                    SiHex32 { label: qsTr("D5"); labelWidth: parent.lw; value: parent.info.dReg(5) }
+                    SiHex32 { label: qsTr("D6"); labelWidth: parent.lw; value: parent.info.dReg(6) }
+                    SiHex32 { label: qsTr("D7"); labelWidth: parent.lw; value: parent.info.dReg(7) }
 
-                    SiHex32 { l: qsTr("A0"); lwidth: parent.lw; value: parent.info.aReg(0) }
-                    SiHex32 { l: qsTr("A1"); lwidth: parent.lw; value: parent.info.aReg(1) }
-                    SiHex32 { l: qsTr("A2"); lwidth: parent.lw; value: parent.info.aReg(2) }
-                    SiHex32 { l: qsTr("A3"); lwidth: parent.lw; value: parent.info.aReg(3) }
-                    SiHex32 { l: qsTr("A4"); lwidth: parent.lw; value: parent.info.aReg(4) }
-                    SiHex32 { l: qsTr("A5"); lwidth: parent.lw; value: parent.info.aReg(5) }
-                    SiHex32 { l: qsTr("A6"); lwidth: parent.lw; value: parent.info.aReg(6) }
-                    SiHex32 { l: qsTr("A7"); lwidth: parent.lw; value: parent.info.aReg(7) }
+                    SiHex32 { label: qsTr("A0"); labelWidth: parent.lw; value: parent.info.aReg(0) }
+                    SiHex32 { label: qsTr("A1"); labelWidth: parent.lw; value: parent.info.aReg(1) }
+                    SiHex32 { label: qsTr("A2"); labelWidth: parent.lw; value: parent.info.aReg(2) }
+                    SiHex32 { label: qsTr("A3"); labelWidth: parent.lw; value: parent.info.aReg(3) }
+                    SiHex32 { label: qsTr("A4"); labelWidth: parent.lw; value: parent.info.aReg(4) }
+                    SiHex32 { label: qsTr("A5"); labelWidth: parent.lw; value: parent.info.aReg(5) }
+                    SiHex32 { label: qsTr("A6"); labelWidth: parent.lw; value: parent.info.aReg(6) }
+                    SiHex32 { label: qsTr("A7"); labelWidth: parent.lw; value: parent.info.aReg(7) }
                 }
             }
 

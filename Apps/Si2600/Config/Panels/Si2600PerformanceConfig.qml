@@ -62,8 +62,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Activation:"
-                    lwidth: root.labelWidth
+                    label: "Activation:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     model: ["Never", "Always"]
 
@@ -83,9 +83,9 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    l: "Sync mode:"
-                    r: "VSYNC"
-                    lwidth: root.labelWidth
+                    label: "Sync mode:"
+                    suffix: "VSYNC"
+                    labelWidth: root.labelWidth
 
                     checked: config.ATARI_VSYNC
                     onClicked: config.ATARI_VSYNC = checked
@@ -93,10 +93,10 @@ SettingsPage {
 
                 SuLabeledSlider {
 
-                    l: "Speed:"
-                    r: `${value} %`
-                    lwidth: root.labelWidth
-                    rwidth: 60
+                    label: "Speed:"
+                    suffix: `${value} %`
+                    labelWidth: root.labelWidth
+                    suffixWidth: 60
                     from: 50
                     to: 200
                     stepSize: 5
@@ -109,10 +109,10 @@ SettingsPage {
 
                 SuLabeledSlider {
 
-                    l: value < 0 ? "Run behind:" : "Run ahead:"
-                    r: `${value} frames`
-                    lwidth: root.labelWidth
-                    rwidth: 60
+                    label: value < 0 ? "Run behind:" : "Run ahead:"
+                    suffix: `${value} frames`
+                    labelWidth: root.labelWidth
+                    suffixWidth: 60
                     from: -config.maxRunBehind
                     to: config.maxRunAhead
                     stepSize: 1

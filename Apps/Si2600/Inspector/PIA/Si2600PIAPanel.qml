@@ -68,7 +68,7 @@ Si2600InspectorWindow {
         Layout.alignment: Qt.AlignHCenter
         spacing: Style.mediumSpacing
 
-        Byte { l: register.name; lwidth: 60; value: register.value }
+        Byte { label: register.name; labelWidth: 60; value: register.value }
         Binary { value: register.value }
     }
 
@@ -112,7 +112,7 @@ Si2600InspectorWindow {
                     Layout.column: 0
                     Layout.alignment: Qt.AlignRight
 
-                    l: "PR" + port.name + (7 - index)
+                    label: "PR" + port.name + (7 - index)
                     checked: (port.reg & (1 << (7 - index))) !== 0
                 }
             }
@@ -161,7 +161,7 @@ Si2600InspectorWindow {
                     Layout.column: 3
 
                     checked: (port.ext & (1 << (7 - index))) !== 0
-                    r: port.labels[7 - index]
+                    suffix: port.labels[7 - index]
                 }
             }
         }
@@ -180,14 +180,14 @@ Si2600InspectorWindow {
         Layout.alignment: Qt.AlignHCenter
         spacing: Style.largeSpacing
 
-        Byte { Layout.alignment: Qt.AlignTop; l: irq.name; lwidth: 60; value: irq.value }
+        Byte { Layout.alignment: Qt.AlignTop; label: irq.name; labelWidth: 60; value: irq.value }
 
         ColumnLayout {
 
             spacing: Style.tinySpacing
 
-            SuLabeledBitView { checked: (irq.value & 0x80) !== 0; r: qsTr("Timer IRQ") }
-            SuLabeledBitView { checked: (irq.value & 0x40) !== 0; r: qsTr("PA7 IRQ") }
+            SuLabeledBitView { checked: (irq.value & 0x80) !== 0; suffix: qsTr("Timer IRQ") }
+            SuLabeledBitView { checked: (irq.value & 0x40) !== 0; suffix: qsTr("PA7 IRQ") }
         }
     }
 
@@ -250,8 +250,8 @@ Si2600InspectorWindow {
                         Byte {
 
                             Layout.alignment: Qt.AlignTop
-                            l: qsTr("Clock counter")
-                            lwidth: 90
+                            label: qsTr("Clock counter")
+                            labelWidth: 90
                             bits: 12
                             controlWidth: 48
                             value: pia.counter
@@ -261,18 +261,18 @@ Si2600InspectorWindow {
 
                             spacing: Style.tinySpacing
 
-                            SuLabeledBitView { checked: pia.interval === 1; r: "TIM1T" }
-                            SuLabeledBitView { checked: pia.interval === 8; r: "TIM8T" }
-                            SuLabeledBitView { checked: pia.interval === 64; r: "TIM64T" }
-                            SuLabeledBitView { checked: pia.interval === 1024; r: "T1024T" }
+                            SuLabeledBitView { checked: pia.interval === 1; suffix: "TIM1T" }
+                            SuLabeledBitView { checked: pia.interval === 8; suffix: "TIM8T" }
+                            SuLabeledBitView { checked: pia.interval === 64; suffix: "TIM64T" }
+                            SuLabeledBitView { checked: pia.interval === 1024; suffix: "T1024T" }
                         }
                     }
 
                     Byte {
 
                         Layout.alignment: Qt.AlignHCenter
-                        l: "INTIM"
-                        lwidth: 90
+                        label: "INTIM"
+                        labelWidth: 90
                         value: pia.intim
                     }
 

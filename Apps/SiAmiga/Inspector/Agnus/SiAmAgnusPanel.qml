@@ -31,13 +31,13 @@ SiAmInspectorWindow {
     // rows.
     component DmaRow: RowLayout {
 
-        property alias label: box.l
+        property alias label: box.label
         property alias checked: box.checked
         property alias value: field.value
 
         spacing: 0
 
-        SuLabeledCheckBox { id: box; size: Size.small; readOnly: true; lwidth: root.labelWidth }
+        SuLabeledCheckBox { id: box; size: Size.small; readOnly: true; labelWidth: root.labelWidth }
         SuLabeledWord24View { id: field }
     }
 
@@ -127,8 +127,8 @@ SiAmInspectorWindow {
                         columnSpacing: Style.smallSpacing
                         rowSpacing: Style.tinySpacing
 
-                        SuLabeledWordView { l: qsTr("VPOS:"); lwidth: root.labelWidth; value: agnus.vpos }
-                        SuLabeledWordView { l: qsTr("HPOS:"); lwidth: root.labelWidth; value: agnus.hpos }
+                        SuLabeledWordView { label: qsTr("VPOS:"); labelWidth: root.labelWidth; value: agnus.vpos }
+                        SuLabeledWordView { label: qsTr("HPOS:"); labelWidth: root.labelWidth; value: agnus.hpos }
                     }
 
                     // VSpacer {}
@@ -148,19 +148,19 @@ SiAmInspectorWindow {
                         columnSpacing: Style.smallSpacing
                         rowSpacing: Style.tinySpacing
 
-                        SuLabeledWordView { l: qsTr("DMACON:"); lwidth: root.labelWidth; value: agnus.dmacon }
-                        SuLabeledWordView { l: qsTr("BPL0CON:"); lwidth: root.labelWidth; value: agnus.bplcon0 }
+                        SuLabeledWordView { label: qsTr("DMACON:"); labelWidth: root.labelWidth; value: agnus.dmacon }
+                        SuLabeledWordView { label: qsTr("BPL0CON:"); labelWidth: root.labelWidth; value: agnus.bplcon0 }
 
-                        SuLabeledWordView { l: qsTr("FMODE:"); lwidth: root.labelWidth; value: agnus.fmode }
+                        SuLabeledWordView { label: qsTr("FMODE:"); labelWidth: root.labelWidth; value: agnus.fmode }
                         Item { }
 
-                        SuLabeledWordView { l: qsTr("DDFSTRT:"); lwidth: root.labelWidth; value: agnus.ddfstrt }
-                        SuLabeledWordView { l: qsTr("DDFSTOP:"); lwidth: root.labelWidth; value: agnus.ddfstop }
+                        SuLabeledWordView { label: qsTr("DDFSTRT:"); labelWidth: root.labelWidth; value: agnus.ddfstrt }
+                        SuLabeledWordView { label: qsTr("DDFSTOP:"); labelWidth: root.labelWidth; value: agnus.ddfstop }
 
-                        SuLabeledWordView { l: qsTr("DIWSTRT:"); lwidth: root.labelWidth; value: agnus.diwstrt }
-                        SuLabeledWordView { l: qsTr("DIWSTOP:"); lwidth: root.labelWidth; value: agnus.diwstop }
+                        SuLabeledWordView { label: qsTr("DIWSTRT:"); labelWidth: root.labelWidth; value: agnus.diwstrt }
+                        SuLabeledWordView { label: qsTr("DIWSTOP:"); labelWidth: root.labelWidth; value: agnus.diwstop }
 
-                        SuLabeledWordView { l: qsTr("DIWHIGH:"); lwidth: root.labelWidth; value: agnus.diwhigh }
+                        SuLabeledWordView { label: qsTr("DIWHIGH:"); labelWidth: root.labelWidth; value: agnus.diwhigh }
                         Item { }
                     }
                 }
@@ -234,8 +234,8 @@ SiAmInspectorWindow {
                         DmaRow { label: qsTr("BLTCPT:"); checked: agnus.bltEnabled(2); value: agnus.bltPt(2) }
                         DmaRow { label: qsTr("BLTDPT:"); checked: agnus.bltEnabled(3); value: agnus.bltPt(3) }
 
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; lwidth: root.labelWidth; l: qsTr("BLTPRI:"); checked: agnus.bltPri }
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; lwidth: root.labelWidth; l: qsTr("BLS:"); checked: agnus.bls }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; labelWidth: root.labelWidth; label: qsTr("BLTPRI:"); checked: agnus.bltPri }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; labelWidth: root.labelWidth; label: qsTr("BLS:"); checked: agnus.bls }
 
                         // VSpacer { }
                     }
@@ -260,16 +260,16 @@ SiAmInspectorWindow {
                     columnSpacing: Style.smallSpacing
                     rowSpacing: Style.tinySpacing
 
-                    SuLabeledWordView { l: qsTr("BLTAMOD:"); lwidth: root.labelWidth; value: agnus.bltamod }
-                    SuLabeledWordView { l: qsTr("BPL1MOD:"); lwidth: root.labelWidth; value: agnus.bpl1mod }
+                    SuLabeledWordView { label: qsTr("BLTAMOD:"); labelWidth: root.labelWidth; value: agnus.bltamod }
+                    SuLabeledWordView { label: qsTr("BPL1MOD:"); labelWidth: root.labelWidth; value: agnus.bpl1mod }
 
-                    SuLabeledWordView { l: qsTr("BLTBMOD:"); lwidth: root.labelWidth; value: agnus.bltbmod }
-                    SuLabeledWordView { l: qsTr("BPL2MOD:"); lwidth: root.labelWidth; value: agnus.bpl2mod }
+                    SuLabeledWordView { label: qsTr("BLTBMOD:"); labelWidth: root.labelWidth; value: agnus.bltbmod }
+                    SuLabeledWordView { label: qsTr("BPL2MOD:"); labelWidth: root.labelWidth; value: agnus.bpl2mod }
 
-                    SuLabeledWordView { l: qsTr("BLTCMOD:"); lwidth: root.labelWidth; value: agnus.bltcmod }
+                    SuLabeledWordView { label: qsTr("BLTCMOD:"); labelWidth: root.labelWidth; value: agnus.bltcmod }
                     Item { }
 
-                    SuLabeledWordView { l: qsTr("BLTDMOD:"); lwidth: root.labelWidth; value: agnus.bltdmod }
+                    SuLabeledWordView { label: qsTr("BLTDMOD:"); labelWidth: root.labelWidth; value: agnus.bltdmod }
                     Item { }
                 }
             }
@@ -311,7 +311,7 @@ SiAmInspectorWindow {
                                     value: agnus.audPt(parent.index)
                                 }
                                 SuLabel { text: qsTr("←") }
-                                SuLabeledWord24View { value: agnus.audLc(parent.index); r: qsTr("AUD%1LC").arg(parent.index) }
+                                SuLabeledWord24View { value: agnus.audLc(parent.index); suffix: qsTr("AUD%1LC").arg(parent.index) }
                             }
                         }
                     }

@@ -63,8 +63,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Device:"
-                    lwidth: root.labelWidth
+                    label: "Device:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     enabled: !config.PORT_AUTO_DETECT0
                     model: ["None", "Joystick", "Paddles", "Keypad"]
@@ -75,8 +75,8 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    lwidth: root.labelWidth
-                    r: "Choose automatically"
+                    labelWidth: root.labelWidth
+                    suffix: "Choose automatically"
 
                     checked: config.PORT_AUTO_DETECT0
                     onClicked: config.PORT_AUTO_DETECT0 = checked
@@ -90,8 +90,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Device:"
-                    lwidth: root.labelWidth
+                    label: "Device:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     enabled: !config.PORT_AUTO_DETECT1
                     model: ["None", "Joystick", "Paddles", "Keypad"]
@@ -102,8 +102,8 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    lwidth: root.labelWidth
-                    r: "Choose automatically"
+                    labelWidth: root.labelWidth
+                    suffix: "Choose automatically"
 
                     checked: config.PORT_AUTO_DETECT1
                     onClicked: config.PORT_AUTO_DETECT1 = checked
@@ -117,8 +117,8 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    l: "Auto-fire:"
-                    lwidth: root.labelWidth
+                    label: "Auto-fire:"
+                    labelWidth: root.labelWidth
                     Layout.fillWidth: true
 
                     checked: config.AUTOFIRE
@@ -126,8 +126,8 @@ SettingsPage {
 
                     SuLabeledSlider {
 
-                        l: "Fast"
-                        r: "Slow"
+                        label: "Fast"
+                        suffix: "Slow"
                         from: 1
                         to: 25
 
@@ -138,20 +138,20 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    l: "Burst mode:"
-                    lwidth: root.labelWidth
+                    label: "Burst mode:"
+                    labelWidth: root.labelWidth
 
                     checked: config.AUTOFIRE_BURSTS
                     onClicked: config.AUTOFIRE_BURSTS = checked
 
                     SuLabeledNumberInput {
 
-                        l: "Fire"
-                        r: "bullets per burst"
+                        label: "Fire"
+                        suffix: "bullets per burst"
                         controlWidth: 48
                         minValue: 1
 
-                        intValue: config.AUTOFIRE_BULLETS
+                        value: config.AUTOFIRE_BULLETS
                         onValueEdited: (value) => config.AUTOFIRE_BULLETS = value
                     }
                 }

@@ -54,8 +54,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Color Theme:"
-            lwidth: root.labelWidth
+            label: "Color Theme:"
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: [
                 "Default",
@@ -72,7 +72,7 @@ PrefPage {
 
             Layout.preferredWidth: root.comboWidth + root.labelWidth
             Layout.fillWidth: false
-            l: "Appearance:"
+            label: "Appearance:"
             indent: root.labelWidth
             model: [
                 "System",
@@ -88,8 +88,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Main font:"
-            lwidth: root.labelWidth
+            label: "Main font:"
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: [
                 "System Default",
@@ -105,8 +105,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Data font:"
-            lwidth: root.labelWidth
+            label: "Data font:"
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: [
                 "Sans-serif",
@@ -121,8 +121,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Console font:"
-            lwidth: root.labelWidth
+            label: "Console font:"
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: [
                 "Sans-serif",
@@ -145,8 +145,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: resizeMode
-                l: "Resizing:"
-                lwidth: root.labelWidth
+                label: "Resizing:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "Stretch",
@@ -178,8 +178,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: statusbar
-                l: "Statusbar:"
-                lwidth: root.labelWidth
+                label: "Statusbar:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "None",
@@ -217,8 +217,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: chromePlacement
-                l: "Placement:"
-                lwidth: root.labelWidth
+                label: "Placement:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "Attached",
@@ -249,8 +249,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: chromeTitleBar
-                l: "Title Bar:"
-                lwidth: root.labelWidth
+                label: "Title Bar:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "Standard",
@@ -281,8 +281,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: chromeLayout
-                l: "Controls:"
-                lwidth: root.labelWidth
+                label: "Controls:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "Standard",
@@ -313,8 +313,8 @@ PrefPage {
             SuLabeledComboBox {
 
                 id: toolbarStyle
-                l: "Toolbar:"
-                lwidth: root.labelWidth
+                label: "Toolbar:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: [
                     "Small icons",

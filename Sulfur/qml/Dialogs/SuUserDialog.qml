@@ -19,7 +19,7 @@ SuDialog {
         Layout.fillWidth: true
         spacing: Style.largeSpacing
 
-        BadgeImage {
+        SuBadgeImage {
 
             Layout.alignment: Qt.AlignTop
             mainSource: root.iconSource

@@ -125,16 +125,16 @@ SiC64InspectorWindow {
                         columnSpacing: Style.smallSpacing
                         rowSpacing: root.boxSpacing
 
-                        SiLabeledExtByteView { size: Size.small; lwidth: 65; l: qsTr("Y Counter:"); value: vic.yCounter }
-                        SiLabeledExtByteView { size: Size.small; lwidth: 65; l: qsTr("X Counter:"); value: vic.xCounter }
+                        SiLabeledExtByteView { size: Size.small; labelWidth: 65; label: qsTr("Y Counter:"); value: vic.yCounter }
+                        SiLabeledExtByteView { size: Size.small; labelWidth: 65; label: qsTr("X Counter:"); value: vic.xCounter }
 
-                        SiLabeledExtByteView { size: Size.small; lwidth: 65; l: qsTr("VC:"); value: vic.vc }
-                        SiLabeledExtByteView { size: Size.small; lwidth: 65; l: qsTr("VC Base:"); value: vic.vcBase }
+                        SiLabeledExtByteView { size: Size.small; labelWidth: 65; label: qsTr("VC:"); value: vic.vc }
+                        SiLabeledExtByteView { size: Size.small; labelWidth: 65; label: qsTr("VC Base:"); value: vic.vcBase }
 
-                        SuLabeledByteView { size: Size.small; lwidth: 65; l: qsTr("RC:"); bits: 4; value: vic.rc }
-                        SuLabeledByteView { size: Size.small; lwidth: 65; l: qsTr("VMLI:"); bits: 8; value: vic.vmli }
+                        SuLabeledByteView { size: Size.small; labelWidth: 65; label: qsTr("RC:"); bits: 4; value: vic.rc }
+                        SuLabeledByteView { size: Size.small; labelWidth: 65; label: qsTr("VMLI:"); bits: 8; value: vic.vmli }
 
-                        SuLabeledByteView { size: Size.small; lwidth: 65; l: qsTr("Raster IRQ:"); bits: 8; value: vic.irqRasterline }
+                        SuLabeledByteView { size: Size.small; labelWidth: 65; label: qsTr("Raster IRQ:"); bits: 8; value: vic.irqRasterline }
                     }
 
                     VSpacer { }
@@ -155,9 +155,9 @@ SiC64InspectorWindow {
 
                     RowLayout {
 
-                        SuLabeledByteView { size: Size.small; lwidth: 100; l: qsTr("Memory select"); value: vic.memSelect }
+                        SuLabeledByteView { size: Size.small; labelWidth: 100; label: qsTr("Memory select"); value: vic.memSelect }
                         HSpacer { }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.ultimax; r: qsTr("Ultimax") }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.ultimax; suffix: qsTr("Ultimax") }
                     }
 
                     // Bank / screen / char memory are shown, not edited
@@ -167,8 +167,8 @@ SiC64InspectorWindow {
                     SuLabeledComboBox {
 
                         size: Size.small
-                        lwidth: 100
-                        l: qsTr("Memory bank")
+                        labelWidth: 100
+                        label: qsTr("Memory bank")
                         readOnly: true
                         model: [vic.memoryBankAddr]
                         currentIndex: 0
@@ -177,8 +177,8 @@ SiC64InspectorWindow {
                     SuLabeledComboBox {
 
                         size: Size.small
-                        lwidth: 100
-                        l: qsTr("Screen memory")
+                        labelWidth: 100
+                        label: qsTr("Screen memory")
                         readOnly: true
                         model: [vic.screenMemoryAddr]
                         currentIndex: 0
@@ -187,8 +187,8 @@ SiC64InspectorWindow {
                     SuLabeledComboBox {
 
                         size: Size.small
-                        lwidth: 100
-                        l: qsTr("Char memory")
+                        labelWidth: 100
+                        label: qsTr("Char memory")
                         readOnly: true
                         model: [vic.charMemoryAddr]
                         currentIndex: 0
@@ -211,11 +211,11 @@ SiC64InspectorWindow {
                     spacing: root.boxSpacing
 
                     RowLayout {
-                        SuLabeledByteView { size: Size.small; lwidth: 50; l: qsTr("Control:"); value: vic.ctrl1 }
+                        SuLabeledByteView { size: Size.small; labelWidth: 50; label: qsTr("Control:"); value: vic.ctrl1 }
                         SuLabeledByteView { size: Size.small; value: vic.ctrl2 }
                         HSpacer { }
-                        SuLabeledByteView { size: Size.small; controlWidth: 24; lwidth: 20; l: qsTr("dX:"); bits: 4; value: vic.dx }
-                        SuLabeledByteView { size: Size.small; controlWidth: 24; lwidth: 20; l: qsTr("dY:"); bits: 4; value: vic.dy }
+                        SuLabeledByteView { size: Size.small; controlWidth: 24; labelWidth: 20; label: qsTr("dX:"); bits: 4; value: vic.dx }
+                        SuLabeledByteView { size: Size.small; controlWidth: 24; labelWidth: 20; label: qsTr("dY:"); bits: 4; value: vic.dy }
                     }
 
                     GridLayout {
@@ -229,19 +229,19 @@ SiC64InspectorWindow {
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.denBit
-                            r: qsTr("DEN")
+                            suffix: qsTr("DEN")
                         }
 
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.badLine
-                            r: qsTr("Bad")
+                            suffix: qsTr("Bad")
                         }
 
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.displayState
-                            r: qsTr("Disp")
+                            suffix: qsTr("Disp")
                         }
 
                         Item { Layout.preferredWidth: 50 }
@@ -249,26 +249,26 @@ SiC64InspectorWindow {
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.vblank
-                            r: qsTr("VBL")
+                            suffix: qsTr("VBL")
                         }
 
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.hFlop
-                            r: qsTr("HFlop")
+                            suffix: qsTr("HFlop")
                         }
 
                         SuLabeledCheckBox {
                             size: Size.small
                             checked: vic.vFlop
-                            r: qsTr("VFlop")
+                            suffix: qsTr("VFlop")
                         }
                     }
 
                     SuLabeledComboBox {
                         size: Size.small
-                        lwidth: 50
-                        l: qsTr("Canvas:")
+                        labelWidth: 50
+                        label: qsTr("Canvas:")
                         readOnly: true
                         model: [vic.screenGeometry]
                         currentIndex: 0
@@ -276,8 +276,8 @@ SiC64InspectorWindow {
 
                     SuLabeledComboBox {
                         size: Size.small
-                        lwidth: 50
-                        l: qsTr("Mode:")
+                        labelWidth: 50
+                        label: qsTr("Mode:")
                         readOnly: true
                         model: [vic.displayMode]
                         currentIndex: 0
@@ -318,26 +318,26 @@ SiC64InspectorWindow {
                         rowSpacing: root.boxSpacing
                         Layout.alignment: Qt.AlignHCenter
 
-                        SuLabeledByteView { size: Size.small; l: qsTr("Enable"); value: vic.imr; Layout.alignment: Qt.AlignRight }
-                        SuLabeledByteView { size: Size.small; r: qsTr("Request"); value: vic.irr }
+                        SuLabeledByteView { size: Size.small; label: qsTr("Enable"); value: vic.imr; Layout.alignment: Qt.AlignRight }
+                        SuLabeledByteView { size: Size.small; suffix: qsTr("Request"); value: vic.irr }
 
-                        SuLabeledCheckBox { size: Size.small; checked: vic.imrLP; l: qsTr("Lightpen"); Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.irrLP; r: qsTr("Lightpen") }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.imrLP; label: qsTr("Lightpen"); Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.irrLP; suffix: qsTr("Lightpen") }
 
-                        SuLabeledCheckBox { size: Size.small; checked: vic.imrSS; l: qsTr("SS Collision"); Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.irrSS; r: qsTr("SS Collision") }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.imrSS; label: qsTr("SS Collision"); Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.irrSS; suffix: qsTr("SS Collision") }
 
-                        SuLabeledCheckBox { size: Size.small; checked: vic.imrSB; l: qsTr("SB Collision"); Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.irrSB; r: qsTr("SB Collision") }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.imrSB; label: qsTr("SB Collision"); Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.irrSB; suffix: qsTr("SB Collision") }
 
-                        SuLabeledCheckBox { size: Size.small; checked: vic.imrRaster; l: qsTr("Raster"); Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.irrRaster; r: qsTr("Raster") }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.imrRaster; label: qsTr("Raster"); Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.irrRaster; suffix: qsTr("Raster") }
 
-                        SuLabeledByteView { size: Size.small; l: qsTr("LP X latch"); value: vic.latchedLPX; Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.lpLine; r: qsTr("LP line") }
+                        SuLabeledByteView { size: Size.small; label: qsTr("LP X latch"); value: vic.latchedLPX; Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.lpLine; suffix: qsTr("LP line") }
 
-                        SuLabeledByteView { size: Size.small; l: qsTr("LP Y latch"); value: vic.latchedLPY; Layout.alignment: Qt.AlignRight }
-                        SuLabeledCheckBox { size: Size.small; checked: vic.lpIrqHasOccurred; r: qsTr("IRQ occurred") }
+                        SuLabeledByteView { size: Size.small; label: qsTr("LP Y latch"); value: vic.latchedLPY; Layout.alignment: Qt.AlignRight }
+                        SuLabeledCheckBox { size: Size.small; checked: vic.lpIrqHasOccurred; suffix: qsTr("IRQ occurred") }
                     }
 
                     VSpacer { }
@@ -379,28 +379,28 @@ SiC64InspectorWindow {
                             rowSpacing: Style.mediumSpacing
                             Layout.alignment: Qt.AlignHCenter
 
-                            SuLabeledCheckBox { size: Size.small; l: qsTr("Enabled:"); lwidth: 32; checked: vic.sprEnabled }
+                            SuLabeledCheckBox { size: Size.small; label: qsTr("Enabled:"); labelWidth: 32; checked: vic.sprEnabled }
                             Item { Layout.columnSpan: 3 }
 
-                            SuLabeledByteView { size: Size.small; l: qsTr("X:"); lwidth: 32; bits: 12; value: vic.sprX }
-                            SuLabeledCheckBox { size: Size.small; checked: vic.sprExpandX; r: qsTr("Exp") }
+                            SuLabeledByteView { size: Size.small; label: qsTr("X:"); labelWidth: 32; bits: 12; value: vic.sprX }
+                            SuLabeledCheckBox { size: Size.small; checked: vic.sprExpandX; suffix: qsTr("Exp") }
                             Item { Layout.columnSpan: 2 }
-                            // SuLabeledCheckBox { size: Size.small; checked: vic.sprPriority; r: qsTr("Pri") }
-                            // SuLabeledCheckBox { size: Size.small; checked: vic.sprMulticolor; r: qsTr("MC") }
+                            // SuLabeledCheckBox { size: Size.small; checked: vic.sprPriority; suffix: qsTr("Pri") }
+                            // SuLabeledCheckBox { size: Size.small; checked: vic.sprMulticolor; suffix: qsTr("MC") }
 
-                            SuLabeledByteView { size: Size.small; l: qsTr("Y:"); lwidth: 32; bits: 8; value: vic.sprY }
-                            SuLabeledCheckBox { size: Size.small; checked: vic.sprExpandY; r: qsTr("Exp") }
+                            SuLabeledByteView { size: Size.small; label: qsTr("Y:"); labelWidth: 32; bits: 8; value: vic.sprY }
+                            SuLabeledCheckBox { size: Size.small; checked: vic.sprExpandY; suffix: qsTr("Exp") }
                             Item { Layout.columnSpan: 2 }
 
-                            SuLabeledCheckBox { size: Size.small; l: qsTr("Flags:"); lwidth: 32; checked: vic.sprPriority; r: qsTr("Pri") }
-                            SuLabeledCheckBox { size: Size.small; checked: vic.sprMulticolor; r: qsTr("MC") }
-                            SuLabeledCheckBox { size: Size.small; checked: vic.sprSSCollision; r: qsTr("SS") }
-                            SuLabeledCheckBox { size: Size.small; checked: vic.sprSBCollision; r: qsTr("SB") }
+                            SuLabeledCheckBox { size: Size.small; label: qsTr("Flags:"); labelWidth: 32; checked: vic.sprPriority; suffix: qsTr("Pri") }
+                            SuLabeledCheckBox { size: Size.small; checked: vic.sprMulticolor; suffix: qsTr("MC") }
+                            SuLabeledCheckBox { size: Size.small; checked: vic.sprSSCollision; suffix: qsTr("SS") }
+                            SuLabeledCheckBox { size: Size.small; checked: vic.sprSBCollision; suffix: qsTr("SB") }
 
                             SuLabeledColorWell {
 
                                 Layout.columnSpan: 4
-                                l: qsTr("Colors:"); lwidth: 32; readOnly: true; value: vic.sprColor
+                                label: qsTr("Colors:"); labelWidth: 32; readOnly: true; value: vic.sprColor
 
                                 SuColorWell {
                                     readOnly: true; value: vic.sprExtra1

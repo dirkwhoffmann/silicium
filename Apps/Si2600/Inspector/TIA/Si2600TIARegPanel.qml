@@ -50,7 +50,7 @@ SiScrollBox {
 
         size: Size.small
         font.weight: 500
-        lwidth: 56
+        labelWidth: 56
         controlWidth: 32
         bits: 8
         base: root.numBase
@@ -66,7 +66,7 @@ SiScrollBox {
 
         spacing: Style.smallSpacing
 
-        Number { l: root.registers[reg.nr].name; value: root.registers[reg.nr].value }
+        Number { label: root.registers[reg.nr].name; value: root.registers[reg.nr].value }
         Guards { nr: reg.nr }
     }
 
@@ -80,7 +80,7 @@ SiScrollBox {
 
         spacing: Style.smallSpacing
 
-        Number { l: root.registers[colorReg.nr].name; value: colorReg.value }
+        Number { label: root.registers[colorReg.nr].name; value: colorReg.value }
 
         AbstractButton {
 
@@ -181,8 +181,8 @@ SiScrollBox {
         SuLabeledBitView {
 
             checked: root.registers[strobe.nr].value !== 0
-            r: root.registers[strobe.nr].name
-            rwidth: 50
+            suffix: root.registers[strobe.nr].name
+            suffixWidth: 50
         }
         Guards { nr: strobe.nr }
     }
@@ -211,7 +211,7 @@ SiScrollBox {
             ColorReg { nr: 0x07 }   // COLUP1
 
             // All collision latches (two bits per collision register)
-            Number { l: "CX"; controlWidth: 44; bits: 16; value: root.tia.cx }
+            Number { label: "CX"; controlWidth: 44; bits: 16; value: root.tia.cx }
 
             VSpacer { }
         }

@@ -177,9 +177,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Df0:"
+                label: "Df0:"
                 controlEnabled: !root.locked
                 checked: true
                 hide: true
@@ -196,9 +196,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Df1:"
+                label: "Df1:"
                 controlEnabled: !root.locked
                 checked: config.DF1_CONNECTED
                 onClicked: {
@@ -218,9 +218,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Df2:"
+                label: "Df2:"
                 controlEnabled: !root.locked
                 checked: config.DF2_CONNECTED
                 onClicked: {
@@ -241,9 +241,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Df3:"
+                label: "Df3:"
                 controlEnabled: !root.locked
                 checked: config.DF3_CONNECTED
                 onClicked: {
@@ -273,9 +273,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Hd0:"
+                label: "Hd0:"
                 controlEnabled: !root.locked
                 checked: config.HD0_CONNECTED
                 onClicked: config.HD0_CONNECTED = checked
@@ -299,9 +299,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Hd1:"
+                label: "Hd1:"
                 controlEnabled: !root.locked
                 checked: config.HD1_CONNECTED
                 onClicked: config.HD1_CONNECTED = checked
@@ -325,9 +325,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Hd2:"
+                label: "Hd2:"
                 controlEnabled: !root.locked
                 checked: config.HD2_CONNECTED
                 onClicked: config.HD2_CONNECTED = checked
@@ -351,9 +351,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                l: "Hd3:"
+                label: "Hd3:"
                 controlEnabled: !root.locked
                 checked: config.HD3_CONNECTED
                 onClicked: config.HD3_CONNECTED = checked
@@ -387,8 +387,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Game 1:"
-                lwidth: root.labelWidth
+                label: "Game 1:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: ["No device"]
                 currentIndex: 0
@@ -397,8 +397,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Game 2:"
-                lwidth: root.labelWidth
+                label: "Game 2:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: ["No device"]
                 currentIndex: 0
@@ -417,8 +417,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Game 1:"
-                lwidth: root.labelWidth
+                label: "Game 1:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: root.joystickTypeNames
                 currentIndex: config.JOY1_TYPE
@@ -428,8 +428,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Game 2:"
-                lwidth: root.labelWidth
+                label: "Game 2:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: root.joystickTypeNames
                 currentIndex: config.JOY2_TYPE
@@ -439,8 +439,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Auto-fire:"
-                lwidth: root.labelWidth
+                label: "Auto-fire:"
+                labelWidth: root.labelWidth
                 // SuLabeledCheckBox overrides hasFlexControl to false, which
                 // is what makes accessoryContainer (holding the slider
                 // below) flex in the first place -- see SuLabeled.qml's
@@ -456,8 +456,8 @@ SettingsPage {
 
                 SuLabeledSlider {
 
-                    // l: "-"
-                    // r: "+"
+                    // label: "-"
+                    // suffix: "+"
                     from: 1
                     to: 25
                     controlEnabled: config.JOY1_AUTOFIRE
@@ -469,8 +469,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Burst Mode:"
-                lwidth: root.labelWidth
+                label: "Burst Mode:"
+                labelWidth: root.labelWidth
                 checked: config.JOY1_AUTOFIRE_BURSTS
                 onClicked: root.setAutofireBursts(checked)
 
@@ -480,9 +480,9 @@ SettingsPage {
 
                     Layout.fillWidth: true
                     controlEnabled: config.JOY1_AUTOFIRE_BURSTS
-                    r: "bullets per burst"
+                    suffix: "bullets per burst"
                     controlWidth: 48
-                    intValue: config.JOY1_AUTOFIRE_BULLETS
+                    value: config.JOY1_AUTOFIRE_BULLETS
                     onValueEdited: (value) => root.setAutofireBullets(value)
                 }
 
@@ -502,8 +502,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Serial:"
-                lwidth: root.labelWidth
+                label: "Serial:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: root.serialDeviceNames
                 currentIndex: config.SER_DEVICE

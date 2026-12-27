@@ -8,12 +8,12 @@ ToolButton {
     property string symbol
     property string awesome
     property string phosphor
-    property real size: 48
+    property real pixelSize: 48
     property real scaleFactor: 1.05
     property alias color: content.color
 
-    implicitWidth: size
-    implicitHeight: size
+    implicitWidth: pixelSize
+    implicitHeight: pixelSize
 
     contentItem: SuText {
 
@@ -21,7 +21,7 @@ ToolButton {
         text: symbol ? symbol : phosphor ? phosphor + Fonts.phosphorSuffix : awesome
         color: control.enabled ? "#fff" : "#ccc"
         font.family: symbol ? Fonts.symbols : phosphor ? Fonts.phosphor : Fonts.awesome
-        font.pixelSize: 0.8 * control.size
+        font.pixelSize: 0.8 * control.pixelSize
         scale: control.enabled && hovered ? scaleFactor : 1.0
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

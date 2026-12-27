@@ -182,8 +182,8 @@ ColumnLayout {
                 SuLabeledComboBox {
 
                     id: shaderSelector
-                    // l: "Type:"
-                    // lwidth: shaderColumn.labelWidth
+                    // label: "Type:"
+                    // labelWidth: shaderColumn.labelWidth
                     model: root.model.shaders
 
                     onActivated: (index) => root.model.shader = index

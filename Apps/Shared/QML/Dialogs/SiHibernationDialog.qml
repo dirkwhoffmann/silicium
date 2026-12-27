@@ -47,7 +47,7 @@ SuUserDialog {
         SuLabeledCheckBox {
 
             id: snapshotBox
-            r: qsTr("Save machine state as a snapshot")
+            suffix: qsTr("Save machine state as a snapshot")
             checked: Preferences.hibernateSnapshot
         }
 
@@ -65,7 +65,7 @@ SuUserDialog {
     SuLabeledCheckBox {
 
         id: workspaceBox
-        r: qsTr("Save current workspace")
+        suffix: qsTr("Save current workspace")
         checked: Preferences.hibernateWorkspace
     }
 

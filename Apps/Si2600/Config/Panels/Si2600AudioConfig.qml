@@ -144,8 +144,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Sampling:"
-                lwidth: 100
+                label: "Sampling:"
+                labelWidth: 100
                 controlWidth: 160
                 model: ["Averaging", "Hold", "Nearest", "Linear"]
 
@@ -156,8 +156,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Sample rate:"
-                lwidth: 100
+                label: "Sample rate:"
+                labelWidth: 100
                 controlWidth: 160
                 model: ["Constant", "Adaptive (ASR)"]
                 currentIndex: config.AUD_ASR ? 1 : 0
@@ -172,8 +172,8 @@ SettingsPage {
 
                 id: capacity
 
-                l: "Capacity:"
-                lwidth: root.labelWidth
+                label: "Capacity:"
+                labelWidth: root.labelWidth
                 controlWidth: 160
                 Layout.fillWidth: true
                 from: 4096
@@ -189,7 +189,7 @@ SettingsPage {
 
                 text: "%1 samples".arg(config.AUD_BUFFER_SIZE)
                 horizontalAlignment: Text.AlignRight
-                Layout.leftMargin: capacity.lwidth
+                Layout.leftMargin: capacity.labelWidth
                 Layout.preferredWidth: capacity.controlWidth
             }
         }

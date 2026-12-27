@@ -7,24 +7,24 @@ SuLabeled {
 
     id: root
 
-    property alias value: control.text
-    property int intValue: 0
+    property alias text: control.text
+    property int value: 0
     property alias placeholderText: control.placeholderText
     property int minValue: 0
     property int maxValue: 999999
 
-    onIntValueChanged: {
+    onValueChanged: {
 
         var parsedField = parseInt(control.text) || 0
-        if (root.intValue !== parsedField) {
-            control.text = root.intValue.toString()
+        if (root.value !== parsedField) {
+            control.text = root.value.toString()
         }
     }
 
     /* Emitted once the user has finished editing the field. Write the value
-     * back to whatever 'intValue' is bound to from here.
+     * back to whatever 'value' is bound to from here.
      *
-     * Do not assign intValue itself: callers bind it to a config option or a
+     * Do not assign 'value' itself: callers bind it to a config option or a
      * preference, and a QML assignment would destroy that binding. The field
      * would then stop following its source -- which is what used to break
      * "Restore factory defaults" for every text-input option. Writing to the

@@ -94,8 +94,8 @@ SuDialog {
 
             SuLabeledComboBox {
                 id: formatCombo
-                l: qsTr("Export As:")
-                lwidth: root.labelWidth
+                label: qsTr("Export As:")
+                labelWidth: root.labelWidth
                 model: [qsTr("D64"), qsTr("Folder")]
             }
 

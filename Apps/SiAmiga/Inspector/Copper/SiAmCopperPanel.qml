@@ -289,8 +289,8 @@ SiAmInspectorWindow {
                         spacing: Style.smallSpacing
 
                         SiLabeledLongView {
-                            l: qsTr("COPPC:")
-                            lwidth: 55
+                            label: qsTr("COPPC:")
+                            labelWidth: 55
                             value: copper.coppc0
                         }
 
@@ -304,7 +304,7 @@ SiAmInspectorWindow {
 
                         spacing: Style.smallSpacing
 
-                        SiLabeledLongView { l: qsTr("COPxLC:"); lwidth: 55; value: copper.cop1lc }
+                        SiLabeledLongView { label: qsTr("COPxLC:"); labelWidth: 55; value: copper.cop1lc }
                         SiLabeledLongView { value: copper.cop2lc }
                     }
 
@@ -312,7 +312,7 @@ SiAmInspectorWindow {
 
                         spacing: Style.smallSpacing
 
-                        SuLabeledWordView { controlWidth: 56; base: root.numBase; padded: root.numPadded; l: qsTr("COPxINS:"); lwidth: 55; value: copper.cop1ins }
+                        SuLabeledWordView { controlWidth: 56; base: root.numBase; padded: root.numPadded; label: qsTr("COPxINS:"); labelWidth: 55; value: copper.cop1ins }
                         SuLabeledWordView { controlWidth: 56; base: root.numBase; padded: root.numPadded; value: copper.cop2ins }
                     }
 
@@ -322,7 +322,7 @@ SiAmInspectorWindow {
                         indent: 55
                         readOnly: true
                         checked: copper.cdang
-                        r: qsTr("CDANG")
+                        suffix: qsTr("CDANG")
                     }
                 }
             }

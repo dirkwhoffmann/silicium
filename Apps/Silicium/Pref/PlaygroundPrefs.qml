@@ -54,39 +54,30 @@ PrefPage {
             header: "FIXED WIDTH"
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                controlWidth: root.comboWidth
-                model: ["Item 1", "Item 2", "Item 3"]
-
-                SuHelpButton {}
-            }
-
-            SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
@@ -94,9 +85,8 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
@@ -104,8 +94,18 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
+                controlWidth: root.comboWidth
+                model: ["Item 1", "Item 2", "Item 3"]
+
+                SuHelpButton {}
+            }
+
+            SuLabeledComboBox {
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
@@ -114,8 +114,8 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
@@ -124,9 +124,9 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
@@ -144,52 +144,52 @@ PrefPage {
             header: "FLEX WIDTH"
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 model: ["Item 1", "Item 2", "Item 3"]
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                model: ["Item 1", "Item 2", "Item 3"]
-
-                SuHelpButton {}
-            }
-
-            SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {}
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {}
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
+                model: ["Item 1", "Item 2", "Item 3"]
+
+                SuHelpButton {}
+            }
+
+            SuLabeledComboBox {
+                label: "Lorem:"
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
@@ -197,8 +197,8 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
@@ -206,9 +206,9 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                l: "Lorem:"
-                lwidth: root.labelWidth
-                r: "Ipsum"
+                label: "Lorem:"
+                labelWidth: root.labelWidth
+                suffix: "Ipsum"
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuHelpButton {
@@ -225,45 +225,45 @@ PrefPage {
             header: "FIXED WIDTH + ATTACHMENTS"
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                l: "Lorem: "
+                labelWidth: root.labelWidth
+                label: "Lorem: "
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
+                    label: "A"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    r: "B"
+                    suffix: "B"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
-                    r: "B"
+                    label: "A"
+                    suffix: "B"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                l: "Lorem: "
+                labelWidth: root.labelWidth
+                label: "Lorem: "
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
+                    label: "A"
 
                     SuHelpButton {
                     }
@@ -271,12 +271,12 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    r: "B"
+                    suffix: "B"
 
                     SuHelpButton {
                     }
@@ -284,13 +284,13 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
-                    r: "B"
+                    label: "A"
+                    suffix: "B"
 
                     SuHelpButton {
                     }
@@ -307,41 +307,41 @@ PrefPage {
             header: "FLEX WIDTH + ATTACHMENTS"
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                l: "Lorem: "
+                labelWidth: root.labelWidth
+                label: "Lorem: "
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
+                    label: "A"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    r: "B"
+                    suffix: "B"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
-                    r: "B"
+                    label: "A"
+                    suffix: "B"
                 }
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
-                l: "Lorem: "
+                labelWidth: root.labelWidth
+                label: "Lorem: "
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
+                    label: "A"
 
                     SuHelpButton {
                     }
@@ -349,11 +349,11 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    r: "B"
+                    suffix: "B"
 
                     SuHelpButton {
                     }
@@ -361,12 +361,12 @@ PrefPage {
             }
 
             SuLabeledComboBox {
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 model: ["Item 1", "Item 2", "Item 3"]
 
                 SuLabeledCheckBox {
-                    l: "A"
-                    r: "B"
+                    label: "A"
+                    suffix: "B"
 
                     SuHelpButton {
                     }

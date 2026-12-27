@@ -142,8 +142,8 @@ RowLayout {
 
                 Si16 {
                     required property int index
-                    l: qsTr("COLOR%1").arg(index.toString().padStart(2, '0'))
-                    lwidth: 60
+                    label: qsTr("COLOR%1").arg(index.toString().padStart(2, '0'))
+                    labelWidth: 60
                     // denise.revision is read purely to give this
                     // binding a dependency to re-evaluate on --
                     // colorRegPeek(n) is Q_INVOKABLE, so calling it alone

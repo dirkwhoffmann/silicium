@@ -41,7 +41,7 @@ Rectangle {
 
         SuOverlayButton {
 
-            size: 72
+            pixelSize: 72
             symbol: leftAction?.icon.name ?? ""
 
             // Opacity will trigger the sliding button animation
@@ -49,8 +49,8 @@ Rectangle {
             opacity: root.leftAction ? 1.0 : 0.0
 
             Layout.fillHeight: true
-            Layout.preferredWidth: root.leftAction ? size : 0
-            Layout.preferredHeight: size
+            Layout.preferredWidth: root.leftAction ? pixelSize : 0
+            Layout.preferredHeight: pixelSize
 
             Behavior on opacity {
                 NumberAnimation { duration: 400; easing.type: Easing.InOutQuad }
@@ -152,14 +152,14 @@ Rectangle {
 
         SuOverlayButton {
 
-            size: 72
+            pixelSize: 72
             symbol: rightAction?.icon.name ?? ""
 
             visible: opacity > 0
             opacity: root.rightAction ? 1.0 : 0.0
             Layout.fillHeight: true
-            Layout.preferredWidth: root.rightAction ? size : 0
-            Layout.preferredHeight: size
+            Layout.preferredWidth: root.rightAction ? pixelSize : 0
+            Layout.preferredHeight: pixelSize
 
             Behavior on opacity {
                 NumberAnimation { duration: 400; easing.type: Easing.InOutQuad }

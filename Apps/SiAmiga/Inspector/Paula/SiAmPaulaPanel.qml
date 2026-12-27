@@ -181,115 +181,115 @@ SiAmInspectorWindow {
                     // (spanning both columns) rather than a separate
                     // RowLayout above it.
                     SiHex16 {
-                        l: qsTr("INTENA"); lwidth: 55; value: paula.intena; Layout.alignment: Qt.AlignRight
+                        label: qsTr("INTENA"); labelWidth: 55; value: paula.intena; Layout.alignment: Qt.AlignRight
                     }
                     SiHex16 {
-                        r: qsTr("INTREQ"); rwidth: 55; value: paula.intreq; Layout.alignment: Qt.AlignLeft
+                        suffix: qsTr("INTREQ"); suffixWidth: 55; value: paula.intreq; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(14); l: paula.intBitLabel(14); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(14); label: paula.intBitLabel(14); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(14); r: paula.intBitLabel(14); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(13); l: paula.intBitLabel(13); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(13); r: paula.intBitLabel(13); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(14); suffix: paula.intBitLabel(14); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(12); l: paula.intBitLabel(12); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(13); label: paula.intBitLabel(13); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(12); r: paula.intBitLabel(12); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(11); l: paula.intBitLabel(11); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(11); r: paula.intBitLabel(11); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(13); suffix: paula.intBitLabel(13); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(10); l: paula.intBitLabel(10); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(12); label: paula.intBitLabel(12); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(10); r: paula.intBitLabel(10); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(9); l: paula.intBitLabel(9); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(9); r: paula.intBitLabel(9); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(12); suffix: paula.intBitLabel(12); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(8); l: paula.intBitLabel(8); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(11); label: paula.intBitLabel(11); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(8); r: paula.intBitLabel(8); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(7); l: paula.intBitLabel(7); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(7); r: paula.intBitLabel(7); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(11); suffix: paula.intBitLabel(11); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(6); l: paula.intBitLabel(6); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(10); label: paula.intBitLabel(10); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(6); r: paula.intBitLabel(6); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(5); l: paula.intBitLabel(5); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(5); r: paula.intBitLabel(5); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(10); suffix: paula.intBitLabel(10); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(4); l: paula.intBitLabel(4); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(9); label: paula.intBitLabel(9); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(4); r: paula.intBitLabel(4); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(3); l: paula.intBitLabel(3); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(3); r: paula.intBitLabel(3); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(9); suffix: paula.intBitLabel(9); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(2); l: paula.intBitLabel(2); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(8); label: paula.intBitLabel(8); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(2); r: paula.intBitLabel(2); rwidth: 55; Layout.alignment: Qt.AlignLeft
-                    }
-
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(1); l: paula.intBitLabel(1); lwidth: 55; Layout.alignment: Qt.AlignRight
-                    }
-                    SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(1); r: paula.intBitLabel(1); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(8); suffix: paula.intBitLabel(8); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
 
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intenaBit(0); l: paula.intBitLabel(0); lwidth: 55; Layout.alignment: Qt.AlignRight
+                        readOnly: true; checked: paula.intenaBit(7); label: paula.intBitLabel(7); labelWidth: 55; Layout.alignment: Qt.AlignRight
                     }
                     SuLabeledBitView {
-                        readOnly: true; checked: paula.intreqBit(0); r: paula.intBitLabel(0); rwidth: 55; Layout.alignment: Qt.AlignLeft
+                        readOnly: true; checked: paula.intreqBit(7); suffix: paula.intBitLabel(7); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(6); label: paula.intBitLabel(6); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(6); suffix: paula.intBitLabel(6); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(5); label: paula.intBitLabel(5); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(5); suffix: paula.intBitLabel(5); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(4); label: paula.intBitLabel(4); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(4); suffix: paula.intBitLabel(4); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(3); label: paula.intBitLabel(3); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(3); suffix: paula.intBitLabel(3); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(2); label: paula.intBitLabel(2); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(2); suffix: paula.intBitLabel(2); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(1); label: paula.intBitLabel(1); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(1); suffix: paula.intBitLabel(1); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
+                    }
+
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intenaBit(0); label: paula.intBitLabel(0); labelWidth: 55; Layout.alignment: Qt.AlignRight
+                    }
+                    SuLabeledBitView {
+                        readOnly: true; checked: paula.intreqBit(0); suffix: paula.intBitLabel(0); suffixWidth: 55; Layout.alignment: Qt.AlignLeft
                     }
                 }
             }
@@ -359,63 +359,63 @@ SiAmInspectorWindow {
                             rowSpacing: Style.tinySpacing
 
                             SiHex16 {
-                                l: qsTr("DSKLEN"); lwidth: dc.lw; value: paula.dsklen
+                                label: qsTr("DSKLEN"); labelWidth: dc.lw; value: paula.dsklen
                             }
                             SiHex8 {
-                                l: qsTr("ADKCON HI"); lwidth: dc.lw; value: paula.adkconHi
+                                label: qsTr("ADKCON HI"); labelWidth: dc.lw; value: paula.adkconHi
                             }
 
                             SuLabeledBitView {
-                                checked: paula.dmaen; l: qsTr("DMAEN"); lwidth: dc.lw
+                                checked: paula.dmaen; label: qsTr("DMAEN"); labelWidth: dc.lw
                             }
                             SuLabeledBitView {
-                                checked: paula.precomp1; l: qsTr("PRECOMP1"); lwidth: dc.lw
+                                checked: paula.precomp1; label: qsTr("PRECOMP1"); labelWidth: dc.lw
                             }
 
                             SuLabeledBitView {
-                                checked: paula.write; l: qsTr("WRITE"); lwidth: dc.lw
+                                checked: paula.write; label: qsTr("WRITE"); labelWidth: dc.lw
                             }
                             SuLabeledBitView {
-                                checked: paula.precomp0; l: qsTr("PRECOMP0"); lwidth: dc.lw
-                            }
-
-                            SiHex16 {
-                                l: qsTr("DSKBYTE"); lwidth: dc.lw; value: paula.dskbytr
-                            }
-                            SuLabeledBitView {
-                                checked: paula.mfmprec; l: qsTr("MFMPREC"); lwidth: dc.lw
-                            }
-
-                            SuLabeledBitView {
-                                checked: paula.byteready; l: qsTr("BYTEREADY"); lwidth: dc.lw
-                            }
-                            SuLabeledBitView {
-                                checked: paula.uartbrk; l: qsTr("UARTBRK"); lwidth: dc.lw
-                            }
-
-                            SuLabeledBitView {
-                                checked: paula.dmaon; l: qsTr("DMAON"); lwidth: dc.lw
-                            }
-                            SuLabeledBitView {
-                                checked: paula.wordsync; l: qsTr("WORDSYNC"); lwidth: dc.lw
-                            }
-
-                            SuLabeledBitView {
-                                checked: paula.diskwrite; l: qsTr("DISKWRITE"); lwidth: dc.lw
-                            }
-                            SuLabeledBitView {
-                                checked: paula.msbsync; l: qsTr("MSBSYNC"); lwidth: dc.lw
-                            }
-
-                            SuLabeledBitView {
-                                checked: paula.wordequal; l: qsTr("WORDEQUAL"); lwidth: dc.lw
-                            }
-                            SuLabeledBitView {
-                                checked: paula.fast; l: qsTr("FAST"); lwidth: dc.lw
+                                checked: paula.precomp0; label: qsTr("PRECOMP0"); labelWidth: dc.lw
                             }
 
                             SiHex16 {
-                                l: qsTr("DSKSYNC"); value: paula.dsksync; lwidth: dc.lw
+                                label: qsTr("DSKBYTE"); labelWidth: dc.lw; value: paula.dskbytr
+                            }
+                            SuLabeledBitView {
+                                checked: paula.mfmprec; label: qsTr("MFMPREC"); labelWidth: dc.lw
+                            }
+
+                            SuLabeledBitView {
+                                checked: paula.byteready; label: qsTr("BYTEREADY"); labelWidth: dc.lw
+                            }
+                            SuLabeledBitView {
+                                checked: paula.uartbrk; label: qsTr("UARTBRK"); labelWidth: dc.lw
+                            }
+
+                            SuLabeledBitView {
+                                checked: paula.dmaon; label: qsTr("DMAON"); labelWidth: dc.lw
+                            }
+                            SuLabeledBitView {
+                                checked: paula.wordsync; label: qsTr("WORDSYNC"); labelWidth: dc.lw
+                            }
+
+                            SuLabeledBitView {
+                                checked: paula.diskwrite; label: qsTr("DISKWRITE"); labelWidth: dc.lw
+                            }
+                            SuLabeledBitView {
+                                checked: paula.msbsync; label: qsTr("MSBSYNC"); labelWidth: dc.lw
+                            }
+
+                            SuLabeledBitView {
+                                checked: paula.wordequal; label: qsTr("WORDEQUAL"); labelWidth: dc.lw
+                            }
+                            SuLabeledBitView {
+                                checked: paula.fast; label: qsTr("FAST"); labelWidth: dc.lw
+                            }
+
+                            SiHex16 {
+                                label: qsTr("DSKSYNC"); value: paula.dsksync; labelWidth: dc.lw
                             }
                             SuText {
                                 visible: paula.dsksyncWarning

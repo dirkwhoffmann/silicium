@@ -49,7 +49,7 @@ PrefPage {
         SuLabeledCheckBox {
 
             indent: root.labelWidth
-            r: "Developer Mode"
+            suffix: "Developer Mode"
             checked: Preferences.developerMode
             onCheckedChanged: Preferences.developerMode = checked
         }
@@ -57,7 +57,7 @@ PrefPage {
         SuLabeledCheckBox {
 
             indent: root.labelWidth
-            r: "Qt Layout Hints"
+            suffix: "Qt Layout Hints"
             checked: Preferences.qtDebug
             onCheckedChanged: Preferences.qtDebug = checked
         }
@@ -70,7 +70,7 @@ PrefPage {
         SuLabeledCheckBox {
 
             indent: root.labelWidth
-            r: "Include debug messages"
+            suffix: "Include debug messages"
             checked: Preferences.logVerbosity === 2
             onCheckedChanged: Preferences.logVerbosity = checked ? 2 : 1
         }

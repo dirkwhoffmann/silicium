@@ -91,7 +91,7 @@ Rectangle {
                         color: "transparent"
                     }
 
-                    Notification {
+                    SuNotification {
 
                         id: notification
                         implicitWidth: parent.width

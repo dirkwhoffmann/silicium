@@ -59,8 +59,8 @@ PrefPage {
 
                 id: vmSortMode
                 Layout.fillWidth: true
-                l: "Sort by:"
-                lwidth: root.labelWidth
+                label: "Sort by:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 currentIndex: Preferences.vmSortMode
                 onCurrentIndexChanged: Preferences.vmSortMode = currentIndex;
@@ -94,8 +94,8 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: hideShowcases
-                r: "Hide preinstalled machines"
-                lwidth: root.labelWidth
+                suffix: "Hide preinstalled machines"
+                labelWidth: root.labelWidth
 
                 SuHelpButton {
 
@@ -126,9 +126,9 @@ PrefPage {
             SuLabeledNumberInput {
 
                 id: maxSnapshots
-                l: "Capacity:"
-                r: "snapshots"
-                lwidth: root.labelWidth
+                label: "Capacity:"
+                suffix: "snapshots"
+                labelWidth: root.labelWidth
                 controlWidth: 64
 
                 SuHelpButton {
@@ -139,7 +139,7 @@ PrefPage {
 
                 HSpacer { }
 
-                intValue: Preferences.maxSnapshots
+                value: Preferences.maxSnapshots
                 onValueEdited: (value) => Preferences.maxSnapshots = value
             }
 
@@ -155,8 +155,8 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: autoDeleteSnapshots
-                r: "Auto-delete oldest snapshot"
-                lwidth: root.labelWidth
+                suffix: "Auto-delete oldest snapshot"
+                labelWidth: root.labelWidth
 
                 SuHelpButton {
 
@@ -187,8 +187,8 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: hibernateSnapshot
-                lwidth: root.labelWidth
-                r: "Save snapshot"
+                labelWidth: root.labelWidth
+                suffix: "Save snapshot"
 
                 SuHelpButton {
 
@@ -214,8 +214,8 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: hibernateWorkspace
-                lwidth: root.labelWidth
-                r: "Save workspace"
+                labelWidth: root.labelWidth
+                suffix: "Save workspace"
 
                 SuHelpButton {
 
@@ -241,8 +241,8 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: showHibernationDialog
-                lwidth: root.labelWidth
-                r: "Ask the user for confirmation"
+                labelWidth: root.labelWidth
+                suffix: "Ask the user for confirmation"
 
                 SuHelpButton {
 
@@ -273,9 +273,9 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: ejectWithoutAsking
-                l: "Media:"
-                lwidth: root.labelWidth
-                r: "Eject unsaved media without asking"
+                label: "Media:"
+                labelWidth: root.labelWidth
+                suffix: "Eject unsaved media without asking"
 
                 SuHelpButton {
 
@@ -301,9 +301,9 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: pauseWhileInBackground
-                l: "Activity:"
-                lwidth: root.labelWidth
-                r: "Pause emulation in background"
+                label: "Activity:"
+                labelWidth: root.labelWidth
+                suffix: "Pause emulation in background"
 
                 SuHelpButton {
 
@@ -329,9 +329,9 @@ PrefPage {
             SuLabeledCheckBox {
 
                 id: preventSleep
-                l: "Sleep:"
-                lwidth: root.labelWidth
-                r: "Prevent the Mac from sleeping while running"
+                label: "Sleep:"
+                labelWidth: root.labelWidth
+                suffix: "Prevent the Mac from sleeping while running"
 
                 SuHelpButton {
 

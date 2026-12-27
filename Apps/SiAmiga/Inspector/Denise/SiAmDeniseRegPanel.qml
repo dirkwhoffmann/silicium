@@ -113,28 +113,28 @@ RowLayout {
 
                 spacing: -1
 
-                Si16 { l: qsTr("BPLCON0"); lwidth: root.lw; value: denise.bplcon0 }
+                Si16 { label: qsTr("BPLCON0"); labelWidth: root.lw; value: denise.bplcon0 }
                 VSpacer { size: Style.smallSpacing }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("HIRES");  checked: !!(denise.bplcon0 & 0x8000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPU2");   checked: !!(denise.bplcon0 & 0x4000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPU1");   checked: !!(denise.bplcon0 & 0x2000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPU0");   checked: !!(denise.bplcon0 & 0x1000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("HAM");    checked: !!(denise.bplcon0 & 0x0800) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("DPF");    checked: !!(denise.bplcon0 & 0x0400) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("COLOR");  checked: !!(denise.bplcon0 & 0x0200) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("GAUD");   checked: !!(denise.bplcon0 & 0x0100) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("UHRES");  checked: !!(denise.bplcon0 & 0x0080) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("SHRES");  checked: !!(denise.bplcon0 & 0x0040) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BYPASS"); checked: !!(denise.bplcon0 & 0x0020) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPU3");   checked: !!(denise.bplcon0 & 0x0010) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("LPEN");   checked: !!(denise.bplcon0 & 0x0008) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("LACE");   checked: !!(denise.bplcon0 & 0x0004) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ERSY");   checked: !!(denise.bplcon0 & 0x0002) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ECSENA"); checked: !!(denise.bplcon0 & 0x0001) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("HIRES");  checked: !!(denise.bplcon0 & 0x8000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPU2");   checked: !!(denise.bplcon0 & 0x4000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPU1");   checked: !!(denise.bplcon0 & 0x2000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPU0");   checked: !!(denise.bplcon0 & 0x1000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("HAM");    checked: !!(denise.bplcon0 & 0x0800) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("DPF");    checked: !!(denise.bplcon0 & 0x0400) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("COLOR");  checked: !!(denise.bplcon0 & 0x0200) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("GAUD");   checked: !!(denise.bplcon0 & 0x0100) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("UHRES");  checked: !!(denise.bplcon0 & 0x0080) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("SHRES");  checked: !!(denise.bplcon0 & 0x0040) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BYPASS"); checked: !!(denise.bplcon0 & 0x0020) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPU3");   checked: !!(denise.bplcon0 & 0x0010) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("LPEN");   checked: !!(denise.bplcon0 & 0x0008) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("LACE");   checked: !!(denise.bplcon0 & 0x0004) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ERSY");   checked: !!(denise.bplcon0 & 0x0002) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ECSENA"); checked: !!(denise.bplcon0 & 0x0001) }
 
                 HRule { }
 
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("BPU"); value: denise.bpu }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPU"); value: denise.bpu }
 
                 VSpacer { }
             }
@@ -148,29 +148,29 @@ RowLayout {
 
                 spacing: -1
 
-                Si16 { l: qsTr("BPLCON1"); lwidth: root.lw; value: denise.bplcon1 }
+                Si16 { label: qsTr("BPLCON1"); labelWidth: root.lw; value: denise.bplcon1 }
                 VSpacer { size: Style.smallSpacing }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x8000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x4000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x2000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x1000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x0800) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x0400) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x0200) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");     checked: !!(denise.bplcon1 & 0x0100) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2H3"); checked: !!(denise.bplcon1 & 0x0080) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2H2"); checked: !!(denise.bplcon1 & 0x0040) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2H1"); checked: !!(denise.bplcon1 & 0x0020) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2H0"); checked: !!(denise.bplcon1 & 0x0010) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1H3"); checked: !!(denise.bplcon1 & 0x0008) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1H2"); checked: !!(denise.bplcon1 & 0x0004) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1H1"); checked: !!(denise.bplcon1 & 0x0002) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1H0"); checked: !!(denise.bplcon1 & 0x0001) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x8000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x4000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x2000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x1000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x0800) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x0400) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x0200) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");     checked: !!(denise.bplcon1 & 0x0100) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2H3"); checked: !!(denise.bplcon1 & 0x0080) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2H2"); checked: !!(denise.bplcon1 & 0x0040) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2H1"); checked: !!(denise.bplcon1 & 0x0020) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2H0"); checked: !!(denise.bplcon1 & 0x0010) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1H3"); checked: !!(denise.bplcon1 & 0x0008) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1H2"); checked: !!(denise.bplcon1 & 0x0004) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1H1"); checked: !!(denise.bplcon1 & 0x0002) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1H0"); checked: !!(denise.bplcon1 & 0x0001) }
 
                 HRule { }
 
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1H"); value: denise.p1h }
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2H"); value: denise.p2h }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1H"); value: denise.p1h }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2H"); value: denise.p2h }
 
                 VSpacer { }
             }
@@ -185,28 +185,28 @@ RowLayout {
 
                 spacing: -1
 
-                Si16 { l: qsTr("BPLCON2"); lwidth: root.lw; value: denise.bplcon2 }
+                Si16 { label: qsTr("BPLCON2"); labelWidth: root.lw; value: denise.bplcon2 }
                 VSpacer { size: Style.smallSpacing }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");       checked: !!(denise.bplcon2 & 0x8000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDBPSEL2"); checked: !!(denise.bplcon2 & 0x4000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDBPSEL1"); checked: !!(denise.bplcon2 & 0x2000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDBPSEL0"); checked: !!(denise.bplcon2 & 0x1000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDBPEN");  checked: !!(denise.bplcon2 & 0x0800) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDCTEN");  checked: !!(denise.bplcon2 & 0x0400) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("KILLEHB"); checked: !!(denise.bplcon2 & 0x0200) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("RDRAM");   checked: !!(denise.bplcon2 & 0x0100) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("SOGEN");   checked: !!(denise.bplcon2 & 0x0080) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2PRI");  checked: !!(denise.bplcon2 & 0x0040) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2P2");   checked: !!(denise.bplcon2 & 0x0020) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2P1");   checked: !!(denise.bplcon2 & 0x0010) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2P0");   checked: !!(denise.bplcon2 & 0x0008) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1P2");   checked: !!(denise.bplcon2 & 0x0004) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1P1");   checked: !!(denise.bplcon2 & 0x0002) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF1P0");   checked: !!(denise.bplcon2 & 0x0001) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");       checked: !!(denise.bplcon2 & 0x8000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDBPSEL2"); checked: !!(denise.bplcon2 & 0x4000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDBPSEL1"); checked: !!(denise.bplcon2 & 0x2000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDBPSEL0"); checked: !!(denise.bplcon2 & 0x1000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDBPEN");  checked: !!(denise.bplcon2 & 0x0800) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDCTEN");  checked: !!(denise.bplcon2 & 0x0400) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("KILLEHB"); checked: !!(denise.bplcon2 & 0x0200) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("RDRAM");   checked: !!(denise.bplcon2 & 0x0100) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("SOGEN");   checked: !!(denise.bplcon2 & 0x0080) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2PRI");  checked: !!(denise.bplcon2 & 0x0040) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2P2");   checked: !!(denise.bplcon2 & 0x0020) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2P1");   checked: !!(denise.bplcon2 & 0x0010) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2P0");   checked: !!(denise.bplcon2 & 0x0008) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1P2");   checked: !!(denise.bplcon2 & 0x0004) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1P1");   checked: !!(denise.bplcon2 & 0x0002) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF1P0");   checked: !!(denise.bplcon2 & 0x0001) }
 
                 HRule { }
 
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("ZDBPSEL"); value: denise.zdbpsel }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("ZDBPSEL"); value: denise.zdbpsel }
 
                 VSpacer { }
             }
@@ -219,30 +219,30 @@ RowLayout {
 
                 spacing: -1
 
-                Si16 { l: qsTr("BPLCON3"); lwidth: root.lw; value: denise.bplcon3 }
+                Si16 { label: qsTr("BPLCON3"); labelWidth: root.lw; value: denise.bplcon3 }
                 VSpacer { size: Style.smallSpacing }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BANK2");    checked: !!(denise.bplcon3 & 0x8000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BANK1");    checked: !!(denise.bplcon3 & 0x4000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BANK0");    checked: !!(denise.bplcon3 & 0x2000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2OF2");   checked: !!(denise.bplcon3 & 0x1000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2OF1");   checked: !!(denise.bplcon3 & 0x0800) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2OF0");   checked: !!(denise.bplcon3 & 0x0400) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("LOCT");     checked: !!(denise.bplcon3 & 0x0200) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");        checked: !!(denise.bplcon3 & 0x0100) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("SPRES1");   checked: !!(denise.bplcon3 & 0x0080) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("SPRES0");   checked: !!(denise.bplcon3 & 0x0040) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BRDRBLNK"); checked: !!(denise.bplcon3 & 0x0020) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BRDNTRAN"); checked: !!(denise.bplcon3 & 0x0010) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");        checked: !!(denise.bplcon3 & 0x0008) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("-");        checked: !!(denise.bplcon3 & 0x0004) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BRDSPRT");  checked: !!(denise.bplcon3 & 0x0002) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("EXTBLKEN"); checked: !!(denise.bplcon3 & 0x0001) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BANK2");    checked: !!(denise.bplcon3 & 0x8000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BANK1");    checked: !!(denise.bplcon3 & 0x4000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BANK0");    checked: !!(denise.bplcon3 & 0x2000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2OF2");   checked: !!(denise.bplcon3 & 0x1000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2OF1");   checked: !!(denise.bplcon3 & 0x0800) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2OF0");   checked: !!(denise.bplcon3 & 0x0400) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("LOCT");     checked: !!(denise.bplcon3 & 0x0200) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");        checked: !!(denise.bplcon3 & 0x0100) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("SPRES1");   checked: !!(denise.bplcon3 & 0x0080) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("SPRES0");   checked: !!(denise.bplcon3 & 0x0040) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BRDRBLNK"); checked: !!(denise.bplcon3 & 0x0020) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BRDNTRAN"); checked: !!(denise.bplcon3 & 0x0010) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");        checked: !!(denise.bplcon3 & 0x0008) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("-");        checked: !!(denise.bplcon3 & 0x0004) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BRDSPRT");  checked: !!(denise.bplcon3 & 0x0002) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("EXTBLKEN"); checked: !!(denise.bplcon3 & 0x0001) }
 
                 HRule { }
 
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("BANK");  value: denise.colorBank }
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("PF2OF"); value: denise.pf2of }
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("SPRES"); value: denise.spres }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("BANK");  value: denise.colorBank }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("PF2OF"); value: denise.pf2of }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("SPRES"); value: denise.spres }
 
                 VSpacer { }
             }
@@ -254,30 +254,30 @@ RowLayout {
 
                 spacing: -1
 
-                Si16 { l: qsTr("BPLCON4"); lwidth: root.lw; value: denise.bplcon4 }
+                Si16 { label: qsTr("BPLCON4"); labelWidth: root.lw; value: denise.bplcon4 }
                 VSpacer { size: Style.smallSpacing }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM7"); checked: !!(denise.bplcon4 & 0x8000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM6"); checked: !!(denise.bplcon4 & 0x4000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM5"); checked: !!(denise.bplcon4 & 0x2000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM4"); checked: !!(denise.bplcon4 & 0x1000) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM3"); checked: !!(denise.bplcon4 & 0x0800) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM2"); checked: !!(denise.bplcon4 & 0x0400) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM1"); checked: !!(denise.bplcon4 & 0x0200) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM0"); checked: !!(denise.bplcon4 & 0x0100) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ESPRM3"); checked: !!(denise.bplcon4 & 0x0080) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ESPRM2"); checked: !!(denise.bplcon4 & 0x0040) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ESPRM1"); checked: !!(denise.bplcon4 & 0x0020) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("ESPRM0"); checked: !!(denise.bplcon4 & 0x0010) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("OSPRM3"); checked: !!(denise.bplcon4 & 0x0008) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("OSPRM2"); checked: !!(denise.bplcon4 & 0x0004) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("OSPRM1"); checked: !!(denise.bplcon4 & 0x0002) }
-                Si1 { indent: root.indent; lwidth: root.lw; l: qsTr("OSPRM0"); checked: !!(denise.bplcon4 & 0x0001) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM7"); checked: !!(denise.bplcon4 & 0x8000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM6"); checked: !!(denise.bplcon4 & 0x4000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM5"); checked: !!(denise.bplcon4 & 0x2000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM4"); checked: !!(denise.bplcon4 & 0x1000) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM3"); checked: !!(denise.bplcon4 & 0x0800) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM2"); checked: !!(denise.bplcon4 & 0x0400) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM1"); checked: !!(denise.bplcon4 & 0x0200) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM0"); checked: !!(denise.bplcon4 & 0x0100) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ESPRM3"); checked: !!(denise.bplcon4 & 0x0080) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ESPRM2"); checked: !!(denise.bplcon4 & 0x0040) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ESPRM1"); checked: !!(denise.bplcon4 & 0x0020) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("ESPRM0"); checked: !!(denise.bplcon4 & 0x0010) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("OSPRM3"); checked: !!(denise.bplcon4 & 0x0008) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("OSPRM2"); checked: !!(denise.bplcon4 & 0x0004) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("OSPRM1"); checked: !!(denise.bplcon4 & 0x0002) }
+                Si1 { indent: root.indent; labelWidth: root.lw; label: qsTr("OSPRM0"); checked: !!(denise.bplcon4 & 0x0001) }
 
                 HRule { }
 
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("BPLAM"); value: denise.bplam }
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("ESPRM"); value: denise.esprm }
-                Si8 { indent: root.indent; lwidth: root.lw; l: qsTr("OSPRM"); value: denise.osprm }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("BPLAM"); value: denise.bplam }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("ESPRM"); value: denise.esprm }
+                Si8 { indent: root.indent; labelWidth: root.lw; label: qsTr("OSPRM"); value: denise.osprm }
 
                 VSpacer { }
             }
@@ -344,9 +344,9 @@ RowLayout {
             Layout.fillHeight: true
             spacing: Style.tinySpacing
 
-            Si16 { lwidth: root.hlw; l: qsTr("DIWSTRT"); value: denise.diwstrt }
-            Si16 { lwidth: root.hlw; l: qsTr("DIWSTOP"); value: denise.diwstop }
-            Si16 { lwidth: root.hlw; l: qsTr("DIWHIGH"); value: denise.diwhigh }
+            Si16 { labelWidth: root.hlw; label: qsTr("DIWSTRT"); value: denise.diwstrt }
+            Si16 { labelWidth: root.hlw; label: qsTr("DIWSTOP"); value: denise.diwstop }
+            Si16 { labelWidth: root.hlw; label: qsTr("DIWHIGH"); value: denise.diwhigh }
 
             GridLayout {
 

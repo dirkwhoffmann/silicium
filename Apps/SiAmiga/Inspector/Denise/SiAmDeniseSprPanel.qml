@@ -83,7 +83,7 @@ RowLayout {
                     SuLabeledCheckBox {
                         required property int index
                         readOnly: true
-                        l: qsTr("%1:").arg(index)
+                        label: qsTr("%1:").arg(index)
                         // denise.revision is read purely to give this binding a
                         // dependency to re-evaluate on -- spriteArmed(n) is
                         // Q_INVOKABLE, so calling it alone never triggers a
@@ -121,13 +121,13 @@ RowLayout {
 
                     spacing: Style.tinySpacing
                     Si16 {
-                        l: qsTr("CLXDAT"); lwidth: 65; value: denise.clxdat
+                        label: qsTr("CLXDAT"); labelWidth: 65; value: denise.clxdat
                     }
                     Si16 {
-                        l: qsTr("CLXCON"); lwidth: 65; value: denise.clxcon
+                        label: qsTr("CLXCON"); labelWidth: 65; value: denise.clxcon
                     }
                     Si16 {
-                        l: qsTr("CLXCON2"); lwidth: 65; value: denise.clxcon2
+                        label: qsTr("CLXCON2"); labelWidth: 65; value: denise.clxcon2
                     }
                 }
                 Repeater {
@@ -147,10 +147,10 @@ RowLayout {
                         // calling one alone never triggers a re-evaluation
                         // when the register changes. See
                         // SiAmDeniseController::m_revision's own comment.
-                        Si16 { l: qsTr("SPR%1DATA").arg(index); lwidth: 65; value: { denise.revision; return denise.sprData(index) } }
-                        Si16 { l: qsTr("SPR%1DATB").arg(index); lwidth: 65; value: { denise.revision; return denise.sprDatb(index) } }
-                        Si16 { l: qsTr("SPR%1POS").arg(index);  lwidth: 65; value: { denise.revision; return denise.sprPos(index) } }
-                        Si16 { l: qsTr("SPR%1CTL").arg(index);  lwidth: 65; value: { denise.revision; return denise.sprCtl(index) } }
+                        Si16 { label: qsTr("SPR%1DATA").arg(index); labelWidth: 65; value: { denise.revision; return denise.sprData(index) } }
+                        Si16 { label: qsTr("SPR%1DATB").arg(index); labelWidth: 65; value: { denise.revision; return denise.sprDatb(index) } }
+                        Si16 { label: qsTr("SPR%1POS").arg(index);  labelWidth: 65; value: { denise.revision; return denise.sprPos(index) } }
+                        Si16 { label: qsTr("SPR%1CTL").arg(index);  labelWidth: 65; value: { denise.revision; return denise.sprCtl(index) } }
                     }
                 }
             }

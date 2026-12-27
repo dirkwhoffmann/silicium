@@ -58,7 +58,7 @@ SiC64InspectorWindow {
         id: voiceBox
 
         property var v: ({})
-        readonly property int lwidth: 60
+        readonly property int labelWidth: 60
         readonly property string waveformText: root.flagSummary([
             [v.wavTriangle, qsTr("Triangle")],
             [v.wavSawtooth, qsTr("Sawtooth")],
@@ -70,11 +70,11 @@ SiC64InspectorWindow {
         Layout.fillHeight: true
         spacing: Style.mediumSpacing
 
-        SuLabeledText {
+        SuLabeledTextView {
 
             size: Size.small
-            l: qsTr("Waveform:")
-            lwidth: voiceBox.lwidth
+            label: qsTr("Waveform:")
+            labelWidth: voiceBox.labelWidth
             text: voiceBox.waveformText
         }
 
@@ -84,8 +84,8 @@ SiC64InspectorWindow {
 
             SuLabeledByteView {
 
-                l: qsTr("Frequency:")
-                lwidth: voiceBox.lwidth
+                label: qsTr("Frequency:")
+                labelWidth: voiceBox.labelWidth
                 bits: 16
                 value: voiceBox.v.frequency
             }
@@ -94,8 +94,8 @@ SiC64InspectorWindow {
 
             SuLabeledByteView {
 
-                l: qsTr("Width:")
-                // lwidth: 80
+                label: qsTr("Width:")
+                // labelWidth: 80
                 bits: 12
                 value: voiceBox.v.pulseWidth
             }
@@ -104,8 +104,8 @@ SiC64InspectorWindow {
         SuLabeled {
 
             size: Size.small
-            l: qsTr("ADSR:")
-            lwidth: voiceBox.lwidth
+            label: qsTr("ADSR:")
+            labelWidth: voiceBox.labelWidth
             hasFlexControl: false
 
             control: [
@@ -128,13 +128,13 @@ SiC64InspectorWindow {
         SuLabeledCheckBox {
 
             size: Size.small
-            indent: voiceBox.lwidth
+            indent: voiceBox.labelWidth
             checked: voiceBox.v.test
-            r: qsTr("Test")
+            suffix: qsTr("Test")
 
-            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.gate; r: qsTr("Gate") }
-            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.sync; r: qsTr("Sync") }
-            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.ring; r: qsTr("Ring") }
+            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.gate; suffix: qsTr("Gate") }
+            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.sync; suffix: qsTr("Sync") }
+            SuLabeledCheckBox { size: Size.small; checked: voiceBox.v.ring; suffix: qsTr("Ring") }
         }
 
         VSpacer { }
@@ -216,7 +216,7 @@ SiC64InspectorWindow {
 
                     id: mixerBox
 
-                    readonly property int lwidth: 60
+                    readonly property int labelWidth: 60
 
                     title: qsTr("Volume, Potentiometer, Audio Filter")
                     Layout.fillWidth: true
@@ -231,8 +231,8 @@ SiC64InspectorWindow {
 
                         SuLabeledByteView {
 
-                            l: qsTr("Volume:")
-                            lwidth: mixerBox.lwidth
+                            label: qsTr("Volume:")
+                            labelWidth: mixerBox.labelWidth
                             value: sid.volume
                         }
 
@@ -240,7 +240,7 @@ SiC64InspectorWindow {
 
                         SuLabeledByteView {
 
-                            l: qsTr("PotX:")
+                            label: qsTr("PotX:")
                             value: sid.volume
                         }
 
@@ -248,16 +248,16 @@ SiC64InspectorWindow {
 
                         SuLabeledByteView {
 
-                            l: qsTr("PotY:")
+                            label: qsTr("PotY:")
                             value: sid.potY
                         }
                     }
 
-                    SuLabeledText {
+                    SuLabeledTextView {
 
                         size: Size.small
-                        l: qsTr("Filter type:")
-                        lwidth: mixerBox.lwidth
+                        label: qsTr("Filter type:")
+                        labelWidth: mixerBox.labelWidth
                         text: root.flagSummary([
                             [sid.filterLowPass, qsTr("Low")],
                             [sid.filterBandPass, qsTr("Band")],
@@ -268,13 +268,13 @@ SiC64InspectorWindow {
                     SuLabeledCheckBox {
 
                         size: Size.small
-                        lwidth: mixerBox.lwidth
-                        l: qsTr("Apply to:")
+                        labelWidth: mixerBox.labelWidth
+                        label: qsTr("Apply to:")
                         checked: sid.filter1
-                        r: "1"
+                        suffix: "1"
 
-                        SuLabeledCheckBox { size: Size.small; checked: sid.filter2; r: "2" }
-                        SuLabeledCheckBox { size: Size.small; checked: sid.filter3; r: "3" }
+                        SuLabeledCheckBox { size: Size.small; checked: sid.filter2; suffix: "2" }
+                        SuLabeledCheckBox { size: Size.small; checked: sid.filter3; suffix: "3" }
                     }
 
                     RowLayout {
@@ -282,8 +282,8 @@ SiC64InspectorWindow {
                         SuLabeledByteView {
 
                             size: Size.small
-                            lwidth: mixerBox.lwidth
-                            l: qsTr("Cutoff:")
+                            labelWidth: mixerBox.labelWidth
+                            label: qsTr("Cutoff:")
                             bits: 12
                             value: sid.filterCutoff
                         }
@@ -293,7 +293,7 @@ SiC64InspectorWindow {
                         SuLabeledByteView {
 
                             size: Size.small
-                            l: qsTr("Resonance:")
+                            label: qsTr("Resonance:")
                             bits: 4
                             value: sid.filterResonance
                         }
@@ -313,7 +313,7 @@ SiC64InspectorWindow {
 
                     SuLabeledComboBox {
 
-                        l: "Show:"
+                        label: "Show:"
                         model: [qsTr("Audio out"), qsTr("Selected SID")]
                         currentIndex: sid.waveformSource
                         onCurrentIndexChanged: sid.waveformSource = currentIndex
@@ -352,12 +352,12 @@ SiC64InspectorWindow {
                     SuLabeledProgressBar {
 
                         size: Size.small
-                        l: "Fill level:"
-                        lwidth: 60
-                        rwidth: 32
+                        label: "Fill level:"
+                        labelWidth: 60
+                        suffixWidth: 32
                         from: 0
                         to: 100
-                        r: sid.audioFillText
+                        suffix: sid.audioFillText
                         value: sid.audioFill
                     }
 

@@ -128,7 +128,7 @@ ToolBar {
 
                 checked: root.inspectorController.breakAtEnabled
                 onClicked: root.inspectorController.enableBreakAt(checked, lineField.text, cycleField.text)
-                r: qsTr("Break at")
+                suffix: qsTr("Break at")
             }
 
             PositionField {

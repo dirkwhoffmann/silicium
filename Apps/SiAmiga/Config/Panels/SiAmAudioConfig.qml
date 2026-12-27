@@ -323,8 +323,8 @@ SettingsPage {
                 SuLabeledComboBox {
 
                     id: samplingCombo
-                    l: "Sampling:"
-                    lwidth: root.labelWidth
+                    label: "Sampling:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     model: ["Latest sample", "Nearest neighbor", "Linear interpolation"]
                     currentIndex: config.AUD_SAMPLING_METHOD
@@ -339,8 +339,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Sample rate:"
-                    lwidth: root.labelWidth
+                    label: "Sample rate:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     model: ["Constant", "Adaptive (ASR)"]
                     currentIndex: config.AUD_ASR ? 1 : 0
@@ -353,10 +353,10 @@ SettingsPage {
 
                 SuLabeledSlider {
 
-                    l: "Capacity:"
-                    lwidth: root.labelWidth
-                    r: "%1 samples".arg(config.AUD_BUFFER_SIZE)
-                    rwidth: 100
+                    label: "Capacity:"
+                    labelWidth: root.labelWidth
+                    suffix: "%1 samples".arg(config.AUD_BUFFER_SIZE)
+                    suffixWidth: 100
                     Layout.fillWidth: true // preferredWidth: root.comboWidth
                     from: 4096
                     to: 65536
@@ -376,8 +376,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Type:"
-                    lwidth: root.labelWidth
+                    label: "Type:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     model: ["None", "A500", "A1000", "A1200", "Low", "LED", "High"]
                     currentIndex: config.AUD_FILTER_TYPE

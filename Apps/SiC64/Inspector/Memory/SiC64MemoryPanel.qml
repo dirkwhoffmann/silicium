@@ -84,7 +84,7 @@ SiC64InspectorWindow {
         property int memType: 0
 
         size: Size.small
-        rwidth: 60
+        suffixWidth: 60
         hasFlexControl: false
 
         control: [
@@ -176,11 +176,11 @@ SiC64InspectorWindow {
 
             Item { Layout.fillWidth: true }
 
-            SuLabeledCheckBox { size: Size.small; checked: mem.exrom; r: qsTr("EXROM") }
-            SuLabeledCheckBox { size: Size.small; checked: mem.game; r: qsTr("GAME") }
-            SuLabeledCheckBox { size: Size.small; checked: mem.charen; r: qsTr("CHAREN") }
-            SuLabeledCheckBox { size: Size.small; checked: mem.loram; r: qsTr("LORAM") }
-            SuLabeledCheckBox { size: Size.small; checked: mem.hiram; r: qsTr("HIRAM") }
+            SuLabeledCheckBox { size: Size.small; checked: mem.exrom; suffix: qsTr("EXROM") }
+            SuLabeledCheckBox { size: Size.small; checked: mem.game; suffix: qsTr("GAME") }
+            SuLabeledCheckBox { size: Size.small; checked: mem.charen; suffix: qsTr("CHAREN") }
+            SuLabeledCheckBox { size: Size.small; checked: mem.loram; suffix: qsTr("LORAM") }
+            SuLabeledCheckBox { size: Size.small; checked: mem.hiram; suffix: qsTr("HIRAM") }
 
             Item { Layout.fillWidth: true }
 
@@ -245,14 +245,14 @@ SiC64InspectorWindow {
                 spacing: Style.smallSpacing
 
                 HSpacer { }
-                TypeInfo { memType: root.typePP; r: qsTr("RAM + PP") }
-                TypeInfo { memType: root.typeRam; r: qsTr("RAM") }
-                TypeInfo { memType: root.typeBasic; r: qsTr("BASIC") }
-                TypeInfo { memType: root.typeChar; r: qsTr("CHAR") }
-                TypeInfo { memType: root.typeKernal; r: qsTr("KERNAL") }
-                TypeInfo { memType: root.typeIO; r: qsTr("I/O") }
-                TypeInfo { memType: root.typeCrtLo; r: qsTr("CRTLO") }
-                TypeInfo { memType: root.typeCrtHi; r: qsTr("CRTHI") }
+                TypeInfo { memType: root.typePP; suffix: qsTr("RAM + PP") }
+                TypeInfo { memType: root.typeRam; suffix: qsTr("RAM") }
+                TypeInfo { memType: root.typeBasic; suffix: qsTr("BASIC") }
+                TypeInfo { memType: root.typeChar; suffix: qsTr("CHAR") }
+                TypeInfo { memType: root.typeKernal; suffix: qsTr("KERNAL") }
+                TypeInfo { memType: root.typeIO; suffix: qsTr("I/O") }
+                TypeInfo { memType: root.typeCrtLo; suffix: qsTr("CRTLO") }
+                TypeInfo { memType: root.typeCrtHi; suffix: qsTr("CRTHI") }
                 HSpacer { }
             }
         }

@@ -95,6 +95,8 @@ SiC64InspectorWindow {
 
     component Timer: ColumnLayout {
 
+        id: timer
+
         property string label: ""
         property int countValue: 0
         property int latchValue: 0
@@ -113,15 +115,15 @@ SiC64InspectorWindow {
 
                 SuLabeledWordView {
 
-                    l: qsTr("Timer %1:").arg(label)
-                    lwidth: 50
+                    label: qsTr("Timer %1:").arg(timer.label)
+                    labelWidth: 50
                     value: countValue
                 }
 
                 SuLabeledWordView {
 
-                    l: qsTr("Latch %1:").arg(label)
-                    lwidth: 50
+                    label: qsTr("Latch %1:").arg(timer.label)
+                    labelWidth: 50
                     value: latchValue
                 }
 
@@ -132,10 +134,10 @@ SiC64InspectorWindow {
 
                 spacing: Style.tinySpacing
 
-                SuLabeledBitView { checked: running; r: qsTr("Running") }
-                SuLabeledBitView { checked: toggle; r: qsTr("Toggle") }
-                SuLabeledBitView { checked: pbout; r: qsTr("PB out") }
-                SuLabeledBitView { checked: oneShot; r: qsTr("One shot") }
+                SuLabeledBitView { checked: running; suffix: qsTr("Running") }
+                SuLabeledBitView { checked: toggle; suffix: qsTr("Toggle") }
+                SuLabeledBitView { checked: pbout; suffix: qsTr("PB out") }
+                SuLabeledBitView { checked: oneShot; suffix: qsTr("One shot") }
             }
         }
     }
@@ -166,8 +168,8 @@ SiC64InspectorWindow {
                 SuLabeledByteView {
 
                     size: Size.small
-                    lwidth: 60
-                    l: qsTr("Register:")
+                    labelWidth: 60
+                    label: qsTr("Register:")
                     value: portBox.regValue
                 }
 
@@ -181,8 +183,8 @@ SiC64InspectorWindow {
                 SuLabeledByteView {
 
                     size: Size.small
-                    lwidth: 60
-                    l: qsTr("Direction:")
+                    labelWidth: 60
+                    label: qsTr("Direction:")
                     value: portBox.dirValue
                 }
 
@@ -208,7 +210,7 @@ SiC64InspectorWindow {
                         required property int index
                         readonly property int bitNr: 7 - index
                         checked: (portBox.portValue & (1 << bitNr)) !== 0
-                        r: portBox.labels[bitNr]
+                        suffix: portBox.labels[bitNr]
                     }
                 }
             }
@@ -265,8 +267,8 @@ SiC64InspectorWindow {
 
                 SuLabeledProgressBar {
 
-                    l: qsTr("%1 %").arg(100 - cia.idlePercentage)
-                    lwidth: 48
+                    label: qsTr("%1 %").arg(100 - cia.idlePercentage)
+                    labelWidth: 48
                     controlWidth: 80
                     from: 0
                     to: 100
@@ -384,8 +386,8 @@ SiC64InspectorWindow {
                             SuLabeledByteView {
 
                                 size: Size.small
-                                lwidth: 100
-                                l: qsTr("Mask Register:")
+                                labelWidth: 100
+                                label: qsTr("Mask Register:")
                                 value: cia.imr
 
                                 SuLabeledBinaryView {
@@ -400,8 +402,8 @@ SiC64InspectorWindow {
                             SuLabeledByteView {
 
                                 size: Size.small
-                                lwidth: 100
-                                l: qsTr("Control Register:")
+                                labelWidth: 100
+                                label: qsTr("Control Register:")
                                 value: cia.icr
 
                                 SuLabeledBinaryView {
@@ -416,7 +418,7 @@ SiC64InspectorWindow {
                                 indent: 100
                                 size: Size.small
                                 checked: cia.intLineLow
-                                r: cia.intLineLabel
+                                suffix: cia.intLineLabel
                             }
                         }
                     }
@@ -436,8 +438,8 @@ SiC64InspectorWindow {
 
                             SiLabeledTOD {
 
-                                l: qsTr("TOD:")
-                                lwidth: 48
+                                label: qsTr("TOD:")
+                                labelWidth: 48
                                 hours: cia.todHour
                                 minutes: cia.todMin
                                 seconds: cia.todSec
@@ -446,8 +448,8 @@ SiC64InspectorWindow {
 
                             SiLabeledTOD {
 
-                                l: qsTr("Alarm:")
-                                lwidth: 48
+                                label: qsTr("Alarm:")
+                                labelWidth: 48
                                 hours: cia.todAlarmHour
                                 minutes: cia.todAlarmMin
                                 seconds: cia.todAlarmSec
@@ -459,7 +461,7 @@ SiC64InspectorWindow {
                                 size: Size.small
                                 indent: 48
                                 checked: cia.todIntEnable
-                                r: qsTr("IRQ Enabled")
+                                suffix: qsTr("IRQ Enabled")
                             }
                         }
                     }
@@ -480,8 +482,8 @@ SiC64InspectorWindow {
                             SuLabeledByteView {
 
                                 size: Size.small
-                                lwidth: 90
-                                l: qsTr("Shift Register:")
+                                labelWidth: 90
+                                label: qsTr("Shift Register:")
                                 value: cia.ssr
 
                                 SuLabeledBinaryView {
@@ -494,8 +496,8 @@ SiC64InspectorWindow {
                             SuLabeledByteView {
 
                                 size: Size.small
-                                lwidth: 90
-                                l: qsTr("Data Register:")
+                                labelWidth: 90
+                                label: qsTr("Data Register:")
                                 value: cia.sdr
                             }
                         }

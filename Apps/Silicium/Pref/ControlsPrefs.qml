@@ -58,8 +58,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Hotkey:"
-            lwidth: labelWidth
+            label: "Hotkey:"
+            labelWidth: root.labelWidth
             controlWidth: 100
             model: [
                 Shortcuts.nativeText("Ctrl+G"),
@@ -76,25 +76,25 @@ PrefPage {
         SuLabeledCheckBox {
 
             id: mouseRetainEnable
-            l: "Retain"
-            lwidth: labelWidth
-            r: "by pressing " + Shortcuts.nativeText(Preferences.mouseHotkey)
+            label: "Retain"
+            labelWidth: root.labelWidth
+            suffix: "by pressing " + Shortcuts.nativeText(Preferences.mouseHotkey)
             checked: Preferences.retainMouseByPressing
             onCheckedChanged: Preferences.retainMouseByPressing = checked
         }
 
         SuLabeledCheckBox {
 
-            lwidth: labelWidth
-            r: "by clicking inside the emulator"
+            labelWidth: root.labelWidth
+            suffix: "by clicking inside the emulator"
             checked: Preferences.retainMouseByClicking
             onCheckedChanged: Preferences.retainMouseByClicking = checked
         }
 
         SuLabeledCheckBox {
 
-            lwidth: labelWidth
-            r: "by double-clicking inside the emulator"
+            labelWidth: root.labelWidth
+            suffix: "by double-clicking inside the emulator"
             checked: Preferences.retainMouseByDoubleClicking
             onCheckedChanged: Preferences.retainMouseByDoubleClicking = checked
         }
@@ -106,17 +106,17 @@ PrefPage {
         SuLabeledCheckBox {
 
             id: mouseReleaseEnable
-            l: "Release"
-            lwidth: labelWidth
-            r: "by pressing " + Shortcuts.nativeText(Preferences.mouseHotkey)
+            label: "Release"
+            labelWidth: root.labelWidth
+            suffix: "by pressing " + Shortcuts.nativeText(Preferences.mouseHotkey)
             checked: Preferences.releaseMouseByPressing
             onCheckedChanged: Preferences.releaseMouseByPressing = checked
         }
 
         SuLabeledCheckBox {
 
-            r: "by shaking"
-            lwidth: labelWidth
+            suffix: "by shaking"
+            labelWidth: root.labelWidth
             checked: Preferences.releaseMouseByShaking
             onCheckedChanged: Preferences.releaseMouseByShaking = checked
         }
@@ -132,8 +132,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: "Caps Lock:"
-            lwidth: labelWidth
+            label: "Caps Lock:"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: [
                 "None",
@@ -161,8 +161,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: keyMapScheme
-            l: "Key mapping:"
-            lwidth: labelWidth
+            label: "Key mapping:"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: [
                 "Positional",
@@ -188,9 +188,9 @@ PrefPage {
 
         SuLabeledCheckBox {
 
-            r: "Auto-release keys"
+            suffix: "Auto-release keys"
             enabled: Preferences.c64KeyMapScheme === 1
-            lwidth: labelWidth
+            labelWidth: root.labelWidth
             checked: Preferences.c64AutoReleaseKeys
             onCheckedChanged: Preferences.c64AutoReleaseKeys = checked
         }
@@ -198,8 +198,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: ctrlAltCombo
-            l: controller.ctrlSymbol + "L" + controller.altSymbol + ":"
-            lwidth: labelWidth
+            label: controller.ctrlSymbol + "L" + controller.altSymbol + ":"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: ctrlActionModel
             currentIndex: Preferences.c64CtrlLeftAlt
@@ -209,8 +209,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: ctrlRightAltCombo
-            l: controller.ctrlSymbol + "R" + controller.altSymbol + ":"
-            lwidth: labelWidth
+            label: controller.ctrlSymbol + "R" + controller.altSymbol + ":"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: ctrlActionModel
             currentIndex: Preferences.c64CtrlRightAlt
@@ -220,8 +220,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: ctrlLeftMetaCombo
-            l: controller.ctrlSymbol + "L" + controller.metaSymbol + ":"
-            lwidth: labelWidth
+            label: controller.ctrlSymbol + "L" + controller.metaSymbol + ":"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: ctrlActionModel
             currentIndex: Preferences.c64CtrlLeftMeta
@@ -231,8 +231,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: ctrlRightMetaCombo
-            l: controller.ctrlSymbol + "R" + controller.metaSymbol + ":"
-            lwidth: labelWidth
+            label: controller.ctrlSymbol + "R" + controller.metaSymbol + ":"
+            labelWidth: root.labelWidth
             controlWidth: comboWidth
             model: ctrlActionModel
             currentIndex: Preferences.c64CtrlRightMeta

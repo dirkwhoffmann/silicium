@@ -73,8 +73,8 @@ SettingsPage {
             SuLabeledComboBox {
 
                 id: autoConfig8
-                l: "Config:"
-                lwidth: root.labelWidth
+                label: "Config:"
+                labelWidth: root.labelWidth
                 model: ["Derive from ROM", "Custom"]
                 controlEnabled: drive8.enabled && root.config.DRIVE8_CONNECTED
                 currentIndex: root.config.DRIVE8_AUTO_CONFIG ? 0 : 1
@@ -84,8 +84,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Type:"
-                lwidth: root.labelWidth
+                label: "Type:"
+                labelWidth: root.labelWidth
                 model: ["Commodore 1541", "Commodore 1541C", "Commodore 1541 II"]
                 controlEnabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: root.config.DRIVE8_TYPE
@@ -95,8 +95,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Extra RAM:"
-                lwidth: root.labelWidth
+                label: "Extra RAM:"
+                labelWidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
                 controlEnabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
@@ -107,8 +107,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Parallel Cable:"
-                lwidth: root.labelWidth
+                label: "Parallel Cable:"
+                labelWidth: root.labelWidth
                 model: ["None", "Standard", "Dolphin"]
                 controlEnabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: config.DRIVE8_PARCABLE
@@ -135,8 +135,8 @@ SettingsPage {
             SuLabeledComboBox {
 
                 id: autoConfig9
-                l: "Config:"
-                lwidth: root.labelWidth
+                label: "Config:"
+                labelWidth: root.labelWidth
                 model: ["Derive from ROM", "Custom"]
                 controlEnabled: drive9.enabled && root.config.DRIVE9_CONNECTED
                 currentIndex: root.config.DRIVE9_AUTO_CONFIG ? 0 : 1
@@ -146,8 +146,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Type:"
-                lwidth: root.labelWidth
+                label: "Type:"
+                labelWidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["Commodore 1541", "Commodore 1541C", "Commodore 1541 II"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
@@ -158,8 +158,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Extra RAM:"
-                lwidth: root.labelWidth
+                label: "Extra RAM:"
+                labelWidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
@@ -170,8 +170,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Parallel Cable:"
-                lwidth: root.labelWidth
+                label: "Parallel Cable:"
+                labelWidth: root.labelWidth
                 // controlWidth: root.comboWidth
                 model: ["None", "Standard", "Dolphin"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
@@ -196,8 +196,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Type:"
-                lwidth: root.labelWidth
+                label: "Type:"
+                labelWidth: root.labelWidth
                 model: ["Commodore 1530"]
 
                 SuHelpButton {
@@ -220,8 +220,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Type:"
-                lwidth: root.labelWidth
+                label: "Type:"
+                labelWidth: root.labelWidth
                 model: ["Commodore 1350", "Commodore 1351", "Neos", "Paddle (POTX)", "Paddle (POTY)", "Paddle (POTX + POTY)"]
                 SuHelpButton { onClicked: root.help("mouse.md") }
                 currentIndex: config.MOUSE_MODEL
@@ -240,8 +240,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Auto-fire:"
-                lwidth: root.labelWidth
+                label: "Auto-fire:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
 
                 checked: config.AUTOFIRE
@@ -249,10 +249,10 @@ SettingsPage {
 
                 SuLabeledSlider {
 
-                    l: "Fast"
-                    r: "Slow"
-                    // lwidth: 32
-                    // rwidth: 32
+                    label: "Fast"
+                    suffix: "Slow"
+                    // labelWidth: 32
+                    // suffixWidth: 32
 
                     from: 1
                     to: 25
@@ -264,19 +264,19 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Burst mode:"
-                lwidth: root.labelWidth
+                label: "Burst mode:"
+                labelWidth: root.labelWidth
 
                 checked: config.AUTOFIRE_BURSTS
                 onClicked: config.AUTOFIRE_BURSTS = checked;
 
                 SuLabeledNumberInput {
 
-                    l: "Fire"
-                    r: "bullets per burst"
+                    label: "Fire"
+                    suffix: "bullets per burst"
                     controlWidth: 48
 
-                    intValue: config.AUTOFIRE_BULLETS
+                    value: config.AUTOFIRE_BULLETS
                     onValueEdited: (value) => config.AUTOFIRE_BULLETS = value
                 }
             }

@@ -87,8 +87,8 @@ PrefPage {
 
         SuLabeledComboBox {
 
-            l: row.label
-            lwidth: root.labelWidth
+            label: row.label
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: row.models
             textRole: "text"
@@ -182,8 +182,8 @@ PrefPage {
         SuLabeledComboBox {
 
             id: picker
-            l: row.label
-            lwidth: root.labelWidth
+            label: row.label
+            labelWidth: root.labelWidth
             controlWidth: root.comboWidth
             model: row.entries
             textRole: "text"

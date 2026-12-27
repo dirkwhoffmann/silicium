@@ -109,19 +109,19 @@ SiAmInspectorWindow {
                 ColumnLayout {
 
                     Si16 {
-                        l: qsTr("JOY0DAT"); lwidth: 64; value: po.joydat(parent.index)
+                        label: qsTr("JOY0DAT"); labelWidth: 64; value: po.joydat(parent.index)
                     }
                     Si1 {
-                        checked: po.m0v(0); l: qsTr("M0V"); lwidth: 34
+                        checked: po.m0v(0); label: qsTr("M0V"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m1v(0); l: qsTr("M1V"); lwidth: 34
+                        checked: po.m1v(0); label: qsTr("M1V"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m0h(0); l: qsTr("M0H"); lwidth: 34
+                        checked: po.m0h(0); label: qsTr("M0H"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m1h(0); l: qsTr("M1H"); lwidth: 34
+                        checked: po.m1h(0); label: qsTr("M1H"); labelWidth: 34
                     }
                 }
 
@@ -132,19 +132,19 @@ SiAmInspectorWindow {
                 ColumnLayout {
 
                     Si16 {
-                        l: qsTr("JOY1DAT"); lwidth: 64; value: po.joydat(parent.index)
+                        label: qsTr("JOY1DAT"); labelWidth: 64; value: po.joydat(parent.index)
                     }
                     Si1 {
-                        checked: po.m0v(1); l: qsTr("M0V"); lwidth: 34
+                        checked: po.m0v(1); label: qsTr("M0V"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m1v(1); l: qsTr("M1V"); lwidth: 34
+                        checked: po.m1v(1); label: qsTr("M1V"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m0h(1); l: qsTr("M0H"); lwidth: 34
+                        checked: po.m0h(1); label: qsTr("M0H"); labelWidth: 34
                     }
                     Si1 {
-                        checked: po.m1h(1); l: qsTr("M1H"); lwidth: 34
+                        checked: po.m1h(1); label: qsTr("M1H"); labelWidth: 34
                     }
                 }
 
@@ -155,30 +155,30 @@ SiAmInspectorWindow {
                 ColumnLayout {
 
                     Si16 {
-                        l: qsTr("POTGO"); lwidth: 55; value: po.potgo
+                        label: qsTr("POTGO"); labelWidth: 55; value: po.potgo
                     }
                     Si1 {
-                        l: qsTr("OUTRY"); lwidth: 55; checked: po.outry
+                        label: qsTr("OUTRY"); labelWidth: 55; checked: po.outry
                         Si1 {
-                            r: qsTr("DATRY"); checked: po.outry
+                            suffix: qsTr("DATRY"); checked: po.outry
                         }
                     }
                     Si1 {
-                        l: qsTr("OUTRX"); lwidth: 55; checked: po.outrx
+                        label: qsTr("OUTRX"); labelWidth: 55; checked: po.outrx
                         Si1 {
-                            r: qsTr("DATRX"); checked: po.outrx
+                            suffix: qsTr("DATRX"); checked: po.outrx
                         }
                     }
                     Si1 {
-                        l: qsTr("OUTLY"); lwidth: 55; checked: po.outly
+                        label: qsTr("OUTLY"); labelWidth: 55; checked: po.outly
                         Si1 {
-                            r: qsTr("DATLY"); checked: po.outly
+                            suffix: qsTr("DATLY"); checked: po.outly
                         }
                     }
                     Si1 {
-                        l: qsTr("OUTLX"); lwidth: 55; checked: po.outlx
+                        label: qsTr("OUTLX"); labelWidth: 55; checked: po.outlx
                         Si1 {
-                            r: qsTr("DATLX"); checked: po.outlx
+                            suffix: qsTr("DATLX"); checked: po.outlx
                         }
                     }
                 }
@@ -190,19 +190,19 @@ SiAmInspectorWindow {
                 ColumnLayout {
 
                     Si16 {
-                        l: qsTr("POTGOR"); lwidth: 55; value: po.potgor
+                        label: qsTr("POTGOR"); labelWidth: 55; value: po.potgor
                     }
                     Si1 {
-                        l: qsTr("DATRY"); lwidth: 55; checked: po.outry
+                        label: qsTr("DATRY"); labelWidth: 55; checked: po.outry
                     }
                     Si1 {
-                        l: qsTr("DATRX"); lwidth: 55; checked: po.outrx
+                        label: qsTr("DATRX"); labelWidth: 55; checked: po.outrx
                     }
                     Si1 {
-                        l: qsTr("DATLY"); lwidth: 55; checked: po.outly
+                        label: qsTr("DATLY"); labelWidth: 55; checked: po.outly
                     }
                     Si1 {
-                        l: qsTr("DATLX"); lwidth: 55; checked: po.outlx
+                        label: qsTr("DATLX"); labelWidth: 55; checked: po.outlx
                     }
                 }
 
@@ -211,10 +211,10 @@ SiAmInspectorWindow {
                 //
 
                 Si16 {
-                    l: qsTr("POT0DAT"); lwidth: 60; value: po.potdat(0)
+                    label: qsTr("POT0DAT"); labelWidth: 60; value: po.potdat(0)
                 }
                 Si16 {
-                    l: qsTr("POT1DAT"); lwidth: 60; value: po.potdat(1)
+                    label: qsTr("POT1DAT"); labelWidth: 60; value: po.potdat(1)
                 }
             }
 
@@ -240,63 +240,63 @@ SiAmInspectorWindow {
                 RowLayout {
 
                     Si16 {
-                        size: Size.small; l: qsTr("SERDAT"); lwidth: 128; value: po.serper
+                        size: Size.small; label: qsTr("SERDAT"); labelWidth: 128; value: po.serper
                     }
                     SuText {
                         text: ""; Layout.preferredWidth: 32
                     }
                     SuLabeledCheckBox {
-                        size: Size.small; readOnly: true; checked: po.long_; r: qsTr("LONG, %1 Baud").arg(po.baudRate)
+                        size: Size.small; readOnly: true; checked: po.long_; suffix: qsTr("LONG, %1 Baud").arg(po.baudRate)
                     }
                     HSpacer {
                     }
                     Si1 {
-                        size: Size.small; checked: po.txd; lwidth: 48; l: qsTr("TXD")
+                        size: Size.small; checked: po.txd; labelWidth: 48; label: qsTr("TXD")
                     }
                     Si1 {
-                        size: Size.small; checked: po.dsr; lwidth: 48; l: qsTr("DSR")
+                        size: Size.small; checked: po.dsr; labelWidth: 48; label: qsTr("DSR")
                     }
                 }
 
                 RowLayout {
 
                     Si16 {
-                        size: Size.small; l: qsTr("Receive shift register"); lwidth: 128; value: po.receiveShiftReg
+                        size: Size.small; label: qsTr("Receive shift register"); labelWidth: 128; value: po.receiveShiftReg
                     }
                     SuText {
                         text: "→"; Layout.preferredWidth: 32
                     }
                     Si16 {
-                        size: Size.small; r: qsTr("Receive buffer"); value: po.receiveBuffer
+                        size: Size.small; suffix: qsTr("Receive buffer"); value: po.receiveBuffer
                     }
                     HSpacer {
                     }
                     Si1 {
-                        size: Size.small; checked: po.rxd; lwidth: 48; l: qsTr("RXD")
+                        size: Size.small; checked: po.rxd; labelWidth: 48; label: qsTr("RXD")
                     }
                     Si1 {
-                        size: Size.small; checked: po.cd; lwidth: 48; l: qsTr("CD")
+                        size: Size.small; checked: po.cd; labelWidth: 48; label: qsTr("CD")
                     }
                 }
 
                 RowLayout {
 
                     Si16 {
-                        size: Size.small; l: qsTr("Transmit shift register"); lwidth: 128; value: po.transmitShiftReg
+                        size: Size.small; label: qsTr("Transmit shift register"); labelWidth: 128; value: po.transmitShiftReg
                     }
                     SuText {
                         text: "→"; Layout.preferredWidth: 32
                     }
                     Si16 {
-                        size: Size.small; r: qsTr("Transmit buffer"); value: po.transmitBuffer
+                        size: Size.small; suffix: qsTr("Transmit buffer"); value: po.transmitBuffer
                     }
                     HSpacer {
                     }
                     Si1 {
-                        size: Size.small; checked: po.cts; lwidth: 48; l: qsTr("CTS")
+                        size: Size.small; checked: po.cts; labelWidth: 48; label: qsTr("CTS")
                     }
                     Si1 {
-                        size: Size.small; checked: po.dtr; lwidth: 48; l: qsTr("DTR")
+                        size: Size.small; checked: po.dtr; labelWidth: 48; label: qsTr("DTR")
                     }
                 }
             }

@@ -117,8 +117,8 @@ SiAmInspectorWindow {
         property string sizeText: ""
 
         size: Size.small
-        rwidth: 90
-        r: typeInfo.sizeText
+        suffixWidth: 90
+        suffix: typeInfo.sizeText
         hasFlexControl: false
 
         control: [
@@ -267,15 +267,15 @@ SiAmInspectorWindow {
                     // Layout.alignment: Qt.AlignHCenter
                     Layout.fillWidth: true
                     HSpacer {}
-                    TypeInfo { memType: root.typeChip; r: qsTr("Chip Ram"); sizeText: qsTr("%1 KB").arg(mem.chipKB) }
+                    TypeInfo { memType: root.typeChip; suffix: qsTr("Chip Ram"); sizeText: qsTr("%1 KB").arg(mem.chipKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeFast; r: qsTr("Fast Ram"); sizeText: qsTr("%1 KB").arg(mem.fastKB) }
+                    TypeInfo { memType: root.typeFast; suffix: qsTr("Fast Ram"); sizeText: qsTr("%1 KB").arg(mem.fastKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeWom; r: qsTr("Wom"); sizeText: qsTr("%1 KB").arg(mem.womKB) }
+                    TypeInfo { memType: root.typeWom; suffix: qsTr("Wom"); sizeText: qsTr("%1 KB").arg(mem.womKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeCia; r: qsTr("CIA") }
+                    TypeInfo { memType: root.typeCia; suffix: qsTr("CIA") }
                     HSpacer {}
-                    TypeInfo { memType: root.typeCustom; r: qsTr("Chipset") }
+                    TypeInfo { memType: root.typeCustom; suffix: qsTr("Chipset") }
                     HSpacer {}
                 }
 
@@ -285,15 +285,15 @@ SiAmInspectorWindow {
                     // Layout.alignment: Qt.AlignHCenter
                     Layout.fillWidth: true
                     HSpacer {}
-                    TypeInfo { memType: root.typeSlow; r: qsTr("Slow Ram"); sizeText: qsTr("%1 KB").arg(mem.slowKB) }
+                    TypeInfo { memType: root.typeSlow; suffix: qsTr("Slow Ram"); sizeText: qsTr("%1 KB").arg(mem.slowKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeRom; r: qsTr("Rom"); sizeText: qsTr("%1 KB").arg(mem.romKB) }
+                    TypeInfo { memType: root.typeRom; suffix: qsTr("Rom"); sizeText: qsTr("%1 KB").arg(mem.romKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeExt; r: qsTr("Rom Extension"); sizeText: qsTr("%1 KB").arg(mem.extKB) }
+                    TypeInfo { memType: root.typeExt; suffix: qsTr("Rom Extension"); sizeText: qsTr("%1 KB").arg(mem.extKB) }
                     HSpacer {}
-                    TypeInfo { memType: root.typeRtc; r: qsTr("RTC") }
+                    TypeInfo { memType: root.typeRtc; suffix: qsTr("RTC") }
                     HSpacer {}
-                    TypeInfo { memType: root.typeAutoconf; r: qsTr("Zorro") }
+                    TypeInfo { memType: root.typeAutoconf; suffix: qsTr("Zorro") }
                     HSpacer {}
                 }
             }

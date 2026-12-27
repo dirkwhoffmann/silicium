@@ -272,7 +272,7 @@ ApplicationWindow {
     // Notifications
     //
 
-    NotificationCenter {
+    SuNotificationCenter {
 
         id: notifications
 

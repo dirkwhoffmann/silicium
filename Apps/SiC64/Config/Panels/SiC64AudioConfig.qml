@@ -237,8 +237,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "SID Engine:"
-                lwidth: root.labelWidth
+                label: "SID Engine:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["ReSID"]
                 SuHelpButton { onClicked: root.help("sid-models.md") }
@@ -248,16 +248,16 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
-                r: "Audio Filter"
+                labelWidth: root.labelWidth
+                suffix: "Audio Filter"
                 checked: config.SID_FILTER
                 onClicked: config.SID_FILTER = checked;
             }
 
             SuLabeledComboBox {
 
-                l: "Interpolation:"
-                lwidth: root.labelWidth
+                label: "Interpolation:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Nearest", "Interpolate", "Resample"]
                 SuHelpButton { onClicked: root.help("sid-interpolation.md") }
@@ -267,8 +267,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Sample rate:"
-                lwidth: root.labelWidth
+                label: "Sample rate:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["Constant", "Adaptive (ASR)"]
                 currentIndex: config.AUD_ASR ? 1 : 0
@@ -281,10 +281,10 @@ SettingsPage {
 
             SuLabeledSlider {
 
-                l: "Capacity:"
-                lwidth: root.labelWidth
-                r: "%1 samples".arg(config.AUD_BUFFER_SIZE)
-                rwidth: 100
+                label: "Capacity:"
+                labelWidth: root.labelWidth
+                suffix: "%1 samples".arg(config.AUD_BUFFER_SIZE)
+                suffixWidth: 100
                 Layout.fillWidth: true
                 from: 4096
                 to: 65536

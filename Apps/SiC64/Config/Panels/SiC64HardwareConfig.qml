@@ -67,8 +67,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                lwidth: root.labelWidth
-                l: "Revision:"
+                labelWidth: root.labelWidth
+                label: "Revision:"
                 model: ["MOS 6569 R1 (PAL)", "MOS 6569 R3", "MOS 8565", "MOS 6567  R56A (NTSC)", "MOS 6567", "MOS 8562"]
 
                 SuHelpButton {
@@ -81,8 +81,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
-                r: "Emulate grey dot bug"
+                labelWidth: root.labelWidth
+                suffix: "Emulate grey dot bug"
 
                 SuHelpButton {
                     onClicked: root.help("vic-gray-dot-bug.md")
@@ -107,8 +107,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Revision:"
-                lwidth: root.labelWidth
+                label: "Revision:"
+                labelWidth: root.labelWidth
                 // Order must match SIDRevision (MOS_6581 = 0, MOS_8580 = 1),
                 // since currentIndex is the raw enum value.
                 model: ["MOS 6581", "MOS 8580"]
@@ -125,9 +125,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "SID 2 at"
+                suffix: "SID 2 at"
 
                 SuLabeledComboBox {
 
@@ -145,9 +145,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "SID 3 at"
+                suffix: "SID 3 at"
 
                 SuLabeledComboBox {
 
@@ -165,9 +165,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
-                r: "SID 4 at"
+                suffix: "SID 4 at"
 
                 SuLabeledComboBox {
 
@@ -194,8 +194,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Revision:"
-                lwidth: root.labelWidth
+                label: "Revision:"
+                labelWidth: root.labelWidth
                 model: ["MOS 6526", "MOS 8521"]
 
                 SuHelpButton { onClicked: root.help("cia-revision.md") }
@@ -206,8 +206,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
-                r: "Emulate timer B bug"
+                labelWidth: root.labelWidth
+                suffix: "Emulate timer B bug"
 
                 SuHelpButton { onClicked: root.help("cia-timer-b-bug.md") }
                 HSpacer {}
@@ -228,8 +228,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Glue Logic:"
-                lwidth: root.labelWidth
+                label: "Glue Logic:"
+                labelWidth: root.labelWidth
                 model: ["Discrete", "Custom IC"]
 
                 SuHelpButton {
@@ -252,8 +252,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Frequency:"
-                lwidth: root.labelWidth
+                label: "Frequency:"
+                labelWidth: root.labelWidth
                 model: ["50Hz stable", "50Hz unstable", "60Hz stable", "60Hz unstable"]
 
                 SuHelpButton {
@@ -276,8 +276,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "RAM pattern:"
-                lwidth: root.labelWidth
+                label: "RAM pattern:"
+                labelWidth: root.labelWidth
                 model: ["VICE", "CCS", "Zeroes", "Ones", "Random"]
 
                 SuHelpButton {

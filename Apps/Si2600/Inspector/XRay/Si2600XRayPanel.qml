@@ -92,7 +92,7 @@ Si2600InspectorWindow {
                     visible: root.active
                     checked: cc.XRAY_OVERLAY
                     onClicked: cc.XRAY_OVERLAY = checked
-                    r: qsTr("Show as overlay")
+                    suffix: qsTr("Show as overlay")
                 }
 
                 SuLabeledComboBox {
@@ -125,14 +125,14 @@ Si2600InspectorWindow {
                     enabled: cc.XRAY_OVERLAY
                     checked: cc.XRAY_COMPOSITOR === xrayCompositorGpu
                     onClicked: cc.XRAY_COMPOSITOR = checked ? xrayCompositorGpu : xrayCompositorCpu
-                    r: qsTr("GPU compositing")
+                    suffix: qsTr("GPU compositing")
                 }
 
                 SuLabeledCheckBox {
 
                     checked: controller.zoomedOut
                     onClicked: controller.zoomedOut = checked
-                    r: qsTr("Zoom out")
+                    suffix: qsTr("Zoom out")
                 }
             }
 
@@ -193,7 +193,7 @@ Si2600InspectorWindow {
                                             cc.enableXrayChannel(index, checked)
                                         }
                                     }
-                                    r: modelData
+                                    suffix: modelData
                                 }
 
                                 HSpacer { }

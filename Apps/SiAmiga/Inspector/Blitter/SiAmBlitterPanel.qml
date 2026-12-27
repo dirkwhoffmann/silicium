@@ -165,8 +165,8 @@ SiAmInspectorWindow {
 
                         SiHex4 {
 
-                            lwidth: root.labelWidth
-                            l: qsTr("BLTCON0:")
+                            labelWidth: root.labelWidth
+                            label: qsTr("BLTCON0:")
                             value: blitter.bltcon0A
 
                             SiHex4 { value: blitter.bltcon0B }
@@ -175,25 +175,25 @@ SiAmInspectorWindow {
 
                         SiHex4 {
 
-                            lwidth: root.labelWidth
-                            l: qsTr("BLTCON1:")
+                            labelWidth: root.labelWidth
+                            label: qsTr("BLTCON1:")
                             value: blitter.bltcon1A
 
                             SiHex4 { value: blitter.bltcon1B }
                             SiHex8 { value: blitter.bltcon1C }
                         }
 
-                        SuLabeledCheckBox { size: Size.small; lwidth: root.labelWidth; readOnly: true; checked: blitter.exclusiveFill; r: qsTr("Exclusive Fill") }
-                        SuLabeledCheckBox { size: Size.small; lwidth: root.labelWidth; readOnly: true; checked: blitter.inclusiveFill; r: qsTr("Inclusive Fill") }
-                        SuLabeledCheckBox { size: Size.small; lwidth: root.labelWidth; readOnly: true; checked: blitter.fillCarry; r: qsTr("Fill Carry") }
-                        SuLabeledCheckBox { size: Size.small; lwidth: root.labelWidth; readOnly: true; checked: blitter.descending; r: qsTr("Descending") }
-                        SuLabeledCheckBox { size: Size.small; lwidth: root.labelWidth; readOnly: true; checked: blitter.lineMode; r: qsTr("Line Mode") }
+                        SuLabeledCheckBox { size: Size.small; labelWidth: root.labelWidth; readOnly: true; checked: blitter.exclusiveFill; suffix: qsTr("Exclusive Fill") }
+                        SuLabeledCheckBox { size: Size.small; labelWidth: root.labelWidth; readOnly: true; checked: blitter.inclusiveFill; suffix: qsTr("Inclusive Fill") }
+                        SuLabeledCheckBox { size: Size.small; labelWidth: root.labelWidth; readOnly: true; checked: blitter.fillCarry; suffix: qsTr("Fill Carry") }
+                        SuLabeledCheckBox { size: Size.small; labelWidth: root.labelWidth; readOnly: true; checked: blitter.descending; suffix: qsTr("Descending") }
+                        SuLabeledCheckBox { size: Size.small; labelWidth: root.labelWidth; readOnly: true; checked: blitter.lineMode; suffix: qsTr("Line Mode") }
 
                         SuLabeledCheckBox {
 
                             size: Size.small
-                            lwidth: root.labelWidth
-                            l: qsTr("BBUSY:")
+                            labelWidth: root.labelWidth
+                            label: qsTr("BBUSY:")
                             readOnly: true
                             checked: blitter.bbusy
                         }
@@ -219,25 +219,25 @@ SiAmInspectorWindow {
                         SuLabel { size: Size.small; text: qsTr("Old"); horizontalAlignment: Text.AlignHCenter; Layout.preferredWidth: 52 }
                         SuLabel { size: Size.small; text: qsTr("New"); horizontalAlignment: Text.AlignHCenter; Layout.preferredWidth: 52 }
 
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useA; l: qsTr("Channel A") }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useA; label: qsTr("Channel A") }
                         SuLabeledWordView { value: blitter.aHold }
                         SuLabeledWordView { value: blitter.aOld }
                         SuLabeledWordView { value: blitter.aNew }
 
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useB; l: qsTr("Channel B") }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useB; label: qsTr("Channel B") }
                         SuLabeledWordView { value: blitter.bHold }
                         SuLabeledWordView { value: blitter.bOld }
                         SuLabeledWordView { value: blitter.bNew }
 
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useC; l: qsTr("Channel C") }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useC; label: qsTr("Channel C") }
                         SuLabeledWordView { value: blitter.cHold }
                         Item { }
                         Item { }
 
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useD; l: qsTr("Channel D") }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.useD; label: qsTr("Channel D") }
                         SuLabeledWordView { value: blitter.dHold }
                         Item { }
-                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.bzero; r: qsTr("BZERO") }
+                        SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.bzero; suffix: qsTr("BZERO") }
                     }
                 }
             }
@@ -265,21 +265,21 @@ SiAmInspectorWindow {
                         Layout.alignment: Qt.AlignHCenter
                         spacing: Style.tinySpacing
 
-                        SiBin16 { l: qsTr("Unmasked:"); lwidth: root.labelWidth; value: blitter.unmasked }
+                        SiBin16 { label: qsTr("Unmasked:"); labelWidth: root.labelWidth; value: blitter.unmasked }
 
                         SiBin16 {
 
-                            l: qsTr("First word:"); lwidth: root.labelWidth; value: blitter.afwm
+                            label: qsTr("First word:"); labelWidth: root.labelWidth; value: blitter.afwm
                             SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.firstWord }
                         }
 
                         SiBin16 {
 
-                            l: qsTr("Last word:"); lwidth: root.labelWidth; value: blitter.alwm
+                            label: qsTr("Last word:"); labelWidth: root.labelWidth; value: blitter.alwm
                             SuLabeledCheckBox { size: Size.small; readOnly: true; checked: blitter.lastWord }
                         }
 
-                        SiBin16 { l: qsTr("Masked:"); lwidth: root.labelWidth; value: blitter.masked }
+                        SiBin16 { label: qsTr("Masked:"); labelWidth: root.labelWidth; value: blitter.masked }
                     }
                 }
 
@@ -296,36 +296,36 @@ SiAmInspectorWindow {
                         spacing: Style.tinySpacing
 
                         SiBin16 {
-                            l: qsTr("Barrel A In:"); lwidth: root.labelWidth; value: blitter.barrelAIn
+                            label: qsTr("Barrel A In:"); labelWidth: root.labelWidth; value: blitter.barrelAIn
                             SuLabeledCheckBox { size: Size.small; hide: true }
                         }
 
                         SiHex4 {
 
-                            lwidth: root.labelWidth
-                            l: qsTr("<<")
+                            labelWidth: root.labelWidth
+                            label: qsTr("<<")
                             value: blitter.barrelAShift }
 
                         SiBin16 {
 
-                            lwidth: root.labelWidth
-                            l: "="
+                            labelWidth: root.labelWidth
+                            label: "="
                             value: blitter.barrelAOut
                         }
 
-                        SiBin16 { l: qsTr("Barrel B In:"); lwidth: root.labelWidth; value: blitter.barrelBIn
+                        SiBin16 { label: qsTr("Barrel B In:"); labelWidth: root.labelWidth; value: blitter.barrelBIn
                         }
 
                         SiHex4 {
 
-                            lwidth: root.labelWidth
-                            l: qsTr("<<")
+                            labelWidth: root.labelWidth
+                            label: qsTr("<<")
                             value: blitter.barrelBShift }
 
                         SiBin16 {
 
-                            lwidth: root.labelWidth
-                            l: "="
+                            labelWidth: root.labelWidth
+                            label: "="
                             value: blitter.barrelBOut
                         }
                     }
@@ -344,11 +344,11 @@ SiAmInspectorWindow {
                         spacing: Style.tinySpacing
 
                         SiBin16 {
-                            l: qsTr("Fill in:"); lwidth: root.labelWidth; value: blitter.fillIn
+                            label: qsTr("Fill in:"); labelWidth: root.labelWidth; value: blitter.fillIn
                             SuLabeledCheckBox { size: Size.small; hide: true }
                         }
                         SiBin16 {
-                            l: qsTr("Fill out:"); lwidth: root.labelWidth; value: blitter.fillOut
+                            label: qsTr("Fill out:"); labelWidth: root.labelWidth; value: blitter.fillOut
                         }
                     }
                 }
@@ -371,9 +371,9 @@ SiAmInspectorWindow {
                     Layout.alignment: Qt.AlignHCenter
                     spacing: Style.tinySpacing
 
-                    SiBin16 { l: qsTr("A:"); lwidth: 40; value: blitter.mintermA }
-                    SiBin16 { l: qsTr("B:"); lwidth: 40; value: blitter.mintermB }
-                    SiBin16 { l: qsTr("C:"); lwidth: 40; value: blitter.mintermC }
+                    SiBin16 { label: qsTr("A:"); labelWidth: 40; value: blitter.mintermA }
+                    SiBin16 { label: qsTr("B:"); labelWidth: 40; value: blitter.mintermB }
+                    SiBin16 { label: qsTr("C:"); labelWidth: 40; value: blitter.mintermC }
 
                     Repeater {
 
@@ -382,8 +382,8 @@ SiAmInspectorWindow {
                         SiBin16 {
 
                             required property int index
-                            lwidth: 40
-                            l: blitter.lfLabel(index) + ":"
+                            labelWidth: 40
+                            label: blitter.lfLabel(index) + ":"
                             value: blitter.lfValue(index)
 
                             SuLabeledCheckBox {
@@ -395,7 +395,7 @@ SiAmInspectorWindow {
                         }
                     }
 
-                    SiBin16 { l: qsTr("Out:"); lwidth: 40; value: blitter.lfOut }
+                    SiBin16 { label: qsTr("Out:"); labelWidth: 40; value: blitter.lfOut }
                 }
             }
         }

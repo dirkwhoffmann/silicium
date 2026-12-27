@@ -73,7 +73,7 @@ RowLayout {
 
         SuLabeledCheckBox {
 
-            r: "Disconnect emulation keys from keyboard"
+            suffix: "Disconnect emulation keys from keyboard"
             checked: Preferences.disconnectEmulationKeys
             onClicked: Preferences.disconnectEmulationKeys = !Preferences.disconnectEmulationKeys
         }
@@ -92,7 +92,7 @@ RowLayout {
         Layout.maximumWidth: Number.POSITIVE_INFINITY
         spacing: Style.tinySpacing
 
-        Category {
+        SuCategory {
 
             text: "PROPERTIES"
             Layout.topMargin: Style.mediumSpacing
@@ -120,7 +120,7 @@ RowLayout {
                 anchors.fill: parent
 
                 /*
-                Category {
+                SuCategory {
                     text: "PROPERTIES"
                     Layout.fillWidth: true
                     Layout.bottomMargin: Style.mediumSpacing
@@ -138,7 +138,7 @@ RowLayout {
                     value: info?.port?.status
                 }
 
-                Category {
+                SuCategory {
                     text: "EMULATION KEYS"
                     visible: root.showEmulationKeys
                     Layout.topMargin: Style.mediumSpacing

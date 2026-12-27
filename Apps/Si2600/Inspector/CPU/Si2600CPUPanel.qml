@@ -226,12 +226,12 @@ Si2600InspectorWindow {
 
                             readonly property int lw: 28
 
-                            SuLabeledByteView { l: qsTr("PC:"); lwidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
-                            SuLabeledByteView { l: qsTr("SP:"); lwidth: grid.lw; value: info.sp }
+                            SuLabeledByteView { label: qsTr("PC:"); labelWidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
+                            SuLabeledByteView { label: qsTr("SP:"); labelWidth: grid.lw; value: info.sp }
                             Item { }
-                            SuLabeledByteView { l: qsTr("A:"); lwidth: grid.lw; value: info.a }
-                            SuLabeledByteView { l: qsTr("X:"); lwidth: grid.lw; value: info.x }
-                            SuLabeledByteView { l: qsTr("Y:"); lwidth: grid.lw; value: info.y }
+                            SuLabeledByteView { label: qsTr("A:"); labelWidth: grid.lw; value: info.a }
+                            SuLabeledByteView { label: qsTr("X:"); labelWidth: grid.lw; value: info.x }
+                            SuLabeledByteView { label: qsTr("Y:"); labelWidth: grid.lw; value: info.y }
 
                             RowLayout {
 
@@ -267,9 +267,9 @@ Si2600InspectorWindow {
                             Layout.alignment: Qt.AlignHCenter
                             spacing: Style.largeSpacing
 
-                            SuLabeledBitView { checked: info.rdyLine; r: qsTr("RDY") }
-                            SuLabeledBitView { checked: info.irqLine; r: qsTr("IRQ") }
-                            SuLabeledBitView { checked: info.nmiLine; r: qsTr("NMI") }
+                            SuLabeledBitView { checked: info.rdyLine; suffix: qsTr("RDY") }
+                            SuLabeledBitView { checked: info.irqLine; suffix: qsTr("IRQ") }
+                            SuLabeledBitView { checked: info.nmiLine; suffix: qsTr("NMI") }
                         }
 
                         VSpacer { }

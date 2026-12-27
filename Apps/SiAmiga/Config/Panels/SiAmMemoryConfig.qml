@@ -75,8 +75,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Chip RAM:"
-                    lwidth: root.labelWidth
+                    label: "Chip RAM:"
+                    labelWidth: root.labelWidth
                     model: ["256 KB", "512 KB", "1024 KB", "2048 KB"]
                     currentIndex: [256, 512, 1024, 2048].indexOf(config.MEM_CHIP_RAM)
                     onCurrentIndexChanged: config.MEM_CHIP_RAM = [256, 512, 1024, 2048][currentIndex]
@@ -97,8 +97,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Slow RAM:"
-                    lwidth: root.labelWidth
+                    label: "Slow RAM:"
+                    labelWidth: root.labelWidth
                     model: ["None", "256 KB", "512 KB", "768 KB", "1024 KB", "1280 KB", "1536 KB"]
                     currentIndex: config.MEM_SLOW_RAM / 256
                     onCurrentIndexChanged: config.MEM_SLOW_RAM = currentIndex * 256
@@ -115,8 +115,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Fast RAM:"
-                    lwidth: root.labelWidth
+                    label: "Fast RAM:"
+                    labelWidth: root.labelWidth
                     model: ["None", "64 KB", "128 KB", "256 KB", "512 KB", "1024 KB", "2048 KB", "4096 KB", "8192 KB"]
                     currentIndex: [0, 64, 128, 256, 512, 1024, 2048, 4096, 8192].indexOf(config.MEM_FAST_RAM)
                     onCurrentIndexChanged: config.MEM_FAST_RAM = [0, 64, 128, 256, 512, 1024, 2048, 4096, 8192][currentIndex]
@@ -134,8 +134,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Mobo RAM:"
-                    lwidth: root.labelWidth
+                    label: "Mobo RAM:"
+                    labelWidth: root.labelWidth
                     model: ["None", "1 MB", "2 MB", "4 MB", "8 MB", "16 MB"]
                     currentIndex: [0, 1024, 2048, 4096, 8192, 16384].indexOf(config.MEM_MOBO_RAM)
                     onCurrentIndexChanged: config.MEM_MOBO_RAM = [0, 1024, 2048, 4096, 8192, 16384][currentIndex]
@@ -153,8 +153,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Z3 RAM:"
-                    lwidth: root.labelWidth
+                    label: "Z3 RAM:"
+                    labelWidth: root.labelWidth
                     model: ["None", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB"]
                     currentIndex: [0, 16384, 32768, 65536, 131072, 262144].indexOf(config.MEM_Z3_RAM)
                     onCurrentIndexChanged: config.MEM_Z3_RAM = [0, 16384, 32768, 65536, 131072, 262144][currentIndex]
@@ -171,8 +171,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Init Pattern:"
-                lwidth: root.labelWidth
+                label: "Init Pattern:"
+                labelWidth: root.labelWidth
                 model: ["All zeroes", "All ones", "Randomized"]
                 currentIndex: config.MEM_RAM_INIT_PATTERN
                 onCurrentIndexChanged: config.MEM_RAM_INIT_PATTERN = currentIndex
@@ -181,8 +181,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Unmapped:"
-                lwidth: root.labelWidth
+                label: "Unmapped:"
+                labelWidth: root.labelWidth
                 model: ["Floating", "All zeroes", "All ones"]
                 currentIndex: config.MEM_UNMAPPING_TYPE
                 onCurrentIndexChanged: config.MEM_UNMAPPING_TYPE = currentIndex

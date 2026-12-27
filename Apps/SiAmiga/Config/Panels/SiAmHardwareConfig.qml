@@ -200,8 +200,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "CPU:"
-                    lwidth: root.labelWidth
+                    label: "CPU:"
+                    labelWidth: root.labelWidth
                     model: ["68000", "68010", "68EC020", "68020", "68EC030",
                             "68030", "68EC040", "68LC040", "68040"]
                     currentIndex: config.CPU_REVISION
@@ -232,8 +232,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "FPU:"
-                    lwidth: root.labelWidth
+                    label: "FPU:"
+                    labelWidth: root.labelWidth
                     model: ["None", "68881", "68882"]
                     currentIndex: config.CPU_COPROCESSOR
                     onCurrentIndexChanged: config.CPU_COPROCESSOR = currentIndex
@@ -247,8 +247,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Agnus:"
-                    lwidth: root.labelWidth
+                    label: "Agnus:"
+                    labelWidth: root.labelWidth
                     enabled: !root.locked
                     model: ["Early OCS", "OCS", "ECS (1MB)", "ECS (2MB)", "AGA"]
                     currentIndex: config.AGNUS_REVISION
@@ -271,8 +271,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Denise:"
-                    lwidth: root.labelWidth
+                    label: "Denise:"
+                    labelWidth: root.labelWidth
                     model: ["OCS", "ECS", "AGA"]
                     currentIndex: config.DENISE_REVISION
                     onCurrentIndexChanged: config.DENISE_REVISION = currentIndex
@@ -286,8 +286,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "CIAs:"
-                    lwidth: root.labelWidth
+                    label: "CIAs:"
+                    labelWidth: root.labelWidth
                     model: ["DIP", "PLCC"]
                     currentIndex: config.CIA_A_REVISION
                     onCurrentIndexChanged: { config.CIA_A_REVISION = currentIndex; config.CIA_B_REVISION = currentIndex }
@@ -302,8 +302,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "RTC:"
-                    lwidth: root.labelWidth
+                    label: "RTC:"
+                    labelWidth: root.labelWidth
                     model: ["None", "OKI", "Ricoh"]
                     currentIndex: config.RTC_MODEL
                     onCurrentIndexChanged: config.RTC_MODEL = currentIndex
@@ -326,8 +326,8 @@ SettingsPage {
 
                 // The motherboard determines the bus width and the memory map
                 // (raw values of the core's MotherboardModel enum)
-                l: "Model:"
-                lwidth: root.labelWidth
+                label: "Model:"
+                labelWidth: root.labelWidth
                 model: ["Amiga 500", "Amiga 500+", "Amiga 600", "Amiga 1000",
                         "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200",
                         "Amiga 3000", "Amiga 4000", "Amiga CD32", "Commodore CDTV"]

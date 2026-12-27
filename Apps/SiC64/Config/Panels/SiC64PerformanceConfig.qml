@@ -59,8 +59,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Activation:"
-                lwidth: root.labelWidth
+                label: "Activation:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
                 model: ["During Disk Activity", "Never", "Always"]
 
@@ -70,12 +70,12 @@ SettingsPage {
 
             SuLabeledNumberInput {
 
-                l: "Boot for"
-                r: "seconds in warp mode"
-                lwidth: root.labelWidth
+                label: "Boot for"
+                suffix: "seconds in warp mode"
+                labelWidth: root.labelWidth
                 controlWidth: 64
 
-                intValue: config.C64_WARP_BOOT
+                value: config.C64_WARP_BOOT
                 onValueEdited: (value) => config.C64_WARP_BOOT = value
             }
         }
@@ -91,8 +91,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: smallIndent
-                r: "Put drive 8 to sleep when not in use"
+                labelWidth: smallIndent
+                suffix: "Put drive 8 to sleep when not in use"
 
                 checked: config.DRIVE8_POWER_SAVE
                 onClicked: config.DRIVE8_POWER_SAVE = checked
@@ -100,8 +100,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: smallIndent
-                r: "Put drive 9 to sleep when not in use"
+                labelWidth: smallIndent
+                suffix: "Put drive 9 to sleep when not in use"
 
                 checked: config.DRIVE9_POWER_SAVE
                 onClicked: config.DRIVE9_POWER_SAVE = checked
@@ -109,8 +109,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: smallIndent
-                r: "Reduce frame rate in warp mode"
+                labelWidth: smallIndent
+                suffix: "Reduce frame rate in warp mode"
 
                 checked: config.VICII_POWER_SAVE
                 onClicked: config.VICII_POWER_SAVE = checked
@@ -118,8 +118,8 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: smallIndent
-                r: "Skip audio synthesis in warp mode"
+                labelWidth: smallIndent
+                suffix: "Skip audio synthesis in warp mode"
 
                 checked: config.SID_POWER_SAVE
                 onClicked: config.SID_POWER_SAVE = checked
@@ -137,16 +137,16 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                r: "Detect sprite-sprite collisions"
-                lwidth: smallIndent
+                suffix: "Detect sprite-sprite collisions"
+                labelWidth: smallIndent
 
                 checked: config.VICII_SS_COLLISIONS
                 onClicked: config.VICII_SS_COLLISIONS = checked
             }
 
             SuLabeledCheckBox {
-                r: "Detect sprite-background collisions"
-                lwidth: smallIndent
+                suffix: "Detect sprite-background collisions"
+                labelWidth: smallIndent
 
                 checked: config.VICII_SB_COLLISIONS
                 onClicked: config.VICII_SB_COLLISIONS = checked
@@ -164,9 +164,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Sync mode:"
-                r: "VSYNC"
-                lwidth: root.labelWidth
+                label: "Sync mode:"
+                suffix: "VSYNC"
+                labelWidth: root.labelWidth
 
                 checked: config.C64_VSYNC
                 onClicked: config.C64_VSYNC = checked
@@ -174,10 +174,10 @@ SettingsPage {
 
             SuLabeledSlider {
 
-                l: "Speed:"
-                r: `${value} %`
-                lwidth: root.labelWidth
-                rwidth: 60
+                label: "Speed:"
+                suffix: `${value} %`
+                labelWidth: root.labelWidth
+                suffixWidth: 60
                 from: 50
                 to: 200
                 stepSize: 5
@@ -189,10 +189,10 @@ SettingsPage {
 
             SuLabeledSlider {
 
-                l: value < 0 ? "Run behind:" : "Run ahead:"
-                r: `${value} frames`
-                lwidth: root.labelWidth
-                rwidth: 60
+                label: value < 0 ? "Run behind:" : "Run ahead:"
+                suffix: `${value} frames`
+                labelWidth: root.labelWidth
+                suffixWidth: 60
                 from: -config.maxRunBehind
                 to: config.maxRunAhead
                 stepSize: 1

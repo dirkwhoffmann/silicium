@@ -5,9 +5,7 @@ import Sulfur
 
 // Layout:
 //
-//                ---                  ---------                  ---                   -------------
-// <-- indent -->| l |<-- lspacing -->| control |<-- rspacing -->| r |<-- aspacing --> | attachments |
-//                ---                  ---------                  ---                   -------------
+// indent | label | labelSpacing | control | suffixSpacing | suffix | accessorySpacing | accessories
 //
 // A RowLayout itself, rather than an Item wrapping an anchors.fill inner
 // RowLayout -- that older shape derived implicitWidth/Height from a child
@@ -27,14 +25,14 @@ RowLayout {
     property int size: Size.regular
 
     property int indent: 0
-    property alias l: leftText.text
-    property int lwidth: 0
-    property int lspacing: Size.spacing(size)
-    property alias r: rightText.text
-    property int rspacing: Size.spacing(size)
-    property int rwidth: 0
+    property alias label: leftText.text
+    property int labelWidth: 0
+    property int labelSpacing: Size.spacing(size)
+    property alias suffix: rightText.text
+    property int suffixSpacing: Size.spacing(size)
+    property int suffixWidth: 0
     property int controlWidth: -1
-    property int aspacing: Style.smallSpacing
+    property int accessorySpacing: Style.smallSpacing
     property bool hide: false
     // Kept for subclasses/callers that want to tint their own background;
     // SuLabeled itself no longer draws one (see note below).
@@ -120,13 +118,13 @@ RowLayout {
 
         id: leftText
         size: root.size
-        visible: text !== "" || lwidth > 0
+        visible: text !== "" || labelWidth > 0
         enabled: root.controlEnabled
         text: ""
         horizontalAlignment: Text.AlignRight
-        Layout.preferredWidth: root.lwidth === 0 ? leftText.implicitWidth : root.lwidth
+        Layout.preferredWidth: root.labelWidth === 0 ? leftText.implicitWidth : root.labelWidth
         Layout.alignment: Qt.AlignVCenter
-        rightPadding: root.lspacing
+        rightPadding: root.labelSpacing
 
         DebugRect { }
     }
@@ -167,9 +165,9 @@ RowLayout {
         visible: text !== ""
         enabled: root.controlEnabled
         text: ""
-        Layout.preferredWidth: root.rwidth === 0 ? rightText.implicitWidth : root.rwidth
+        Layout.preferredWidth: root.suffixWidth === 0 ? rightText.implicitWidth : root.suffixWidth
         Layout.alignment: Qt.AlignVCenter
-        leftPadding: root.rspacing
+        leftPadding: root.suffixSpacing
 
         DebugRect { }
     }
@@ -184,7 +182,7 @@ RowLayout {
         visible: root.hasAccessories
         Layout.fillWidth: !hasFlexControl
         Layout.alignment: Qt.AlignVCenter
-        Layout.leftMargin: root.aspacing
+        Layout.leftMargin: root.accessorySpacing
         spacing: Style.smallSpacing
         clip: true
     }

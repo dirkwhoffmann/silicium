@@ -121,8 +121,8 @@ SuDialog {
 
             SuLabeledComboBox {
 
-                l: qsTr("Capacity:")
-                lwidth: root.labelWidth
+                label: qsTr("Capacity:")
+                labelWidth: root.labelWidth
                 model: [root.amiga.media.driveCapacity(root.driveNr)]
                 currentIndex: 0
                 enabled: false
@@ -131,8 +131,8 @@ SuDialog {
             SuLabeledComboBox {
 
                 id: fsCombo
-                l: qsTr("File system:")
-                lwidth: root.labelWidth
+                label: qsTr("File system:")
+                labelWidth: root.labelWidth
                 model: [qsTr("No File System"), qsTr("OFS"), qsTr("FFS")]
                 tags: [root.nodos, 0, 1]    // NODOS, OFS, FFS
             }
@@ -140,8 +140,8 @@ SuDialog {
             SuLabeledComboBox {
 
                 id: bbCombo
-                l: qsTr("Boot block:")
-                lwidth: root.labelWidth
+                label: qsTr("Boot block:")
+                labelWidth: root.labelWidth
                 visible: root.formatted
                 model: [qsTr("None"),
                     qsTr("AmigaDOS 1.3"),
@@ -154,8 +154,8 @@ SuDialog {
             SuLabeled {
 
                 id: nameControl
-                l: qsTr("Name:")
-                lwidth: root.labelWidth
+                label: qsTr("Name:")
+                labelWidth: root.labelWidth
                 visible: root.formatted
 
                 control: [

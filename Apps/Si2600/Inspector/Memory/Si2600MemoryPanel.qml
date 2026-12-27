@@ -73,9 +73,9 @@ Si2600InspectorWindow {
         required property int memType
 
         size: Size.small
-        rwidth: 60
+        suffixWidth: 60
         hasFlexControl: false
-        r: root.mem.nameForType(memType)
+        suffix: root.mem.nameForType(memType)
 
         control: [
 

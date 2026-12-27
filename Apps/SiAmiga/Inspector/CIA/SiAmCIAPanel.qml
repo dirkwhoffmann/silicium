@@ -68,6 +68,8 @@ SiAmInspectorWindow {
 
     component Timer: GridLayout {
 
+        id: timer
+
         property string label: ""
         property int countValue: 0
         property int latchValue: 0
@@ -80,17 +82,17 @@ SiAmInspectorWindow {
         columnSpacing: Style.largeSpacing
         rowSpacing: Style.tinySpacing
 
-        SuLabeledWordView { base: root.numBase; padded: root.numPadded; l: qsTr("Timer %1:").arg(label); lwidth: 50; value: countValue }
-        SuLabeledBitView { checked: running; r: qsTr("Running") }
+        SuLabeledWordView { base: root.numBase; padded: root.numPadded; label: qsTr("Timer %1:").arg(timer.label); labelWidth: 50; value: countValue }
+        SuLabeledBitView { checked: running; suffix: qsTr("Running") }
 
-        SuLabeledWordView { base: root.numBase; padded: root.numPadded; l: qsTr("Latch %1:").arg(label); lwidth: 50; value: latchValue }
-        SuLabeledBitView { checked: toggle; r: qsTr("Toggle") }
-
-        Item { }
-        SuLabeledBitView { checked: pbout; r: qsTr("PB out") }
+        SuLabeledWordView { base: root.numBase; padded: root.numPadded; label: qsTr("Latch %1:").arg(timer.label); labelWidth: 50; value: latchValue }
+        SuLabeledBitView { checked: toggle; suffix: qsTr("Toggle") }
 
         Item { }
-        SuLabeledBitView { checked: oneShot; r: qsTr("One shot") }
+        SuLabeledBitView { checked: pbout; suffix: qsTr("PB out") }
+
+        Item { }
+        SuLabeledBitView { checked: oneShot; suffix: qsTr("One shot") }
     }
 
     //
@@ -108,7 +110,7 @@ SiAmInspectorWindow {
         property var labels: []
 
         checked: (portValue & (1 << bitNr)) !== 0
-        r: labels[bitNr]
+        suffix: labels[bitNr]
     }
 
     component Port: SiBox {
@@ -131,13 +133,13 @@ SiAmInspectorWindow {
             rowSpacing: Style.tinySpacing
             Layout.alignment: Qt.AlignHCenter
 
-            SuLabeledByteView { base: root.numBase; padded: root.numPadded; lwidth: 60; l: qsTr("Register:"); value: portBox.regValue }
+            SuLabeledByteView { base: root.numBase; padded: root.numPadded; labelWidth: 60; label: qsTr("Register:"); value: portBox.regValue }
             Bit { bitNr: 7; portValue: portBox.portValue; labels: portBox.labels }
 
             SuLabeledBinaryView { indent: 60; value: portBox.regValue }
             Bit { bitNr: 6; portValue: portBox.portValue; labels: portBox.labels }
 
-            SuLabeledByteView { base: root.numBase; padded: root.numPadded; lwidth: 60; l: qsTr("Direction:"); value: portBox.dirValue }
+            SuLabeledByteView { base: root.numBase; padded: root.numPadded; labelWidth: 60; label: qsTr("Direction:"); value: portBox.dirValue }
             Bit { bitNr: 5; portValue: portBox.portValue; labels: portBox.labels }
 
             SuLabeledBinaryView { indent: 60; value: portBox.dirValue }
@@ -207,8 +209,8 @@ SiAmInspectorWindow {
 
                 SuLabeledProgressBar {
 
-                    l: qsTr("%1 %").arg(100 - cia.idlePercentage)
-                    lwidth: 48
+                    label: qsTr("%1 %").arg(100 - cia.idlePercentage)
+                    labelWidth: 48
                     controlWidth: 80
                     from: 0
                     to: 100
@@ -374,8 +376,8 @@ SiAmInspectorWindow {
 
                             base: root.numBase
                             padded: root.numPadded
-                            lwidth: 100
-                            l: qsTr("Mask Register:")
+                            labelWidth: 100
+                            label: qsTr("Mask Register:")
                             value: cia.imr
 
                             SuLabeledBinaryView {
@@ -391,8 +393,8 @@ SiAmInspectorWindow {
 
                             base: root.numBase
                             padded: root.numPadded
-                            lwidth: 100
-                            l: qsTr("Control Register:")
+                            labelWidth: 100
+                            label: qsTr("Control Register:")
                             value: cia.icr
 
                             SuLabeledBinaryView {
@@ -406,7 +408,7 @@ SiAmInspectorWindow {
                             indent: 100
                             size: Size.small
                             checked: cia.intLineLow
-                            r: cia.intLineLabel
+                            suffix: cia.intLineLabel
                         }
                     }
                 }
@@ -426,22 +428,22 @@ SiAmInspectorWindow {
 
                         SiLabeledTOD {
 
-                            l: qsTr("TOD:")
-                            lwidth: 48
+                            label: qsTr("TOD:")
+                            labelWidth: 48
                             value: cia.todValue
                         }
 
                         SiLabeledTOD {
 
-                            l: qsTr("Latch:")
-                            lwidth: 48
+                            label: qsTr("Latch:")
+                            labelWidth: 48
                             value: cia.todLatch
                         }
 
                         SiLabeledTOD {
 
-                            l: qsTr("Alarm:")
-                            lwidth: 48
+                            label: qsTr("Alarm:")
+                            labelWidth: 48
                             value: cia.todAlarm
                         }
 
@@ -450,7 +452,7 @@ SiAmInspectorWindow {
                             size: Size.small
                             indent: 48
                             checked: cia.todIntEnable
-                            r: qsTr("IRQ Enabled")
+                            suffix: qsTr("IRQ Enabled")
                         }
                     }
                 }
@@ -472,8 +474,8 @@ SiAmInspectorWindow {
 
                             base: root.numBase
                             padded: root.numPadded
-                            lwidth: 90
-                            l: qsTr("Shift Register:")
+                            labelWidth: 90
+                            label: qsTr("Shift Register:")
                             value: cia.ssr
 
                             SuLabeledBinaryView {
@@ -486,8 +488,8 @@ SiAmInspectorWindow {
 
                             base: root.numBase
                             padded: root.numPadded
-                            lwidth: 90
-                            l: qsTr("Data Register:")
+                            labelWidth: 90
+                            label: qsTr("Data Register:")
                             value: cia.sdr
                         }
                     }

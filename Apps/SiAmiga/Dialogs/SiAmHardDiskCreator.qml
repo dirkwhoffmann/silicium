@@ -190,8 +190,8 @@ SuDialog {
             SuLabeledComboInput {
 
                 id: capacityCombo
-                l: qsTr("Capacity:")
-                lwidth: root.labelWidth
+                label: qsTr("Capacity:")
+                labelWidth: root.labelWidth
                 model: ["4 MB", "8 MB", "16 MB", "32 MB", "64 MB", "128 MB", "256 MB"]
                 onAccepted: root.commit()
                 onEditingFinished: root.commit()
@@ -201,8 +201,8 @@ SuDialog {
             SuLabeledComboBox {
 
                 id: fsCombo
-                l: qsTr("File system:")
-                lwidth: root.labelWidth
+                label: qsTr("File system:")
+                labelWidth: root.labelWidth
                 model: [qsTr("None"), qsTr("OFS"), qsTr("FFS")]
                 tags: [root.nodos, root.ofs, root.ffs]
                 enabled: root.formattable
@@ -211,8 +211,8 @@ SuDialog {
 
             SuLabeled {
 
-                l: qsTr("Name:")
-                lwidth: root.labelWidth
+                label: qsTr("Name:")
+                labelWidth: root.labelWidth
                 opacity: root.formattable && fsCombo.currentIndex !== root.nodos ? 1.0 : 0.0
 
                 control: [
@@ -229,8 +229,8 @@ SuDialog {
             SuLabeled {
 
                 id: importControl
-                l: qsTr("Files:")
-                lwidth: root.labelWidth
+                label: qsTr("Files:")
+                labelWidth: root.labelWidth
                 opacity: root.formattable && fsCombo.currentIndex !== root.nodos ? 1.0 : 0.0
 
                 control: [

@@ -68,8 +68,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Speed:"
-                lwidth: root.labelWidth
+                label: "Speed:"
+                labelWidth: root.labelWidth
                 Layout.fillWidth: true
                 model: root.driveSpeedNames
                 currentIndex: root.driveSpeeds.indexOf(config.DC_SPEED)
@@ -78,25 +78,25 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
-                r: "Emulate mechanical delays"
+                labelWidth: root.labelWidth
+                suffix: "Emulate mechanical delays"
                 checked: config.DRIVE_MECHANICS
                 onClicked: config.DRIVE_MECHANICS = checked
             }
 
             SuLabeledCheckBox {
 
-                l: "Piracy:"
-                lwidth: root.labelWidth
-                r: "Ignore writes to DSKSYNC"
+                label: "Piracy:"
+                labelWidth: root.labelWidth
+                suffix: "Ignore writes to DSKSYNC"
                 checked: config.DC_LOCK_DSKSYNC
                 onClicked: config.DC_LOCK_DSKSYNC = checked
             }
 
             SuLabeledCheckBox {
 
-                lwidth: root.labelWidth
-                r: "Always find a SYNC mark"
+                labelWidth: root.labelWidth
+                suffix: "Always find a SYNC mark"
                 checked: config.DC_AUTO_DSKSYNC
                 onClicked: config.DC_AUTO_DSKSYNC = checked
             }
@@ -113,21 +113,21 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                r: "Emulate Slow Ram mirror"
+                suffix: "Emulate Slow Ram mirror"
                 checked: config.MEM_SLOW_RAM_MIRROR
                 onClicked: config.MEM_SLOW_RAM_MIRROR = checked
             }
 
             SuLabeledCheckBox {
 
-                r: "Emulate TOD bug"
+                suffix: "Emulate TOD bug"
                 checked: config.CIA_A_TODBUG !== 0
                 onClicked: root.setCiaTodBug(checked)
             }
 
             SuLabeledCheckBox {
 
-                r: "Emulate dropped register writes"
+                suffix: "Emulate dropped register writes"
                 checked: config.AGNUS_PTR_DROPS
                 onClicked: config.AGNUS_PTR_DROPS = checked
             }
@@ -144,9 +144,9 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                l: "Protocol:"
-                lwidth: root.labelWidth
-                r: "Transmit keycodes bit by bit"
+                label: "Protocol:"
+                labelWidth: root.labelWidth
+                suffix: "Transmit keycodes bit by bit"
                 checked: config.KBD_ACCURACY
                 onClicked: config.KBD_ACCURACY = checked
             }
@@ -163,14 +163,14 @@ SettingsPage {
 
             SuLabeledCheckBox {
 
-                r: "Sync CIA accesses with E-clock"
+                suffix: "Sync CIA accesses with E-clock"
                 checked: config.CIA_A_ECLOCK_SYNCING
                 onClicked: root.setCiaEClockSyncing(checked)
             }
 
             SuLabeledCheckBox {
                 
-                r: "Emulate Slow Ram bus delays"
+                suffix: "Emulate Slow Ram bus delays"
                 checked: config.MEM_SLOW_RAM_DELAY
                 onClicked: config.MEM_SLOW_RAM_DELAY = checked
             }
@@ -252,19 +252,19 @@ SettingsPage {
             size: root.sectionWidth
 
             SuLabeledCheckBox {
-                r: "Detect Sprite-Sprite collisions"
+                suffix: "Detect Sprite-Sprite collisions"
                 checked: config.DENISE_CLX_SPR_SPR
                 onClicked: config.DENISE_CLX_SPR_SPR = checked
             }
 
             SuLabeledCheckBox {
-                r: "Detect Sprite-Playfield collisions"
+                suffix: "Detect Sprite-Playfield collisions"
                 checked: config.DENISE_CLX_SPR_PLF
                 onClicked: config.DENISE_CLX_SPR_PLF = checked
             }
 
             SuLabeledCheckBox {
-                r: "Detect Playfield-Playfield collisions"
+                suffix: "Detect Playfield-Playfield collisions"
                 checked: config.DENISE_CLX_PLF_PLF
                 onClicked: config.DENISE_CLX_PLF_PLF = checked
             }

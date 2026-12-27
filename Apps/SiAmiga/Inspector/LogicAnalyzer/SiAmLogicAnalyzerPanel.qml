@@ -361,7 +361,7 @@ SiAmInspectorWindow {
 
                     checked: root.cc.LA_CONNECT
                     onClicked: root.cc.LA_CONNECT = checked
-                    r: qsTr("Connect")
+                    suffix: qsTr("Connect")
                 }
 
                 HSpacer { size: Style.largeSpacing }
@@ -412,7 +412,7 @@ SiAmInspectorWindow {
                 SuLabeledCheckBox {
 
                     id: symbolicBox
-                    r: qsTr("Symbolic")
+                    suffix: qsTr("Symbolic")
                 }
             }
         }

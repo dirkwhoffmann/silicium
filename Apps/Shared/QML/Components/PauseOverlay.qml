@@ -24,7 +24,7 @@ SuOverlayButton {
     required property var controller
 
     visible: opacity > 0.01
-    size: 64
+    pixelSize: 64
     symbol: "play_circle"
     opacity: controller.isPaused ? 1.0 : 0.0
     z: 1

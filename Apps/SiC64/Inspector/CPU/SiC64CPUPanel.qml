@@ -220,7 +220,7 @@ SiC64InspectorWindow {
 
                             Layout.fillWidth: true
 
-                            SuLabeledByteView { l: qsTr("PC:"); lwidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
+                            SuLabeledByteView { label: qsTr("PC:"); labelWidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
 
                             SuText {
 
@@ -245,7 +245,7 @@ SiC64InspectorWindow {
                             readonly property int lw: 28
 
                             /*
-                            SuLabeledByteView { l: qsTr("PC:"); lwidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
+                            SuLabeledByteView { label: qsTr("PC:"); labelWidth: grid.lw; bits: 16; controlWidth: 46; value: info.pc }
 
                             SuText {
 
@@ -259,13 +259,13 @@ SiC64InspectorWindow {
 
                              */
 
-                            SuLabeledByteView { l: qsTr("A:"); lwidth: grid.lw; value: info.a }
-                            SuLabeledByteView { l: qsTr("X:"); lwidth: grid.lw; value: info.x }
-                            SuLabeledByteView { l: qsTr("Y:"); lwidth: grid.lw; value: info.y }
+                            SuLabeledByteView { label: qsTr("A:"); labelWidth: grid.lw; value: info.a }
+                            SuLabeledByteView { label: qsTr("X:"); labelWidth: grid.lw; value: info.x }
+                            SuLabeledByteView { label: qsTr("Y:"); labelWidth: grid.lw; value: info.y }
 
-                            SuLabeledByteView { l: qsTr("SP:"); lwidth: grid.lw; value: info.sp }
-                            SuLabeledByteView { l: qsTr("PP:"); lwidth: grid.lw; value: info.portReg }
-                            SuLabeledByteView { l: "↔:"; lwidth: grid.lw; value: info.portDir }
+                            SuLabeledByteView { label: qsTr("SP:"); labelWidth: grid.lw; value: info.sp }
+                            SuLabeledByteView { label: qsTr("PP:"); labelWidth: grid.lw; value: info.portReg }
+                            SuLabeledByteView { label: "↔:"; labelWidth: grid.lw; value: info.portDir }
 
                             Item { }
 
@@ -310,17 +310,17 @@ SiC64InspectorWindow {
                             columnSpacing: Style.mediumSpacing
                             rowSpacing: Style.smallSpacing
 
-                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.irq; r: qsTr("IRQ") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqCIA; r: qsTr("CIA 1") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqVIC; r: qsTr("VICII") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqEXP; r: qsTr("EPort") }
+                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.irq; suffix: qsTr("IRQ") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqCIA; suffix: qsTr("CIA 1") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqVIC; suffix: qsTr("VICII") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.irqEXP; suffix: qsTr("EPort") }
 
-                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.nmi; r: qsTr("NMI") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiCIA; r: qsTr("CIA 2") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiKBD; r: qsTr("Keyboard") }
-                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiEXP; r: qsTr("EPort") }
+                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.nmi; suffix: qsTr("NMI") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiCIA; suffix: qsTr("CIA 2") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiKBD; suffix: qsTr("Keyboard") }
+                            SuLabeledCheckBox { size: Size.tiny; indent: 2; readOnly: true; checked: info.nmiEXP; suffix: qsTr("EPort") }
 
-                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.rdy; r: qsTr("RDY") }
+                            SuLabeledCheckBox { size: Size.small; readOnly: true; checked: info.rdy; suffix: qsTr("RDY") }
                         }
 
                         VSpacer { }

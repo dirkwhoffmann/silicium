@@ -62,8 +62,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Revision:"
-                    lwidth: root.labelWidth
+                    label: "Revision:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     enabled: !config.TIA_AUTO_DETECT
                     model: ["NTSC", "PAL", "SECAM", "NTSC colors, 50 Hz", "PAL colors, 60 Hz", "SECAM colors, 60 Hz"]
@@ -74,8 +74,8 @@ SettingsPage {
 
                 SuLabeledCheckBox {
 
-                    lwidth: root.labelWidth
-                    r: "Auto-detect"
+                    labelWidth: root.labelWidth
+                    suffix: "Auto-detect"
 
                     checked: config.TIA_AUTO_DETECT
                     onClicked: config.TIA_AUTO_DETECT = checked
@@ -90,8 +90,8 @@ SettingsPage {
                 // There is only one PIA model
                 SuLabeledComboBox {
 
-                    l: "Revision:"
-                    lwidth: root.labelWidth
+                    label: "Revision:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     // enabled: true
                     model: ["MOS 6532"]
@@ -107,8 +107,8 @@ SettingsPage {
 
                 SuLabeledComboBox {
 
-                    l: "Power up:"
-                    lwidth: root.labelWidth
+                    label: "Power up:"
+                    labelWidth: root.labelWidth
                     controlWidth: root.comboWidth
                     model: ["Zeroes", "Ones", "Random"]
 

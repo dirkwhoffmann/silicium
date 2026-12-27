@@ -24,7 +24,7 @@ SiScrollBox {
     required property int numBase
     required property bool numPadded
 
-    readonly property int lwidth: 56
+    readonly property int labelWidth: 56
 
     // Shared width for every SiBox
     readonly property real columnWidth: Math.max(260,
@@ -76,13 +76,13 @@ SiScrollBox {
     }
 
     // A number that may be negative
-    component Motion: SuLabeledText {
+    component Motion: SuLabeledTextView {
 
         property int value: 0
 
         size: Size.small
-        l: qsTr("Motion:")
-        lwidth: root.lwidth
+        label: qsTr("Motion:")
+        labelWidth: root.labelWidth
         text: value > 0 ? qsTr("%1 left").arg(value) : value < 0 ? qsTr("%1 right").arg(-value) : qsTr("None")
     }
 
@@ -101,19 +101,19 @@ SiScrollBox {
 
                 RowLayout {
 
-                    Byte { l: qsTr("Graphics:"); lwidth: root.lwidth; value: player.modelData.graphics }
+                    Byte { label: qsTr("Graphics:"); labelWidth: root.labelWidth; value: player.modelData.graphics }
                     Binary { value: player.modelData.graphics }
                 }
                 Motion { value: player.modelData.motion }
-                SuLabeledText { size: Size.small; l: qsTr("Copies:"); lwidth: root.lwidth; text: player.modelData.copies }
+                SuLabeledTextView { size: Size.small; label: qsTr("Copies:"); labelWidth: root.labelWidth; text: player.modelData.copies }
             }
 
             HSpacer { }
 
             Flags {
 
-                SuLabeledBitView { checked: player.modelData.reflect; r: qsTr("Reflected") }
-                SuLabeledBitView { checked: player.modelData.delay; r: qsTr("Delayed") }
+                SuLabeledBitView { checked: player.modelData.reflect; suffix: qsTr("Reflected") }
+                SuLabeledBitView { checked: player.modelData.delay; suffix: qsTr("Delayed") }
             }
         }
         VSpacer { }
@@ -132,7 +132,7 @@ SiScrollBox {
 
             Values {
 
-                SuLabeledText { size: Size.small; l: qsTr("Size:"); lwidth: root.lwidth; text: qsTr("%1 px").arg(dot.v.size) }
+                SuLabeledTextView { size: Size.small; label: qsTr("Size:"); labelWidth: root.labelWidth; text: qsTr("%1 px").arg(dot.v.size) }
                 Motion { value: dot.v.motion }
             }
 
@@ -140,8 +140,8 @@ SiScrollBox {
 
             Flags {
 
-                SuLabeledBitView { checked: dot.v.enabled; r: qsTr("Enabled") }
-                SuLabeledBitView { checked: dot.flag; r: dot.flagName }
+                SuLabeledBitView { checked: dot.v.enabled; suffix: qsTr("Enabled") }
+                SuLabeledBitView { checked: dot.flag; suffix: dot.flagName }
             }
         }
         VSpacer { }
@@ -175,18 +175,18 @@ SiScrollBox {
 
                 Values {
 
-                    RowLayout { Byte { l: "PF0:"; lwidth: root.lwidth; value: tia.playfield.pf0 } Binary { value: tia.playfield.pf0 } }
-                    RowLayout { Byte { l: "PF1:"; lwidth: root.lwidth; value: tia.playfield.pf1 } Binary { value: tia.playfield.pf1 } }
-                    RowLayout { Byte { l: "PF2:"; lwidth: root.lwidth; value: tia.playfield.pf2 } Binary { value: tia.playfield.pf2 } }
+                    RowLayout { Byte { label: "PF0:"; labelWidth: root.labelWidth; value: tia.playfield.pf0 } Binary { value: tia.playfield.pf0 } }
+                    RowLayout { Byte { label: "PF1:"; labelWidth: root.labelWidth; value: tia.playfield.pf1 } Binary { value: tia.playfield.pf1 } }
+                    RowLayout { Byte { label: "PF2:"; labelWidth: root.labelWidth; value: tia.playfield.pf2 } Binary { value: tia.playfield.pf2 } }
                 }
 
                 HSpacer { }
 
                 Flags {
 
-                    SuLabeledBitView { checked: tia.playfield.reflect; r: qsTr("Reflected") }
-                    SuLabeledBitView { checked: tia.playfield.score; r: qsTr("Score") }
-                    SuLabeledBitView { checked: tia.playfield.priority; r: qsTr("Priority") }
+                    SuLabeledBitView { checked: tia.playfield.reflect; suffix: qsTr("Reflected") }
+                    SuLabeledBitView { checked: tia.playfield.score; suffix: qsTr("Score") }
+                    SuLabeledBitView { checked: tia.playfield.priority; suffix: qsTr("Priority") }
                 }
             }
             VSpacer { }
@@ -216,7 +216,7 @@ SiScrollBox {
 
                     required property var modelData
 
-                    Byte { l: modelData.name + ":"; lwidth: 72; value: modelData.value }
+                    Byte { label: modelData.name + ":"; labelWidth: 72; value: modelData.value }
 
                     Rectangle {
 
@@ -339,11 +339,11 @@ SiScrollBox {
 
                         required property var modelData
                         checked: modelData.state
-                        r: modelData.name
+                        suffix: modelData.name
                     }
                 }
-                SuLabeledBitView { checked: tia.vsync; r: "VSYNC" }
-                SuLabeledBitView { checked: tia.vblank; r: "VBLANK" }
+                SuLabeledBitView { checked: tia.vsync; suffix: "VSYNC" }
+                SuLabeledBitView { checked: tia.vblank; suffix: "VBLANK" }
             }
             VSpacer { }
         }

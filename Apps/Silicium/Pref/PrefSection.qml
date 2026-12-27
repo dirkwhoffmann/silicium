@@ -37,7 +37,7 @@ Pane {
         anchors.topMargin: 0
         spacing: Style.smallSpacing
 
-        Category {
+        SuCategory {
 
             id: category
             topPadding: 0 // Style.mediumSpacing

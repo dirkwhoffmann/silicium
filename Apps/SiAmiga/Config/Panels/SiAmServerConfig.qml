@@ -74,7 +74,7 @@ SettingsPage {
         property alias enable: checkBox.checked
         property alias transport: comboBox.currentIndex
         property alias model: comboBox.model
-        property alias port: numberBox.intValue
+        property alias port: numberBox.value
         property alias isItemEnabled: comboBox.isItemEnabled
 
         // Forwarded from the port field. Write the port back from here rather
@@ -93,8 +93,8 @@ SettingsPage {
 
             id: checkBox
             Layout.alignment: Qt.AlignVCenter
-            r: name
-            rwidth: 150
+            suffix: name
+            suffixWidth: 150
         }
 
         RowLayout {
@@ -110,7 +110,7 @@ SettingsPage {
 
                 id: numberBox
                 Layout.alignment: Qt.AlignVCenter
-                l: "Port:"
+                label: "Port:"
                 controlWidth: 48
 
                 onValueEdited: (value) => server.portEdited(value)

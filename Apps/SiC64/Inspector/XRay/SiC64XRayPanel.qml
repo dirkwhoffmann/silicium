@@ -63,7 +63,7 @@ SiC64InspectorWindow {
             // indent: tab
             checked: chRow.on
             onClicked: chRow.toggled(checked)
-            r: chRow.label
+            suffix: chRow.label
         }
 
         HSpacer { }
@@ -144,7 +144,7 @@ SiC64InspectorWindow {
                     visible: cc.XRAY_MODE !== xrayNone
                     checked: cc.XRAY_OVERLAY
                     onClicked: cc.XRAY_OVERLAY = checked
-                    r: qsTr("Show as overlay")
+                    suffix: qsTr("Show as overlay")
                 }
 
                 SuLabeledComboBox {
@@ -177,14 +177,14 @@ SiC64InspectorWindow {
                     enabled: cc.XRAY_OVERLAY
                     checked: cc.XRAY_COMPOSITOR === xrayCompositorGpu
                     onClicked: cc.XRAY_COMPOSITOR = checked ? xrayCompositorGpu : xrayCompositorCpu
-                    r: qsTr("GPU compositing")
+                    suffix: qsTr("GPU compositing")
                 }
 
                 SuLabeledCheckBox {
 
                     checked: controller.zoomedOut
                     onClicked: controller.zoomedOut = checked
-                    r: qsTr("Zoom out")
+                    suffix: qsTr("Zoom out")
                 }
             }
 

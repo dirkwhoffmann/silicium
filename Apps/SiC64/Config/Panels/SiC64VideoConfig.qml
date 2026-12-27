@@ -81,8 +81,8 @@ SettingsPage {
 
                 Layout.alignment: Qt.AlignVCenter
 
-                l: "Palette:"
-                lwidth: root.labelWidth
+                label: "Palette:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
 
                 model: [
@@ -133,8 +133,8 @@ SettingsPage {
 
                 Layout.alignment: Qt.AlignVCenter
 
-                l: "Zoom:"
-                lwidth: root.labelWidth
+                label: "Zoom:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
 
                 model: [
@@ -170,8 +170,8 @@ SettingsPage {
 
                 Layout.alignment: Qt.AlignVCenter
 
-                l: "Center:"
-                lwidth: root.labelWidth
+                label: "Center:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
 
                 model: [
@@ -211,8 +211,8 @@ SettingsPage {
 
             SuLabeledComboBox {
 
-                l: "Off state:"
-                lwidth: root.labelWidth
+                label: "Off state:"
+                labelWidth: root.labelWidth
                 controlWidth: root.comboWidth
 
                 model: ["Black", "White noise"]
