@@ -192,7 +192,7 @@ Item {
             ModelButton {
 
                 models: root.amiga.models
-                currentIndex: menuOpen ? root.amiga.configController.summary.model ?? -1 : -1
+                currentIndex: menuOpen ? root.amiga.configController.summary.modelPreset ?? -1 : -1
                 poweredOn: root.amiga.isPoweredOn
                 onSelected: (index) => root.amiga.powerOnModel(index)
             }

@@ -567,15 +567,14 @@ SiAmController::getRenderer() const
 SiAmController::AppInfo
 SiAmController::appInfo() const
 {
-    QStringList models;
-    for (const auto &model : SiAmConfigController::models) models.append(model.first);
-
     return {
         .platform    = Platform::AMIGA,
         .description = "SiAmiga - Amiga emulator",
         .files       = "The virtual machine (.rvm) to load, or media (.adf, .hdf, .iso, ...) to run in a new one.",
         .system      = "an Amiga",
-        .models      = models
+        .models      = { "Amiga 500", "Amiga 1000", "Amiga 2000", "Amiga 500+",
+                         "Amiga 600", "Amiga 1200", "Amiga 3000", "Amiga 4000",
+                         "CDTV", "CD32" }
     };
 }
 

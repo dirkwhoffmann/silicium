@@ -254,7 +254,7 @@ public:
      *      features : Machine properties, each a map of 'text' and 'warning'
      *       monitor : Monitor settings
      *       profile : Profile settings
-     *         model : Matching entry of 'models' or -1
+     *   modelPreset : Matching ModelPreset or -1
      * monitorPreset : Matching MonitorPreset or -1
      * profilePreset : Matching ProfilePreset or -1
      */
@@ -262,13 +262,7 @@ public:
 
     QVariantMap summary() const;
 
-    // The models offered to the user, in the order of the menus
-    static const std::vector<std::pair<QString, vamiga::ModelPreset>> models;
-
-    // Returns the position of a ModelPreset in 'models' (-1 if there is none)
-    static int modelIndex(int preset);
-
-    // Configures the machine as the given model (an index into 'models'), keeping the video format.
+    // Configures the machine as the given model, keeping the video format.
     // Installs AROS if none of the model's original Roms is available.
     Q_INVOKABLE void setupModel(int model);
 
