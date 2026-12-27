@@ -11,8 +11,6 @@
 
 #include "Tiara.h"
 #include "MachineController.h"
-#include <QTimer>
-#include "AudioController.h"
 #include "Si2600MediaController.h"
 #include "Si2600ActivityController.h"
 #include "Si2600ConfigController.h"
@@ -44,25 +42,9 @@ class Si2600Controller : public MachineController {
 
     Q_OBJECT
 
-    // Commands given on the command line
-    std::vector<std::string> execCommands;
-
-    // Describes why the app could not be launched, set by parseArguments()
-    QString errorMessage;
-
-    // The cause of the failure, if known (shown below errorMessage)
-    QString errorDetails;
-
-
     //
     // Components
     //
-
-    // Video renderer
-    Si2600Renderer *m_renderer = nullptr;
-
-    // Audio backend
-    AudioController m_audio;
 
     // Subcontrollers
     std::unique_ptr<Si2600ConfigController> m_configController;
@@ -94,12 +76,6 @@ class Si2600Controller : public MachineController {
     bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
 
-    /* Triggers tick() while the window is open. The frames of the emulator
-     * window can't be used for this, because the system draws them rarely or
-     * not at all while other windows cover it.
-     */
-    QTimer m_tickTimer;
-
 
     //
     // Constructing and initializing
@@ -124,30 +100,6 @@ public:
     // Launches the emulator thread
     void initialize();
 
-    // Parses the command line. Returns false and sets 'errorMessage' if the
-    // arguments are invalid.
-    bool parseArguments(const QCoreApplication &app);
-
-    const QString &getErrorMessage() const { return errorMessage; }
-    const QString &getErrorDetails() const { return errorDetails; }
-
-
-    //
-    // Managing lifetime
-    //
-
-public:
-
-    /* Connects the controller with the window. The machine is powered on once
-     * the scene graph is ready. It is halted when the window is destroyed.
-     */
-    void attachWindow(QQuickWindow *window);
-
-private:
-
-    void windowDidOpen();
-    void windowDidClose();
-
 
     //
     // Methods from MachineController
@@ -155,6 +107,17 @@ private:
 
 protected:
 
+    AppInfo appInfo() const override;
+    void windowDidOpen() override;
+    void coreLoadVm(const std::filesystem::path &path) override { core().loadVm(path); }
+    void corePowerOn() override { } // Done by loadVm()
+    void coreExecScript(const std::string &command) override { core().retroShell.execScript(command); }
+    void coreHalt() override { core().halt(); }
+    void corePowerOff() override { core().powerOffAsync(); }
+    void coreRun() override { core().runAsync(); }
+    void corePause() override { core().pauseAsync(); }
+    void coreHardReset() override { core().hardResetAsync(); }
+    void coreSoftReset() override { core().softResetAsync(); }
     std::optional<RVM> coreRVM() const override;
     void coreSaveWorkspace() override { core().hibernateAsync(true, false); }
     void coreSaveAs(const std::filesystem::path &path) override { core().saveVmAsAsync(path); }
@@ -180,12 +143,6 @@ protected:
 
 public:
 
-    Q_INVOKABLE void powerOnOrOff();
-    Q_INVOKABLE void run();
-    Q_INVOKABLE void pause();
-    Q_INVOKABLE void runOrPause() { isPaused() ? run() : pause(); }
-    Q_INVOKABLE void reset();
-    Q_INVOKABLE void softReset();
     Q_INVOKABLE void brk();
     Q_INVOKABLE void stepOver();
     Q_INVOKABLE void stepInto();
@@ -229,7 +186,6 @@ public:
     Q_PROPERTY(Si2600EventController *eventController READ getEventController CONSTANT)
     Q_PROPERTY(Si2600MediaController *media READ media CONSTANT)
     Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
-    Q_PROPERTY(Si2600Renderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
 
     Si2600ConfigController *getConfigController() const { return m_configController.get(); }
     Si2600InfoController *getInfoController() const { return m_infoController.get(); }
@@ -245,8 +201,8 @@ public:
     Si2600MediaController *media() const { return m_mediaController.get(); }
     ShaderModel *getShaderModel() const { return m_shaderModel.get(); }
 
-    Si2600Renderer *getRenderer() const { return m_renderer; }
-    void setRenderer(Si2600Renderer *ptr);
+    // The renderer with its actual type
+    class Si2600Renderer *getRenderer() const;
 
 
     //
@@ -307,20 +263,11 @@ public:
     void process(const tiara::Message &msg, const std::string &attachment, std::exception_ptr exception);
 
     // Updates the user interface. Called periodically by a timer
-    void tick();
+    void tick() override;
 
 private:
 
     // Logs a failed configuration request
     void logConfigError(const tiara::ConfigMsg &cfg, std::exception_ptr exception);
 
-signals:
-
-    // Breakpoints, watchpoints, or beam traps have changed
-    void guardsChanged();
-
-    void rendererChanged();
-
-    // Lets the window go away. VMWindow calls this signal like a method.
-    void shutdown();
 };

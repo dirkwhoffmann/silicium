@@ -10,17 +10,26 @@
 #pragma once
 
 #include "Controller.h"
+#include "AudioController.h"
 #include "RVMFile.h"
+#include "Renderer.h"
 #include <QJsonValue>
+#include <QTimer>
 #include <QUrl>
 #include <filesystem>
 #include <optional>
+#include <string>
+#include <vector>
+
+class QCoreApplication;
 
 /* Base class of the controllers that run a virtual machine (SiC64Controller,
  * SiAmController, Si2600Controller).
  *
  * It takes care of
  *
+ *   - the command line and the emulator window (starting the core when the
+ *     window opens, and halting it when the window closes),
  *   - the state of the machine and its window (power state, RetroShell, debug
  *     panel, number format, and who gets the keyboard and the mouse),
  *   - the RVM the machine is stored in (saving the workspace, saving and
@@ -58,6 +67,32 @@ protected:
         int port;
     };
 
+    // Describes the app (see parseArguments)
+    struct AppInfo {
+
+        retro::vault::Platform platform;
+        QString description;
+        QString files;
+        QString system; // With article, e.g., "a C64"
+    };
+
+
+    //
+    // Components
+    //
+
+    // Video renderer (nullptr while there is no window)
+    Renderer *m_renderer = nullptr;
+
+    // Audio backend
+    AudioController m_audio;
+
+    /* Triggers tick() while the window is open. The frames of the emulator
+     * window can't be used for this, because the system draws them rarely or
+     * not at all while other windows cover it.
+     */
+    QTimer m_tickTimer;
+
 
     //
     // State
@@ -75,6 +110,15 @@ protected:
     bool m_retroShellIsDirty = false;
 
 private:
+
+    // Commands given on the command line
+    std::vector<std::string> execCommands;
+
+    // Describes why the app could not be launched (see parseArguments)
+    QString errorMessage;
+
+    // The cause of the failure, if known (shown below errorMessage)
+    QString errorDetails;
 
     // Describes why the emulator has paused (empty if there is nothing to tell)
     QString m_infoMessage;
@@ -109,6 +153,40 @@ public:
 
     explicit MachineController(QObject *parent = nullptr);
 
+    /* Parses the command line, opens the RVM it names, and collects the
+     * commands to execute. Returns false and sets the error message if the
+     * arguments are invalid or the RVM could not be opened.
+     */
+    bool parseArguments(const QCoreApplication &app);
+
+    const QString &getErrorMessage() const { return errorMessage; }
+    const QString &getErrorDetails() const { return errorDetails; }
+
+
+    //
+    // Managing the window
+    //
+
+public:
+
+    Q_PROPERTY(Renderer *renderer READ renderer WRITE setRenderer NOTIFY rendererChanged)
+
+    Renderer *renderer() const { return m_renderer; }
+    void setRenderer(Renderer *ptr);
+
+    /* Connects the controller with the window. The machine is started once the
+     * scene graph is ready. It is halted when the window is destroyed.
+     */
+    void attachWindow(QQuickWindow *window);
+
+protected:
+
+    virtual void windowDidOpen();
+    void windowDidClose();
+
+    // Updates the user interface. Called periodically while the window is open
+    virtual void tick() = 0;
+
 
     //
     // Querying the state of the machine
@@ -136,6 +214,28 @@ protected:
     void setState(VMState state);
 
     void setInfoMessage(const QString &message);
+
+    // Called when the core reports a new state
+    void didPowerOff();
+    void didRun();
+    void didPause();
+    void didShutdown();
+
+
+    //
+    // Controlling the machine
+    //
+
+public:
+
+    Q_INVOKABLE void powerOn();
+    Q_INVOKABLE void powerOff();
+    Q_INVOKABLE void powerOnOrOff() { isPoweredOn() ? powerOff() : powerOn(); }
+    Q_INVOKABLE void run();
+    Q_INVOKABLE void pause();
+    Q_INVOKABLE void runOrPause() { isPaused() ? run() : pause(); }
+    Q_INVOKABLE void reset();
+    Q_INVOKABLE void softReset();
 
 
     //
@@ -348,6 +448,23 @@ protected:
 
 protected:
 
+    // Describes the app
+    virtual AppInfo appInfo() const = 0;
+
+    // Starts the machine when the window opens, and halts the emulator thread
+    // when it closes
+    virtual void coreLoadVm(const std::filesystem::path &path) = 0;
+    virtual void corePowerOn() = 0;
+    virtual void coreExecScript(const std::string &command) = 0;
+    virtual void coreHalt() = 0;
+
+    // Controls the machine. coreRun() switches it on if necessary
+    virtual void corePowerOff() = 0;
+    virtual void coreRun() = 0;
+    virtual void corePause() = 0;
+    virtual void coreHardReset() = 0;
+    virtual void coreSoftReset() = 0;
+
     // Returns the RVM the core works with
     virtual std::optional<RVM> coreRVM() const = 0;
 
@@ -410,6 +527,13 @@ private:
 
 signals:
 
+    // Lets the window go away. VMWindow calls this signal like a method.
+    void shutdown();
+
+    // Breakpoints, watchpoints, or beam traps have changed
+    void guardsChanged();
+
+    void rendererChanged();
     void stateChanged();
     void infoMessageChanged();
     void debugPanelChanged();

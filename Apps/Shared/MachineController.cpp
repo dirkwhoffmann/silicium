@@ -8,8 +8,12 @@
 // -----------------------------------------------------------------------------
 
 #include "MachineController.h"
+#include "AppController.h"
 #include "Logger.h"
+#include "MachineFactory.h"
 #include "SleepGuard.h"
+#include <QCommandLineParser>
+#include <QCoreApplication>
 #include <QCursor>
 #include <QDesktopServices>
 #include <QFile>
@@ -28,6 +32,272 @@ MachineController::MachineController(QObject *parent) : Controller(parent)
     // input manager, which owns the actual capture state.
     connect(&inputManager, &InputManager::captureMouseChanged,    this, &MachineController::captureChanged);
     connect(&inputManager, &InputManager::captureKeyboardChanged, this, &MachineController::captureChanged);
+
+    connect(&m_tickTimer, &QTimer::timeout, this, &MachineController::tick);
+}
+
+bool
+MachineController::parseArguments(const QCoreApplication &app)
+{
+    /* <App> [options] [files...]
+     *
+     * Positional arguments:
+     *   files          RVM to load, or media to run in a new machine, which is
+     *                  set up by the quick start setting. Without files, the
+     *                  new machine has no media. In Si2600, it runs the
+     *                  built-in test cartridge (see
+     *                  MachineFactory::machineForArguments).
+     *
+     * Options:
+     *   -e, --exec <cmd>   Execute a command after startup. This option may be
+     *                      specified multiple times and commands are executed
+     *                      in the order they appear on the command line.
+     *   -n, --native <b>   Use the native menu bar (macOS only).
+     */
+
+    const auto info = appInfo();
+
+    QCommandLineOption execOption(
+            QStringList() << "e" << "exec",
+            "Executes a command after startup. May be given multiple times.",
+            "command");
+
+    QCommandLineOption nativeOption(
+            QStringList() << "n" << "native",
+            "Enables native OS integration, such as the native menu bar on macOS. Defaults to true.",
+            "true|false", "true");
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(info.description);
+    const QCommandLineOption helpOption = parser.addHelpOption();
+    parser.addPositionalArgument("files", info.files, "[files...]");
+    parser.addOption(execOption);
+    parser.addOption(nativeOption);
+
+    /* Don't use QCommandLineParser::process(): it quits the process on an
+     * error, which tears down the half-initialized emulator and crashes.
+     * Report the error through the error window instead.
+     */
+    if (!parser.parse(app.arguments())) {
+
+        errorMessage = parser.errorText();
+        qCWarning(siLog).noquote() << errorMessage;
+        return false;
+    }
+
+    // Same reason: print the help and leave without running any destructors
+    if (parser.isSet(helpOption)) {
+
+        fputs(qPrintable(parser.helpText()), stdout);
+        fflush(stdout);
+        std::_Exit(0);
+    }
+
+    const QString native = parser.value(nativeOption).toLower();
+    if (native != "true" && native != "false") {
+
+        errorMessage = "Invalid value for --native: expected true or false";
+        qCWarning(siLog).noquote() << errorMessage;
+        return false;
+    }
+
+    AppController::instance().setNative(native == "true");
+
+    // Only macOS has native menus
+    AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
+
+    execCommands.clear();
+    for (const QString &command : parser.values(execOption)) execCommands.push_back(command.toStdString());
+
+    try {
+
+        // Without a machine, run a new one set up by the quick start setting
+        const auto path = MachineFactory::machineForArguments(info.platform, parser.positionalArguments());
+
+        // Opened here to check it. The core opens it again (see windowDidOpen)
+        RVMFile file(path);
+        if (file.getManifest().platform != info.platform) {
+            throw std::runtime_error(tr("This virtual machine is not %1.").arg(info.system).toStdString());
+        }
+        rvm = RVM { file.root(), file.getManifest() };
+        return true;
+
+    } catch (const std::exception &e) {
+
+        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
+        errorDetails = QString::fromUtf8(e.what());
+        qCWarning(siLog).noquote() << errorMessage << errorDetails;
+        return false;
+    }
+}
+
+void
+MachineController::attachWindow(QQuickWindow *window)
+{
+    m_window = window;
+    inputManager.setCaptureWindow(window);
+    if (!m_window) return;
+
+    if (m_window->isSceneGraphInitialized()) {
+        windowDidOpen();
+    } else {
+        connect(m_window, &QQuickWindow::sceneGraphInitialized, this, [this]() { windowDidOpen(); });
+    }
+
+    connect(m_window, &QObject::destroyed, this, [this]() { windowDidClose(); });
+    connect(m_window, &QQuickWindow::activeChanged, this, [this]() { updateKeyboardCapture(); });
+
+    updateKeyboardCapture();
+}
+
+void
+MachineController::windowDidOpen()
+{
+    qCDebug(siLog) << "Opening the emulator window...";
+
+    // Catch all exceptions. A corrupted RVM can throw here, and Qt doesn't
+    // tolerate an exception that leaves a signal handler (see attachWindow)
+    try {
+
+        /* The core takes the RVM over. It loads the workspace, saves
+         * snapshots into the RVM, tells the Hub whenever it is written, and
+         * serves the Hub's requests to restore one of its snapshots.
+         */
+        if (rvm) {
+
+            applySnapshotLimit();
+            coreLoadVm(rvm->path);
+            refreshRVM();
+        }
+
+    } catch (const std::exception &e) {
+
+        emit showError(tr("Failed to load the virtual machine."), e.what());
+    }
+
+    corePowerOn();
+
+    for (const auto &command : execCommands) {
+
+        qCDebug(siLog).noquote() << "Executing command: '" << command << "'";
+        coreExecScript(command);
+    }
+
+    if (m_renderer) m_renderer->start();
+
+    // Setup to receive input events
+    inputManager.setDelegate(this);
+
+    // Setup the audio backend
+    m_audio.setDelegate(this);
+    m_audio.start();
+
+    // About once per frame
+    m_tickTimer.start(16);
+}
+
+void
+MachineController::windowDidClose()
+{
+    qCDebug(siLog) << "Closing the emulator window...";
+
+    SleepGuard::allowSleep(this);
+
+    m_tickTimer.stop();
+
+    // The window is gone, together with the renderer
+    m_window = nullptr;
+    m_renderer = nullptr;
+
+    inputManager.removeDelegate(this);
+
+    m_audio.removeDelegate(this);
+    m_audio.stop();
+
+    // Halt the emulator thread. The core itself is a static singleton, so we
+    // stop it rather than destroy it.
+    coreHalt();
+}
+
+void
+MachineController::setRenderer(Renderer *ptr)
+{
+    if (m_renderer != ptr) {
+
+        m_renderer = ptr;
+        emit rendererChanged();
+    }
+}
+
+void
+MachineController::powerOn()
+{
+    try {
+        coreRun();
+    } catch (const std::exception &e) {
+        emit showError(tr("The emulator refuses to power on."), e.what());
+    }
+}
+
+void
+MachineController::powerOff()
+{
+    corePowerOff();
+}
+
+void
+MachineController::run()
+{
+    try {
+        coreRun();
+    } catch (const std::exception &e) {
+        emit showError(tr("The emulator refuses to run."), e.what());
+    }
+}
+
+void
+MachineController::pause()
+{
+    corePause();
+}
+
+void
+MachineController::reset()
+{
+    coreHardReset();
+    run();
+}
+
+void
+MachineController::softReset()
+{
+    coreSoftReset();
+}
+
+void
+MachineController::didPowerOff()
+{
+    setInfoMessage("");
+    setState(VMState::OFF);
+}
+
+void
+MachineController::didRun()
+{
+    setInfoMessage("");
+    setState(VMState::RUNNING);
+}
+
+void
+MachineController::didPause()
+{
+    setState(VMState::PAUSED);
+}
+
+void
+MachineController::didShutdown()
+{
+    setState(VMState::HALTED);
 }
 
 void

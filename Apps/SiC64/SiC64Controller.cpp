@@ -12,13 +12,10 @@
 #include "Logger.h"
 #include "OpenRoms.h"
 #include "AppController.h"
-#include "MachineFactory.h"
 #include "Preferences.h"
-#include "SleepGuard.h"
 #include "Images/ImageError.h"
 #include "Roms/RomManager.h"
 #include "utl/abilities/Hashable.h"
-#include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
 #include <QMetaObject>
@@ -56,8 +53,6 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
 SiC64Controller::SiC64Controller()
 {
     LogTask task("Creating SiC64Controller...");
-
-    connect(&m_tickTimer, &QTimer::timeout, this, &SiC64Controller::tick);
 
     m_configController    = make_unique<SiC64ConfigController>(this);
     m_infoController      = make_unique<SiC64InfoController>(this);
@@ -161,224 +156,6 @@ SiC64Controller::installOpenRomFiles(const QString &dir)
     write(kernel_generic, sizeof(kernel_generic));
 }
 
-bool
-SiC64Controller::parseArguments(const QCoreApplication &app)
-{
-    /* SiC64 [options] [files...]
-     *
-     * Positional arguments:
-     *   files          RVM to load, or media (disks, tapes, cartridges,
-     *                  programs) to run in a new machine, which is set up by
-     *                  the quick start setting. Without files, the new machine
-     *                  has no media (see MachineFactory::machineForArguments).
-     *
-     * Options:
-     *   -e, --exec <cmd>   Execute a command after startup. This option may be
-     *                      specified multiple times and commands are executed
-     *                      in the order they appear on the command line.
-     */
-
-    QCommandLineOption execOption(
-            QStringList() << "e" << "exec",
-            "Executes a command after startup. May be given multiple times.",
-            "command");
-
-    QCommandLineOption nativeOption(
-            QStringList() << "n" << "native",
-            "Enables native OS integration, such as the native menu bar on macOS. Defaults to true.",
-            "true|false", "true");
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription("SiC64 - Commodore 64 emulator");
-    const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.d64, .tap, .crt, .prg, ...) to run in a new one.", "[files...]");
-    parser.addOption(execOption);
-    parser.addOption(nativeOption);
-
-    /* Don't use QCommandLineParser::process(): it quits the process on an
-     * error, which tears down the half-initialized emulator and crashes.
-     * Report the error through the error window instead.
-     */
-    if (!parser.parse(app.arguments())) {
-
-        errorMessage = parser.errorText();
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    // Same reason: print the help and leave without running any destructors
-    if (parser.isSet(helpOption)) {
-
-        fputs(qPrintable(parser.helpText()), stdout);
-        fflush(stdout);
-        std::_Exit(0);
-    }
-
-    const QString native = parser.value(nativeOption).toLower();
-    if (native != "true" && native != "false") {
-        errorMessage = "Invalid value for --native: expected true or false";
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    AppController::instance().setNative(native == "true");
-
-    // Only macOS has native menus
-    AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
-
-    execCommands.clear();
-    for (const QString &command : parser.values(execOption)) {
-        printf("Argument: %s\n", command.toStdString().c_str());
-        execCommands.push_back(command.toStdString());
-    }
-
-    try {
-
-        // Without a machine, run a new one set up by the quick start setting
-        auto path = MachineFactory::machineForArguments(Platform::C64, parser.positionalArguments());
-
-        // Opened here to check it. The core opens it again (see windowDidOpen).
-        RVMFile file(path);
-        rvm = RVM { file.root(), file.getManifest() };
-        return true;
-
-    } catch (std::exception &e) {
-
-        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
-        errorDetails = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << errorMessage << errorDetails;
-        return false;
-    }
-}
-
-void
-SiC64Controller::start()
-{
-    qCDebug(siLog) << "Starting SiC64Controller...";
-}
-
-void
-SiC64Controller::stop()
-{
-    qCDebug(siLog) << "Stopping SiC64Controller...";
-}
-
-void
-SiC64Controller::attachWindow(QQuickWindow *window)
-{
-    m_window = window;
-    inputManager.setCaptureWindow(window);
-    if (!m_window) return;
-
-    if (m_window->isSceneGraphInitialized()) {
-        qCDebug(siLog) << "windowDidOpen() (scene graph already initialized)";
-        windowDidOpen();
-
-    } else {
-        connect(m_window, &QQuickWindow::sceneGraphInitialized, this, [this]() {
-            qCDebug(siLog) << "windowDidOpen()";
-            windowDidOpen();
-        });
-    }
-
-    connect(m_window, &QObject::destroyed, this, [this]() {
-        qCDebug(siLog) << "windowDidClose()";
-        windowDidClose();
-    });
-
-    connect(m_window, &QQuickWindow::activeChanged, this, [this]() {
-        updateKeyboardCapture();
-    });
-
-    updateKeyboardCapture();
-}
-
-void
-SiC64Controller::windowDidOpen()
-{
-    // Power on the emulator
-    core().c64.installOpenRoms();
-
-    // A corrupted RVM can throw here. This runs inside a Qt signal handler
-    // (see attachWindow()), and Qt does not tolerate an exception escaping
-    // one, so the failure must be caught here rather than left to propagate.
-    try {
-
-        /* The core takes the RVM over. It loads the workspace, saves
-         * snapshots into the RVM, tells the Hub whenever it is written, and
-         * serves the Hub's requests to restore one of its snapshots.
-         */
-        applySnapshotLimit();
-        core().c64.loadVm(rvm->path);
-        refreshRVM();
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to load workspace."), e.what());
-    }
-
-    core().powerOnAsync();
-
-    for (const auto &command : execCommands) {
-
-        qCDebug(siLog).noquote() << "Executing command: '" << command << "'";
-        core().retroShell.execScriptAsync(command);
-    }
-
-    // Start the renderer
-    startRenderer();
-
-    // Setup to receive input events
-    inputManager.setDelegate(this);
-
-    // Setup the audio backend
-    m_audio.setDelegate(this);
-    m_audio.start();
-
-    // About once per frame
-    m_tickTimer.start(16);
-}
-
-void
-SiC64Controller::windowDidClose()
-{
-    SleepGuard::allowSleep(this);
-
-    m_tickTimer.stop();
-    stopRenderer();
-
-    inputManager.removeDelegate(this);
-
-    m_audio.removeDelegate(this);
-    m_audio.stop();
-
-    // Halt the emulator thread. The core itself is a static singleton (see
-    // core()), so we stop it rather than destroy it.
-    core().halt();
-}
-
-void
-SiC64Controller::setRenderer(SiC64Renderer *ptr)
-{
-    if (m_renderer != ptr) {
-
-        m_renderer = ptr;
-        emit rendererChanged();
-    }
-}
-
-void
-SiC64Controller::startRenderer()
-{
-    if (m_renderer) m_renderer->start();
-}
-
-void
-SiC64Controller::stopRenderer()
-{
-    if (m_renderer) m_renderer->stop();
-}
-
 void
 SiC64Controller::keyDown(QKeyEvent *event, KeyModifier modifiers)
 {
@@ -457,51 +234,6 @@ SiC64Controller::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
         const int sampleCount = buffer.size() / 2;
         core().audioPort.copyInterleaved(buffer.data(), sampleCount);
     });
-}
-
-void
-SiC64Controller::run()
-{
-    try {
-        core().runAsync();
-    } catch (const std::exception &e) {
-        emit showError(tr("The emulator refuses to run."), e.what());
-    }
-}
-
-void
-SiC64Controller::pause()
-{
-    core().pauseAsync();
-}
-
-void
-SiC64Controller::reset()
-{
-    core().hardResetAsync();
-    run();
-}
-
-void
-SiC64Controller::powerOn()
-{
-    try {
-        core().runAsync();
-    } catch (const std::exception &e) {
-        emit showError(tr("The emulator refuses to power on."), e.what());
-    }
-}
-
-void
-SiC64Controller::powerOff()
-{
-    core().powerOffAsync();
-}
-
-void
-SiC64Controller::softReset()
-{
-    core().softResetAsync();
 }
 
 void
@@ -603,32 +335,6 @@ SiC64Controller::didPowerOn()
     }
 }
 
-void
-SiC64Controller::didPowerOff()
-{
-    setInfoMessage("");
-    setState(VMState::OFF);
-}
-
-void
-SiC64Controller::didRun()
-{
-    setInfoMessage("");
-    setState(VMState::RUNNING);
-}
-
-void
-SiC64Controller::didPause()
-{
-    setState(VMState::PAUSED);
-}
-
-void
-SiC64Controller::didShutdown()
-{
-    setState(VMState::HALTED);
-}
-
 QString
 SiC64Controller::pauseReason(const Message &msg)
 {
@@ -658,6 +364,30 @@ SiC64Controller::pauseReason(const Message &msg)
         default:
             return "";
     }
+}
+
+SiC64Renderer *
+SiC64Controller::getRenderer() const
+{
+    return static_cast<SiC64Renderer *>(m_renderer);
+}
+
+SiC64Controller::AppInfo
+SiC64Controller::appInfo() const
+{
+    return {
+        .platform    = Platform::C64,
+        .description = "SiC64 - Commodore 64 emulator",
+        .files       = "The virtual machine (.rvm) to load, or media (.d64, .tap, .crt, .prg, ...) to run in a new one.",
+        .system      = "a C64"
+    };
+}
+
+void
+SiC64Controller::coreLoadVm(const fs::path &path)
+{
+    core().c64.installOpenRoms();
+    core().c64.loadVm(path);
 }
 
 std::optional<MachineController::RVM>
@@ -1037,7 +767,7 @@ SiC64Controller::tick()
 
     update();
     getActivityController()->update(cpuInfo.cycle, c64Info.frame,
-                                    m_renderer ? m_renderer->frameCount() : 0);
+                                    m_renderer ? getRenderer()->frameCount() : 0);
     getEventController()->tick();
     getCIAController()->tick();
     getXRayController()->tick();

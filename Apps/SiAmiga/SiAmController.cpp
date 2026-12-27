@@ -11,13 +11,10 @@
 #include "SiAmRenderer.h"
 #include "Logger.h"
 #include "AppController.h"
-#include "MachineFactory.h"
 #include "Preferences.h"
-#include "SleepGuard.h"
 #include "Images/ImageError.h"
 #include "Roms/RomManager.h"
 #include "utl/abilities/Hashable.h"
-#include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
 #include <QThreadPool>
@@ -54,8 +51,6 @@ process(const void *listener, const Message msg, std::exception_ptr exception)
 SiAmController::SiAmController()
 {
     LogTask task("Creating SiAmController...");
-
-    connect(&m_tickTimer, &QTimer::timeout, this, &SiAmController::tick);
 
     // Connect control port 0 to the mouse (device 1, see
     // InputManager::updateDevices()), the usual setup on an Amiga
@@ -185,201 +180,12 @@ SiAmController::workspaceFolder() const
     return rvm->path / RVMFile::workspaceDir;
 }
 
-bool
-SiAmController::parseArguments(const QCoreApplication &app)
-{
-    QCommandLineOption execOption(
-            QStringList() << "e" << "exec",
-            "Executes a command after startup. May be given multiple times.",
-            "command");
-
-    QCommandLineOption nativeOption(
-            QStringList() << "n" << "native",
-            "Enables native OS integration, such as the native menu bar on macOS. Defaults to true.",
-            "true|false", "true");
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription("SiAmiga - Amiga emulator");
-    const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("files", "The virtual machine (.rvm) to load, or media (.adf, .hdf, .iso, ...) to run in a new one.", "[files...]");
-    parser.addOption(execOption);
-    parser.addOption(nativeOption);
-
-    /* Don't use QCommandLineParser::process(): it quits the process on an
-     * error, which tears down the half-initialized emulator and crashes.
-     * Report the error through the error window instead.
-     */
-    if (!parser.parse(app.arguments())) {
-
-        errorMessage = parser.errorText();
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    // Same reason: print the help and leave without running any destructors
-    if (parser.isSet(helpOption)) {
-
-        fputs(qPrintable(parser.helpText()), stdout);
-        fflush(stdout);
-        std::_Exit(0);
-    }
-
-    const QString native = parser.value(nativeOption).toLower();
-    if (native != "true" && native != "false") {
-        errorMessage = "Invalid value for --native: expected true or false";
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    AppController::instance().setNative(native == "true");
-
-    // Only macOS has native menus
-    AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
-
-    execCommands.clear();
-    for (const QString &command : parser.values(execOption)) {
-        execCommands.push_back(command.toStdString());
-    }
-
-    try {
-        // Without a machine, run a new one set up by the quick start setting
-        auto path = MachineFactory::machineForArguments(Platform::AMIGA, parser.positionalArguments());
-
-        // Opened here to check it. The core opens it again (see windowDidOpen).
-        RVMFile file(path);
-        rvm = RVM { file.root(), file.getManifest() };
-        return true;
-    } catch (std::exception &e) {
-        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
-        errorDetails = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << errorMessage << errorDetails;
-        return false;
-    }
-}
-
-void
-SiAmController::start()
-{
-    qCDebug(siLog) << "Starting SiAmController...";
-}
-
-void
-SiAmController::stop()
-{
-    qCDebug(siLog) << "Stopping SiAmController...";
-}
-
 void
 SiAmController::refreshInspectors()
 {
     for (auto *child : findChildren<SiAmInspectorController *>(Qt::FindDirectChildrenOnly)) {
         if (child->isActive()) child->refresh();
     }
-}
-
-void
-SiAmController::attachWindow(QQuickWindow *window)
-{
-    m_window = window;
-    inputManager.setCaptureWindow(window);
-    if (!m_window) return;
-
-    if (m_window->isSceneGraphInitialized()) {
-        qCDebug(siLog) << "windowDidOpen() (scene graph already initialized)";
-        windowDidOpen();
-
-    } else {
-        connect(m_window, &QQuickWindow::sceneGraphInitialized, this, [this]() {
-            qCDebug(siLog) << "windowDidOpen()";
-            windowDidOpen();
-        });
-    }
-
-    connect(m_window, &QObject::destroyed, this, [this]() {
-        qCDebug(siLog) << "windowDidClose()";
-        windowDidClose();
-    });
-
-    connect(m_window, &QQuickWindow::activeChanged, this, [this]() {
-        updateKeyboardCapture();
-    });
-
-    updateKeyboardCapture();
-}
-
-void
-SiAmController::windowDidOpen()
-{
-    try {
-        /* The core takes the RVM over. It loads the workspace, saves
-         * snapshots into the RVM, tells the Hub whenever it is written, and
-         * serves the Hub's requests to restore one of its snapshots.
-         */
-        applySnapshotLimit();
-        core().amiga.loadVm(rvm->path);
-        refreshRVM();
-    } catch (const std::exception &e) {
-        emit showError(tr("Failed to load workspace."), e.what());
-    }
-
-    core().powerOnAsync();
-
-    for (const auto &command : execCommands) {
-
-        qCDebug(siLog).noquote() << "Executing command: '" << command << "'";
-        core().retroShell.execScriptAsync(command);
-    }
-
-    startRenderer();
-
-    // Setup to receive input events
-    inputManager.setDelegate(this);
-
-    m_audio.setDelegate(this);
-    m_audio.start();
-
-    // About once per frame
-    m_tickTimer.start(16);
-}
-
-void
-SiAmController::windowDidClose()
-{
-    SleepGuard::allowSleep(this);
-
-    m_tickTimer.stop();
-    stopRenderer();
-
-    inputManager.removeDelegate(this);
-
-    m_audio.removeDelegate(this);
-    m_audio.stop();
-
-    // The core is a static singleton (see core()), so halt it rather than
-    // destroy it
-    core().halt();
-}
-
-void
-SiAmController::setRenderer(SiAmRenderer *ptr)
-{
-    if (m_renderer != ptr) {
-
-        m_renderer = ptr;
-        emit rendererChanged();
-    }
-}
-
-void
-SiAmController::startRenderer()
-{
-    if (m_renderer) m_renderer->start();
-}
-
-void
-SiAmController::stopRenderer()
-{
-    if (m_renderer) m_renderer->stop();
 }
 
 void
@@ -549,51 +355,6 @@ SiAmController::logConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr 
         (cfg.id >= 0 ? " (component " + QString::number(cfg.id) + ")" : QString());
 
     qCWarning(siLog).noquote() << "Failed to change the configuration." << detail + ": " + errorText(exception);
-}
-
-void
-SiAmController::run()
-{
-    try {
-        core().runAsync();
-    } catch (const std::exception &e) {
-        emit showError(tr("The emulator refuses to run."), e.what());
-    }
-}
-
-void
-SiAmController::pause()
-{
-    core().pauseAsync();
-}
-
-void
-SiAmController::reset()
-{
-    core().hardResetAsync();
-    run();
-}
-
-void
-SiAmController::powerOn()
-{
-    try {
-        core().runAsync();
-    } catch (const std::exception &e) {
-        emit showError(tr("The emulator refuses to power on."), e.what());
-    }
-}
-
-void
-SiAmController::powerOff()
-{
-    core().powerOffAsync();
-}
-
-void
-SiAmController::softReset()
-{
-    core().softResetAsync();
 }
 
 void
@@ -783,32 +544,6 @@ SiAmController::didPowerOn()
 }
 
 void
-SiAmController::didPowerOff()
-{
-    setInfoMessage("");
-    setState(VMState::OFF);
-}
-
-void
-SiAmController::didRun()
-{
-    setInfoMessage("");
-    setState(VMState::RUNNING);
-}
-
-void
-SiAmController::didPause()
-{
-    setState(VMState::PAUSED);
-}
-
-void
-SiAmController::didShutdown()
-{
-    setState(VMState::HALTED);
-}
-
-void
 SiAmController::didHdrAttach(i64 nr)
 {
     auto &core = SiAmController::core();
@@ -821,6 +556,23 @@ SiAmController::didHdrAttach(i64 nr)
             "the %2 MB limit. It is kept in the virtual machine folder only.")
             .arg(nr).arg(hdrSnapshotLimit));
     }
+}
+
+SiAmRenderer *
+SiAmController::getRenderer() const
+{
+    return static_cast<SiAmRenderer *>(m_renderer);
+}
+
+SiAmController::AppInfo
+SiAmController::appInfo() const
+{
+    return {
+        .platform    = Platform::AMIGA,
+        .description = "SiAmiga - Amiga emulator",
+        .files       = "The virtual machine (.rvm) to load, or media (.adf, .hdf, .iso, ...) to run in a new one.",
+        .system      = "an Amiga"
+    };
 }
 
 std::optional<MachineController::RVM>
@@ -1047,7 +799,7 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
             // renderer's MON_CENTER == 1 (Automatic) cutout. Mirrors
             // MyController.swift's own .VIEWPORT case.
             if (m_renderer) {
-                m_renderer->updateTextureRect(msg.viewport.hstrt, msg.viewport.vstrt,
+                getRenderer()->updateTextureRect(msg.viewport.hstrt, msg.viewport.vstrt,
                                                msg.viewport.hstop, msg.viewport.vstop);
             }
             break;
@@ -1128,7 +880,7 @@ SiAmController::tick()
 
     update();
     getActivityController()->update(cpuInfo.clock, amigaInfo.frame,
-                                    m_renderer ? m_renderer->frameCount() : 0);
+                                    m_renderer ? getRenderer()->frameCount() : 0);
     getCIAController()->tick();
     getEventController()->tick();
     getMemoryController()->tick();

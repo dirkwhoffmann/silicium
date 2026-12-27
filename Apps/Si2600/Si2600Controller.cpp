@@ -8,14 +8,12 @@
 // -----------------------------------------------------------------------------
 
 #include "Si2600Controller.h"
+#include "Si2600Renderer.h"
 #include "AppController.h"
-#include "MachineFactory.h"
 #include "Logger.h"
 #include "Preferences.h"
-#include "SleepGuard.h"
 #include "RVMFile.h"
 #include "Carts/CartManager.h"
-#include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
 #include <QMetaObject>
@@ -45,8 +43,6 @@ Si2600Controller::Si2600Controller()
     // Start values that differ from the other apps
     m_state = VMState::OFF;
     m_format = 1;
-
-    connect(&m_tickTimer, &QTimer::timeout, this, &Si2600Controller::tick);
 
     m_configController    = std::make_unique<Si2600ConfigController>(this);
     m_infoController      = std::make_unique<Si2600InfoController>(this);
@@ -112,214 +108,6 @@ Si2600Controller::initialize()
     cartManager.scanFolders();
 }
 
-bool
-Si2600Controller::parseArguments(const QCoreApplication &app)
-{
-    /* Si2600 [options] [files...]
-     *
-     * Positional arguments:
-     *   files          RVM, cartridges, or a snapshot to load. Cartridges
-     *                  are run in a new machine, which is set up by the quick
-     *                  start setting (see MachineFactory::machineForArguments).
-     *                  A snapshot is opened in a new machine. Without files,
-     *                  the new machine runs the built-in test cartridge.
-     *
-     * Options:
-     *   -e, --exec <cmd>   Execute a command after startup. This option may be
-     *                      specified multiple times and commands are executed
-     *                      in the order they appear on the command line.
-     */
-
-    QCommandLineOption execOption(
-            QStringList() << "e" << "exec",
-            "Executes a command after startup. May be given multiple times.",
-            "command");
-
-    QCommandLineOption nativeOption(
-            QStringList() << "n" << "native",
-            "Enables native OS integration, such as the native menu bar on macOS. Defaults to true.",
-            "true|false", "true");
-
-    QCommandLineParser parser;
-    parser.setApplicationDescription("Si2600 - Atari 2600 emulator");
-    const QCommandLineOption helpOption = parser.addHelpOption();
-    parser.addPositionalArgument("files", "The virtual machine (.rvm) or cartridges (.a26, .bin) to load.", "[files...]");
-    parser.addOption(execOption);
-    parser.addOption(nativeOption);
-
-    /* Don't use QCommandLineParser::process(): it quits the process on an
-     * error, which tears down the half-initialized emulator and crashes.
-     * Report the error through the error window instead.
-     */
-    if (!parser.parse(app.arguments())) {
-
-        errorMessage = parser.errorText();
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    // Same reason: print the help and leave without running any destructors
-    if (parser.isSet(helpOption)) {
-
-        fputs(qPrintable(parser.helpText()), stdout);
-        fflush(stdout);
-        std::_Exit(0);
-    }
-
-    const QString native = parser.value(nativeOption).toLower();
-    if (native != "true" && native != "false") {
-
-        errorMessage = "Invalid value for --native: expected true or false";
-        qCWarning(siLog).noquote() << errorMessage;
-        return false;
-    }
-
-    AppController::instance().setNative(native == "true");
-
-    // Only macOS has native menus
-    AppController::instance().setCustomMenu(!OS_MACOS || native == "false");
-
-    const QStringList files = parser.positionalArguments();
-    for (const QString &command : parser.values(execOption)) execCommands.push_back(command.toStdString());
-
-    try {
-
-        const auto file = MachineFactory::machineForArguments(Platform::ATARI2600, files);
-
-        // Opened here to check it. The core opens it again (see windowDidOpen)
-        RVMFile machine(file);
-        if (!machine.getManifest().isAtari2600()) {
-            throw std::runtime_error(tr("This virtual machine is not an Atari 2600.").toStdString());
-        }
-        rvm = RVM { machine.root(), machine.getManifest() };
-        return true;
-
-    } catch (const std::exception &e) {
-
-        errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
-        errorDetails = QString::fromUtf8(e.what());
-        qCWarning(siLog).noquote() << errorMessage << errorDetails;
-        return false;
-    }
-}
-
-void
-Si2600Controller::attachWindow(QQuickWindow *window)
-{
-    m_window = window;
-    inputManager.setCaptureWindow(window);
-    if (!m_window) return;
-
-    if (m_window->isSceneGraphInitialized()) {
-        windowDidOpen();
-    } else {
-        connect(m_window, &QQuickWindow::sceneGraphInitialized, this, [this]() { windowDidOpen(); });
-    }
-
-    connect(m_window, &QObject::destroyed, this, [this]() { windowDidClose(); });
-    connect(m_window, &QQuickWindow::activeChanged, this, [this]() { updateKeyboardCapture(); });
-
-    updateKeyboardCapture();
-}
-
-void
-Si2600Controller::windowDidOpen()
-{
-    qCDebug(siLog) << "Opening the emulator window...";
-
-    if (rvm) {
-
-        try {
-
-            // Loads the workspace and switches the console on
-            applySnapshotLimit();
-            core().loadVm(rvm->path);
-            refreshRVM();
-
-        } catch (const std::exception &e) {
-
-            emit showError(tr("Failed to load the virtual machine."), e.what());
-        }
-    }
-
-    for (const auto &command : execCommands) core().retroShell.execScript(command);
-
-    // Start the renderer
-    if (m_renderer) m_renderer->start();
-
-    // Setup to receive input events. Let the first player use the keyboard
-    inputManager.setDelegate(this);
-    if (inputManager.getPort0() == 0 && inputManager.getPort1() == 0) inputManager.setPort0(2);
-
-    // Setup the audio backend
-    m_audio.setDelegate(this);
-    m_audio.start();
-
-    m_configIsDirty = m_infoIsDirty = m_retroShellIsDirty = true;
-
-    // About once per frame
-    m_tickTimer.start(16);
-}
-
-void
-Si2600Controller::windowDidClose()
-{
-    qCDebug(siLog) << "Closing the emulator window...";
-
-    SleepGuard::allowSleep(this);
-
-    m_tickTimer.stop();
-
-    // The window is gone, together with the renderer
-    m_window = nullptr;
-    m_renderer = nullptr;
-
-    inputManager.removeDelegate(this);
-
-    m_audio.removeDelegate(this);
-    m_audio.stop();
-
-    core().halt();
-}
-
-void
-Si2600Controller::powerOnOrOff()
-{
-    isPoweredOn() ? core().powerOffAsync() : run();
-}
-
-void
-Si2600Controller::run()
-{
-    try {
-
-        core().runAsync();
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("The emulator refuses to run."), e.what());
-    }
-}
-
-void
-Si2600Controller::pause()
-{
-    core().pauseAsync();
-}
-
-void
-Si2600Controller::reset()
-{
-    core().hardResetAsync();
-    run();
-}
-
-void
-Si2600Controller::softReset()
-{
-    core().softResetAsync();
-}
-
 void
 Si2600Controller::brk()
 {
@@ -381,16 +169,6 @@ void
 Si2600Controller::toggleSwitch(PanelSwitch s)
 {
     setSwitch(s, !core().getSwitch(s));
-}
-
-void
-Si2600Controller::setRenderer(Si2600Renderer *ptr)
-{
-    if (m_renderer != ptr) {
-
-        m_renderer = ptr;
-        emit rendererChanged();
-    }
 }
 
 void
@@ -582,6 +360,34 @@ Si2600Controller::pauseReason(const Message &msg)
     }
 }
 
+Si2600Renderer *
+Si2600Controller::getRenderer() const
+{
+    return static_cast<Si2600Renderer *>(m_renderer);
+}
+
+Si2600Controller::AppInfo
+Si2600Controller::appInfo() const
+{
+    return {
+        .platform    = Platform::ATARI2600,
+        .description = "Si2600 - Atari 2600 emulator",
+        .files       = "The virtual machine (.rvm) or cartridges (.a26, .bin) to load.",
+        .system      = "an Atari 2600"
+    };
+}
+
+void
+Si2600Controller::windowDidOpen()
+{
+    MachineController::windowDidOpen();
+
+    // Let the first player use the keyboard
+    if (inputManager.getPort0() == 0 && inputManager.getPort1() == 0) inputManager.setPort0(2);
+
+    m_configIsDirty = m_infoIsDirty = m_retroShellIsDirty = true;
+}
+
 std::optional<MachineController::RVM>
 Si2600Controller::coreRVM() const
 {
@@ -674,34 +480,32 @@ Si2600Controller::process(const Message &msg, const std::string &attachment, std
 
         case Msg::VIDEO_FORMAT:
 
-            if (m_renderer) m_renderer->updateVideoFormat();
+            if (m_renderer) getRenderer()->updateVideoFormat();
             m_configIsDirty = true;
             m_infoIsDirty = true;
             break;
 
         case Msg::POWER:
 
-            if (!msg.value) setInfoMessage("");
-            setState(msg.value ? VMState::PAUSED : VMState::OFF);
+            msg.value ? setState(VMState::PAUSED) : didPowerOff();
             m_infoIsDirty = true;
             break;
 
         case Msg::RUN:
 
-            setInfoMessage("");
-            setState(VMState::RUNNING);
+            didRun();
             m_infoIsDirty = true;
             break;
 
         case Msg::PAUSE:
 
-            setState(VMState::PAUSED);
+            didPause();
             m_infoIsDirty = true;
             break;
 
         case Msg::SHUTDOWN:
 
-            setState(VMState::HALTED);
+            didShutdown();
             break;
 
         case Msg::ABORT:

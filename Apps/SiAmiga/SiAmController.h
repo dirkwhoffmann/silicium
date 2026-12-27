@@ -12,8 +12,6 @@
 #include "VAmiga.h"
 #include "MachineController.h"
 #include "MediaArchive.h"
-#include <QTimer>
-#include "AudioController.h"
 #include "RVMFile.h"
 #include "ShaderModel.h"
 #include "SiAmRenderer.h"
@@ -45,24 +43,9 @@ class SiAmController : public MachineController {
 
     Q_OBJECT
 
-    // Command line arguments
-    std::vector<std::string> execCommands;
-
-    // Describes why the RVM could not be opened, set by parseArguments()
-    QString errorMessage;
-
-    // The cause of the failure, if known (shown below errorMessage)
-    QString errorDetails;
-
     //
     // Components
     //
-
-    // Video renderer
-    class SiAmRenderer *m_renderer = nullptr;
-
-    // Audio backend
-    AudioController m_audio;
 
     // Subcontrollers
     std::unique_ptr<SiAmActivityController> m_activityController;
@@ -122,12 +105,6 @@ class SiAmController : public MachineController {
     bool m_shaderIsDirty = false;
     bool m_infoIsDirty = false;
 
-    /* Triggers tick() while the window is open. The frames of the emulator
-     * window can't be used for this, because the system draws them rarely or
-     * not at all while other windows cover it.
-     */
-    QTimer m_tickTimer;
-
 
     //
     // Constructing and initializing
@@ -147,12 +124,6 @@ public:
      * travels with the RVM.
      */
     std::filesystem::path workspaceFolder() const;
-
-    // Parses the command line, opens the RVM it names into 'RVM', and
-    // collects any --exec (-e) commands into execCommands. Returns false if
-    // no RVM was given or it could not be opened, in which case
-    // errorMessage describes the failure.
-    bool parseArguments(const QCoreApplication &app);
 
     /* The Rom library: a fixed, app-private folder that only this class and
      * SiAmConfigController::copyToLibrary() ever write to (mirrors
@@ -174,34 +145,6 @@ private:
      */
     static void installBundledRomFiles(const QString &dir);
 
-public:
-
-    Q_PROPERTY(QString errorMessage READ getErrorMessage CONSTANT)
-    const QString &getErrorMessage() const { return errorMessage; }
-    const QString &getErrorDetails() const { return errorDetails; }
-
-
-    //
-    // Managing lifetime
-    //
-
-public:
-
-    void start() override;
-    Q_INVOKABLE void stop() override;
-
-    // Starts the emulator core once the window's scene graph is ready, and
-    // halts it when the window is destroyed (see attachWindow() below).
-    void windowDidOpen();
-    void windowDidClose();
-
-    void startRenderer();
-    void stopRenderer();
-
-    // Associates this controller with its emulator window and wires up the
-    // sceneGraphInitialized/destroyed signals to windowDidOpen()/windowDidClose().
-    void attachWindow(QQuickWindow *window);
-
 
     //
     // Managing the emulator state
@@ -221,15 +164,6 @@ public:
 
     int powerLed() const { return m_powerLed; }
 
-    Q_INVOKABLE void powerOn();
-    Q_INVOKABLE void powerOff();
-    Q_INVOKABLE void powerOnOrOff() { isPoweredOn() ? powerOff() : powerOn(); }
-    Q_INVOKABLE void run();
-    Q_INVOKABLE void pause();
-    Q_INVOKABLE void runOrPause() { isPaused() ? run() : pause(); }
-
-    Q_INVOKABLE void reset();
-    Q_INVOKABLE void softReset();
     Q_INVOKABLE void stepOver();
     Q_INVOKABLE void stepInto();
     Q_INVOKABLE void finishLine();
@@ -280,7 +214,6 @@ public:
     Q_PROPERTY(SiAmCPUController *cpuController READ getCPUController CONSTANT)
     Q_PROPERTY(SiAmDeniseController *deniseController READ getDeniseController CONSTANT)
     Q_PROPERTY(SiAmPortController *portController READ getPortController CONSTANT)
-    Q_PROPERTY(SiAmRenderer *renderer READ getRenderer WRITE setRenderer NOTIFY rendererChanged)
     Q_PROPERTY(SiAmMediaController *media READ media CONSTANT)
     Q_PROPERTY(ShaderModel *shaderModel READ getShaderModel CONSTANT)
 
@@ -303,8 +236,8 @@ public:
     SiAmDeniseController *getDeniseController() const { return m_deniseController.get(); }
     SiAmPortController *getPortController() const { return m_portController.get(); }
 
-    class SiAmRenderer *getRenderer() const { return m_renderer; }
-    void setRenderer(class SiAmRenderer *ptr);
+    // The renderer with its actual type
+    class SiAmRenderer *getRenderer() const;
 
     SiAmMediaController *media() const { return m_mediaController.get(); }
 
@@ -353,6 +286,16 @@ public:
 
 protected:
 
+    AppInfo appInfo() const override;
+    void coreLoadVm(const std::filesystem::path &path) override { core().amiga.loadVm(path); }
+    void corePowerOn() override { core().powerOnAsync(); }
+    void coreExecScript(const std::string &command) override { core().retroShell.execScriptAsync(command); }
+    void coreHalt() override { core().halt(); }
+    void corePowerOff() override { core().powerOffAsync(); }
+    void coreRun() override { core().runAsync(); }
+    void corePause() override { core().pauseAsync(); }
+    void coreHardReset() override { core().hardResetAsync(); }
+    void coreSoftReset() override { core().softResetAsync(); }
     std::optional<RVM> coreRVM() const override;
     void coreSaveWorkspace() override { core().amiga.saveVmAsync(); }
     void coreSaveAs(const std::filesystem::path &path) override { core().amiga.saveVmAsAsync(path); }
@@ -394,7 +337,7 @@ public:
     void update();
 
     // Updates the user interface. Called periodically by a timer
-    void tick();
+    void tick() override;
 
 private:
 
@@ -406,19 +349,10 @@ private:
 
     // Called within the message receiver
     void didPowerOn();
-    void didPowerOff();
-    void didRun();
-    void didPause();
-    void didShutdown();
     void didHdrAttach(i64 nr);
 
 signals:
 
-    // Breakpoints, watchpoints, or beam traps have changed
-    void guardsChanged();
-
-    void rendererChanged();
-    void shutdown();
     void warpingChanged();
     void powerLedChanged();
 };
