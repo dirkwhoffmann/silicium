@@ -31,7 +31,6 @@ SiC64InspectorWindow {
     currentController: controller.memoryController
 
     readonly property var mem: controller.memoryController
-    readonly property var displayedBankInfo: mem.banks.length > 0 ? mem.banks[mem.displayedBank] : ({})
 
     // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded.
     readonly property int numBase: (controller.format === 0 || controller.format === 1) ? 16 : 10

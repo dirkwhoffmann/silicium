@@ -29,7 +29,6 @@ SiC64InspectorWindow {
 
     readonly property var cc: controller.configController
     readonly property int tab: 21
-    readonly property int tabtab: 42
 
     // Mirrors vc64::XRayMode (see XRayTypes.h)
     readonly property int xrayNone: 0

@@ -9,7 +9,6 @@ RowLayout {
     property alias value: valueLabel.text
 
     property int keyWidth: 100
-    property int valueWidth: 150
 
     spacing: 15
     Layout.fillWidth: true

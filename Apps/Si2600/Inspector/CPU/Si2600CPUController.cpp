@@ -126,8 +126,6 @@ Si2600CPUController::toList(const std::vector<GuardInfo> &guards) const
     for (size_t i = 0; i < guards.size(); i++) {
 
         result.append(QVariantMap {
-            { "nr", int(i) },
-            { "addrValue", int(guards[i].addr) },
             { "addr", formatNumber(guards[i].addr, 4) },
             { "enabled", guards[i].enabled }
         });

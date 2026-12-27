@@ -29,9 +29,9 @@
 #     qml/Dialogs  the dialog frame and the standard dialogs
 #     resources/   fonts and sounds the theme needs
 
-# The theme singletons
-foreach(name Style Fonts Size Sounds)
-    set_source_files_properties("qml/Theme/${name}.qml" PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
+# The singletons
+foreach(name Theme/Style Theme/Fonts Theme/Size Theme/Sounds Controls/Numbers)
+    set_source_files_properties("qml/${name}.qml" PROPERTIES QT_QML_SINGLETON_TYPE TRUE)
 endforeach()
 
 file(GLOB_RECURSE SULFUR_QML CONFIGURE_DEPENDS RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" "qml/*.qml")

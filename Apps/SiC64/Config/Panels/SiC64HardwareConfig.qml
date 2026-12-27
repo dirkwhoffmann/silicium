@@ -23,7 +23,6 @@ SettingsPage {
     readonly property var config: controller.configController
 
     readonly property int labelWidth: 84
-    readonly property int comboWidth: 200
     readonly property int sectionWidth: 320
 
     readonly property var sidAddressModel: {

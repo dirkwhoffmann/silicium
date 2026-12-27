@@ -53,12 +53,6 @@ Item {
         nameFilters: ["Virtual Machines (*.rvm)"]
         defaultSuffix: "rvm"
 
-        function openWithUUID(uuid) {
-
-            cloneDialog.uuid = uuid
-            cloneDialog.open()
-        }
-
         onAccepted: {
             console.log("User selected file: " + selectedFile, " UUID: ", uuid)
             hc.cloneVM(uuid, selectedFile)

@@ -320,6 +320,21 @@ ApplicationWindow {
                     }
 
                     Sample {
+                        caption: "SuEditableList"
+                        SuEditableList {
+
+                            property var entries: [{ text: "Red", enabled: true }, { text: "Green", enabled: false }]
+
+                            title: "Color"
+                            model: entries
+                            onToggled: (row) => entries = entries.map((e, i) => i === row ? { text: e.text, enabled: !e.enabled } : e)
+                            onEdited: (row, text) => entries = entries.map((e, i) => i === row ? { text: text, enabled: e.enabled } : e)
+                            onRemoved: (row) => entries = entries.filter((e, i) => i !== row)
+                            onAdded: (text) => entries = entries.concat({ text: text, enabled: true })
+                        }
+                    }
+
+                    Sample {
                         caption: "SuMenu"
                         SuButton {
                             id: menuButton

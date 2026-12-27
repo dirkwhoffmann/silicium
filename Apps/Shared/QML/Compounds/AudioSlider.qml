@@ -8,9 +8,6 @@ Item {
 
     id: root
 
-    property string topLabelText: "Lorem"
-    property string bottomLabelText: "Ipsum"
-
     property string maxLabelText: "MAX"
     property string midLabelText: "MID"
     property string minLabelText: "MIN"

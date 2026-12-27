@@ -73,7 +73,6 @@ Item {
     property int menuSwitch: 0
 
     // Computed properties
-    readonly property bool titleBarOverlayed: root.overlayed && root.unified
     readonly property bool showTitleBar: root.showCommandBar || !root.unified
     readonly property bool showMenu: root.customMenu && (!root.compact || menuSwitch === 0)
     readonly property bool showToolbar: !root.customMenu || !root.compact || menuSwitch === 1

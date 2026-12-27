@@ -21,7 +21,6 @@ SettingsPage {
     readonly property var config: controller.configController
 
     readonly property int labelWidth: 100
-    readonly property int comboWidth: 200
     readonly property int sectionWidth: 320
 
     toolbar: ConfigToolbar {

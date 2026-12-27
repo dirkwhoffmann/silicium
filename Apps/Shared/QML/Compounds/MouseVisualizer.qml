@@ -25,7 +25,6 @@ Item {
     // Currently recorded mouse button (if any)
     property int activeKey: -1
 
-    readonly property real barLength: 40
     implicitWidth: theColumn.implicitWidth
     implicitHeight: theColumn.implicitHeight
 

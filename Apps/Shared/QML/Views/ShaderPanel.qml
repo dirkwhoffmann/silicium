@@ -170,9 +170,6 @@ ColumnLayout {
 
             ColumnLayout {
 
-                // Width of the label in front of the shader menu
-                readonly property int labelWidth: 48
-
                 id: shaderColumn
                 Layout.fillWidth: true
                 Layout.topMargin: Style.mediumSpacing
@@ -183,7 +180,6 @@ ColumnLayout {
 
                     id: shaderSelector
                     // label: "Type:"
-                    // labelWidth: shaderColumn.labelWidth
                     model: root.model.shaders
 
                     onActivated: (index) => root.model.shader = index

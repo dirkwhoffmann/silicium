@@ -35,16 +35,10 @@ Pane {
     readonly property string vAuthor: vInfo.author ?? ""
     readonly property string vDescription: vInfo.description ?? ""
     readonly property string vEngine: vInfo.engine ?? ""
-    readonly property string vPlatform: vInfo.platform ?? ""
     readonly property string vScreenshot: vInfo.screenshotUrl ?? ""
-    readonly property string vCreated: vInfo.created ?? ""
-    readonly property bool vReadOnly: vInfo.readonly ?? true
 
     // Snapshot properties
-    readonly property string sUUID: sInfo.uuid ?? ""
-    readonly property string sName: sInfo.name ?? ""
     readonly property string sScreenshot: sInfo.screenshotUrl ?? ""
-    readonly property string sCreated:sInfo.created ?? ""
 
     padding: 0
 

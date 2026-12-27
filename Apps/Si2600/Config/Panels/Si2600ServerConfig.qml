@@ -21,8 +21,6 @@ SettingsPage {
     readonly property var config: controller.configController
     readonly property Si2600InfoController info: controller.info
 
-    readonly property int labelWidth: 100
-    readonly property int comboWidth: 220
     readonly property int sectionWidth: 320
 
     toolbar: ConfigToolbar {

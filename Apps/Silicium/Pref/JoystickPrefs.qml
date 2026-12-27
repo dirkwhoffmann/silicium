@@ -22,7 +22,6 @@ RowLayout {
     readonly property int device: controller.device
 
     property Image backdrop: null
-    property int activeKey: -1
 
     spacing: Style.mediumSpacing
 

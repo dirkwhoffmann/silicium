@@ -145,8 +145,6 @@ SiC64CPUController::rebuildGuards()
             if (!guard) break;
 
             QVariantMap row;
-            row["nr"] = int(nr);
-            row["addrValue"] = int(guard->addr);
             row["addr"] = formatNumber(guard->addr, 4);
             row["enabled"] = guard->enabled;
             rows.append(row);

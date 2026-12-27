@@ -47,8 +47,6 @@ SiAmInspectorWindow {
     readonly property var ic: controller.inspectorController
     readonly property int numBase: ic.hex ? 16 : 10
 
-    readonly property var displayedBankInfo: mem.banks.length > 0 ? mem.banks[mem.displayedBank] : ({})
-
     // Global row across the whole 256-bank x 4096-row address space, i.e.
     // the row currently scrolled to the top of the dump list. See
     // SiC64MemoryPanel's own globalRow for why both the list's scroll

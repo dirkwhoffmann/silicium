@@ -17,9 +17,6 @@ SiBox {
     id: root
 
     property alias model: list.model
-
-    // The caption of the column that holds the addresses
-    property alias addressTitle: addressHeader.text
     required property int numBase
     signal toggle(int row)
     signal remove(int row)
@@ -27,22 +24,6 @@ SiBox {
     signal add(int addr)
 
     spacing: 0
-
-    function parseAddr(str) {
-
-        let s = str.trim()
-        let b = root.numBase
-
-        if (s.startsWith("0x") || s.startsWith("0X")) {
-            s = s.slice(2)
-            b = 16
-        } else if (s.startsWith("$")) {
-            s = s.slice(1)
-            b = 16
-        }
-
-        return parseInt(s, b)
-    }
 
     component HeaderLabel: SuLabel {
 
@@ -83,7 +64,7 @@ SiBox {
                 spacing: Style.smallSpacing
                 HeaderLabel { text: ""; Layout.preferredWidth: 20 }
                 Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
-                HeaderLabel { id: addressHeader; text: qsTr("Address"); Layout.fillWidth: true }
+                HeaderLabel { text: qsTr("Address"); Layout.fillWidth: true }
                 Rectangle { Layout.preferredWidth: 1; Layout.preferredHeight: 24; color: Palette.surfaceBorder }
                 HeaderLabel { text: ""; Layout.preferredWidth: 20 }
             }
@@ -159,7 +140,7 @@ SiBox {
 
                                     onAccepted: {
 
-                                        const addr = root.parseAddr(text)
+                                        const addr = Numbers.parse(text, root.numBase)
                                         if (!isNaN(addr)) root.add(addr)
                                         text = ""
                                     }
@@ -236,7 +217,7 @@ SiBox {
                                 onVisibleChanged: if (visible) { selectAll(); forceActiveFocus() }
 
                                 onAccepted: {
-                                    const addr = root.parseAddr(text)
+                                    const addr = Numbers.parse(text, root.numBase)
                                     if (!isNaN(addr)) root.move(guardDelegate.index, addr)
                                     list.editingRow = -1
                                 }

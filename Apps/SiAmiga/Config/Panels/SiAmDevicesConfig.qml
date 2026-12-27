@@ -103,56 +103,6 @@ SettingsPage {
         }
     }
 
-    component InfoBox: RowLayout {
-
-        property string title: ""
-        property string subtitle: ""
-
-        Layout.leftMargin: root.labelWidth + Style.smallSpacing
-        spacing: Style.smallSpacing
-        visible: title !== ""
-
-        Image {
-            source: Assets.iconUrl(Assets.RomPlain)
-            Layout.preferredWidth: 36
-            Layout.preferredHeight: 36
-            fillMode: Image.PreserveAspectFit
-        }
-
-        ColumnLayout {
-            spacing: 0
-            SuLabel { text: title; color: Palette.primary; size: Size.regular; font.bold: false }
-            SuLabel { text: subtitle; color: Palette.secondary; size: Size.small; visible: subtitle !== "" }
-        }
-    }
-
-    // A label+combo(s) row (the row's own contents go in via the default
-    // property) paired with the InfoBox describing the current selection.
-    component ConfigBox: ColumnLayout {
-
-        id: box
-
-        property string title: ""
-        property string subtitle: ""
-        property bool showInfo: title !== ""
-
-        default property alias content: row.data
-
-        spacing: Style.mediumSpacing
-        opacity: enabled ? 1.0 : 0.4
-
-        RowLayout {
-            id: row
-            spacing: Style.smallSpacing
-        }
-
-        InfoBox {
-            title: box.title
-            subtitle: box.subtitle
-            visible: box.showInfo
-        }
-    }
-
     ConfigGrid {
 
         id: grid

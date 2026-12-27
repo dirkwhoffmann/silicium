@@ -21,23 +21,7 @@ SuLabeled {
     // The current text parsed as a number per 'base' (or forced to hex by
     // a "0x"/"$" prefix). NaN if the (prefix-stripped) text isn't a valid
     // number in the resulting base.
-    readonly property int value: parseValue(text)
-
-    function parseValue(str) {
-
-        let s = str.trim()
-        let b = root.base
-
-        if (s.startsWith("0x") || s.startsWith("0X")) {
-            s = s.slice(2)
-            b = 16
-        } else if (s.startsWith("$")) {
-            s = s.slice(1)
-            b = 16
-        }
-
-        return parseInt(s, b)
-    }
+    readonly property int value: Numbers.parse(text, root.base)
 
     control: [
 

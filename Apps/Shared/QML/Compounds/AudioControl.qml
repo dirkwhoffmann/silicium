@@ -11,8 +11,6 @@ Item {
     property alias label: mainLabel.text
 
     property alias sliderValue: internalSlider.value
-    property alias sliderFrom: internalSlider.from
-    property alias sliderTo: internalSlider.to
 
     // Emitted while the user drags the slider (carries the live value). Use
     // this for write-back instead of onSliderValueChanged; sliderValue only
@@ -20,8 +18,6 @@ Item {
     signal sliderMoved(real value)
 
     property alias knobValue: internalKnob.value
-    property alias knobFrom: internalKnob.from
-    property alias knobTo: internalKnob.to
 
     // Emitted while the user turns the knob (carries the live value). Use this
     // for write-back instead of onKnobValueChanged, so a rounded write-back

@@ -155,32 +155,52 @@ SiC64InspectorWindow {
 
                                 spacing: Style.largeSpacing
 
-                                SiC64CPUGuardView {
+                                SiBox {
 
                                     title: qsTr("Breakpoints")
                                     Layout.preferredWidth: content.boxWidth
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    numBase: root.numBase
-                                    model: cpu.breakpoints
-                                    onToggle: (nr) => cpu.toggleBreakpointNr(nr)
-                                    onRemove: (nr) => cpu.removeBreakpointNr(nr)
-                                    onMove: (nr, addr) => cpu.moveBreakpointNr(nr, addr)
-                                    onAdd: (addr) => cpu.addBreakpoint(addr)
+
+                                    SuEditableList {
+
+                                        title: qsTr("Address")
+                                        placeholderText: qsTr("Enter Address...")
+                                        toggleIcon: "circle-pause"
+                                        textRole: "addr"
+                                        model: cpu.breakpoints
+                                        parse: (text) => Numbers.parse(text, root.numBase)
+                                        onToggled: (row) => cpu.toggleBreakpointNr(row)
+                                        onRemoved: (row) => cpu.removeBreakpointNr(row)
+                                        onEdited: (row, addr) => cpu.moveBreakpointNr(row, addr)
+                                        onAdded: (addr) => cpu.addBreakpoint(addr)
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                    }
                                 }
 
-                                SiC64CPUGuardView {
+                                SiBox {
 
                                     title: qsTr("Watchpoints")
                                     Layout.preferredWidth: content.boxWidth
                                     Layout.fillWidth: true
                                     Layout.fillHeight: true
-                                    numBase: root.numBase
-                                    model: cpu.watchpoints
-                                    onToggle: (nr) => cpu.toggleWatchpointNr(nr)
-                                    onRemove: (nr) => cpu.removeWatchpointNr(nr)
-                                    onMove: (nr, addr) => cpu.moveWatchpointNr(nr, addr)
-                                    onAdd: (addr) => cpu.addWatchpoint(addr)
+
+                                    SuEditableList {
+
+                                        title: qsTr("Address")
+                                        placeholderText: qsTr("Enter Address...")
+                                        toggleIcon: "circle-pause"
+                                        textRole: "addr"
+                                        model: cpu.watchpoints
+                                        parse: (text) => Numbers.parse(text, root.numBase)
+                                        onToggled: (row) => cpu.toggleWatchpointNr(row)
+                                        onRemoved: (row) => cpu.removeWatchpointNr(row)
+                                        onEdited: (row, addr) => cpu.moveWatchpointNr(row, addr)
+                                        onAdded: (addr) => cpu.addWatchpoint(addr)
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                    }
                                 }
                             }
                         }

@@ -28,7 +28,6 @@ SettingsPage {
         "The drive can't be connected because no floppy drive ROM is installed."
 
     readonly property int labelWidth: 100
-    readonly property int comboWidth: 220
     readonly property int sectionWidth: 320
 
     toolbar: ConfigToolbar {
@@ -97,7 +96,6 @@ SettingsPage {
 
                 label: "Extra RAM:"
                 labelWidth: root.labelWidth
-                // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
                 controlEnabled: autoConfig8.controlEnabled && autoConfig8.currentIndex === 1
                 currentIndex: config.DRIVE8_RAM
@@ -148,7 +146,6 @@ SettingsPage {
 
                 label: "Type:"
                 labelWidth: root.labelWidth
-                // controlWidth: root.comboWidth
                 model: ["Commodore 1541", "Commodore 1541C", "Commodore 1541 II"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 currentIndex: root.config.DRIVE9_TYPE
@@ -160,7 +157,6 @@ SettingsPage {
 
                 label: "Extra RAM:"
                 labelWidth: root.labelWidth
-                // controlWidth: root.comboWidth
                 model: ["None", "$8000 - $9FFF", "$6000 - $7FFF", "$4000 - $7FFF"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 SuHelpButton { onClicked: root.help("vc1541-ram.md") }
@@ -172,7 +168,6 @@ SettingsPage {
 
                 label: "Parallel Cable:"
                 labelWidth: root.labelWidth
-                // controlWidth: root.comboWidth
                 model: ["None", "Standard", "Dolphin"]
                 controlEnabled: autoConfig9.controlEnabled && autoConfig9.currentIndex === 1
                 SuHelpButton { onClicked: root.help("vc1541-parallel-cable.md") }

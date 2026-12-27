@@ -31,7 +31,6 @@ Pane {
     property bool checkEnabled: true
     // If set, a warning symbol with this tooltip is shown next to the header
     property string warning: ""
-    property alias layout: mainLayout
     property alias rowSpacing: accessoryContainer.spacing
     default property alias content: accessoryContainer.data
 

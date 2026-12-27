@@ -140,7 +140,6 @@ SiAmInspectorWindow {
                         SiAmGuardView {
 
                             title: qsTr("Breakpoints")
-                            // addressTitle: qsTr("Breakpoints")
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             numBase: root.numBase
@@ -154,7 +153,6 @@ SiAmInspectorWindow {
                         SiAmGuardView {
 
                             title: qsTr("Watchpoints")
-                            // addressTitle: qsTr("Watchpoints")
                             Layout.fillWidth: true
                             Layout.fillHeight: true
                             numBase: root.numBase

@@ -61,26 +61,6 @@ Pane {
         }
     }
 
-    component NavButton: RoundButton {
-
-        id: root
-        implicitWidth: Style.iconLarge
-        implicitHeight: Style.iconLarge
-        radius: Style.radius
-
-        icon.width: root.implicitWidth * 0.8
-        icon.height: root.implicitHeight * 0.8
-        icon.color: enabled ? Palette.primary : Palette.tertiary
-
-        background: Rectangle {
-
-            color: root.pressed ? "#44ffffff" : "#11ffffff"
-            radius: root.radius
-            border.color: root.pressed ? "white" : root.enabled ? "#44ffffff" : "#11ffffff"
-            border.width: 1
-        }
-    }
-
     //
     // Background image
     //
