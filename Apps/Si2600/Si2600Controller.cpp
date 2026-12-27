@@ -18,7 +18,6 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCursor>
-#include <QDesktopServices>
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -192,7 +191,7 @@ Si2600Controller::parseArguments(const QCoreApplication &app)
         if (!machine.getManifest().isAtari2600()) {
             throw std::runtime_error(tr("This virtual machine is not an Atari 2600.").toStdString());
         }
-        rvm = RVMInfo { machine.root(), machine.getManifest() };
+        rvm = RVM { machine.root(), machine.getManifest() };
         return true;
 
     } catch (const std::exception &e) {
@@ -317,290 +316,6 @@ Si2600Controller::notifyFatalError(const QString &title, const QString &text)
     } catch (std::exception &exc) {
 
         qCWarning(siLog).noquote() << "Failed to report fatal error:" << exc.what();
-    }
-}
-
-QString
-Si2600Controller::getUUID() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
-}
-
-QString
-Si2600Controller::getName() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.name) : "";
-}
-
-void
-Si2600Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
-{
-    /* hibernated() is emitted at the end, whatever happens, and at once if there
-     * is nothing to do. A full snapshot storage loses its oldest snapshot
-     * without asking.
-     */
-    if (busy() || (!hibernateSnapshot && !hibernateWorkspace)) {
-
-        emit hibernated();
-        return;
-    }
-
-    try {
-
-        m_hibernating = true;
-        setStatus(tr("Hibernating..."));
-        m_savingSnapshot = hibernateSnapshot;
-        emit busyChanged();
-
-        applySnapshotLimit();
-        core().hibernateAsync(hibernateWorkspace, hibernateSnapshot);
-
-    } catch (const std::exception &e) {
-
-        m_hibernating = m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-
-        emit showError(tr("Failed to hibernate."), e.what());
-        emit hibernated();
-    }
-}
-
-void
-Si2600Controller::hibernateDidFinish(std::exception_ptr exception)
-{
-    if (!m_hibernating) {
-
-        // A workspace save has ended (see saveWorkspaceAsync). The core has told the Hub already.
-        if (m_savingWorkspace) {
-
-            m_savingWorkspace = false;
-            setStatus({});
-            emit busyChanged();
-            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
-        }
-
-        // The same for "Save As" (see saveAsAsync)
-        if (m_savingAs) {
-
-            m_savingAs = false;
-            setStatus({});
-            emit busyChanged();
-
-            if (exception) {
-                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
-            } else {
-                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
-            }
-        }
-        return;
-    }
-
-    // A snapshot that was not reached because of an error is still marked
-    m_hibernating = m_savingSnapshot = false;
-    setStatus({});
-    emit busyChanged();
-
-    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
-
-    emit hibernated();
-}
-
-bool
-Si2600Controller::isSnapshotStorageFull() const
-{
-    return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
-}
-
-void
-Si2600Controller::refreshRVM()
-{
-    if (auto info = core().getRVMInfo()) rvm = std::move(info);
-    emit rvmChanged();
-}
-
-void
-Si2600Controller::applySnapshotLimit()
-{
-    core().setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
-}
-
-bool
-Si2600Controller::saveWorkspaceAsync()
-{
-    if (busy()) return false;
-
-    try {
-
-        m_savingWorkspace = true;
-        setStatus(tr("Saving workspace..."));
-        emit busyChanged();
-
-        /* The core replaces the workspace and updates the manifest itself.
-         * Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().hibernateAsync(true, false);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingWorkspace = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the workspace."), e.what());
-        return false;
-    }
-}
-
-QUrl
-Si2600Controller::saveAsUrl() const
-{
-    // A machine without an RVM is named after the game
-    auto name = getName();
-    if (name.isEmpty()) name = m_mediaController->title();
-    if (name.isEmpty()) name = "Atari 2600";
-
-    return proposeSaveAsUrl(rvm ? rvm->path : std::filesystem::path(), name, getReadOnly());
-}
-
-bool
-Si2600Controller::saveAsAsync(const QUrl &url)
-{
-    if (busy()) return false;
-
-    try {
-
-        const auto path = prepareSaveAs(url, rvm ? rvm->path : std::filesystem::path());
-
-        m_savingAs = true;
-        setStatus(tr("Saving virtual machine..."));
-        emit busyChanged();
-
-        /* The core creates the new RVM and switches to it, which it reports by
-         * RVM_CHANGED. Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().saveVmAsAsync(path);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingAs = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the virtual machine."), e.what());
-        return false;
-    }
-}
-
-bool
-Si2600Controller::saveSnapshotAsync()
-{
-    if (busy()) return false;
-
-    // The core deletes the oldest snapshot itself. Ask the user first if the preferences say so
-    if (isSnapshotStorageFull() && !preferences().getAutoDeleteSnapshots()) {
-
-        emit snapshotLimitReached();
-        return false;
-    }
-
-    try {
-
-        m_savingSnapshot = true;
-        setStatus(tr("Saving snapshot..."));
-        emit busyChanged();
-
-        // The core adds the snapshot to the manifest itself
-        applySnapshotLimit();
-        core().saveSnapshotAsync(Compressor::LZ4);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the snapshot."), e.what());
-        return false;
-    }
-}
-
-void
-Si2600Controller::snapshotDidSave(std::exception_ptr exception)
-{
-    // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
-    if (!m_savingSnapshot) return;
-
-    m_savingSnapshot = false;
-    if (!m_hibernating) setStatus({});
-    emit busyChanged();
-
-    if (exception) {
-
-        emit showError(tr("Failed to save the snapshot."), errorText(exception));
-        return;
-    }
-
-    // The core has told the Hub already
-    refreshRVM();
-}
-
-void
-Si2600Controller::browseSnapshots()
-{
-    try {
-
-        if (!rvm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "snapshots");
-        const auto folder = rvm->path / RVMFile::snapshotDir;
-        std::filesystem::create_directories(folder);
-
-        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
-            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to open the snapshot folder."), e.what());
-    }
-}
-
-void
-Si2600Controller::revertSnapshot()
-{
-    qCDebug(siLog) << "Reverting to latest snapshot...";
-
-    auto *info = rvm ? rvm->manifest.lookupLatestSnapshot() : nullptr;
-
-    if (!info) {
-
-        emit showError(tr("Failed to load the snapshot."), tr("This virtual machine has no snapshots yet."));
-        return;
-    }
-
-    // The outcome is reported by SNAPSHOT_RESTORED
-    core().loadSnapshotAsync(info->uuid);
-}
-
-void
-Si2600Controller::shrinkSnapshotStorage(int count)
-{
-    // Delete the oldest snapshots (the list is ordered newest first)
-    try {
-
-        while (rvm && rvm->manifest.numSnapshots() > count) {
-
-            auto *oldest = rvm->manifest.lookupSnapshot(rvm->manifest.numSnapshots() - 1);
-            if (!oldest) break;
-
-            core().removeSnapshot(oldest->uuid);
-            refreshRVM();
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to delete a snapshot."), e.what());
     }
 }
 
@@ -1095,6 +810,21 @@ Si2600Controller::pauseReason(const Message &msg)
         default:
             return "";
     }
+}
+
+std::optional<MachineController::RVM>
+Si2600Controller::coreRVM() const
+{
+    if (auto info = core().getRVMInfo()) return RVM { info->path, info->manifest };
+    return { };
+}
+
+QString
+Si2600Controller::defaultName() const
+{
+    // A machine without an RVM is named after the game
+    const auto title = m_mediaController->title();
+    return title.isEmpty() ? "Atari 2600" : title;
 }
 
 void

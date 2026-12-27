@@ -21,7 +21,6 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCursor>
-#include <QDesktopServices>
 #include <QDir>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -32,7 +31,6 @@
 
 using namespace vc64;
 using retro::vault::ImageError;
-using retro::vault::SnapshotInfo;
 using retro::vault::Platform;
 
 // Receives messages from the emulator thread and marshals them onto the GUI thread
@@ -183,24 +181,6 @@ SiC64Controller::installOpenRomFiles(const QString &dir)
 }
 
 bool
-SiC64Controller::getReadOnly() const
-{
-    return rvm ? rvm->manifest.isReadOnly() : false;
-}
-
-QString
-SiC64Controller::getUUID() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
-}
-
-QString
-SiC64Controller::getName() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.name) : "";
-}
-
-bool
 SiC64Controller::parseArguments(const QCoreApplication &app)
 {
     /* SiC64 [options] [files...]
@@ -278,7 +258,7 @@ SiC64Controller::parseArguments(const QCoreApplication &app)
 
         // Opened here to check it. The core opens it again (see windowDidOpen).
         RVMFile file(path);
-        rvm = vc64::RVMInfo { file.root(), file.getManifest() };
+        rvm = RVM { file.root(), file.getManifest() };
         return true;
 
     } catch (std::exception &e) {
@@ -775,298 +755,6 @@ SiC64Controller::toggleWarp()
 }
 
 void
-SiC64Controller::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
-{
-    /* The emulator thread reports the snapshot as soon as it is saved (see
-     * snapshotDidSave) and the whole at the end (see hibernateDidFinish). hibernated() is emitted when that has been dealt
-     * with, however it went, and at once if there is nothing to do. A full
-     * snapshot storage loses its oldest snapshot without asking, as this
-     * runs on quit, where a dialog would have nowhere to go.
-     */
-    if (busy() || (!hibernateSnapshot && !hibernateWorkspace)) {
-
-        emit hibernated();
-        return;
-    }
-
-    try {
-
-        m_hibernating = true;
-        setStatus(tr("Hibernating..."));
-        m_savingSnapshot = hibernateSnapshot;
-        emit busyChanged();
-
-        applySnapshotLimit();
-        core().c64.hibernateAsync(hibernateWorkspace, hibernateSnapshot);
-
-    } catch (const std::exception &e) {
-
-        m_hibernating = m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-
-        emit showError(tr("Failed to hibernate."), e.what());
-        emit hibernated();
-    }
-}
-
-void
-SiC64Controller::hibernateDidFinish(std::exception_ptr exception)
-{
-    if (!m_hibernating) {
-
-        // A workspace save has ended (see saveWorkspaceAsync). The core has told the Hub already.
-        if (m_savingWorkspace) {
-
-            m_savingWorkspace = false;
-            setStatus({});
-            emit busyChanged();
-            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
-        }
-
-        // The same for "Save As" (see saveAsAsync)
-        if (m_savingAs) {
-
-            m_savingAs = false;
-            setStatus({});
-            emit busyChanged();
-
-            if (exception) {
-                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
-            } else {
-                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
-            }
-        }
-        return;
-    }
-
-    // A snapshot that was not reached because of an error is still marked
-    m_hibernating = m_savingSnapshot = false;
-    setStatus({});
-    emit busyChanged();
-
-    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
-
-    emit hibernated();
-}
-
-bool
-SiC64Controller::isSnapshotStorageFull() const
-{
-    return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
-}
-
-void
-SiC64Controller::refreshRVM()
-{
-    if (auto info = core().c64.getRVMInfo()) rvm = std::move(info);
-    emit rvmChanged();
-}
-
-void
-SiC64Controller::applySnapshotLimit()
-{
-    core().c64.setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
-}
-
-bool
-SiC64Controller::makeRoomForSnapshot()
-{
-    return makeRoomForSnapshot(preferences().getAutoDeleteSnapshots());
-}
-
-bool
-SiC64Controller::makeRoomForSnapshot(bool autoDelete)
-{
-    // The core makes room itself. Ask the user first if the preferences say so.
-    if (!isSnapshotStorageFull() || autoDelete) return true;
-
-    emit snapshotLimitReached();
-    return false;
-}
-
-bool
-SiC64Controller::saveWorkspaceAsync()
-{
-    if (busy()) return false;
-
-    try {
-
-        m_savingWorkspace = true;
-        setStatus(tr("Saving workspace..."));
-        emit busyChanged();
-
-        /* The core replaces the workspace and updates the manifest itself.
-         * Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().c64.saveVmAsync();
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingWorkspace = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the workspace."), e.what());
-        return false;
-    }
-}
-
-QUrl
-SiC64Controller::saveAsUrl() const
-{
-    return proposeSaveAsUrl(rvm ? rvm->path : fs::path(), getName(), getReadOnly());
-}
-
-bool
-SiC64Controller::saveAsAsync(const QUrl &url)
-{
-    if (busy()) return false;
-
-    try {
-
-        const auto path = prepareSaveAs(url, rvm ? rvm->path : fs::path());
-
-        m_savingAs = true;
-        setStatus(tr("Saving virtual machine..."));
-        emit busyChanged();
-
-        /* The core creates the new RVM and switches to it, which it reports by
-         * RVM_CHANGED. Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().c64.saveVmAsAsync(path);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingAs = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the virtual machine."), e.what());
-        return false;
-    }
-}
-
-bool
-SiC64Controller::saveSnapshotAsync()
-{
-    if (!makeRoomForSnapshot()) return false;
-
-    if (busy()) return false;
-
-    try {
-
-        m_savingSnapshot = true;
-        setStatus(tr("Saving snapshot..."));
-        emit busyChanged();
-
-        // The core adds the snapshot to the manifest itself
-        applySnapshotLimit();
-        core().c64.saveSnapshotAsync(Compressor::LZ4);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the snapshot."), e.what());
-        return false;
-    }
-}
-
-void
-SiC64Controller::snapshotDidSave(std::exception_ptr exception)
-{
-    // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
-    if (!m_savingSnapshot) return;
-
-    m_savingSnapshot = false;
-    if (!m_hibernating) setStatus({});
-    emit busyChanged();
-
-    if (exception) {
-
-        emit showError(tr("Failed to save the snapshot."), errorText(exception));
-        return;
-    }
-
-    // The core has told the Hub already
-    refreshRVM();
-    if (auto *info = rvm->manifest.lookupLatestSnapshot()) {
-
-        emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
-    }
-}
-
-void
-SiC64Controller::browseSnapshots()
-{
-    try {
-
-        if (!rvm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "snapshots");
-        const auto folder = rvm->path / RVMFile::snapshotDir;
-        fs::create_directories(folder);
-
-        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
-            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to open the snapshot folder."), e.what());
-    }
-}
-
-void
-SiC64Controller::revertSnapshot()
-{
-    qCDebug(siLog) << "Reverting to latest snapshot...";
-
-    /* "Latest" deliberately spans both pools: lookupLatestSnapshot() weighs
-     * the newest auto snapshot against the newest user one and hands back
-     * whichever is more recent. Reverting means going back to the last state
-     * that was captured, not the last one the user captured by hand.
-     */
-    auto *info = rvm ? rvm->manifest.lookupLatestSnapshot() : nullptr;
-
-    if (!info) {
-
-        emit showError(tr("Failed to load snapshot."), tr("This virtual machine has no snapshots yet."));
-        return;
-    }
-
-    /* Hand off to the core, which also serves the Hub when it asks for one
-     * snapshot by name: it resolves the UUID to a file and reports a missing
-     * one. Nothing to add here but the choice of snapshot.
-     */
-    loadSnapshot(info->uuid);
-}
-
-void
-SiC64Controller::shrinkSnapshotStorage(int count)
-{
-    // Delete the oldest snapshots (the list is ordered newest first)
-    try {
-
-        while (rvm && rvm->manifest.numSnapshots() > count) {
-
-            auto *oldest = rvm->manifest.lookupSnapshot(rvm->manifest.numSnapshots() - 1);
-            if (!oldest) break;
-
-            core().c64.removeSnapshot(oldest->uuid);
-            refreshRVM();
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to delete a snapshot."), e.what());
-    }
-}
-
-void
 SiC64Controller::notifyFatalError(const QString &title, const QString &text)
 {
     // Same fire-and-forget notification pattern as the packets above, but
@@ -1189,6 +877,13 @@ SiC64Controller::pauseReason(const Message &msg)
         default:
             return "";
     }
+}
+
+std::optional<MachineController::RVM>
+SiC64Controller::coreRVM() const
+{
+    if (auto info = core().c64.getRVMInfo()) return RVM { info->path, info->manifest };
+    return { };
 }
 
 void
@@ -1437,7 +1132,7 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
         case Msg::SNAPSHOT_RESTORED: {
 
             // Snapshots are restored asynchronously (see loadSnapshot)
-            if (exception) emit showError(tr("Failed to load snapshot."), errorText(exception));
+            if (exception) emit showError(tr("Failed to load the snapshot."), errorText(exception));
 
             // The snapshot may contain other settings and Roms
             m_configController->queryRoms();
@@ -1573,21 +1268,6 @@ SiC64Controller::rpcSend(const string &payload)
 
     // Surface all sent RPC traffic in the logger window as debug output.
     qCDebug(siLog).noquote() << "RPC: Sent" << payload;
-}
-
-void
-SiC64Controller::loadSnapshot(const utl::UUID &uuid)
-{
-    // The core looks the snapshot up in the machine's RVM. The outcome is
-    // reported with a SNAPSHOT_RESTORED message.
-    try {
-
-        core().c64.loadSnapshotAsync(uuid);
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to load snapshot."), e.what());
-    }
 }
 
 void

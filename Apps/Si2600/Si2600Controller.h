@@ -10,7 +10,7 @@
 #pragma once
 
 #include "Tiara.h"
-#include "Controller.h"
+#include "MachineController.h"
 #include <QTimer>
 #include "AudioController.h"
 #include "Si2600MediaController.h"
@@ -40,18 +40,12 @@ class QCoreApplication;
  * with a cartridge or without anything. Such a machine is lost when the window
  * is closed, unless it has been saved as an RVM.
  */
-class Si2600Controller : public Controller {
+class Si2600Controller : public MachineController {
 
     Q_OBJECT
 
     // Commands given on the command line
     std::vector<std::string> execCommands;
-
-    /* The RVM this machine is stored in (if any): its path and a copy of its
-     * manifest. The core owns the RVM. The copy is renewed whenever the core
-     * reports a change (see refreshRVM).
-     */
-    std::optional<tiara::RVMInfo> rvm;
 
     // Describes why the app could not be launched, set by parseArguments()
     QString errorMessage;
@@ -107,17 +101,6 @@ class Si2600Controller : public Controller {
 
     // Indicates whether the debug panel is visible
     bool m_debugPanel = false;
-
-    /* Saves that the emulator thread carries out. A flag is set while one is
-     * under way. All of them end with the HIBERNATED message (see
-     * hibernateDidFinish), except a snapshot save, which ends with
-     * SNAPSHOT_SAVED (see snapshotDidSave). A hibernation that adds a snapshot
-     * sets m_savingSnapshot, too.
-     */
-    bool m_savingWorkspace = false;
-    bool m_savingAs = false;
-    bool m_savingSnapshot = false;
-    bool m_hibernating = false;
 
     // Number format of the inspectors
     // 0 = hex, 1 = hex zero-padded, 2 = decimal, 3 = decimal zero-padded
@@ -197,74 +180,32 @@ private:
 
 public:
 
-    // Indicates that nothing can be saved into the RVM. Also true without an RVM
-    Q_PROPERTY(bool readOnly READ getReadOnly NOTIFY rvmChanged)
-    bool getReadOnly() const { return !rvm || rvm->manifest.isReadOnly(); }
-
     // Reports a fatal error to the Hub, which shows it to the user
     Q_INVOKABLE void notifyFatalError(const QString &title, const QString &text);
 
 
     //
-    // Saving the machine
+    // Methods from MachineController
     //
 
-public:
+protected:
 
-    // Indicates whether the machine is stored in an RVM
-    Q_PROPERTY(bool hasRVM READ hasRVM NOTIFY rvmChanged)
-    Q_PROPERTY(QString uuid READ getUUID NOTIFY rvmChanged)
-    Q_PROPERTY(QString name READ getName NOTIFY rvmChanged)
+    std::optional<RVM> coreRVM() const override;
+    void coreSaveWorkspace() override { core().hibernateAsync(true, false); }
+    void coreSaveAs(const std::filesystem::path &path) override { core().saveVmAsAsync(path); }
+    void coreHibernate(bool workspace, bool snapshot) override { core().hibernateAsync(workspace, snapshot); }
+    void coreSaveSnapshot() override { core().saveSnapshotAsync(utl::Compressor::LZ4); }
+    void coreLoadSnapshot(const utl::UUID &uuid) override { core().loadSnapshotAsync(uuid); }
+    void coreRemoveSnapshot(const utl::UUID &uuid) override { core().removeSnapshot(uuid); }
+    void coreSetSnapshotLimit(int count) override { core().setSnapshotLimit(count); }
+    QString defaultName() const override;
 
-    bool hasRVM() const { return rvm.has_value(); }
-    QString getUUID() const;
 
-    // Returns the location of the machine (empty if there is none)
-    std::filesystem::path getRVMPath() const { return rvm ? rvm->path : std::filesystem::path(); }
-    QString getName() const;
-
-    /* Ask the emulator thread to save the workspace, the whole machine, or a
-     * snapshot. The functions return at once; busy() is true until the core
-     * reports the result. They return false if nothing was started.
-     *
-     * saveAsAsync() stores the machine in a new RVM and continues with it.
-     *
-     * saveSnapshotAsync() emits snapshotLimitReached() and starts nothing if
-     * the storage is full and the preferences say that the user has to be asked.
-     */
-    Q_INVOKABLE bool saveWorkspaceAsync();
-    Q_INVOKABLE bool saveAsAsync(const QUrl &url);
-    Q_INVOKABLE bool saveSnapshotAsync();
-
-    // Proposes a location for saveAsAsync()
-    Q_INVOKABLE QUrl saveAsUrl() const;
-
-    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating; }
-
-    // Saves the machine before the window closes. Emits hibernated() at the end
-    Q_INVOKABLE void hibernate(bool hibernateSnapshot, bool hibernateWorkspace);
-
-    // Restores the latest snapshot of the RVM
-    Q_INVOKABLE void revertSnapshot();
-
-    // Shows the snapshot folder of the RVM in the file browser
-    Q_INVOKABLE void browseSnapshots();
-
-    // Manages the number of snapshots
-    Q_INVOKABLE bool isSnapshotStorageFull() const;
-    Q_INVOKABLE void shrinkSnapshotStorage(int count);
+    //
+    // Talking to the Hub
+    //
 
 private:
-
-    // Called when the emulator thread reports the result of a save
-    void snapshotDidSave(std::exception_ptr exception);
-    void hibernateDidFinish(std::exception_ptr exception);
-
-    // Renews the copy of the RVM's details
-    void refreshRVM();
-
-    // Hands the snapshot capacity from the preferences to the core
-    void applySnapshotLimit();
 
     // Processes a JSON-RPC packet of the Hub
     void rpcReceive(const std::string &payload);
@@ -513,12 +454,4 @@ signals:
 
     // Lets the window go away. VMWindow calls this signal like a method.
     void shutdown();
-
-    void rvmChanged();
-
-    // Emitted when the machine has been saved and the window may close
-    void hibernated();
-
-    // Emitted when the user has to be asked before the oldest snapshot goes
-    void snapshotLimitReached();
 };

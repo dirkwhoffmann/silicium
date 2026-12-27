@@ -20,7 +20,6 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QCursor>
-#include <QDesktopServices>
 #include <QDir>
 #include <QThreadPool>
 #include <QFile>
@@ -31,7 +30,6 @@
 
 using namespace vamiga;
 using retro::vault::ImageError;
-using retro::vault::SnapshotInfo;
 using retro::vault::Platform;
 
 // Receives messages from the emulator thread and marshals them onto the GUI thread
@@ -256,7 +254,7 @@ SiAmController::parseArguments(const QCoreApplication &app)
 
         // Opened here to check it. The core opens it again (see windowDidOpen).
         RVMFile file(path);
-        rvm = vamiga::RVMInfo { file.root(), file.getManifest() };
+        rvm = RVM { file.root(), file.getManifest() };
         return true;
     } catch (std::exception &e) {
         errorMessage = MachineFactory::argumentsFailure(parser.positionalArguments());
@@ -523,135 +521,6 @@ SiAmController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 }
 
 bool
-SiAmController::getReadOnly() const
-{
-    return rvm ? rvm->manifest.isReadOnly() : false;
-}
-
-QString
-SiAmController::getUUID() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.uuid.toString()) : "";
-}
-
-QString
-SiAmController::getName() const
-{
-    return rvm ? QString::fromStdString(rvm->manifest.name) : "";
-}
-
-void
-SiAmController::hibernate(bool hibernateSnapshot, bool hibernateWorkspace)
-{
-    /* The emulator thread reports the snapshot as soon as it is saved (see
-     * snapshotDidSave) and the whole at the end (see hibernateDidFinish). hibernated() is emitted when that has been dealt
-     * with, however it went, and at once if there is nothing to do. A full
-     * snapshot storage loses its oldest snapshot without asking, as this
-     * runs on quit, where a dialog would have nowhere to go.
-     */
-    if (busy() || (!hibernateSnapshot && !hibernateWorkspace)) {
-
-        emit hibernated();
-        return;
-    }
-
-    try {
-
-        m_hibernating = true;
-        setStatus(tr("Hibernating..."));
-        m_savingSnapshot = hibernateSnapshot;
-        emit busyChanged();
-
-        applySnapshotLimit();
-        core().amiga.hibernateAsync(hibernateWorkspace, hibernateSnapshot);
-
-    } catch (const std::exception &e) {
-
-        m_hibernating = m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-
-        emit showError(tr("Failed to hibernate."), e.what());
-        emit hibernated();
-    }
-}
-
-void
-SiAmController::hibernateDidFinish(std::exception_ptr exception)
-{
-    if (!m_hibernating) {
-
-        // A workspace save has ended (see saveWorkspaceAsync). The core has told the Hub already.
-        if (m_savingWorkspace) {
-
-            m_savingWorkspace = false;
-            setStatus({});
-            emit busyChanged();
-            if (exception) emit showError(tr("Failed to save the workspace."), errorText(exception));
-        }
-
-        // The same for "Save As" (see saveAsAsync)
-        if (m_savingAs) {
-
-            m_savingAs = false;
-            setStatus({});
-            emit busyChanged();
-
-            if (exception) {
-                emit showError(tr("Failed to save the virtual machine."), errorText(exception));
-            } else {
-                emit showNotification(tr("Virtual machine saved"), tr("You are working with \"%1\" now.").arg(getName()));
-            }
-        }
-        return;
-    }
-
-    // A snapshot that was not reached because of an error is still marked
-    m_hibernating = m_savingSnapshot = false;
-    setStatus({});
-    emit busyChanged();
-
-    if (exception) emit showError(tr("Failed to hibernate."), errorText(exception));
-
-    emit hibernated();
-}
-
-bool
-SiAmController::isSnapshotStorageFull() const
-{
-    return rvm && rvm->manifest.numSnapshots() >= preferences().getMaxSnapshots();
-}
-
-void
-SiAmController::refreshRVM()
-{
-    if (auto info = core().amiga.getRVMInfo()) rvm = std::move(info);
-    emit rvmChanged();
-}
-
-void
-SiAmController::applySnapshotLimit()
-{
-    core().amiga.setSnapshotLimit(std::max(1, preferences().getMaxSnapshots()));
-}
-
-bool
-SiAmController::makeRoomForSnapshot()
-{
-    return makeRoomForSnapshot(preferences().getAutoDeleteSnapshots());
-}
-
-bool
-SiAmController::makeRoomForSnapshot(bool autoDelete)
-{
-    // The core makes room itself. Ask the user first if the preferences say so.
-    if (!isSnapshotStorageFull() || autoDelete) return true;
-
-    emit snapshotLimitReached();
-    return false;
-}
-
-bool
 SiAmController::attachHdAsync(int nr, const QUrl &url)
 {
     if (busy()) return false;
@@ -796,173 +665,6 @@ SiAmController::hdAttachDidFinish(int nr, std::exception_ptr exception)
     hdDidArrive(nr);
 }
 
-bool
-SiAmController::saveWorkspaceAsync()
-{
-    if (busy()) return false;
-
-    try {
-
-        m_savingWorkspace = true;
-        setStatus(tr("Saving workspace..."));
-        emit busyChanged();
-
-        /* The core replaces the workspace and updates the manifest itself.
-         * Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().amiga.saveVmAsync();
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingWorkspace = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the workspace."), e.what());
-        return false;
-    }
-}
-
-QUrl
-SiAmController::saveAsUrl() const
-{
-    return proposeSaveAsUrl(rvm ? rvm->path : fs::path(), getName(), getReadOnly());
-}
-
-bool
-SiAmController::saveAsAsync(const QUrl &url)
-{
-    if (busy()) return false;
-
-    try {
-
-        const auto path = prepareSaveAs(url, rvm ? rvm->path : fs::path());
-
-        m_savingAs = true;
-        setStatus(tr("Saving virtual machine..."));
-        emit busyChanged();
-
-        /* The core creates the new RVM and switches to it, which it reports by
-         * RVM_CHANGED. Success and failure are reported by HIBERNATED (see
-         * hibernateDidFinish).
-         */
-        core().amiga.saveVmAsAsync(path);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingAs = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the virtual machine."), e.what());
-        return false;
-    }
-}
-
-bool
-SiAmController::saveSnapshotAsync()
-{
-    if (!makeRoomForSnapshot()) return false;
-
-    if (busy()) return false;
-
-    try {
-
-        m_savingSnapshot = true;
-        setStatus(tr("Saving snapshot..."));
-        emit busyChanged();
-
-        // The core adds the snapshot to the manifest itself
-        applySnapshotLimit();
-        core().amiga.saveSnapshotAsync(Compressor::LZ4);
-        return true;
-
-    } catch (const std::exception &e) {
-
-        m_savingSnapshot = false;
-        setStatus({});
-        emit busyChanged();
-        emit showError(tr("Failed to save the snapshot."), e.what());
-        return false;
-    }
-}
-
-void
-SiAmController::snapshotDidSave(std::exception_ptr exception)
-{
-    // The core reports every snapshot saved into the RVM (e.g., from RetroShell); only ours counts
-    if (!m_savingSnapshot) return;
-
-    m_savingSnapshot = false;
-    if (!m_hibernating) setStatus({});
-    emit busyChanged();
-
-    if (exception) {
-
-        emit showError(tr("Failed to save the snapshot."), errorText(exception));
-        return;
-    }
-
-    // The core has told the Hub already
-    refreshRVM();
-    if (auto *info = rvm->manifest.lookupLatestSnapshot()) {
-
-        emit snapshotSaved(QString::fromStdString(info->uuid.toString()));
-    }
-}
-
-void
-SiAmController::revertSnapshot()
-{
-    auto *info = rvm ? rvm->manifest.lookupLatestSnapshot() : nullptr;
-    if (!info) {
-        emit showError(tr("Failed to load snapshot."), tr("This virtual machine has no snapshots yet."));
-        return;
-    }
-    loadSnapshot(info->uuid);
-}
-
-void
-SiAmController::browseSnapshots()
-{
-    try {
-
-        if (!rvm) throw utl::IOError(utl::IOError::DIR_NOT_FOUND, "snapshots");
-        const auto folder = rvm->path / RVMFile::snapshotDir;
-        fs::create_directories(folder);
-
-        if (!QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())))) {
-            emit showError(tr("Failed to open the snapshot folder."), QString::fromStdString(folder.string()));
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to open the snapshot folder."), e.what());
-    }
-}
-
-void
-SiAmController::shrinkSnapshotStorage(int count)
-{
-    // Delete the oldest snapshots (the list is ordered newest first)
-    try {
-
-        while (rvm && rvm->manifest.numSnapshots() > count) {
-
-            auto *oldest = rvm->manifest.lookupSnapshot(rvm->manifest.numSnapshots() - 1);
-            if (!oldest) break;
-
-            core().amiga.removeSnapshot(oldest->uuid);
-            refreshRVM();
-        }
-
-    } catch (const std::exception &e) {
-
-        emit showError(tr("Failed to delete a snapshot."), e.what());
-    }
-}
-
 void
 SiAmController::logConfigError(const vamiga::ConfigMsg &cfg, std::exception_ptr exception)
 {
@@ -1028,18 +730,6 @@ SiAmController::rpcSend(const string &payload)
 {
     if (payload.empty()) return;
     qCDebug(siLog).noquote() << "RPC: Sent" << payload;
-}
-
-void
-SiAmController::loadSnapshot(const utl::UUID &uuid)
-{
-    // The core looks the snapshot up in the machine's RVM. The outcome is
-    // reported with a SNAPSHOT_RESTORED message.
-    try {
-        core().amiga.loadSnapshotAsync(uuid);
-    } catch (const std::exception &e) {
-        emit showError(tr("Failed to load snapshot."), e.what());
-    }
 }
 
 void
@@ -1390,6 +1080,13 @@ SiAmController::didHdrAttach(i64 nr)
     }
 }
 
+std::optional<MachineController::RVM>
+SiAmController::coreRVM() const
+{
+    if (auto info = core().amiga.getRVMInfo()) return RVM { info->path, info->manifest };
+    return { };
+}
+
 void
 SiAmController::process(const Message &msg, const string &attachment, std::exception_ptr exception)
 {
@@ -1403,7 +1100,7 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
         case Msg::SNAPSHOT_RESTORED:
 
             // Snapshots are restored asynchronously (see loadSnapshot)
-            if (exception) emit showError(tr("Failed to load snapshot."), errorText(exception));
+            if (exception) emit showError(tr("Failed to load the snapshot."), errorText(exception));
 
             // The snapshot may contain other settings and Roms
             m_configController->queryRoms();

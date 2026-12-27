@@ -10,7 +10,7 @@
 #pragma once
 
 #include "VirtualC64.h"
-#include "Controller.h"
+#include "MachineController.h"
 #include <QTimer>
 #include "AudioController.h"
 #include "RVMFile.h"
@@ -34,19 +34,12 @@ class QCoreApplication;
 using vc64::VirtualC64;
 using retro::vault::RVMFile;
 
-class SiC64Controller : public Controller {
+class SiC64Controller : public MachineController {
 
     Q_OBJECT
 
     // Command line arguments
     std::vector<std::string> execCommands;
-
-    /* The RVM this machine is stored in: its path and a copy of its manifest.
-     * The core owns the RVM (see windowDidOpen). The copy is taken when the
-     * RVM is opened (see parseArguments) and renewed whenever the core
-     * reports a change (see refreshRVM).
-     */
-    std::optional<vc64::RVMInfo> rvm;
 
     // Describes why the RVM could not be opened, set by parseArguments()
     QString errorMessage;
@@ -102,18 +95,6 @@ class SiC64Controller : public Controller {
 
     // Indicates whether the debug panel is visible
     bool m_debugPanel = false;
-
-    /* Saves that the emulator thread carries out. A flag is set while one is
-     * under way. A workspace save (see saveWorkspaceAsync), a "Save As" (see
-     * saveAsAsync), and a hibernation (see hibernate) end with the HIBERNATED
-     * message (see hibernateDidFinish), a snapshot save with SNAPSHOT_SAVED
-     * (see snapshotDidSave). A hibernation that adds a snapshot sets
-     * m_savingSnapshot, too.
-     */
-    bool m_savingWorkspace = false;
-    bool m_savingAs = false;
-    bool m_savingSnapshot = false;
-    bool m_hibernating = false;
 
 
     //
@@ -226,10 +207,6 @@ public:
     Q_PROPERTY(bool isRunning READ isRunning NOTIFY stateChanged)
     Q_PROPERTY(bool isPaused READ isPaused NOTIFY stateChanged)
     Q_PROPERTY(QString infoMessage READ infoMessage NOTIFY infoMessageChanged)
-    Q_PROPERTY(bool readOnly READ getReadOnly NOTIFY rvmChanged)
-
-    Q_PROPERTY(QString uuid READ getUUID NOTIFY rvmChanged)
-    Q_PROPERTY(QString name READ getName NOTIFY rvmChanged)
 
     bool isPoweredOn() const { return m_state == VMState::PAUSED || m_state == VMState::RUNNING; }
     bool isRunning() { return m_state == VMState::RUNNING; }
@@ -237,12 +214,6 @@ public:
 
     // Describes the latest event reported by the core (e.g., why it paused)
     QString infoMessage() const { return m_infoMessage; }
-    bool getReadOnly() const;
-    QString getUUID() const;
-
-    // Returns the location of the machine (empty if there is none)
-    std::filesystem::path getRVMPath() const { return rvm ? rvm->path : std::filesystem::path(); }
-    QString getName() const;
 
     Q_INVOKABLE void powerOn();
     Q_INVOKABLE void powerOff();
@@ -408,41 +379,19 @@ public:
 
 
     //
-    // Managing snapshots and workspaces
+    // Methods from MachineController
     //
 
-public:
+protected:
 
-    Q_INVOKABLE void shrinkSnapshotStorage(int count);
-
-    /* Ask the emulator thread to save the workspace or a snapshot. The
-     * functions return at once; busy() is true until the core reports the
-     * result (see hibernateDidFinish, snapshotDidSave). They return false if
-     * nothing was started.
-     *
-     * saveAsAsync() stores the machine in a new RVM and continues with it.
-     * The snapshots and screenshots are taken along.
-     *
-     * saveSnapshotAsync() deletes the oldest snapshots if the storage is full
-     * and the preferences say so. Otherwise it emits snapshotLimitReached(),
-     * so the user can decide, and starts nothing.
-     */
-    Q_INVOKABLE bool saveWorkspaceAsync();
-    Q_INVOKABLE bool saveAsAsync(const QUrl &url);
-    Q_INVOKABLE bool saveSnapshotAsync();
-
-    // Proposes a location for saveAsAsync()
-    Q_INVOKABLE QUrl saveAsUrl() const;
-
-    // A job is running, or the emulator thread is saving
-    bool busy() const override { return m_savingWorkspace || m_savingAs || m_savingSnapshot || m_hibernating; }
-
-    Q_INVOKABLE void hibernate(bool hibernateSnapshot, bool hibernateWorkspace);
-
-    Q_INVOKABLE void revertSnapshot();
-
-    // Shows the snapshot folder of this virtual machine in the file browser
-    Q_INVOKABLE void browseSnapshots();
+    std::optional<RVM> coreRVM() const override;
+    void coreSaveWorkspace() override { core().c64.saveVmAsync(); }
+    void coreSaveAs(const std::filesystem::path &path) override { core().c64.saveVmAsAsync(path); }
+    void coreHibernate(bool workspace, bool snapshot) override { core().c64.hibernateAsync(workspace, snapshot); }
+    void coreSaveSnapshot() override { core().c64.saveSnapshotAsync(utl::Compressor::LZ4); }
+    void coreLoadSnapshot(const utl::UUID &uuid) override { core().c64.loadSnapshotAsync(uuid); }
+    void coreRemoveSnapshot(const utl::UUID &uuid) override { core().c64.removeSnapshot(uuid); }
+    void coreSetSnapshotLimit(int count) override { core().c64.setSnapshotLimit(count); }
 
 
     //
@@ -454,33 +403,6 @@ public:
     // Receives messages from the emulator thread (see windowDidOpen()) and
     // marshals them onto the GUI thread.
     void process(const vc64::Message &msg, const std::string &attachment = "", std::exception_ptr exception = nullptr);
-
-    // Called when the emulator thread reports the result of a snapshot save
-    void snapshotDidSave(std::exception_ptr exception);
-
-    /* Called when the emulator thread reports that it has hibernated. This
-     * ends every save into the RVM (see hibernate, saveWorkspaceAsync,
-     * saveAsAsync). A failing save is reported by this message only.
-     */
-    void hibernateDidFinish(std::exception_ptr exception);
-
-    // Renews the copy of the RVM's details (see rvm)
-    void refreshRVM();
-
-    // Hands the snapshot capacity from the preferences to the core
-    void applySnapshotLimit();
-
-    /* Checks if there is room for another snapshot. The core deletes the
-     * oldest snapshot of a full storage when it adds one. That is fine if
-     * 'autoDelete' says so (the version without an argument asks the
-     * preferences); otherwise the user is asked and false is returned.
-     */
-    bool makeRoomForSnapshot();
-
-    // Indicates whether the snapshot storage has reached its limit
-    Q_INVOKABLE bool isSnapshotStorageFull() const;
-    bool makeRoomForSnapshot(bool autoDelete);
-
 
     void update();
 
@@ -506,9 +428,6 @@ private:
     // Logs a failed configuration request
     void logConfigError(const vc64::ConfigMsg &cfg, std::exception_ptr exception);
     void rpcSend(const std::string &payload);
-
-    // Loads a snapshot of this VM's own RVM (see SNAPSHOT_RESTORED)
-    void loadSnapshot(const utl::UUID &uuid);
 
     // Called within the message receiver
     void didPowerOn();
@@ -539,14 +458,9 @@ signals:
     void debugPanelChanged();
     void captureChanged();
     void shutdown();
-    void hibernated();
-    void rvmChanged();
-
     void cpuStateChanged();
     void retroShellTextChanged();
     void rendererChanged();
     void zoomedOutChanged();
-    void snapshotSaved(const QString &sUUID);
-    void snapshotLimitReached();
     void formatChanged();
 };
