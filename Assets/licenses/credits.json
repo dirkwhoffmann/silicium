@@ -1,6 +1,6 @@
 [
     {
-        "title": "Silicium",
+        "title": "Apps",
         "items": [
             {
                 "name": "Silicium",
@@ -8,36 +8,81 @@
                 "license": "GPL-3.0-or-later",
                 "url": "https://github.com/dirkwhoffmann/silicium",
                 "file": "GPL-3.0.txt",
-                "note": "Silicium, SiC64, SiAmiga, and Si2600 are free software. You may use, share, and change them under the terms of the GNU General Public License. The source code is available at the address above."
+                "note": "The Hub, which manages the virtual machines. Silicium is free software. You may use, share, and change it under the terms of the GNU General Public License. The source code is available at the address above."
             },
             {
-                "name": "vAmiga",
+                "name": "Si2600",
                 "copyright": "Copyright (C) Dirk W. Hoffmann",
-                "license": "MPL-2.0",
-                "url": "https://github.com/dirkwhoffmann/vAmiga",
-                "file": "MPL-2.0.txt",
-                "note": "The emulator core of SiAmiga. It uses Moira, an emulator of the 68000 CPU family, which is published under the MIT license."
+                "license": "GPL-3.0-or-later",
+                "url": "https://github.com/dirkwhoffmann/silicium",
+                "file": "GPL-3.0.txt",
+                "note": "The Atari 2600 emulator of Silicium. Si2600 is free software. You may use, share, and change it under the terms of the GNU General Public License. The source code is available at the address above."
             },
             {
-                "name": "VirtualC64",
+                "name": "SiC64",
                 "copyright": "Copyright (C) Dirk W. Hoffmann",
-                "license": "MPL-2.0",
-                "url": "https://github.com/dirkwhoffmann/virtualc64",
-                "file": "MPL-2.0.txt",
-                "note": "The emulator core of SiC64. It uses Peddle, an emulator of the 6502 CPU family, which is published under the MIT license."
+                "license": "GPL-3.0-or-later",
+                "url": "https://github.com/dirkwhoffmann/silicium",
+                "file": "GPL-3.0.txt",
+                "note": "The C64 emulator of Silicium. SiC64 is free software. You may use, share, and change it under the terms of the GNU General Public License. The source code is available at the address above."
             },
             {
-                "name": "Tiara",
+                "name": "SiAmiga",
                 "copyright": "Copyright (C) Dirk W. Hoffmann",
-                "license": "GPL-3.0-or-later OR MPL-2.0",
-                "url": "https://github.com/dirkwhoffmann/tiara2600",
-                "file": "MPL-2.0.txt",
-                "note": "The emulator core of Si2600. It uses Peddle, too. You are free to choose between the two licenses."
+                "license": "GPL-3.0-or-later",
+                "url": "https://github.com/dirkwhoffmann/silicium",
+                "file": "GPL-3.0.txt",
+                "note": "The Amiga emulator of Silicium. SiAmiga is free software. You may use, share, and change it under the terms of the GNU General Public License. The source code is available at the address above."
             }
         ]
     },
     {
-        "title": "Built with",
+        "title": "Cores",
+        "items": [
+            {
+                "name": "Tiara Core",
+                "copyright": "Copyright (C) Dirk W. Hoffmann",
+                "license": "GPL-3.0-or-later OR MPL-2.0",
+                "url": "https://github.com/dirkwhoffmann/tiara2600",
+                "file": "MPL-2.0.txt",
+                "note": "The emulator core of Si2600. It uses Peddle as its CPU. You are free to choose between the GPL and the MPL for Tiara."
+            },
+            {
+                "name": "C64 Core",
+                "copyright": "Copyright (C) Dirk W. Hoffmann",
+                "license": "MPL-2.0",
+                "url": "https://github.com/dirkwhoffmann/virtualc64",
+                "file": "MPL-2.0.txt",
+                "note": "The emulator core of SiC64, taken from VirtualC64. It uses Peddle as its CPU."
+            },
+            {
+                "name": "vAmiga Core",
+                "copyright": "Copyright (C) Dirk W. Hoffmann",
+                "license": "MPL-2.0",
+                "url": "https://github.com/dirkwhoffmann/vAmiga",
+                "file": "MPL-2.0.txt",
+                "note": "The emulator core of SiAmiga. It uses Moira as its CPU."
+            },
+            {
+                "name": "Moira",
+                "copyright": "Copyright (C) Dirk W. Hoffmann",
+                "license": "MIT",
+                "url": "https://github.com/dirkwhoffmann/Moira",
+                "file": "MIT.txt",
+                "note": "An emulator of the Motorola 68000 CPU family. It is used by the vAmiga Core."
+            },
+            {
+                "name": "Peddle",
+                "copyright": "Copyright (C) Dirk W. Hoffmann",
+                "license": "MIT",
+                "url": "https://github.com/dirkwhoffmann/Peddle",
+                "file": "MIT.txt",
+                "note": "An emulator of the MOS 6502 CPU family. It is used by the Tiara Core and the C64 Core."
+            }
+        ]
+    },
+    {
+        "title": "Libraries",
         "items": [
             {
                 "name": "reSID",
@@ -54,7 +99,12 @@
                 "url": "https://github.com/libretro/common-shaders",
                 "file": "GPL-3.0.txt",
                 "note": "The CRT Easy shader is based on it."
-            },
+            }
+        ]
+    },
+    {
+        "title": "Frameworks",
+        "items": [
             {
                 "name": "Qt",
                 "copyright": "Copyright (C) The Qt Company Ltd. and other contributors",
@@ -129,8 +179,7 @@
             {
                 "name": "Other components",
                 "copyright": "The authors of the components",
-                "url": "https://github.com/dirkwhoffmann/silicium/blob/HEAD/THIRD-PARTY.md",
-                "note": "Silicium also uses parts of Berkeley SoftFloat and Jigo2600, several small libraries (cpp-httplib, JSON for Modern C++, LZ4, miniz, xDMS, zip, and the libraries that Qt depends on), a database of game controllers, and free fonts. The complete list, with authors and licenses, is available at the address above."
+                "note": "The cores use several infrastructure modules, e.g., for parsing JSON or for compressing data. These modules are published under differing open-source licenses. Before using a core or other parts of Silicium in your own app, please inspect the license information in the individual source files."
             }
         ]
     }

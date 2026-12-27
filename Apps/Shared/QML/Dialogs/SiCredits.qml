@@ -161,7 +161,7 @@ SiWindow {
 
             Layout.fillWidth: true
             Layout.fillHeight: true
-            spacing: Style.smallSpacing
+            spacing: Style.mediumSpacing
 
             SiBox {
 
@@ -224,39 +224,38 @@ SiWindow {
                 }
             }
 
-            HLine {
-
-                Layout.topMargin: Style.smallSpacing
-                visible: scrollView.visible
-                color: Palette.disabled
-            }
-
             // The license text
-            ScrollView {
-
-                id: scrollView
+            SiBox {
 
                 Layout.fillWidth: true
                 Layout.fillHeight: true
                 visible: (root.item.file ?? "") !== ""
-                contentWidth: availableWidth
 
-                TextArea {
+                ScrollView {
 
-                    width: scrollView.availableWidth
-                    leftPadding: 0
-                    readOnly: true
-                    selectByMouse: true
-                    background: null
-                    color: Palette.primary
-                    text: root.item.file ? Assets.license(root.item.file) : ""
-                    textFormat: TextEdit.PlainText
-                    wrapMode: TextEdit.Wrap
-                    font.family: Fonts.data
-                    font.pixelSize: Style.tiny
+                    id: scrollView
 
-                    // Start at the top if another item is selected
-                    onTextChanged: cursorPosition = 0
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                    contentWidth: availableWidth
+
+                    TextArea {
+
+                        width: scrollView.availableWidth
+                        leftPadding: 0
+                        readOnly: true
+                        selectByMouse: true
+                        background: null
+                        color: Palette.primary
+                        text: root.item.file ? Assets.license(root.item.file) : ""
+                        textFormat: TextEdit.PlainText
+                        wrapMode: TextEdit.Wrap
+                        font.family: Fonts.data
+                        font.pixelSize: Style.tiny
+
+                        // Start at the top if another item is selected
+                        onTextChanged: cursorPosition = 0
+                    }
                 }
             }
 
