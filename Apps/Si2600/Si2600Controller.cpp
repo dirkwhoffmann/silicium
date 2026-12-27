@@ -835,14 +835,12 @@ Si2600Controller::updateKeyboardCapture()
 QString
 Si2600Controller::getRetroShellText() const
 {
-    Suspended suspended;
     return QString::fromStdString(core().retroShell.text());
 }
 
 int
 Si2600Controller::getCursorPos() const
 {
-    Suspended suspended;
     return int(core().retroShell.cursorRel());
 }
 
@@ -887,9 +885,9 @@ Si2600Controller::pressRetroShellKey(int key, int modifiers, const QString &text
     if (key == Qt::Key_Escape) {
         setRetroShell(false);
     } else if (auto k = rsKey()) {
-        core().pressAsync(*k, shift || key == Qt::Key_Backtab);
+        core().retroShell.press(*k, shift || key == Qt::Key_Backtab);
     } else if (!text.isEmpty()) {
-        core().pressAsync(text.toUtf8().at(0));
+        core().retroShell.press(text.toUtf8().at(0));
     }
 
     m_retroShellIsDirty = true;

@@ -749,7 +749,7 @@ struct RetroShellAPI : API {
     /// @name Querying the console
     /// @{
     ///
-    /** @brief  Returns a pointer to the text buffer.
+    /** @brief  Returns a copy of the text buffer.
      *  The text buffer contains the complete contents of the console. It
      *  will be expanded when new output is generated. When the buffer
      *  grows too large, old contents is cropped.
