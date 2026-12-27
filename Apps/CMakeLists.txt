@@ -160,6 +160,22 @@ function(si_app_icon target icon)
 
 endfunction()
 
+# MSVC options shared by all apps. The emulators also inherit the options of
+# rvlib and the cores, which treat warnings as errors. Hence, the list has to
+# disable all warnings that are caused by Qt or by platform checks.
+set(SI_MSVC_OPTIONS
+        $<$<CXX_COMPILER_ID:MSVC>:/W4>
+        # $<$<CXX_COMPILER_ID:MSVC>:/WX>
+        $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4100>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4172>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4201>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4324>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4458>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4702>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4805>
+        $<$<CXX_COMPILER_ID:MSVC>:/wd4996>)
+
 
 #
 # Silicium
@@ -218,17 +234,7 @@ target_link_libraries(silicium PRIVATE
 target_compile_options(silicium PRIVATE
 
         # MSVC
-        $<$<CXX_COMPILER_ID:MSVC>:/W4>
-        # $<$<CXX_COMPILER_ID:MSVC>:/WX>
-        $<$<CXX_COMPILER_ID:MSVC>:/Zc:preprocessor>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4100>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4172>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4201>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4324>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4458>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4702>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4805>
-        $<$<CXX_COMPILER_ID:MSVC>:/wd4996>
+        ${SI_MSVC_OPTIONS}
 
         # GCC
         $<$<CXX_COMPILER_ID:GNU>:-Wall>
@@ -315,6 +321,8 @@ target_include_directories(SiC64 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_BINARY_DIR})
 
+target_compile_options(SiC64 PRIVATE ${SI_MSVC_OPTIONS})
+
 target_link_libraries(SiC64 PRIVATE
         Sulfur
         Sulfurplugin
@@ -387,6 +395,8 @@ si_app_icon(SiAmiga SiAm)
 target_include_directories(SiAmiga PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_BINARY_DIR})
+
+target_compile_options(SiAmiga PRIVATE ${SI_MSVC_OPTIONS})
 
 target_link_libraries(SiAmiga PRIVATE
         Sulfur
@@ -483,6 +493,8 @@ si_app_icon(Si2600 Si2600)
 target_include_directories(Si2600 PUBLIC
         ${CMAKE_CURRENT_SOURCE_DIR}
         ${CMAKE_CURRENT_BINARY_DIR})
+
+target_compile_options(Si2600 PRIVATE ${SI_MSVC_OPTIONS})
 
 target_link_libraries(Si2600 PRIVATE
         Sulfur

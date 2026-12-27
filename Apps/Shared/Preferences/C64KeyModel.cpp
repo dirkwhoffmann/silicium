@@ -124,7 +124,7 @@ int
 C64KeyModel::rowCount(const QModelIndex &parent) const
 {
     if (parent.isValid()) return 0;
-    return keys.size();
+    return int(keys.size());
 }
 
 QHash<int, QByteArray>
@@ -190,7 +190,7 @@ C64KeyModel::setModifier(Modifier flag, bool value)
         emit modifiersChanged();
 
         if (!keys.isEmpty()) {
-            emit dataChanged(index(0, 0), index(keys.size() - 1, 0), { LabelRole, SpecialFontRole });
+            emit dataChanged(index(0, 0), index(int(keys.size()) - 1, 0), { LabelRole, SpecialFontRole });
         }
     }
 }

@@ -196,7 +196,7 @@ SiAmController::linkAudioSink(QAudioSink *sink, QAudioFormat &format)
 
     sink->start([](QSpan<float> buffer) {
 
-        const int sampleCount = buffer.size() / 2;
+        const int sampleCount = int(buffer.size() / 2);
         core().audioPort.copyInterleaved(buffer.data(), sampleCount);
     });
 }

@@ -144,7 +144,7 @@ SiAmSpriteView::updateImplicitSize()
     qreal cell = cellSize();
 
     setImplicitHeight(m_rows.empty() || cell <= 0
-        ? 0 : m_rows.size() * (cell + gapPx) - gapPx);
+        ? 0 : qreal(m_rows.size()) * (cell + gapPx) - gapPx);
 }
 
 void
@@ -174,7 +174,7 @@ SiAmSpriteView::paint(QPainter *painter)
 
     for (size_t r = 0; r < m_rows.size(); r++) {
 
-        qreal y = r * (cell + gapPx);
+        qreal y = qreal(r) * (cell + gapPx);
 
         for (int c = 0; c < columns; c++) {
 

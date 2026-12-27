@@ -37,7 +37,7 @@ OnboardingController::instance()
 QString
 OnboardingController::nextPage() const
 {
-    int idx = m_pageList.indexOf(m_page);
+    int idx = int(m_pageList.indexOf(m_page));
     if (idx >= 0 && idx < m_pageList.size() - 1) return m_pageList[idx + 1];
     return QString();
 }
@@ -45,7 +45,7 @@ OnboardingController::nextPage() const
 QString
 OnboardingController::prevPage() const
 {
-    int idx = m_pageList.indexOf(m_page);
+    int idx = int(m_pageList.indexOf(m_page));
     if (idx > 0) return m_pageList[idx - 1];
     return QString();
 }
@@ -97,7 +97,7 @@ OnboardingController::setPage(const QString &value)
 int
 OnboardingController::index() const
 {
-    return m_pageList.indexOf(m_page);
+    return int(m_pageList.indexOf(m_page));
 }
 
 void

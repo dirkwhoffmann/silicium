@@ -108,14 +108,14 @@ Logger::log(const QString &message, Level level, int nesting)
     // Drop the oldest entries
     if (m_entries.size() >= capacity) {
 
-        const int excess = m_entries.size() - capacity + 1;
+        const int excess = int(m_entries.size()) - capacity + 1;
 
         beginRemoveRows({}, 0, excess - 1);
         m_entries.remove(0, excess);
         endRemoveRows();
     }
 
-    const int row = m_entries.size();
+    const int row = int(m_entries.size());
 
     beginInsertRows({}, row, row);
     m_entries.append(entry);
@@ -133,7 +133,7 @@ void
 Logger::endTask(quint64 id, bool failed, qint64 elapsed)
 {
     // Searched from the back since a task finishes near where it started
-    for (int row = m_entries.size() - 1; row >= 0; row--) {
+    for (int row = int(m_entries.size()) - 1; row >= 0; row--) {
 
         if (m_entries[row].taskId != id) continue;
 

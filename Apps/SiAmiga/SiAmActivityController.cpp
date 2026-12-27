@@ -49,7 +49,7 @@ SiAmActivityController::update(i64 cycle, i64 emuFrame, i64 gpuFrame)
             auto elapsedCycles = double(cycle - latchedCpuCycle);
             auto alpha         = double(0.5);
 
-            m_machineMhz = alpha * (elapsedCycles / (elapsedTime / 1000.0)) + (1.0 - alpha) * m_machineMhz;
+            m_machineMhz = alpha * (elapsedCycles / (double(elapsedTime) / 1000.0)) + (1.0 - alpha) * m_machineMhz;
         }
 
         latchedCpuCycleNow = now;

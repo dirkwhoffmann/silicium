@@ -471,14 +471,14 @@ HubController::select(UUID uuid)
 int
 HubController::vCount() const
 {
-    return library.numVirtualMachines();
+    return int(library.numVirtualMachines());
 }
 
 int
 HubController::sCount() const
 {
     if (auto *vm = library.lookupVirtualMachine(m_vUUID)) {
-        return vm->getManifest().numSnapshots();
+        return int(vm->getManifest().numSnapshots());
     }
     return 0;
 }

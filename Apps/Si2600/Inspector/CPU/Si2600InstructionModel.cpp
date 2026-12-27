@@ -18,7 +18,7 @@ Si2600InstructionModel::Si2600InstructionModel(QObject *parent)
 int
 Si2600InstructionModel::rowCount(const QModelIndex &parent) const
 {
-    return parent.isValid() ? 0 : m_rows.size();
+    return parent.isValid() ? 0 : int(m_rows.size());
 }
 
 QVariant
@@ -67,6 +67,6 @@ Si2600InstructionModel::setRows(const QVector<Row> &rows)
     m_rows = rows;
 
     if (!m_rows.isEmpty()) {
-        emit dataChanged(index(0), index(m_rows.size() - 1));
+        emit dataChanged(index(0), index(int(m_rows.size()) - 1));
     }
 }

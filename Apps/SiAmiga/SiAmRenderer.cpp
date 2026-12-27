@@ -175,7 +175,7 @@ SiAmRenderer::updateTexture()
             && core.get(vamiga::Opt::XRAY_MODE) != 0
             && core.get(vamiga::Opt::XRAY_COMPOSITOR) == (i64)vamiga::XRayCompositor::GPU) {
 
-            double opacity = double(core.get(vamiga::Opt::XRAY_OVERLAY_OPACITY)) / 255.0;
+            float opacity = float(core.get(vamiga::Opt::XRAY_OVERLAY_OPACITY)) / 255.0f;
 
             switch (core.get(vamiga::Opt::XRAY_OVERLAY_STYLE)) {
 

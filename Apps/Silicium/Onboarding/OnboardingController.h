@@ -90,7 +90,7 @@ public:
     int index() const;
     void setIndex(int value);
 
-    int pageCount() const { return m_pageList.count(); }
+    int pageCount() const { return int(m_pageList.count()); }
 
     bool hasNextPage() const;
     bool hasPrevPage() const;

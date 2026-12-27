@@ -18,7 +18,7 @@ Si2600TraceModel::Si2600TraceModel(QObject *parent)
 int
 Si2600TraceModel::rowCount(const QModelIndex &parent) const
 {
-    return parent.isValid() ? 0 : m_rows.size();
+    return parent.isValid() ? 0 : int(m_rows.size());
 }
 
 QVariant
@@ -63,6 +63,6 @@ Si2600TraceModel::setRows(const QVector<Row> &rows)
     m_rows = rows;
 
     if (!m_rows.isEmpty()) {
-        emit dataChanged(index(0), index(m_rows.size() - 1));
+        emit dataChanged(index(0), index(int(m_rows.size()) - 1));
     }
 }

@@ -105,7 +105,7 @@ int
 HubSidebarModel::rowCount(const QModelIndex &parent) const
 {
     if (parent.isValid()) return 0;
-    return items.size();
+    return int(items.size());
 }
 
 QHash<int, QByteArray>
@@ -190,7 +190,7 @@ HubSidebarModel::expand(UUID uuid)
     if (!expanded.contains(uuid)) {
 
         expanded.insert(uuid);
-        emit dataChanged(index(0, 0), index(items.size() - 1, 0), { HiddenRole, ExpandedRole });
+        emit dataChanged(index(0, 0), index(int(items.size()) - 1, 0), { HiddenRole, ExpandedRole });
     }
 }
 
@@ -200,7 +200,7 @@ HubSidebarModel::collapse(UUID uuid)
     if (expanded.contains(uuid)) {
 
         expanded.erase(uuid);
-        emit dataChanged(index(0, 0), index(items.size() - 1, 0), { HiddenRole, ExpandedRole });
+        emit dataChanged(index(0, 0), index(int(items.size()) - 1, 0), { HiddenRole, ExpandedRole });
     }
 }
 
@@ -229,7 +229,7 @@ HubSidebarModel::reveal(UUID uuid)
     // One signal for the whole chain rather than one per expand() call, and
     // only when something actually changed.
     if (changed) {
-        emit dataChanged(index(0, 0), index(items.size() - 1, 0), { HiddenRole, ExpandedRole });
+        emit dataChanged(index(0, 0), index(int(items.size()) - 1, 0), { HiddenRole, ExpandedRole });
     }
 }
 
@@ -423,7 +423,7 @@ HubSidebarModel::refresh()
     if (!items.empty()) {
 
         emit dataChanged(index(0, 0),
-                         index(items.size() - 1, 0),
+                         index(int(items.size()) - 1, 0),
                          { ExpandableRole, ExpandedRole, HiddenRole, StateSrcRole, TitleRole, StateRole, ReadOnlyRole });
     }
 }
@@ -445,7 +445,7 @@ HubSidebarModel::refresh(int row) {
 void
 HubSidebarModel::validate() {
 
-    for (int row = items.size() - 1; row >= 0; --row) {
+    for (int row = int(items.size()) - 1; row >= 0; --row) {
 
         auto &item = items[row];
         bool invalid = false;
@@ -487,7 +487,7 @@ HubSidebarModel::rebuildGroup(QList<VirtualMachine *> &vms, UUID uuid)
 
         item.type = ItemType::Platform;
         item.uuid = uuid;
-        item.numChildren = vms.size();
+        item.numChildren = int(vms.size());
         items.append(item);
 
         for (auto *vm : vms)
