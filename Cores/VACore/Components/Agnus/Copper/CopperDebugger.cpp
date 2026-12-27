@@ -209,7 +209,7 @@ CopperDebugger::disassemble(std::ostream &os, isize list, bool symbolic, isize m
         os << ": $" << std::setw(4) << word1;
         os << " $" << std::setw(4) << word2;
         
-        if (symbolic) os << "    " << string(disassemble(1, i, true));
+        if (symbolic) os << "    " << string(disassemble(list, i, true));
         os << std::endl;
     }
 }
@@ -252,9 +252,9 @@ CopperDebugger::disassemble(u32 addr, bool symbolic) const
             mask[0] = 0;
         } else {
             
-            auto hm = copper.getHM(addr);
             auto vm = copper.getVM(addr);
-            snprintf(mask, sizeof(mask), ", ($%02X,$%02X)", hm, vm);
+            auto hm = copper.getHM(addr);
+            snprintf(mask, sizeof(mask), ", ($%02X,$%02X)", vm, hm);
         }
         
         snprintf(txt, sizeof(txt), "%s%s %s%s", mnemonic, suffix, pos, mask);
