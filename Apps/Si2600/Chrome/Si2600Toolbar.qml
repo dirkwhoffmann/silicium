@@ -171,20 +171,20 @@ Item {
 
         HSpacer {}
 
+        SuBarButton {
+            visible: Preferences.developerMode
+            phosphor: "bug-beetle"
+            action: root.window.actions.debug
+            checkable: true
+            checked: root.atari.debugPanel
+        }
+
+        SuBarButton {
+            phosphor: root.atari.isPaused ? "play-circle" : "pause-circle"
+            action: root.window.actions.pause
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-                visible: Preferences.developerMode
-                phosphor: "bug-beetle"
-                action: root.window.actions.debug
-                checkable: true
-                checked: root.atari.debugPanel
-            }
-
-            SuBarButton {
-                phosphor: root.atari.isPaused ? "play-circle" : "pause-circle"
-                action: root.window.actions.pause
-            }
 
             SuBarButton {
                 phosphor: "arrows-clockwise"
@@ -195,14 +195,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
-        }
 
-        ModelButton {
+            ModelButton {
 
-            models: root.atari.models
-            currentIndex: menuOpen ? root.atari.configController.model ?? -1 : -1
-            poweredOn: root.atari.isPoweredOn
-            onSelected: (index) => root.atari.powerOnModel(index)
+                models: root.atari.models
+                currentIndex: menuOpen ? root.atari.configController.model ?? -1 : -1
+                poweredOn: root.atari.isPoweredOn
+                onSelected: (index) => root.atari.powerOnModel(index)
+            }
         }
     }
 }

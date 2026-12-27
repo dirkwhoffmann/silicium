@@ -166,20 +166,20 @@ Item {
 
         HSpacer {}
 
+        SuBarButton {
+            visible: Preferences.developerMode
+            phosphor: "bug-beetle"
+            action: root.window.actions.debug
+            checkable: true
+            checked: root.c64.debugPanel
+        }
+
+        SuBarButton {
+            phosphor: root.c64.isPaused ? "play-circle" : "pause-circle"
+            action: root.window.actions.pause
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-                visible: Preferences.developerMode
-                phosphor: "bug-beetle"
-                action: root.window.actions.debug
-                checkable: true
-                checked: root.c64.debugPanel
-            }
-
-            SuBarButton {
-                phosphor: root.c64.isPaused ? "play-circle" : "pause-circle"
-                action: root.window.actions.pause
-            }
 
             SuBarButton {
                 phosphor: "arrows-clockwise"
@@ -190,14 +190,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
-        }
 
-        ModelButton {
+            ModelButton {
 
-            models: root.c64.models
-            currentIndex: menuOpen ? root.c64.configController.summary.model ?? -1 : -1
-            poweredOn: root.c64.isPoweredOn
-            onSelected: (index) => root.c64.powerOnModel(index)
+                models: root.c64.models
+                currentIndex: menuOpen ? root.c64.configController.summary.model ?? -1 : -1
+                poweredOn: root.c64.isPoweredOn
+                onSelected: (index) => root.c64.powerOnModel(index)
+            }
         }
     }
 }

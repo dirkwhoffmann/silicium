@@ -164,20 +164,20 @@ Item {
 
         HSpacer {}
 
+        SuBarButton {
+            visible: Preferences.developerMode
+            phosphor: "bug-beetle"
+            action: root.window.actions.debug
+            checkable: true
+            checked: root.amiga.debugPanel
+        }
+
+        SuBarButton {
+            phosphor: root.amiga.isPaused ? "play-circle" : "pause-circle"
+            action: root.window.actions.pause
+        }
+
         SuBarGroup {
-
-            SuBarButton {
-                visible: Preferences.developerMode
-                phosphor: "bug-beetle"
-                action: root.window.actions.debug
-                checkable: true
-                checked: root.amiga.debugPanel
-            }
-
-            SuBarButton {
-                phosphor: root.amiga.isPaused ? "play-circle" : "pause-circle"
-                action: root.window.actions.pause
-            }
 
             SuBarButton {
                 phosphor: "arrows-clockwise"
@@ -188,14 +188,14 @@ Item {
                 phosphor: "power"
                 action: root.window.actions.power
             }
-        }
 
-        ModelButton {
+            ModelButton {
 
-            models: root.amiga.models
-            currentIndex: menuOpen ? root.amiga.configController.summary.modelPreset ?? -1 : -1
-            poweredOn: root.amiga.isPoweredOn
-            onSelected: (index) => root.amiga.powerOnModel(index)
+                models: root.amiga.models
+                currentIndex: menuOpen ? root.amiga.configController.summary.modelPreset ?? -1 : -1
+                poweredOn: root.amiga.isPoweredOn
+                onSelected: (index) => root.amiga.powerOnModel(index)
+            }
         }
     }
 }
