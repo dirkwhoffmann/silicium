@@ -15,6 +15,7 @@
 #include "VAmiga.h"
 
 #include <QQuickWindow>
+#include <QScreen>
 #include <QSGTexture>
 #include <algorithm>
 
@@ -60,9 +61,7 @@ SiAmRenderer::start()
     updateTextureCutout();
 
     // Get the refresh rate and pass it to the core
-    if (auto screen = window() ? window()->screen() : nullptr) {
-        controller->core().setAsync(vamiga::Opt::HOST_REFRESH_RATE, (i64)screen->refreshRate());
-    }
+    setupRefreshRate();
 
     // Set the texture format
     controller->getConfigController()->setHostTexFormat((int)vamiga::TexFormat::ARGB);
@@ -75,6 +74,32 @@ SiAmRenderer::start()
         tick();
         update();
     });
+}
+
+void
+SiAmRenderer::setupRefreshRate()
+{
+    // Passes on the refresh rate of the screen that shows the window
+    auto update = [this] {
+
+        if (auto *screen = window() ? window()->screen() : nullptr) {
+
+            qCDebug(siLog) << "Refresh rate:" << screen->refreshRate();
+            controller->core().setAsync(vamiga::Opt::HOST_REFRESH_RATE, qRound(screen->refreshRate()));
+        }
+    };
+
+    // The window may move to another screen, or the user changes the display mode
+    auto follow = [this, update](QScreen *screen) {
+
+        update();
+        if (screen) connect(screen, &QScreen::refreshRateChanged, this, update);
+    };
+
+    if (!window()) return;
+
+    follow(window()->screen());
+    connect(window(), &QQuickWindow::screenChanged, this, follow);
 }
 
 void

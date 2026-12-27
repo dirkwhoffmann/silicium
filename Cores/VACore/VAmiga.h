@@ -892,9 +892,11 @@ public:
     string disassemble(u32 addr, const string &fmt, isize *len = nullptr) const;
 
     /** @brief  Disassembles an instruction in a certain number format.
-     *  @param  numbers Number format of the instruction. The other variant uses
-     *                  the format selected by CPU_DASM_NUMBERS. Addresses (%p)
-     *                  and instruction words (%b) are always hexadecimal.
+     *  @param  numbers Number format of all printed numbers. The other variant
+     *                  uses the format selected by CPU_DASM_NUMBERS for the
+     *                  instruction (%i) and prints everything else, such as
+     *                  addresses (%p) and instruction words (%b), in
+     *                  hexadecimal.
      */
     string disassemble(u32 addr, const string &fmt, isize *len, DasmNumbers numbers) const;
 

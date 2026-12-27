@@ -107,6 +107,9 @@ class SiAmRenderer : public Renderer {
     void start() override;
     void stop() override;
 
+    // Passes the refresh rate of the screen to the core and keeps it up to date
+    void setupRefreshRate();
+
     const shaderlib::Settings &getShaderSettings() const { return shaderSettings; }
     void setShaderSettings(const shaderlib::Settings &settings);
 

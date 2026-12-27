@@ -879,18 +879,24 @@ CPU::disassRecorded(const string &fmt, isize nr, isize *len) const
 template <class F> auto
 CPU::withNumbers(DasmNumbers numbers, F &&func)
 {
-    // Restores the old style, even if the disassembler throws an exception
+    // Restores the old styles, even if the disassembler throws an exception
     struct Restore {
 
         CPU &cpu;
-        moira::DasmStyle style;
-        ~Restore() { cpu.setDasmStyle(style); }
+        moira::DasmStyle instr, data;
+        ~Restore() { cpu.setDasmStyle(instr); cpu.setDataStyle(data); }
 
-    } restore { *this, getDasmStyle() };
+    } restore { *this, getDasmStyle(), getDataStyle() };
 
-    auto style = restore.style;
-    style.numberFormat = numberFormat(numbers);
-    setDasmStyle(style);
+    // Set the format of the instruction
+    auto instr = restore.instr;
+    instr.numberFormat = numberFormat(numbers);
+    setDasmStyle(instr);
+
+    // Set the format of the address and the instruction words (no prefix)
+    auto data = restore.data;
+    data.numberFormat.radix = instr.numberFormat.radix;
+    setDataStyle(data);
 
     return func();
 }

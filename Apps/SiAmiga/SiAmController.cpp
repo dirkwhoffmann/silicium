@@ -1062,7 +1062,7 @@ void
 SiAmController::reset()
 {
     core().hardResetAsync();
-    core().runAsync();
+    run();
 }
 
 void
@@ -1389,6 +1389,11 @@ SiAmController::process(const Message &msg, const string &attachment, std::excep
 
             // Snapshots are restored asynchronously (see loadSnapshot)
             if (exception) showError("Failed to load snapshot.", errorText(exception));
+
+            // The snapshot may contain other settings and Roms
+            m_configController->queryRoms();
+            m_configIsDirty = true;
+            m_infoIsDirty = true;
             break;
 
         case Msg::HIBERNATED:

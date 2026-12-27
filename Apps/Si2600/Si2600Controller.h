@@ -29,6 +29,8 @@
 #include "Inspector/XRay/Si2600XRayController.h"
 
 #include <optional>
+#include <set>
+#include <utility>
 
 class QCoreApplication;
 
@@ -444,6 +446,16 @@ private:
 
     // Operates the buttons of the console and the keypads
     void keyEvent(QKeyEvent *event, bool down);
+
+    // Presses or releases a button of the console with a key
+    void holdSwitch(tiara::PanelSwitch s, bool down);
+
+    // Releases everything that is held down by a key
+    void releaseHeldKeys();
+
+    // The buttons and keypad keys that are held down by a key
+    std::set<tiara::PanelSwitch> m_heldSwitches;
+    std::set<std::pair<int, tiara::KeypadKey>> m_heldKeypadKeys;
 
 
     //

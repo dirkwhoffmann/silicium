@@ -47,6 +47,8 @@ SiAmCPUController::disassembleWindow(quint32 base, quint32 pc0, int &pcRow) cons
     auto &debugger = SiAmController::core().cpu.debugger;
     auto &breakpoints = SiAmController::core().cpu.breakpoints;
 
+    auto numbers = dasmNumbers();
+
     QVector<SiAmInstructionModel::Row> rows;
     rows.reserve(256);
     pcRow = -1;
@@ -55,9 +57,9 @@ SiAmCPUController::disassembleWindow(quint32 base, quint32 pc0, int &pcRow) cons
     for (int i = 0; i < 256; i++) {
 
         isize len = 0;
-        auto instr = debugger.disassemble(addr, "%i", &len, dasmNumbers());
-        auto words = debugger.disassemble(addr, "%b");
-        auto addrStr = debugger.disassemble(addr, "%p");
+        auto instr = debugger.disassemble(addr, "%i", &len, numbers);
+        auto words = debugger.disassemble(addr, "%b", nullptr, numbers);
+        auto addrStr = debugger.disassemble(addr, "%p", nullptr, numbers);
 
         int bp = 0;
         if (auto guard = breakpoints.guardAt(addr)) bp = guard->enabled ? 1 : 2;
@@ -104,14 +106,16 @@ SiAmCPUController::rebuildTrace()
     Suspended suspended(SiAmController::core());
     auto &debugger = SiAmController::core().cpu.debugger;
 
+    auto numbers = dasmNumbers();
+
     QVector<SiAmTraceModel::Row> rows;
     isize count = debugger.loggedInstructions();
     rows.reserve(int(count));
 
     for (isize i = 0; i < count; i++) {
 
-        auto addrStr = debugger.disassembleRecorded(i, "%p");
-        auto instr = debugger.disassembleRecorded(i, "%i", nullptr, dasmNumbers());
+        auto addrStr = debugger.disassembleRecorded(i, "%p", nullptr, numbers);
+        auto instr = debugger.disassembleRecorded(i, "%i", nullptr, numbers);
         auto flags = debugger.disassembleRecorded(i, "%f");
 
         SiAmTraceModel::Row row;

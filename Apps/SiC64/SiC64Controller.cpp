@@ -492,6 +492,9 @@ SiC64Controller::pressRetroShellKey(int key, int modifiers, const QString &text)
 void
 SiC64Controller::windowDidOpen()
 {
+    // Pass on the initial number format
+    core().setAsync(Opt::DASM_NUMBERS, m_format);
+
     // Power on the emulator
     core().c64.installOpenRoms();
 
@@ -684,7 +687,7 @@ void
 SiC64Controller::reset()
 {
     core().hardResetAsync();
-    core().runAsync();
+    run();
 }
 
 void
@@ -1442,11 +1445,21 @@ SiC64Controller::process(const Message &msg, const string &attachment, std::exce
 
             // Snapshots are restored asynchronously (see loadSnapshot)
             if (exception) showError("Failed to load snapshot.", errorText(exception));
+
+            // The snapshot may contain other settings and Roms
+            m_configController->queryRoms();
+            m_configIsDirty = true;
+            m_infoIsDirty = true;
+
+            // The number format belongs to the app
+            core().setAsync(Opt::DASM_NUMBERS, m_format);
             break;
         }
 
         case Msg::WORKSPACE_LOADED: {
 
+            // The number format belongs to the app
+            core().setAsync(Opt::DASM_NUMBERS, m_format);
             break;
         }
 

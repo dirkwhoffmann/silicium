@@ -830,7 +830,12 @@ Si2600Controller::updateKeyboardCapture()
     /* The machine gets the keyboard if the window is active and RetroShell is
      * closed. Otherwise, a typed command would control the console, too.
      */
-    inputManager.setCaptureKeyboard(m_window && m_window->isActive() && !m_retroShell);
+    const bool capture = m_window && m_window->isActive() && !m_retroShell;
+
+    // The window won't see the release of a key that is still held down
+    if (inputManager.getCaptureKeyboard() && !capture) releaseHeldKeys();
+
+    inputManager.setCaptureKeyboard(capture);
 }
 
 QString
@@ -905,8 +910,8 @@ Si2600Controller::keyEvent(QKeyEvent *event, bool down)
 {
     switch (event->key()) {
 
-        case Qt::Key_F1: setSwitch(PanelSwitch::SELECT, down); return;
-        case Qt::Key_F2: setSwitch(PanelSwitch::RESET, down); return;
+        case Qt::Key_F1: holdSwitch(PanelSwitch::SELECT, down); return;
+        case Qt::Key_F2: holdSwitch(PanelSwitch::RESET, down); return;
         case Qt::Key_F3: if (down) toggleColor(); return;
         case Qt::Key_F4: if (down) toggleDifficultyA(); return;
         case Qt::Key_F5: if (down) toggleDifficultyB(); return;
@@ -937,8 +942,26 @@ Si2600Controller::keyEvent(QKeyEvent *event, bool down)
     const auto &map = port ? right : left;
 
     if (auto it = map.constFind(event->key()); it != map.constEnd()) {
-        if (connectedDevice(port) == ControlPortDevice::KEYPAD) core().keypadAsync(port, *it, down);
+        if (connectedDevice(port) == ControlPortDevice::KEYPAD) {
+
+            core().keypadAsync(port, *it, down);
+            down ? (void)m_heldKeypadKeys.insert({ port, *it }) : (void)m_heldKeypadKeys.erase({ port, *it });
+        }
     }
+}
+
+void
+Si2600Controller::holdSwitch(PanelSwitch s, bool down)
+{
+    setSwitch(s, down);
+    down ? (void)m_heldSwitches.insert(s) : (void)m_heldSwitches.erase(s);
+}
+
+void
+Si2600Controller::releaseHeldKeys()
+{
+    for (auto s : std::exchange(m_heldSwitches, {})) setSwitch(s, false);
+    for (auto [port, key] : std::exchange(m_heldKeypadKeys, {})) core().keypadAsync(port, key, false);
 }
 
 void
