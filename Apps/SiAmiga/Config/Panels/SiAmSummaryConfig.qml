@@ -55,7 +55,7 @@ SettingsPage {
                         required property int index
                         required property string modelData
                         text: modelData
-                        current: root.summary.modelPreset === index
+                        current: root.summary.model === index
                         onTriggered: {
                             config.setupModel(index)
                             checked = Qt.binding(() => current)

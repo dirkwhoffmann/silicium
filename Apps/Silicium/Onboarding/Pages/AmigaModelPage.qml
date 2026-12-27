@@ -56,8 +56,8 @@ Item {
                     { model: "a1200", text: "A1200" },
                     { model: "a3000", text: "A3000" },
                     { model: "a4000", text: "A4000" },
-                    { model: "cd32",  text: "CD32"  },
-                    { model: "cdtv",  text: "CDTV"  }
+                    { model: "cdtv",  text: "CDTV"  },
+                    { model: "cd32",  text: "CD32"  }
                 ]
 
                 delegate: OnboardingOption {

@@ -98,12 +98,8 @@ SettingsPage {
         }
     }
 
-    // The Amiga models, in the order of the core's ModelPreset enum
-    readonly property var models: [
-        "Amiga 500", "Amiga 1000", "Amiga 2000", "Amiga 500+",
-        "Amiga 600", "Amiga 1200", "Amiga 3000", "Amiga 4000",
-        "Amiga CD32", "Commodore CDTV"
-    ]
+    // The Amiga models
+    readonly property var models: controller.models
 
     // Sets the machine up as the given model (the index into 'models'). The
     // core's preset sets the hardware and the peripherals, but leaves the
@@ -330,7 +326,7 @@ SettingsPage {
                 labelWidth: root.labelWidth
                 model: ["Amiga 500", "Amiga 500+", "Amiga 600", "Amiga 1000",
                         "Amiga 2000 (Rev A)", "Amiga 2000 (Rev B)", "Amiga 1200",
-                        "Amiga 3000", "Amiga 4000", "Amiga CD32", "Commodore CDTV"]
+                        "Amiga 3000", "Amiga 4000", "CD32", "CDTV"]
                 currentIndex: config.MOBO_MODEL
                 onCurrentIndexChanged: config.MOBO_MODEL = currentIndex
             }

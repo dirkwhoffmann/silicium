@@ -338,16 +338,41 @@ SiAmConfigController::restoreMemoryDefaults()
     emit configChanged();
 }
 
+const std::vector<std::pair<QString, ModelPreset>> SiAmConfigController::models = {
+
+    { "Amiga 500",  ModelPreset::A500      },
+    { "Amiga 1000", ModelPreset::A1000     },
+    { "Amiga 2000", ModelPreset::A2000     },
+    { "Amiga 500+", ModelPreset::A500P     },
+    { "Amiga 600",  ModelPreset::A600      },
+    { "Amiga 1200", ModelPreset::A1200     },
+    { "Amiga 3000", ModelPreset::A3000     },
+    { "Amiga 4000", ModelPreset::A4000     },
+    { "CDTV",       ModelPreset::CDTV      },
+    { "CD32",       ModelPreset::CD32      }
+};
+
+int
+SiAmConfigController::modelIndex(int preset)
+{
+    for (int i = 0; i < int(models.size()); i++) {
+        if (int(models[i].second) == preset) return i;
+    }
+    return -1;
+}
+
 void
 SiAmConfigController::applyModelPreset(int model)
 {
+    if (model < 0 || model >= int(models.size())) return;
+
     try {
 
         auto &core = SiAmController::core();
         auto format = core.get(Opt::AMIGA_VIDEO_FORMAT);
 
         // The preset sets PAL. The queued requests run in order.
-        core.setAsync(ModelPreset(model));
+        core.setAsync(models[model].second);
         core.setAsync(Opt::AMIGA_VIDEO_FORMAT, format);
 
     } catch (...) { }
@@ -608,7 +633,7 @@ SiAmConfigController::summary() const
         // address of the extension Rom depends on the installed Rom
         auto model = currentPreset(core, ModelPreset::CDTV, { Opt::AMIGA_VIDEO_FORMAT, Opt::MEM_EXT_START });
 
-        result["modelPreset"]   = model;
+        result["model"]         = modelIndex(model);
         result["monitorPreset"] = currentPreset(core, MonitorPreset::CRT);
         result["profilePreset"] = currentPreset(core, ProfilePreset::PRODUCTIVITY);
         result["title"]         = model < 0 ? QString("Custom Amiga") :
@@ -777,6 +802,8 @@ SiAmConfigController::summary() const
 void
 SiAmConfigController::setupModel(int model)
 {
+    if (model < 0 || model >= int(models.size())) return;
+
     try {
 
         auto &core = SiAmController::core();
@@ -784,7 +811,7 @@ SiAmConfigController::setupModel(int model)
 
         // The core installs the Rom the model shipped with, or removes the
         // installed Rom if none is available
-        core.set(ModelPreset(model));
+        core.set(models[model].second);
 
         if (core.mem.getRomTraits().crc == 0) parent->media()->installAros();
 
@@ -831,7 +858,7 @@ void
 SiAmConfigController::setupStandardConfig()
 {
     set(Opt::AMIGA_VIDEO_FORMAT, (i64)TV::PAL);
-    setupModel((int)ModelPreset::A2000);
+    setupModel(modelIndex((int)ModelPreset::A2000));
     setupMonitor((int)MonitorPreset::TFT);
     setupProfile((int)ProfilePreset::DEFAULT);
 }
