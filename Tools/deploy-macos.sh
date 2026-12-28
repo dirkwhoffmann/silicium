@@ -33,6 +33,10 @@
 # failure this script exists to prevent. So the bundle is proved first under
 # an ad-hoc signature, and only then re-signed hardened for submission.
 #
+# After the notarisation, the script creates the files for the release page: one
+# zip archive with all four apps and one for each emulator. Without --notarize
+# there are no archives, because such bundles are not meant to be published.
+#
 # The build folder is brought up to date first, unless --no-build is given.
 # Packaging an outdated build is not only a matter of shipping old code:
 # macdeployqt reads the QML imports from the source tree, not from the binary.
@@ -134,6 +138,68 @@ list_min_macos()
         cmd == "LC_VERSION_MIN_MACOSX" && $1 == "version" { print $2, name }' | sort -V
 }
 
+# Prints the version of a bundle in the form the app shows it ("0.9", "1.0b1").
+bundle_version()
+{
+    plutil -extract CFBundleVersion raw "$1/Contents/Info.plist" \
+        | sed -E 's/^([0-9]+\.[0-9]+)\.0(b|$)/\1\2/'
+}
+
+# Creates the archives for the release page in OUT_DIR: Silicium-<version>.zip
+# with a folder that contains all apps, and <app>-<version>.zip for each emulator.
+# Sets ARCHIVES. ditto is used for the reason given at the submission below.
+create_archives()
+{
+    local version stage app
+    version="$(bundle_version "$OUT_DIR/Silicium.app")"
+    [ -n "$version" ] || fail "could not determine the version of Silicium.app"
+
+    stage="$OUT_DIR/Silicium-$version"
+    ARCHIVES=("$OUT_DIR/Silicium-$version.zip")
+
+    rm -rf "$stage"
+    mkdir -p "$stage"
+    for app in "${APPS[@]}"; do
+        ditto "$OUT_DIR/$app.app" "$stage/$app.app"
+    done
+    ditto -c -k --sequesterRsrc --keepParent "$stage" "${ARCHIVES[0]}"
+    rm -rf "$stage"
+
+    for app in "${APPS[@]}"; do
+        if [ "$app" = "Silicium" ]; then continue; fi
+        ARCHIVES+=("$OUT_DIR/$app-$version.zip")
+        ditto -c -k --sequesterRsrc --keepParent \
+              "$OUT_DIR/$app.app" "$OUT_DIR/$app-$version.zip"
+    done
+}
+
+# Unpacks an archive and runs a check on each app in it. The check is a function
+# that gets the path of a bundle. Fails if the number of apps is not as expected.
+check_archive()
+{
+    local archive="$1" expected="$2" check="$3" tmp count=0 ok=1 bundle
+
+    tmp="$(mktemp -d "$OUT_DIR/unpacked.XXXXXX")"
+    if ditto -x -k "$archive" "$tmp"; then
+        while IFS= read -r bundle; do
+            count=$((count + 1))
+            "$check" "$bundle" || ok=0
+        done < <(find "$tmp" -maxdepth 2 -name '*.app')
+    fi
+    rm -rf "$tmp"
+
+    [ "$ok" -eq 1 ] && [ "$count" -eq "$expected" ]
+}
+
+# The check for the release archives: signed, ticket stapled, and accepted by
+# Gatekeeper.
+is_notarized()
+{
+    codesign --verify --deep --strict "$1" 2>/dev/null \
+        && xcrun stapler validate "$1" >/dev/null 2>&1 \
+        && spctl -a -t exec "$1" 2>/dev/null
+}
+
 say()  { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 info() { printf '    %s\n' "$*"; }
 fail() { printf '\033[31merror: %s\033[0m\n' "$*" >&2; exit 1; }
@@ -157,6 +223,14 @@ MACDEPLOYQT="$(command -v macdeployqt || true)"
 #
 
 if [ "$DO_NOTARIZE" -eq 1 ]; then
+
+    # Notarized bundles are meant to be published, and a debug build is much
+    # too slow for that.
+    build_type="$(sed -n 's/^CMAKE_BUILD_TYPE:[A-Z]*=//p' "$BUILD_DIR/CMakeCache.txt" 2>/dev/null || true)"
+    [ "$build_type" = "Release" ] \
+        || fail "--notarize needs a Release build, but the build type of $BUILD_DIR is '${build_type:-unknown}'.
+       Change it with:
+           cmake -S \"$ROOT_DIR\" -B \"$BUILD_DIR\" -DCMAKE_BUILD_TYPE=Release"
 
     xcrun --find notarytool >/dev/null 2>&1 \
         || fail "notarytool not found -- needs Xcode 13 or newer (xcode-select -p: $(xcode-select -p 2>&1))"
@@ -297,9 +371,13 @@ for app in "${APPS[@]}"; do
     # macdeployqt is noisy about optional Qt modules this project never
     # imports (Qt3D, QtStateMachine, ...). Those are expected; the checks at
     # the end decide whether the result is actually sound.
+    #
+    # Each folder with QML files needs a -qmldir argument. A module that is only
+    # imported in a folder missing here is not bundled, and the app quits at once.
     info "running macdeployqt..."
     "$MACDEPLOYQT" "$bundle" \
         -qmldir="$ROOT_DIR/Apps" \
+        -qmldir="$ROOT_DIR/Sulfur" \
         "${LIBPATH_ARGS[@]}" \
         > "$OUT_DIR/$app-macdeployqt.log" 2>&1 || true
 
@@ -679,6 +757,27 @@ if [ "$DO_NOTARIZE" -eq 1 ]; then
     fi
 
     rm -f "$ZIP"
+
+    #
+    # Create the archives for the release page
+    #
+
+    say "Creating the release archives"
+
+    create_archives
+
+    for archive in "${ARCHIVES[@]}"; do
+
+        expected=1
+        case "$(basename "$archive")" in Silicium-*) expected=${#APPS[@]} ;; esac
+
+        if check_archive "$archive" "$expected" is_notarized; then
+            printf '    ok    %s (%s, %s app(s))\n' "$(basename "$archive")" \
+                   "$(du -h "$archive" | cut -f1 | tr -d ' ')" "$expected"
+        else
+            fail "$(basename "$archive") does not contain the notarized app(s)"
+        fi
+    done
 fi
 
 say "Done"
@@ -687,9 +786,10 @@ du -sh "$OUT_DIR"/*.app | sed 's/^/    /'
 if [ "$DO_NOTARIZE" -eq 1 ]; then
 cat <<EOF
 
-    Copy ALL bundles to the target machine -- the Hub launches SiC64,
-    SiAmiga, and Si2600 as separate processes, so Silicium.app alone cannot
-    start a machine.
+    Upload the zip files in this folder to the release page. The Silicium
+    archive contains all four apps. They have to stay together, because the Hub
+    launches SiC64, SiAmiga, and Si2600 as separate processes. The other
+    archives are for users who only want a single emulator.
 
     Signed with "$IDENTITY", notarized and stapled. They open by
     double-click on any Mac running macOS $(plutil -extract LSMinimumSystemVersion raw "$OUT_DIR/Silicium.app/Contents/Info.plist") or later --
