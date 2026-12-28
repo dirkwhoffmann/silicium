@@ -69,7 +69,8 @@ class AppController : public Controller {
     // Dynamically creates a QML object
     QObject *createQmlObject(const QString &qmlName, const QVariantMap &properties = {});
 
-    // Locates a sibling executable built as part of the same distribution
+    // Locates another executable of the same distribution. It is either inside this
+    // app or next to it. Returns an empty string if it doesn't exist.
     static QString locateExecutable(const QString &name);
 
     // Locates the emulator built for the given platform

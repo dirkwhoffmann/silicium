@@ -86,7 +86,7 @@ Backends::resolve(Platform platform, const QString &value)
         return info.filePath();
     }
 
-    // An executable installed next to Silicium
+    // An executable inside of Silicium or next to it
     if (QString path = AppController::locateExecutable(v); !path.isEmpty()) return path;
 
     throw ImageError(ImageError::EXECUTABLE_NOT_FOUND, v.toStdString());

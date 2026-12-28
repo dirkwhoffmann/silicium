@@ -147,11 +147,19 @@ AppController::locateExecutable(const QString &name)
 
 #if defined(Q_OS_MACOS)
 
-    QDir bundleParent(QCoreApplication::applicationDirPath());
-    bundleParent.cdUp(); // Contents/MacOS -> Contents
-    bundleParent.cdUp(); // Contents -> <this>.app
-    bundleParent.cdUp(); // <this>.app -> bin
-    searchDirs << bundleParent.filePath(name + ".app/Contents/MacOS");
+    const QString executable = name + ".app/Contents/MacOS";
+
+    QDir dir(QCoreApplication::applicationDirPath());
+    dir.cdUp(); // Contents/MacOS -> Contents
+
+    // The released app contains the emulators (see Tools/deploy-macos.sh). They
+    // come first, because an app next to this one might be of another version.
+    searchDirs.prepend(dir.filePath("Helpers/" + executable));
+
+    // In the build folder, the apps are next to each other
+    dir.cdUp(); // Contents -> <this>.app
+    dir.cdUp(); // <this>.app -> bin
+    searchDirs << dir.filePath(executable);
 
 #endif
 

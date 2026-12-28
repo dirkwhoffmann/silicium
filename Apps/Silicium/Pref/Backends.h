@@ -30,7 +30,7 @@ using retro::vault::Platform;
  *   ""                The built-in app. The plain names of the built-in apps
  *                     ("SiC64", "SiAmiga", "Si2600") mean the same.
  *   An absolute path  An executable or an app bundle.
- *   Any other name    An executable installed next to Silicium.
+ *   Any other name    An executable inside of Silicium or next to it.
  */
 class Backends : public QObject {
 
