@@ -18,8 +18,9 @@
 #
 # An icon is written as its name (e.g., "chevron_right"), which the font turns
 # into a picture. The script searches for text in quotation marks that equals the
-# name of an icon. It also finds words that are not meant as an icon, which does
-# no harm. It can't find names that are put together from several parts.
+# name of an icon, in lowercase or uppercase letters, because the font accepts
+# both. It also finds words that are not meant as an icon, which does no harm. It
+# can't find names that are put together from several parts.
 #
 # The script needs fontTools (brew install fonttools).
 
@@ -93,7 +94,7 @@ def used_names(known):
             for file in files:
                 if file.endswith((".qml", ".js", ".cpp", ".h")):
                     with open(os.path.join(path, file), encoding="utf-8", errors="ignore") as f:
-                        result.update(re.findall(r"[\"']([a-z0-9_]+)[\"']", f.read()))
+                        result.update(re.findall(r"[\"']([a-z0-9_]+)[\"']", f.read().lower()))
     return result & known
 
 

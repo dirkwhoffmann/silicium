@@ -36,7 +36,7 @@
 
 set(SI_VERSION_MAJOR    0)
 set(SI_VERSION_MINOR    9)
-set(SI_VERSION_SUBMINOR 0)
+set(SI_VERSION_SUBMINOR 1)
 set(SI_VERSION_BETA     0)
 
 # @ONLY: the template contains no ${...} of its own, and restricting

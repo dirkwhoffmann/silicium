@@ -54,7 +54,7 @@ ToolBar {
         SuSymbolButton {
 
             id: menuButton
-            symbol: "Menu"
+            symbol: "menu"
             // No point in a burger that opens an empty menu.
             visible: burgerMenu.count > 0
             // Larger than any Size level -- keep the explicit pixel dimensions.

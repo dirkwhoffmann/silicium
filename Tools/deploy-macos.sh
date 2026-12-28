@@ -33,9 +33,13 @@
 # failure this script exists to prevent. So the bundle is proved first under
 # an ad-hoc signature, and only then re-signed hardened for submission.
 #
+# Silicium contains the emulators in Contents/Helpers, so it is all a user needs.
+# They share its copy of Qt (see embed-emulators.py). In addition, each emulator
+# is available as a stand-alone app with a Qt of its own.
+#
 # After the notarisation, the script creates the files for the release page: one
-# zip archive with all four apps and one for each emulator. Without --notarize
-# there are no archives, because such bundles are not meant to be published.
+# zip archive per app. Without --notarize there are no archives, because such
+# bundles are not meant to be published.
 #
 # The build folder is brought up to date first, unless --no-build is given.
 # Packaging an outdated build is not only a matter of shipping old code:
@@ -68,7 +72,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 BUILD_DIR="$ROOT_DIR/build"
 OUT_DIR="$BUILD_DIR/dist"
-APPS=(Silicium SiC64 SiAmiga Si2600)
+EMULATORS=(SiC64 SiAmiga Si2600)
+APPS=(Silicium "${EMULATORS[@]}")
 
 DO_BUILD=1
 DO_SMOKE_TEST=1
@@ -145,39 +150,28 @@ bundle_version()
         | sed -E 's/^([0-9]+\.[0-9]+)\.0(b|$)/\1\2/'
 }
 
-# Creates the archives for the release page in OUT_DIR: Silicium-<version>.zip
-# with a folder that contains all apps, and <app>-<version>.zip for each emulator.
-# Sets ARCHIVES. ditto is used for the reason given at the submission below.
+# Creates the archives for the release page in OUT_DIR: <app>-<version>.zip for
+# each app. Sets ARCHIVES. ditto is used for the reason given at the submission
+# below.
 create_archives()
 {
-    local version stage app
+    local version app
     version="$(bundle_version "$OUT_DIR/Silicium.app")"
     [ -n "$version" ] || fail "could not determine the version of Silicium.app"
 
-    stage="$OUT_DIR/Silicium-$version"
-    ARCHIVES=("$OUT_DIR/Silicium-$version.zip")
-
-    rm -rf "$stage"
-    mkdir -p "$stage"
+    ARCHIVES=()
     for app in "${APPS[@]}"; do
-        ditto "$OUT_DIR/$app.app" "$stage/$app.app"
-    done
-    ditto -c -k --sequesterRsrc --keepParent "$stage" "${ARCHIVES[0]}"
-    rm -rf "$stage"
-
-    for app in "${APPS[@]}"; do
-        if [ "$app" = "Silicium" ]; then continue; fi
         ARCHIVES+=("$OUT_DIR/$app-$version.zip")
         ditto -c -k --sequesterRsrc --keepParent \
               "$OUT_DIR/$app.app" "$OUT_DIR/$app-$version.zip"
     done
 }
 
-# Unpacks an archive and runs a check on each app in it. The check is a function
-# that gets the path of a bundle. Fails if the number of apps is not as expected.
+# Unpacks an archive and runs a check on the app in it. The check is a function
+# that gets the path of a bundle. Fails if there isn't exactly one app.
 check_archive()
 {
-    local archive="$1" expected="$2" check="$3" tmp count=0 ok=1 bundle
+    local archive="$1" check="$2" tmp count=0 ok=1 bundle
 
     tmp="$(mktemp -d "$OUT_DIR/unpacked.XXXXXX")"
     if ditto -x -k "$archive" "$tmp"; then
@@ -188,7 +182,7 @@ check_archive()
     fi
     rm -rf "$tmp"
 
-    [ "$ok" -eq 1 ] && [ "$count" -eq "$expected" ]
+    [ "$ok" -eq 1 ] && [ "$count" -eq 1 ]
 }
 
 # The check for the release archives: signed, ticket stapled, and accepted by
@@ -391,15 +385,75 @@ for app in "${APPS[@]}"; do
 
     strip_foreign_rpaths "$bundle"
 
-    # Signed last: every edit above invalidates a signature made before it.
-    info "signing..."
-    codesign --force --deep --sign "${CODESIGN_IDENTITY:--}" "$bundle" 2>/dev/null \
+done
+
+say "Putting the emulators into Silicium.app"
+"$SCRIPT_DIR/embed-emulators.py" "$OUT_DIR/Silicium.app" \
+    "$OUT_DIR/SiC64.app" "$OUT_DIR/SiAmiga.app" "$OUT_DIR/Si2600.app" \
+    || fail "could not embed the emulators"
+
+# Signed last: every edit above invalidates a signature made before it.
+say "Signing"
+for app in "${APPS[@]}"; do
+    codesign --force --deep --sign "${CODESIGN_IDENTITY:--}" "$OUT_DIR/$app.app" 2>/dev/null \
         || fail "codesign failed for $app.app"
+    info "$app.app"
 done
 
 #
 # Verify
 #
+
+# Starts an app and checks which libraries it loads. The arguments are the name of
+# the app, the bundle its libraries have to come from, and, for an emulator inside
+# of that bundle, the path of its own bundle in there. Increases failures.
+smoke_test()
+{
+    local app="$1" bundle="$2" inner="${3:-}" log pid n foreign
+
+    set_launch_args "$app"
+
+    log="$OUT_DIR/$app${inner:+-inside}-smoke.log"
+    DYLD_PRINT_LIBRARIES=1 "$bundle$inner/Contents/MacOS/$app" "${launch_args[@]+"${launch_args[@]}"}" > "$log" 2>&1 &
+    pid=$!
+    sleep 6
+
+    if kill -0 "$pid" 2>/dev/null; then
+        printf '    ok    launches and stays up\n'
+    else
+        printf '    FAIL  exited within 6s (see %s)\n' "$log"; failures=$((failures + 1))
+    fi
+    kill -9 "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+
+    # DYLD_PRINT_LIBRARIES emits one "dyld[pid]: <uuid> /path" line per
+    # image, starting with the executable itself -- so a log without any
+    # is not a clean bundle, it is a check that never ran. That happens
+    # the moment the binary is signed with the hardened runtime, which
+    # strips DYLD_* (and is why notarisation is staged after this point).
+    # Reporting "ok" off an empty log would be worse than not looking.
+    if ! grep -q 'dyld\[' "$log"; then
+        printf '    FAIL  runtime library check did not run -- no dyld output in %s\n' "$log"
+        printf '          (hardened runtime strips DYLD_*; this check must precede it)\n'
+        failures=$((failures + 1))
+    else
+        # Libraries from Homebrew, the build folder, or another app. Others are
+        # not a problem, e.g. macOS may load audio drivers from /Library. The
+        # paths are searched with and without links resolved (e.g. /tmp).
+        foreign="$(sed -n 's/^dyld\[[0-9]*\]: <[^>]*> //p' "$log" \
+                   | grep -F -e "$BREW_PREFIX/" -e "$ROOT_DIR/" -e "$BUILD_DIR/" \
+                             -e "$OUT_DIR/" -e "$(cd "$OUT_DIR" && pwd -P)/" \
+                   | grep -vF -e "$bundle/" -e "$(cd "$bundle" && pwd -P)/" | sort -u || true)"
+        if [ -z "$foreign" ]; then
+            printf '    ok    loaded only its own libraries at runtime\n'
+        else
+            n=$(printf '%s\n' "$foreign" | wc -l | tr -d ' ')
+            printf '    FAIL  loaded %s foreign libraries at runtime:\n' "$n"
+            printf '%s\n' "$foreign" | sed 's/^/          /' | head -10
+            failures=$((failures + 1))
+        fi
+    fi
+}
 
 say "Verifying"
 
@@ -435,8 +489,9 @@ for app in "${APPS[@]}"; do
         failures=$((failures + 1))
     fi
 
-    # 3. Direct dependencies of the executable are all inside the bundle
-    n=$(otool -L "$bundle/Contents/MacOS/$app" | grep -c "$BREW_PREFIX" || true)
+    # 3. Direct dependencies of the executables are all inside the bundle
+    n=$(otool -L "$bundle"/Contents/MacOS/* "$bundle"/Contents/Helpers/*/Contents/MacOS/* 2>/dev/null \
+        | grep -c "^[[:space:]]*$BREW_PREFIX" || true)
     if [ "$n" -eq 0 ]; then
         printf '    ok    executable has no %s dependencies\n' "$BREW_PREFIX"
     else
@@ -481,40 +536,13 @@ for app in "${APPS[@]}"; do
     #    Homebrew, so this is the one that settles it.
     if [ "$DO_SMOKE_TEST" -eq 1 ]; then
 
-        set_launch_args "$app"
+        smoke_test "$app" "$bundle"
 
-        log="$OUT_DIR/$app-smoke.log"
-        DYLD_PRINT_LIBRARIES=1 "$bundle/Contents/MacOS/$app" "${launch_args[@]+"${launch_args[@]}"}" > "$log" 2>&1 &
-        pid=$!
-        sleep 6
-
-        if kill -0 "$pid" 2>/dev/null; then
-            printf '    ok    launches and stays up\n'
-        else
-            printf '    FAIL  exited within 6s (see %s)\n' "$log"; failures=$((failures + 1))
-        fi
-        kill -9 "$pid" 2>/dev/null || true
-        wait "$pid" 2>/dev/null || true
-
-        # DYLD_PRINT_LIBRARIES emits one "dyld[pid]: <uuid> /path" line per
-        # image, starting with the executable itself -- so a log without any
-        # is not a clean bundle, it is a check that never ran. That happens
-        # the moment the binary is signed with the hardened runtime, which
-        # strips DYLD_* (and is why notarisation is staged after this point).
-        # Reporting "ok" off an empty log would be worse than not looking.
-        if ! grep -q 'dyld\[' "$log"; then
-            printf '    FAIL  runtime library check did not run -- no dyld output in %s\n' "$log"
-            printf '          (hardened runtime strips DYLD_*; this check must precede it)\n'
-            failures=$((failures + 1))
-        else
-            n=$(grep -c "$BREW_PREFIX" "$log" || true)
-            if [ "$n" -eq 0 ]; then
-                printf '    ok    loaded nothing from %s at runtime\n' "$BREW_PREFIX"
-            else
-                printf '    FAIL  loaded %s libraries from %s at runtime:\n' "$n" "$BREW_PREFIX"
-                grep -oE "$BREW_PREFIX[^ ]*" "$log" | sort -u | sed 's/^/          /' | head -10
-                failures=$((failures + 1))
-            fi
+        if [ "$app" = "Silicium" ]; then
+            for emulator in "${EMULATORS[@]}"; do
+                printf '  %s\n' "Silicium.app, $emulator.app inside"
+                smoke_test "$emulator" "$bundle" "/Contents/Helpers/$emulator.app"
+            done
         fi
     fi
 done
@@ -545,7 +573,14 @@ fi
 #
 sign_hardened()
 {
-    local bundle="$1" signed=0 item
+    local bundle="$1" signed=0 item app_args
+
+    # Entitlements describe the running application, so they belong on the
+    # apps and not on the libraries inside them.
+    local ent_args=()
+    if [ -n "$ENTITLEMENTS" ]; then
+        ent_args=(--entitlements "$ENTITLEMENTS")
+    fi
 
     while IFS= read -r item; do
 
@@ -553,7 +588,7 @@ sign_hardened()
         # the same target twice under a second name.
         if [ -L "$item" ]; then continue; fi
 
-        # The bundle itself goes last, and with entitlements.
+        # The bundle itself goes last.
         if [ "$item" = "$bundle" ]; then continue; fi
 
         if [ -d "$item" ]; then
@@ -571,7 +606,12 @@ sign_hardened()
             esac
         fi
 
+        # The emulators inside of Silicium
+        app_args=()
+        case "$item" in *.app) app_args=("${ent_args[@]+"${ent_args[@]}"}") ;; esac
+
         codesign --force --timestamp --options runtime \
+                 "${app_args[@]+"${app_args[@]}"}" \
                  --sign "$IDENTITY" "$item" >/dev/null 2>&1 \
             || fail "codesign failed for ${item#"$bundle"/}"
 
@@ -579,19 +619,34 @@ sign_hardened()
 
     done < <(find "$bundle" -depth)
 
-    # Entitlements describe the running application, so they belong on the
-    # app and on nothing inside it.
-    local ent_args=()
-    if [ -n "$ENTITLEMENTS" ]; then
-        ent_args=(--entitlements "$ENTITLEMENTS")
-    fi
-
     codesign --force --timestamp --options runtime \
              "${ent_args[@]+"${ent_args[@]}"}" \
              --sign "$IDENTITY" "$bundle" >/dev/null 2>&1 \
         || fail "codesign failed for $(basename "$bundle")"
 
     info "signed $signed nested item(s), then the bundle"
+}
+
+# Starts an app with its final signature. The arguments are the name of the app,
+# its executable, and the log file. Increases nfailures.
+launch_hardened()
+{
+    local app="$1" executable="$2" log="$3" pid
+
+    set_launch_args "$app"
+
+    "$executable" "${launch_args[@]+"${launch_args[@]}"}" > "$log" 2>&1 &
+    pid=$!
+    sleep 6
+
+    if kill -0 "$pid" 2>/dev/null; then
+        printf '    ok    launches hardened and stays up\n'
+    else
+        printf '    FAIL  exited within 6s under hardened runtime (see %s)\n' "$log"
+        nfailures=$((nfailures + 1))
+    fi
+    kill -9 "$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
 }
 
 if [ "$DO_NOTARIZE" -eq 1 ]; then
@@ -608,9 +663,8 @@ if [ "$DO_NOTARIZE" -eq 1 ]; then
     #
     # Submit
     #
-    # All apps ride in one archive. They belong together -- the Hub cannot
-    # start a machine without SiC64, SiAmiga, or Si2600 -- and one submission means
-    # one wait rather than several sequential ones.
+    # All apps ride in one archive: one submission means one wait rather than
+    # several sequential ones.
     #
     # ditto, not zip(1): the frameworks are full of symlinks, and zip(1)
     # either follows or flattens them, producing an archive the service
@@ -741,21 +795,16 @@ if [ "$DO_NOTARIZE" -eq 1 ]; then
         # was made earlier, while it still worked.)
         if [ "$DO_SMOKE_TEST" -eq 1 ]; then
 
-            set_launch_args "$app"
+            launch_hardened "$app" "$bundle/Contents/MacOS/$app" "$OUT_DIR/$app-smoke-hardened.log"
 
-            log="$OUT_DIR/$app-smoke-hardened.log"
-            "$bundle/Contents/MacOS/$app" "${launch_args[@]+"${launch_args[@]}"}" > "$log" 2>&1 &
-            pid=$!
-            sleep 6
-
-            if kill -0 "$pid" 2>/dev/null; then
-                printf '    ok    launches hardened and stays up\n'
-            else
-                printf '    FAIL  exited within 6s under hardened runtime (see %s)\n' "$log"
-                nfailures=$((nfailures + 1))
+            if [ "$app" = "Silicium" ]; then
+                for emulator in "${EMULATORS[@]}"; do
+                    printf '  %s\n' "Silicium.app, $emulator.app inside"
+                    launch_hardened "$emulator" \
+                                    "$bundle/Contents/Helpers/$emulator.app/Contents/MacOS/$emulator" \
+                                    "$OUT_DIR/$emulator-inside-smoke-hardened.log"
+                done
             fi
-            kill -9 "$pid" 2>/dev/null || true
-            wait "$pid" 2>/dev/null || true
         fi
     done
 
@@ -776,14 +825,11 @@ if [ "$DO_NOTARIZE" -eq 1 ]; then
 
     for archive in "${ARCHIVES[@]}"; do
 
-        expected=1
-        case "$(basename "$archive")" in Silicium-*) expected=${#APPS[@]} ;; esac
-
-        if check_archive "$archive" "$expected" is_notarized; then
-            printf '    ok    %s (%s, %s app(s))\n' "$(basename "$archive")" \
-                   "$(du -h "$archive" | cut -f1 | tr -d ' ')" "$expected"
+        if check_archive "$archive" is_notarized; then
+            printf '    ok    %s (%s)\n' "$(basename "$archive")" \
+                   "$(du -h "$archive" | cut -f1 | tr -d ' ')"
         else
-            fail "$(basename "$archive") does not contain the notarized app(s)"
+            fail "$(basename "$archive") does not contain the notarized app"
         fi
     done
 fi
@@ -794,10 +840,9 @@ du -sh "$OUT_DIR"/*.app | sed 's/^/    /'
 if [ "$DO_NOTARIZE" -eq 1 ]; then
 cat <<EOF
 
-    Upload the zip files in this folder to the release page. The Silicium
-    archive contains all four apps. They have to stay together, because the Hub
-    launches SiC64, SiAmiga, and Si2600 as separate processes. The other
-    archives are for users who only want a single emulator.
+    Upload the zip files in this folder to the release page. Silicium.app
+    contains the three emulators. The other archives are for users who only
+    want a single emulator.
 
     Signed with "$IDENTITY", notarized and stapled. They open by
     double-click on any Mac running macOS $(plutil -extract LSMinimumSystemVersion raw "$OUT_DIR/Silicium.app/Contents/Info.plist") or later --
@@ -810,9 +855,8 @@ EOF
 else
 cat <<EOF
 
-    Copy ALL bundles to the target machine -- the Hub launches SiC64,
-    SiAmiga, and Si2600 as separate processes, so Silicium.app alone cannot
-    start a machine.
+    Silicium.app contains the three emulators. The other bundles are the
+    stand-alone versions.
 
     They are ad-hoc signed, not notarized. On the target machine, clear the
     quarantine flag once after copying:

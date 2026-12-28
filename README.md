@@ -18,9 +18,10 @@ replacements for them.
 ## Installation
 
 1. Download Silicium from the [releases page](https://github.com/dirkwhoffmann/silicium/releases).
-2. Copy all four apps (Silicium, SiC64, SiAmiga, and Si2600) into the same
-   folder, such as the Applications folder.
-3. Start Silicium.
+2. Copy Silicium into the Applications folder and start it.
+
+Silicium contains the three emulators. If you only need one of them, you can
+download it as a separate app (SiC64, SiAmiga, or Si2600) from the same page.
 
 ## Building from source
 

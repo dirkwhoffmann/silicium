@@ -21,9 +21,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-# The folders with the QML files of each app
+# The folders with the QML files of each app. Silicium contains the emulators,
+# which use its copy of Qt (see embed-emulators.py).
 SOURCES = {
-    "Silicium": ["Apps/Silicium", "Apps/Shared", "Sulfur/qml"],
+    "Silicium": ["Apps/Silicium", "Apps/Shared", "Sulfur/qml", "Apps/SiC64", "Apps/SiAmiga", "Apps/Si2600"],
     "SiC64":    ["Apps/SiC64",    "Apps/Shared", "Sulfur/qml"],
     "SiAmiga":  ["Apps/SiAmiga",  "Apps/Shared", "Sulfur/qml"],
     "Si2600":   ["Apps/Si2600",   "Apps/Shared", "Sulfur/qml"]
