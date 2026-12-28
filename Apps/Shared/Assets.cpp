@@ -41,7 +41,6 @@ Assets::getIconUrl(Icon icon)
         case Icon::DropCrt:             return QUrl("qrc:/icons/drop-crt.png");
         case Icon::DropTape:            return QUrl("qrc:/icons/drop-tape.png");
         case Icon::Hourglass:           return QUrl("qrc:/icons/hourglass.png");
-        case Icon::Hourglass45:         return QUrl("qrc:/icons/hourglass-45.png");
         case Icon::Hourglass90:         return QUrl("qrc:/icons/hourglass-90.png");
         case Icon::MousePress:          return QUrl("qrc:/icons/mouse-press.png");
         case Icon::MousePush:           return QUrl("qrc:/icons/mouse-push.png");
@@ -51,7 +50,6 @@ Assets::getIconUrl(Icon icon)
 
         case Icon::PreferencesBg:       return QUrl("qrc:/backgrounds/preferences-bg.png");
 
-        case Icon::AmigaBg:             return QUrl("qrc:/images/amiga-bg.png");
         case Icon::AmigaCore:           return QUrl("qrc:/images/amiga-core.png");
         case Icon::AmigaLogo:           return QUrl("qrc:/images/amiga-logo.png");
         case Icon::AmigaMonitor:        return QUrl("qrc:/images/amiga-monitor.png");
@@ -60,21 +58,17 @@ Assets::getIconUrl(Icon icon)
         case Icon::AtariCore:           return QUrl("qrc:/images/atari-core.png");
         case Icon::AtariLogo:           return QUrl("qrc:/images/atari-logo.png");
         case Icon::AtariMonitor:        return QUrl("qrc:/images/atari-monitor.png");
-        case Icon::C64Bg:               return QUrl("qrc:/images/c64-bg.png");
         case Icon::C64Core:             return QUrl("qrc:/images/c64-core.png");
         case Icon::C64Logo:             return QUrl("qrc:/images/c64-logo.png");
         case Icon::C64Monitor:          return QUrl("qrc:/images/c64-monitor.png");
         case Icon::C64Model1:            return QUrl("qrc:/images/c64-model-1.png");
         case Icon::C64Model2:            return QUrl("qrc:/images/c64-model-2.png");
         case Icon::C64Model3:            return QUrl("qrc:/images/c64-model-3.png");
-        case Icon::FlagEU:               return QUrl("qrc:/images/flag-eu.png");
-        case Icon::FlagUSA:              return QUrl("qrc:/images/flag-us.png");
         case Icon::AtariConsole:         return QUrl("qrc:/images/atari-console.png");
         case Icon::AtariJoystick:        return QUrl("qrc:/images/atari-joystick.png");
         case Icon::Cart2600:            return QUrl("qrc:/images/cart-2600.jpg");
         case Icon::CartDrop:            return QUrl("qrc:/images/cart-drop.jpg");
         case Icon::CartEmpty:           return QUrl("qrc:/images/cart-empty.jpg");
-        case Icon::CommodoreLogo:       return QUrl("qrc:/images/commodore-logo.png");
         case Icon::Help:                return QUrl("qrc:/images/help.png");
         case Icon::LedGray:             return QUrl("qrc:/images/led-gray.png");
         case Icon::LedBlack:            return QUrl("qrc:/images/led-black.png");
@@ -92,16 +86,15 @@ Assets::getIconUrl(Icon icon)
         case Icon::Media35DDSt:         return QUrl("qrc:/images/media-35-dd-st.png");
         case Icon::Media35DDStWp:       return QUrl("qrc:/images/media-35-dd-st-wp.png");
         case Icon::Media35DDUnknown:    return QUrl("qrc:/images/media-35-dd-unknown.png");
-        case Icon::Media35DDUnknownWp:  return QUrl("qrc:/images/media-35-dd-unknown.png");
+        case Icon::Media35DDUnknownWp:  return QUrl("qrc:/images/media-35-dd-unknown-wp.png");
         case Icon::Media35HDAmiga:      return QUrl("qrc:/images/media-35-hd-amiga.png");
         case Icon::Media35HDAmigaWp:    return QUrl("qrc:/images/media-35-hd-amiga-wp.png");
         case Icon::Media35HDDos:        return QUrl("qrc:/images/media-35-hd-dos.png");
         case Icon::Media35HDDosWp:      return QUrl("qrc:/images/media-35-hd-dos-wp.png");
         case Icon::Media35HDUnknown:    return QUrl("qrc:/images/media-35-hd-unknown.png");
-        case Icon::Media35HDUnknownWp:  return QUrl("qrc:/images/media-35-hd-unknwon-wp.png");
+        case Icon::Media35HDUnknownWp:  return QUrl("qrc:/images/media-35-hd-unknown-wp.png");
         case Icon::Media525DDCbm:       return QUrl("qrc:/images/media-525-dd-cbm.png");
         case Icon::Media536DDCbmWp:     return QUrl("qrc:/images/media-525-dd-cbm-wp.png");
-        case Icon::MediaCrt:            return QUrl("qrc:/images/media-crt.png");
         case Icon::MediaFsAmiga:        return QUrl("qrc:/images/media-fs-amiga.png");
         case Icon::MediaFsGeneric:      return QUrl("qrc:/images/media-fs-generic.png");
         case Icon::MediaHdrAmiga:       return QUrl("qrc:/images/media-hdr-amiga.png");
@@ -129,10 +122,9 @@ Assets::getIconUrl(Icon icon)
         case Icon::State5:              return QUrl("qrc:/images/state5.png");
 
         case Icon::Key:                 return QUrl("qrc:/images/key.png");
-        case Icon::KeyRed:              return QUrl("qrc:/images/key-red.png");
+        case Icon::KeyRed:              return QUrl("qrc:/images/key-red-light.png");
         case Icon::KeyBlue:             return QUrl("qrc:/images/key-blue.png");
 
-        case Icon::Amigaball:           return QUrl("qrc:/images/amiga-ball.png");
         case Icon::Background:          return QUrl("qrc:/backgrounds/background.jpg");
         case Icon::Logo:                return QUrl("qrc:/images/logo.png");
         case Icon::PoweredByTiara:      return QUrl("qrc:/images/atari-engine.png");
