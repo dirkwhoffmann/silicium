@@ -1228,6 +1228,75 @@ AtariAPI::getCachedInfo() const
     return atari->info.backed();
 }
 
+std::optional<RVMInfo>
+AtariAPI::getRVMInfo() const
+{
+    std::optional<RVMInfo> result;
+    emu->call([&]{
+        if (auto *rvm = atari->getRVM()) result = RVMInfo { rvm->root(), rvm->getManifest() };
+    });
+    return result;
+}
+
+bool
+AtariAPI::isWorkspaceOption(Opt opt) const
+{
+    // Which component owns an option never changes. No need to sync.
+    return atari->isWorkspaceOption(opt);
+}
+
+void
+AtariAPI::loadVm(const std::filesystem::path &path)
+{
+    emu->call([&]{ atari->loadVm(path); });
+}
+
+void
+AtariAPI::saveVmAsAsync(const std::filesystem::path &path)
+{
+    emu->callAsync([this, path]{
+        try { atari->saveVmAs(path); } catch (...) {
+            atari->msgQueue.put(Msg::HIBERNATED, std::current_exception());
+        }
+    });
+}
+
+void
+AtariAPI::saveSnapshotAsync(utl::Compressor compressor)
+{
+    emu->callAsync([this, compressor]{
+        try { atari->saveSnapshot(compressor); } catch (...) {
+            atari->msgQueue.put(Msg::SNAPSHOT_SAVED, std::current_exception());
+        }
+    });
+}
+
+void
+AtariAPI::removeSnapshot(const utl::UUID &uuid)
+{
+    emu->call([&]{ atari->removeSnapshot(uuid); });
+}
+
+isize
+AtariAPI::defaultSnapshotLimit()
+{
+    return Atari::defaultSnapshotLimit;
+}
+
+utl::UUID
+AtariAPI::saveScreenshot(const u8 *data, isize size, const string &extension)
+{
+    utl::UUID result;
+    emu->call([&]{ result = atari->saveScreenshot(data, size, extension); });
+    return result;
+}
+
+void
+AtariAPI::removeScreenshot(const utl::UUID &uuid)
+{
+    emu->call([&]{ atari->removeScreenshot(uuid); });
+}
+
 std::unique_ptr<Snapshot>
 AtariAPI::takeSnapshot(utl::Compressor compressor)
 {

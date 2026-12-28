@@ -1432,6 +1432,19 @@ Atari::reportRVMChange(const retro::vault::RVMFile &changed,
     }
 }
 
+bool
+Atari::isWorkspaceOption(Opt opt)
+{
+    bool result = false;
+
+    configurableWalk([&](ConfigurableComponent *c) {
+        for (auto &o : c->getOptions()) {
+            if (o == opt && c->exportsConfig(workspaceExclusions)) result = true;
+        }
+    });
+    return result;
+}
+
 void
 Atari::initWorkspace()
 {

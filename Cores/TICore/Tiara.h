@@ -1078,6 +1078,82 @@ struct AtariAPI : public API {
 
 
     /// @}
+    /// @name Working with virtual machines
+    /// @{
+
+    /** @brief  Describes the RVM the machine is stored in
+     *
+     *  @return A copy of the RVM's path and manifest, or nothing if the
+     *          machine has not been stored in an RVM yet.
+     */
+    std::optional<RVMInfo> getRVMInfo() const;
+
+    /** @brief  Checks whether an option is part of a workspace
+     *
+     *  Workspace scripts set these options, and loading a workspace resets
+     *  them. The others (e.g., the settings of the host) stay untouched. A
+     *  GUI can use this to decide whether a configuration change needs to
+     *  be saved.
+     */
+    bool isWorkspaceOption(Opt opt) const;
+
+    /** @brief  Loads a virtual machine
+     *
+     *  Opens the RVM, which becomes the machine's RVM, then loads its
+     *  workspace. The GUI is told with an RVM_CHANGED message. Nothing
+     *  changes if the RVM cannot be opened.
+     *
+     *  @throw  Error if the RVM cannot be opened.
+     */
+    void loadVm(const std::filesystem::path &path);
+
+    /** @brief  Saves the machine into a new RVM ("Save As")
+     *
+     *  Queues the request and returns at once. The new RVM becomes the
+     *  machine's RVM. If the path names the current RVM, the workspace is
+     *  saved into it. Success and failure are both reported by the HIBERNATED
+     *  message.
+     */
+    void saveVmAsAsync(const std::filesystem::path &path);
+
+    /** @brief  Saves a snapshot, including a screenshot, into the machine's RVM
+     *
+     *  Queues the request and returns at once. Success and failure are both
+     *  reported by the SNAPSHOT_SAVED message.
+     */
+    void saveSnapshotAsync(utl::Compressor compressor);
+
+    /** @brief  Deletes a snapshot from the machine's RVM
+     *
+     *  @throw  Error if the machine has no RVM or if the RVM is read-only.
+     */
+    void removeSnapshot(const utl::UUID &uuid);
+
+    /** @brief  Returns the number of snapshots an RVM keeps by default
+     */
+    static isize defaultSnapshotLimit();
+
+    /** @brief  Stores a screenshot in the machine's RVM
+     *
+     *  @param  data        The encoded image (e.g., the bytes of a PNG file)
+     *  @param  size        Size of the image in bytes
+     *  @param  extension   File extension without the dot (e.g., "png")
+     *
+     *  @return The UUID of the new screenshot
+     *  @throw  Error if the machine has no RVM, or if the RVM is read-only or
+     *          cannot be written.
+     */
+    utl::UUID saveScreenshot(const u8 *data, isize size, const string &extension);
+
+    /** @brief  Deletes a screenshot from the machine's RVM
+     *
+     *  @throw  Error if the machine has no RVM, or if the RVM is read-only or
+     *          cannot be written.
+     */
+    void removeScreenshot(const utl::UUID &uuid);
+
+
+    /// @}
     /// @name Handling snapshots
     /// @{
 
