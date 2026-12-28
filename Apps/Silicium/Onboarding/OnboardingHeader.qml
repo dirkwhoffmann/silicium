@@ -19,7 +19,9 @@ ColumnLayout {
             id: imageIcon
             source: root.image
             visible: root.image.toString() !== ""
-            sourceSize: Qt.size(32, 32)
+            Layout.preferredWidth: implicitWidth / Screen.devicePixelRatio
+            Layout.preferredHeight: implicitHeight / Screen.devicePixelRatio
+            sourceSize: Qt.size(32 * Screen.devicePixelRatio, 32 * Screen.devicePixelRatio)
         }
 
         SuText {

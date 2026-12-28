@@ -239,9 +239,10 @@ ItemDelegate {
             Layout.preferredWidth: 18
             Layout.preferredHeight: 18
 
+            // Without the factor, the icon is blurred on Retina displays
             source: iconSrc
-            sourceSize.width: Style.iconSmall
-            sourceSize.height: Style.iconSmall
+            sourceSize.width: 18 * Screen.devicePixelRatio
+            sourceSize.height: 18 * Screen.devicePixelRatio
 
             fillMode: Image.PreserveAspectFit
             horizontalAlignment: Image.AlignHCenter
@@ -463,9 +464,11 @@ ItemDelegate {
             visible: isVM && stateSrc !== ""
             Layout.alignment: Qt.AlignVCenter
             Layout.rightMargin: Style.smallSpacing
+            Layout.preferredWidth: Style.iconSmall
+            Layout.preferredHeight: Style.iconSmall
             source: stateSrc
-            sourceSize.width: Style.iconSmall
-            sourceSize.height: Style.iconSmall
+            sourceSize.width: Style.iconSmall * Screen.devicePixelRatio
+            sourceSize.height: Style.iconSmall * Screen.devicePixelRatio
             fillMode: Image.PreserveAspectFit
 
         }

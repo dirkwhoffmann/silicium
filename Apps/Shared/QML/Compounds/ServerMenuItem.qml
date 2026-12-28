@@ -42,8 +42,8 @@ Rectangle {
         Image {
 
             source: root.led
-            sourceSize.width: 12
-            sourceSize.height: 12
+            sourceSize.width: 12 * Screen.devicePixelRatio
+            sourceSize.height: 12 * Screen.devicePixelRatio
             Layout.preferredWidth: 12
             Layout.preferredHeight: 12
         }
