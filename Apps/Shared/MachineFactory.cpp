@@ -588,13 +588,13 @@ MachineFactory::prepareWorkspaceFolder(RVMFile &rvm)
 void
 MachineFactory::installBundledRom(u32 crc, const fs::path &dest)
 {
-    /* The Roms are embedded as Qt resources (see qt_add_resources(silicium,
-     * "assets_files") in Apps/CMakeLists.txt), which std::filesystem cannot
+    /* The Roms are embedded as Qt resources, which std::filesystem cannot
      * read and RomManager therefore cannot scan -- the Hub has no Rom library
      * of its own the way SiAmiga does. So the resource folder is walked here
      * and the wanted Rom picked out by checksum rather than by file name: a
      * renamed or re-dated asset then fails loudly instead of quietly
-     * installing the wrong Rom.
+     * installing the wrong Rom. The Hub only contains the Roms used here (see
+     * SI_ASSETS_silicium in Apps/CMakeLists.txt).
      */
     for (const auto &info : QDir(":/Roms").entryInfoList(QDir::Files)) {
 

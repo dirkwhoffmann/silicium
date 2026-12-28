@@ -136,7 +136,7 @@ public:
 private:
 
     /* Copies every Rom bundled under Assets/Roms (embedded as Qt
-     * resources under ":/Roms", see the ASSET_RESOURCES glob in
+     * resources under ":/Roms", see si_add_assets() in
      * Apps/CMakeLists.txt) into the Rom library, keeping their original
      * filenames -- unlike copyToLibrary(), there's no need to name these by
      * checksum, since the bundled set is fixed and already uniquely named.

@@ -257,17 +257,68 @@ target_compile_options(silicium PRIVATE
         $<$<CXX_COMPILER_ID:AppleClang>:-Wno-nested-anon-types>
 )
 
-# The content of the top-level Assets folder is embedded into all apps (icons,
-# images, sounds, markdown, ...). BASE = Assets, so a file such as
-# Assets/images/foo.png becomes :/images/foo.png. The glob is recursive and
-# indiscriminate, so drop .DS_Store, which is Finder litter.
-file(GLOB_RECURSE ASSET_RESOURCES CONFIGURE_DEPENDS "${SI_ASSETS_DIR}/*")
-list(FILTER ASSET_RESOURCES EXCLUDE REGEX "/\\.DS_Store$")
+# The content of the top-level Assets folder is embedded into the apps (icons,
+# images, Roms, markdown, ...). A file is added to all apps unless it is listed
+# below. To make a listed file available in another app, add it to that app's list,
+# too. The lists only contain large files, because small ones aren't worth it.
 
-qt_add_resources(silicium "assets_files"
-        PREFIX "/"
-        BASE "${SI_ASSETS_DIR}"
-        FILES ${ASSET_RESOURCES})
+# Only used by the Hub. The Roms are the ones it copies into new Amiga machines
+# (see MachineFactory::createAmigaWorkspace).
+set(SI_ASSETS_silicium
+        backgrounds/preferences-bg.png
+        images/amiga-logo.png
+        images/atari-monitor.png
+        images/c64-monitor.png
+        images/si-icon.png
+        Roms/aros-20260820-ext.bin
+        Roms/aros-20260820-rom.bin
+        Roms/diagrom-13.bin
+        Roms/kickslopstart-00-02-72.rom)
+
+set(SI_ASSETS_SiC64
+        icons/app-vc.png
+        images/c64-model-1.png
+        images/c64-model-2.png
+        images/c64-model-3.png
+        images/media-525-dd-cbm.png)
+
+# SiAmiga offers all Roms
+file(GLOB SI_ASSETS_SiAmiga RELATIVE "${SI_ASSETS_DIR}" CONFIGURE_DEPENDS "${SI_ASSETS_DIR}/Roms/*")
+list(APPEND SI_ASSETS_SiAmiga
+        icons/app-va.png
+        images/media-35-dd-amiga.png
+        images/media-35-hd-amiga.png
+        images/media-fs-amiga.png)
+
+set(SI_ASSETS_Si2600
+        icons/app-tiara.png
+        images/atari-console.png
+        images/atari-joystick.png
+        images/cart-2600.jpg)
+
+# Embeds the assets into an app. A file such as Assets/images/foo.png becomes
+# :/images/foo.png. The Icon Composer files are left out, because they are only
+# used to build the app icons. .DS_Store is Finder litter.
+function(si_add_assets target)
+
+    file(GLOB_RECURSE files RELATIVE "${SI_ASSETS_DIR}" CONFIGURE_DEPENDS "${SI_ASSETS_DIR}/*")
+    list(FILTER files EXCLUDE REGEX "(^|/)\\.DS_Store$")
+    list(FILTER files EXCLUDE REGEX "\\.icon/")
+
+    # Drop the files of the other apps
+    list(REMOVE_ITEM files
+            ${SI_ASSETS_silicium} ${SI_ASSETS_SiC64} ${SI_ASSETS_SiAmiga} ${SI_ASSETS_Si2600})
+    list(APPEND files ${SI_ASSETS_${target}})
+    list(TRANSFORM files PREPEND "${SI_ASSETS_DIR}/")
+
+    # The name has to be unique, because Qt names the generated files after it
+    qt_add_resources(${target} "assets_files_${target}"
+            PREFIX "/"
+            BASE "${SI_ASSETS_DIR}"
+            FILES ${files})
+endfunction()
+
+si_add_assets(silicium)
 
 # The showcase virtual machines are Silicium (Hub) content only -- SiC64 has no
 # use for them -- so they live under Silicium/ rather than Assets. Only those in
@@ -341,12 +392,7 @@ target_link_libraries(SiC64 PRIVATE
         SDL3::SDL3
         rilib)
 
-# SiC64 embeds the same Assets tree as silicium (but not the showcases,
-# which now live under Silicium/ and are therefore excluded automatically).
-qt_add_resources(SiC64 "assets_files"
-        PREFIX "/"
-        BASE "${SI_ASSETS_DIR}"
-        FILES ${ASSET_RESOURCES})
+si_add_assets(SiC64)
 
 file(GLOB_RECURSE SIC64_QML_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/SiC64/*.qml"
@@ -445,11 +491,7 @@ qt_add_shaders(SiC64 "sic64_shaders"
         "SiC64/Shaders/sic64merge.vert"
         "SiC64/Shaders/sic64merge.frag")
 
-# SiAmiga embeds the same Assets tree as the other two apps.
-qt_add_resources(SiAmiga "assets_files"
-        PREFIX "/"
-        BASE "${SI_ASSETS_DIR}"
-        FILES ${ASSET_RESOURCES})
+si_add_assets(SiAmiga)
 
 file(GLOB_RECURSE SIAMIGA_QML_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/SiAmiga/*.qml"
@@ -524,11 +566,7 @@ qt_add_shaders(Si2600 "si2600_shaders"
         "Si2600/Shaders/si2600merge.vert"
         "Si2600/Shaders/si2600merge.frag")
 
-# Si2600 embeds the same Assets tree as the other apps.
-qt_add_resources(Si2600 "assets_files"
-        PREFIX "/"
-        BASE "${SI_ASSETS_DIR}"
-        FILES ${ASSET_RESOURCES})
+si_add_assets(Si2600)
 
 file(GLOB_RECURSE SI2600_QML_SOURCES CONFIGURE_DEPENDS
         "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/*.qml"

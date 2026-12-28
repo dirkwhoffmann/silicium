@@ -292,6 +292,10 @@ for app in "${APPS[@]}"; do
         fail "$app.app not found in $BUILD_DIR/Apps/bin -- build first, or omit --no-build"
 done
 
+# An icon that is missing in the embedded font would show up as text
+say "Checking the icon font"
+"$SCRIPT_DIR/update-icon-font.py" --check || fail "the icon font is not up to date"
+
 #
 # Collect the Qt library paths
 #
@@ -380,6 +384,10 @@ for app in "${APPS[@]}"; do
         -qmldir="$ROOT_DIR/Sulfur" \
         "${LIBPATH_ARGS[@]}" \
         > "$OUT_DIR/$app-macdeployqt.log" 2>&1 || true
+
+    # macdeployqt adds many parts of Qt the apps never use
+    info "removing unused parts of Qt..."
+    "$SCRIPT_DIR/remove-unused-qt.py" "$bundle" || fail "could not trim $app.app"
 
     strip_foreign_rpaths "$bundle"
 
