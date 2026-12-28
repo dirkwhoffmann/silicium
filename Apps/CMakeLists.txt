@@ -267,8 +267,14 @@ target_compile_options(silicium PRIVATE
 set(SI_ASSETS_silicium
         backgrounds/preferences-bg.png
         images/amiga-logo.png
-        images/atari-monitor.png
-        images/c64-monitor.png
+        images/amiga-engine.png
+        images/atari-engine.png
+        images/c64-engine.png
+        images/logo.png
+        images/monitor.png
+        images/overlay-amiga.png
+        images/overlay-atari.png
+        images/overlay-c64.png
         images/si-icon.png
         Roms/aros-20260820-ext.bin
         Roms/aros-20260820-rom.bin
@@ -277,6 +283,7 @@ set(SI_ASSETS_silicium
 
 set(SI_ASSETS_SiC64
         icons/app-vc.png
+        images/c64-engine.png
         images/c64-model-1.png
         images/c64-model-2.png
         images/c64-model-3.png
@@ -286,12 +293,16 @@ set(SI_ASSETS_SiC64
 file(GLOB SI_ASSETS_SiAmiga RELATIVE "${SI_ASSETS_DIR}" CONFIGURE_DEPENDS "${SI_ASSETS_DIR}/Roms/*")
 list(APPEND SI_ASSETS_SiAmiga
         icons/app-va.png
+        images/amiga-engine.png
         images/media-35-dd-amiga.png
         images/media-35-hd-amiga.png
-        images/media-fs-amiga.png)
+        images/media-fs-amiga.png
+        images/monitor.png
+        images/overlay-amiga.png)
 
 set(SI_ASSETS_Si2600
         icons/app-tiara.png
+        images/atari-engine.png
         images/atari-console.png
         images/atari-joystick.png
         images/cart-2600.jpg)

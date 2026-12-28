@@ -66,7 +66,7 @@ Item {
 
                     Layout.preferredWidth: grid.tileSize
                     Layout.preferredHeight: grid.tileSize
-                    icon.source: Assets.iconUrl(Assets.AmigaMonitor)
+                    platform: "amiga"
                     text: modelData.text
                     checked: controller.modelAmiga == modelData.model
                     onClicked: controller.modelAmiga = modelData.model

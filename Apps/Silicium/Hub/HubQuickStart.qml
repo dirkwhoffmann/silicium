@@ -10,7 +10,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Silicium.Assets
 import Silicium.Controllers
 import Sulfur
 
@@ -87,7 +86,7 @@ Item {
                     Layout.preferredWidth: tiles.tileSize
                     Layout.preferredHeight: tiles.tileSize
                     labelSize: Math.max(9, Math.round(Style.large * tiles.tileSize / 136))
-                    icon.source: root.monitorIcon(entry.platform)
+                    platform: entry.platform
                     text: entry.text
                     hoverEnabled: false
                     checked: !!tiles.target && tiles.target.platform === entry.platform && tiles.target.model === entry.model
@@ -144,12 +143,6 @@ Item {
     readonly property real tileSize: Math.max(64, Math.min(136,
         (Math.min(width - 40, 640) - (columns - 1) * 20) / columns,
         (height - 260 - (rows - 1) * 20) / Math.max(rows, 1)))
-
-    function monitorIcon(platform) {
-
-        return Assets.iconUrl(platform === "amiga" ? Assets.AmigaMonitor
-                              : platform === "atari" ? Assets.AtariMonitor : Assets.C64Monitor)
-    }
 
     // Describes the machine a drop creates
     function machineText() {
@@ -329,13 +322,11 @@ Item {
                     width: parent.width - 48
                     spacing: 12
 
-                    Image {
+                    SiMonitor {
                         Layout.alignment: Qt.AlignHCenter
                         Layout.preferredWidth: 96
                         Layout.preferredHeight: 96
-                        source: root.monitorIcon(root.platform)
-                        sourceSize: Qt.size(192, 192)
-                        fillMode: Image.PreserveAspectFit
+                        platform: root.platform
                     }
 
                     SuText {

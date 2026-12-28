@@ -15,6 +15,9 @@ RoundButton {
     // The size of the label
     property real labelSize: Style.large
 
+    // If set, a monitor with the logo of this platform is shown in place of the icon
+    property string platform: ""
+
     // Grayed out if the option is unavailable
     opacity: enabled ? 1.0 : 0.3
 
@@ -25,8 +28,17 @@ RoundButton {
         spacing: 8
         anchors.margins: 12
 
+        SiMonitor {
+            visible: root.platform !== ""
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+            platform: root.platform
+            opacity: root.checked ? 1.0 : 0.6
+        }
+
         Image {
             id: iconImage
+            visible: root.platform === ""
             Layout.alignment: Qt.AlignHCenter
             Layout.fillWidth: true
             Layout.fillHeight: true

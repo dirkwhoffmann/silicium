@@ -49,6 +49,7 @@ Pane {
                         height: bgImage.height / 2
                         anchors.centerIn: parent
                         fillMode: Image.PreserveAspectFit
+                        mipmap: true
                         opacity: selectedVM ? 0 : 1
                         Behavior on opacity {
                             NumberAnimation {

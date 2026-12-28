@@ -530,7 +530,6 @@ HubSidebarModel::rebuildSnapshot(const SnapshotInfo &info, UUID parent)
     item.type = ItemType::Snapshot;
     item.uuid = info.uuid;
     item.parent = parent;
-    item.icon = Assets::getIconUrl(Assets::Icon::Snapshot).toString();
 
     items.append(item);
 }

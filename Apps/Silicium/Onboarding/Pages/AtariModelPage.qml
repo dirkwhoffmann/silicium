@@ -59,7 +59,7 @@ Item {
 
                     Layout.preferredWidth: grid.tileSize
                     Layout.preferredHeight: grid.tileSize
-                    icon.source: Assets.iconUrl(Assets.AtariMonitor)
+                    platform: "atari"
                     text: modelData.text
                     checked: controller.modelAtari == modelData.model
                     onClicked: controller.modelAtari = modelData.model

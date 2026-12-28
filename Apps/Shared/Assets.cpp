@@ -20,7 +20,6 @@ Assets::getIconUrl(Icon icon)
 
         case Icon::ChickenLips:         return QUrl("qrc:/icons/chicken-lips.svg");
         case Icon::GitHub:              return QUrl("qrc:/icons/github.svg");
-        case Icon::Lock:                return QUrl("qrc:/images/lock.png");
         case Icon::Star:                return QUrl("qrc:/icons/star.svg");
 
         case Icon::AppSi:               return QUrl("qrc:/icons/app-si.png");
@@ -52,15 +51,12 @@ Assets::getIconUrl(Icon icon)
 
         case Icon::AmigaCore:           return QUrl("qrc:/images/amiga-core.png");
         case Icon::AmigaLogo:           return QUrl("qrc:/images/amiga-logo.png");
-        case Icon::AmigaMonitor:        return QUrl("qrc:/images/amiga-monitor.png");
         case Icon::Biohazard:           return QUrl("qrc:/images/biohazard.png");
         case Icon::Bomb:                return QUrl("qrc:/images/bomb.png");
         case Icon::AtariCore:           return QUrl("qrc:/images/atari-core.png");
         case Icon::AtariLogo:           return QUrl("qrc:/images/atari-logo.png");
-        case Icon::AtariMonitor:        return QUrl("qrc:/images/atari-monitor.png");
         case Icon::C64Core:             return QUrl("qrc:/images/c64-core.png");
         case Icon::C64Logo:             return QUrl("qrc:/images/c64-logo.png");
-        case Icon::C64Monitor:          return QUrl("qrc:/images/c64-monitor.png");
         case Icon::C64Model1:            return QUrl("qrc:/images/c64-model-1.png");
         case Icon::C64Model2:            return QUrl("qrc:/images/c64-model-2.png");
         case Icon::C64Model3:            return QUrl("qrc:/images/c64-model-3.png");
@@ -100,6 +96,11 @@ Assets::getIconUrl(Icon icon)
         case Icon::MediaHdrAmiga:       return QUrl("qrc:/images/media-hdr-amiga.png");
         case Icon::MediaTape:           return QUrl("qrc:/images/media-tape.png");
 
+        case Icon::Monitor:             return QUrl("qrc:/images/monitor.png");
+        case Icon::OverlayAmiga:        return QUrl("qrc:/images/overlay-amiga.png");
+        case Icon::OverlayAtari:        return QUrl("qrc:/images/overlay-atari.png");
+        case Icon::OverlayC64:          return QUrl("qrc:/images/overlay-c64.png");
+
         case Icon::RomPlain:            return QUrl("qrc:/images/rom-plain.png");
         case Icon::RomDrag:             return QUrl("qrc:/images/rom-drag.png");
         case Icon::RomDanger:           return QUrl("qrc:/images/rom-danger.png");
@@ -114,14 +115,12 @@ Assets::getIconUrl(Icon icon)
         case Icon::RomEmutos:           return QUrl("qrc:/images/rom-emutos.png");
         case Icon::RomKickslopstart:    return QUrl("qrc:/images/rom-kickslopstart.png");
         case Icon::SiIcon:              return QUrl("qrc:/images/si-icon.png");
-        case Icon::Snapshot:            return QUrl("qrc:/images/snapshot.png");
         case Icon::State0:              return QUrl("qrc:/images/state0.png");
         case Icon::State1:              return QUrl("qrc:/images/state1.png");
         case Icon::State2:              return QUrl("qrc:/images/state2.png");
         case Icon::State3:              return QUrl("qrc:/images/state3.png");
         case Icon::State5:              return QUrl("qrc:/images/state5.png");
 
-        case Icon::Key:                 return QUrl("qrc:/images/key.png");
         case Icon::KeyRed:              return QUrl("qrc:/images/key-red-light.png");
         case Icon::KeyBlue:             return QUrl("qrc:/images/key-blue.png");
 

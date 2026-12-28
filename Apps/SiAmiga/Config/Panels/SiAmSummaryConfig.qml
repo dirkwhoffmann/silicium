@@ -10,7 +10,6 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
-import Silicium.Assets
 import Silicium.Controllers
 import Sulfur
 
@@ -124,7 +123,7 @@ SettingsPage {
             header: (root.summary.title ?? "").toUpperCase()
             spacerHeight: 0
 
-            Image {
+            SiMonitor {
 
                 // Fill the section's width and keep the aspect ratio. The
                 // preferred width is zero so that the size of the source image
@@ -134,10 +133,8 @@ SettingsPage {
                 Layout.rightMargin: Style.largeSpacing
                 Layout.bottomMargin: 0
                 Layout.preferredWidth: 0
-                Layout.preferredHeight: sourceSize.width > 0 ? width * sourceSize.height / sourceSize.width : 0
-                source: Assets.iconUrl(Assets.AmigaMonitor)
-                fillMode: Image.PreserveAspectFit
-                mipmap: true
+                Layout.preferredHeight: implicitWidth > 0 ? width * implicitHeight / implicitWidth : 0
+                platform: "amiga"
             }
         }
 

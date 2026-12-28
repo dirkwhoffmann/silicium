@@ -84,8 +84,10 @@ Pane {
             visible: vSelected && vScreenshot === ""
             source: vEngine
             Layout.preferredWidth: 0.65 * parent.width
+            Layout.preferredHeight: sourceSize.width > 0 ? Layout.preferredWidth * sourceSize.height / sourceSize.width : 0
             Layout.alignment: Qt.AlignHCenter
             fillMode: Image.PreserveAspectFit
+            mipmap: true
 
             NumberAnimation on opacity {
 

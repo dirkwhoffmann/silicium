@@ -58,7 +58,7 @@ Item {
 
                     Layout.preferredWidth: grid.tileSize
                     Layout.preferredHeight: grid.tileSize
-                    icon.source: Assets.iconUrl(Assets.C64Monitor)
+                    platform: "c64"
                     text: modelData.text
                     checked: controller.modelC64 == modelData.model
                     onClicked: controller.modelC64 = modelData.model

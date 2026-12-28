@@ -36,7 +36,6 @@ public:
         // Icons (General)
         ChickenLips,
         GitHub,
-        Lock,
         Star,
 
         // Icons (Custom)
@@ -71,15 +70,12 @@ public:
         // Images
         AmigaCore,
         AmigaLogo,
-        AmigaMonitor,
         AtariCore,
         AtariLogo,
-        AtariMonitor,
         Biohazard,
         Bomb,
         C64Core,
         C64Logo,
-        C64Monitor,
         C64Model1,
         C64Model2,
         C64Model3,
@@ -117,6 +113,10 @@ public:
         MediaFsGeneric,
         MediaHdrAmiga,
         MediaTape,
+        Monitor,
+        OverlayAmiga,
+        OverlayAtari,
+        OverlayC64,
         RomPlain,
         RomDrag,
         RomDanger,
@@ -131,7 +131,6 @@ public:
         RomEmutos,
         RomKickslopstart,
         SiIcon,
-        Snapshot,
         State0,
         State1,
         State2,
@@ -139,7 +138,6 @@ public:
         State5,
 
         // Keyboard
-        Key,
         KeyRed,
         KeyBlue,
 

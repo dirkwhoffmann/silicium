@@ -53,6 +53,7 @@ Item {
             anchors.centerIn: parent
             width: 0.65 * parent.width
             fillMode: Image.PreserveAspectFit
+            mipmap: true
         }
     }
 
