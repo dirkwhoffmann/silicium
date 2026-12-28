@@ -84,6 +84,21 @@ Logger::install()
     }
 }
 
+void
+Logger::start()
+{
+    install();
+
+    // Collect command line arguments
+    QStringList quoted;
+    const QStringList args = QCoreApplication::arguments();
+    for (const auto &arg : args) quoted << QString("\"%1\"").arg(arg);
+
+    // Dump startup information
+    qCDebug(siLog).noquote() << quoted.join(' ');
+    qCDebug(siLog).noquote() << "Running with Qt Version:" << qVersion();
+}
+
 quint64
 Logger::nextTaskId()
 {

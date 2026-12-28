@@ -124,22 +124,6 @@ class FileOpenFilter : public QObject {
     }
 };
 
-void
-startLogger(int argc, char *argv[])
-{
-    // Instantiate logger and install the message handler
-    Logger::install();
-
-    // Collect command line arguments
-    QStringList quoted;
-    const QStringList args = QCoreApplication::arguments();
-    for (const auto &arg : args) quoted << QString("\"%1\"").arg(arg);
-
-    // Dump startup information
-    qCDebug(siLog).noquote() << quoted.join(' ');
-    qCDebug(siLog).noquote() << "Running with Qt Version:" << qVersion();
-}
-
 /* Parses the command line and returns the machines to open.
  *
  *   Silicium [files] [-n true|false]
@@ -188,7 +172,7 @@ main(int argc, char *argv[])
     app.installEventFilter(&fileOpenFilter);
 
     // Enable logging support
-    startLogger(argc, argv);
+    Logger::start();
 
     /* Machines named on the command line are opened as soon as the hub is up,
      * exactly as if Finder had handed them over. The hub then launches SiC64

@@ -105,6 +105,10 @@ class Logger : public QAbstractListModel {
     // than once; anything logged beforehand goes to Qt's default handler.
     static void install();
 
+    // Calls install() and logs the command line and the Qt version. Requires
+    // that the application object exists.
+    static void start();
+
     // Hands out a fresh task identifier
     static quint64 nextTaskId();
 

@@ -163,6 +163,15 @@ public:
     const QString &getErrorMessage() const { return errorMessage; }
     const QString &getErrorDetails() const { return errorDetails; }
 
+    // Launches the emulator thread and prepares the app
+    virtual void initialize() = 0;
+
+    /* Detaches the core and halts the emulator thread. The order matters: The
+     * thread posts a message when it terminates, so halting it first would
+     * trigger the very message that must not arrive anymore.
+     */
+    void shutDown() { coreRemoveListener(); coreHalt(); }
+
 
     //
     // Managing the window
@@ -469,6 +478,9 @@ protected:
     virtual void corePowerOn() = 0;
     virtual void coreExecScript(const std::string &command) = 0;
     virtual void coreHalt() = 0;
+
+    // Stops the core from sending messages to this class
+    virtual void coreRemoveListener() = 0;
 
     // Controls the machine. coreRun() switches it on if necessary
     virtual void corePowerOff() = 0;

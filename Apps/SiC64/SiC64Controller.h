@@ -88,7 +88,7 @@ public:
     static SiC64Controller &instance();
     static VirtualC64 &core();
 
-    void initialize();
+    void initialize() override;
 
     /* The Rom library: a fixed, app-private folder that only this class and
      * SiC64ConfigController::copyToLibrary() ever write to. Since nothing
@@ -202,6 +202,7 @@ protected:
     void corePowerOn() override { core().powerOnAsync(); }
     void coreExecScript(const std::string &command) override { core().retroShell.execScriptAsync(command); }
     void coreHalt() override { core().halt(); }
+    void coreRemoveListener() override { core().removeListener(); }
     void corePowerOff() override { core().powerOffAsync(); }
     void coreRun() override { core().runAsync(); }
     void corePause() override { core().pauseAsync(); }

@@ -358,239 +358,106 @@ qt_add_qml_module(silicium
         QML_FILES ${SILICIUM_QML_SOURCES})
 
 #
-# SiC64
+# Emulators
 #
 
-qt_add_executable(SiC64
-        MACOSX_BUNDLE
-        "SiC64/main.cpp")
-
-# The target name matches this source subdirectory's name, which would
-# otherwise collide with the build-tree mirror CMake creates for it. Give
-# the binary its own output directory to avoid that clash.
-set_target_properties(SiC64 PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
-        MACOSX_BUNDLE_BUNDLE_NAME "SiC64"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "${SI_BUNDLE_PREFIX}.SiC64"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${SI_VERSION}"
-        MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
-        MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
-
-si_app_icon(SiC64 SiC64)
-
-# The binary dir carries the generated version.h, which config.h includes.
-target_include_directories(SiC64 PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_BINARY_DIR})
-
-target_compile_options(SiC64 PRIVATE ${SI_MSVC_OPTIONS})
-
-target_link_libraries(SiC64 PRIVATE
-        Sulfur
-        Sulfurplugin
-        utlib
-        rvlib
-        VCCore
-        shaderlib
-        Qt6::Core
-        Qt6::Concurrent
-        Qt6::Gui
-        Qt6::Multimedia
-        Qt6::Quick
-        Qt6::QuickControls2
-        Qt6::QuickDialogs2
-        Qt6::QuickEffects
-        SDL3::SDL3
-        rilib)
-
-si_add_assets(SiC64)
-
-file(GLOB_RECURSE SIC64_QML_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/SiC64/*.qml"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Shared/*.qml")
-list(TRANSFORM SIC64_QML_SOURCES REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "")
-
-# SiC64's module must use a different URI from silicium's. Two QML modules that
-# declare the same URI in the same CMake configuration clash during type
-# registration -- the app nondeterministically fails to resolve some of its own
-# types ("X is not a type"). The two apps were kept apart by living in separate
-# directory scopes before; now that both modules are defined here, they need
-# distinct URIs. This changes SiC64's resource prefix to qrc:/qt/qml/sic64UI/...
-# (see SiC64/main.cpp). Shared QML types still resolve for both apps via the
-# implicit same-module import, so no shared .qml needs an explicit module import.
-qt_add_qml_module(SiC64
-        URI sic64UI
-        VERSION 1.0
-        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/SiC64/sic64UI"
-        QML_FILES ${SIC64_QML_SOURCES})
-
+# Adds an emulator app. The name of the app is also the name of its folder.
 #
-# SiAmiga
-#
-# Stub only: proves VACore links and runs inside a standalone app, and that
-# the build chain accommodates a third executable alongside silicium and
-# SiC64. The real Amiga backend (an equivalent of SiC64Controller and friends)
-# is built out in a later step, once the Amiga UI work begins in earnest.
-qt_add_executable(SiAmiga
-        MACOSX_BUNDLE
-        "SiAmiga/main.cpp")
+#   ICON   Name of the Icon Composer icon
+#   URI    Name of the QML module. Each app needs a different one. Two modules
+#          of the same name clash during type registration, and the app randomly
+#          fails to find some of its own types ("X is not a type"). The name is
+#          a part of the resource path that main.cpp refers to.
+#   CORE   The library with the emulator core
+function(si_add_emulator name)
 
-# The target name matches this source subdirectory's name, which would
-# otherwise collide with the build-tree mirror CMake creates for it. Give
-# the binary its own output directory to avoid that clash.
-set_target_properties(SiAmiga PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
-        MACOSX_BUNDLE_BUNDLE_NAME "SiAmiga"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "${SI_BUNDLE_PREFIX}.SiAmiga"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${SI_VERSION}"
-        MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
-        MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
+    cmake_parse_arguments(ARG "" "ICON;URI;CORE" "" ${ARGN})
+    string(TOLOWER "${name}" lower)
 
-si_app_icon(SiAmiga SiAm)
+    qt_add_executable(${name}
+            MACOSX_BUNDLE
+            "${name}/main.cpp")
 
-# The binary dir carries the generated version.h, which config.h includes.
-target_include_directories(SiAmiga PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_BINARY_DIR})
+    # The target name matches this source subdirectory's name, which would
+    # otherwise collide with the build-tree mirror CMake creates for it. Give
+    # the binary its own output directory to avoid that clash.
+    set_target_properties(${name} PROPERTIES
+            RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
+            MACOSX_BUNDLE_BUNDLE_NAME "${name}"
+            MACOSX_BUNDLE_GUI_IDENTIFIER "${SI_BUNDLE_PREFIX}.${name}"
+            MACOSX_BUNDLE_SHORT_VERSION_STRING "${SI_VERSION}"
+            MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
+            MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
 
-target_compile_options(SiAmiga PRIVATE ${SI_MSVC_OPTIONS})
+    si_app_icon(${name} ${ARG_ICON})
 
-target_link_libraries(SiAmiga PRIVATE
-        Sulfur
-        Sulfurplugin
-        shaderlib
-        utlib
-        rvlib
-        VACore
-        Qt6::Core
-        Qt6::Concurrent
-        Qt6::Gui
-        Qt6::Multimedia
-        Qt6::Quick
-        Qt6::QuickControls2
-        SDL3::SDL3
-        rilib)
+    # The binary dir carries the generated version.h, which config.h includes.
+    target_include_directories(${name} PUBLIC
+            ${CMAKE_CURRENT_SOURCE_DIR}
+            ${CMAKE_CURRENT_BINARY_DIR})
 
-# The interlace merge shader (see SiAmMergeNode). qsb compiles the GLSL once
-# and packs a SPIR-V/MSL/HLSL/GLSL variant for every RHI backend into the
-# .qsb, which is what makes one shader source work across platforms.
-#
-# BATCHABLE is required for anything drawn through a QSGMaterialShader: the
-# scene graph batches geometry and draws it with a rewritten vertex shader
-# carrying an extra attribute. Without that variant in the bundle the
-# renderer looks for the attribute, doesn't find it, and hands the backend
-# an attribute index of -1.
-#
-# The two newer GLSL versions are the ones of shaderlib, which combines the
-# fragment shader with its own vertex shader. Both need to be the same version.
-qt_add_shaders(SiAmiga "siamiga_shaders"
-        BATCHABLE
-        PREFIX "/shaders"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/SiAmiga/Shaders"
-        GLSL "100es,120,150,300es,330"
-        FILES
-        "SiAmiga/Shaders/merge.vert"
-        "SiAmiga/Shaders/merge.frag")
+    target_compile_options(${name} PRIVATE ${SI_MSVC_OPTIONS})
 
-# The merge shader of SiC64 (see the comment above SiAmiga's shaders)
-qt_add_shaders(SiC64 "sic64_shaders"
-        BATCHABLE
-        PREFIX "/shaders"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/SiC64/Shaders"
-        GLSL "100es,120,150,300es,330"
-        FILES
-        "SiC64/Shaders/sic64merge.vert"
-        "SiC64/Shaders/sic64merge.frag")
+    target_link_libraries(${name} PRIVATE
+            Sulfur
+            Sulfurplugin
+            shaderlib
+            utlib
+            rvlib
+            ${ARG_CORE}
+            Qt6::Core
+            Qt6::Concurrent
+            Qt6::Gui
+            Qt6::Multimedia
+            Qt6::Quick
+            Qt6::QuickControls2
+            Qt6::QuickDialogs2
+            Qt6::QuickEffects
+            SDL3::SDL3
+            rilib)
 
-si_add_assets(SiAmiga)
+    # The interlace merge shader (e.g., see SiAmMergeNode). qsb compiles the GLSL
+    # once and packs a SPIR-V/MSL/HLSL/GLSL variant for every RHI backend into
+    # the .qsb, which is what makes one shader source work across platforms.
+    #
+    # BATCHABLE is required for anything drawn through a QSGMaterialShader: the
+    # scene graph batches geometry and draws it with a rewritten vertex shader
+    # carrying an extra attribute. Without that variant in the bundle the
+    # renderer looks for the attribute, doesn't find it, and hands the backend
+    # an attribute index of -1.
+    #
+    # The two newer GLSL versions are the ones of shaderlib, which combines the
+    # fragment shader with its own vertex shader. Both need to be the same version.
+    file(GLOB shaders RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/${name}/Shaders/*.vert"
+            "${CMAKE_CURRENT_SOURCE_DIR}/${name}/Shaders/*.frag")
 
-file(GLOB_RECURSE SIAMIGA_QML_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/SiAmiga/*.qml"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Shared/*.qml")
-list(TRANSFORM SIAMIGA_QML_SOURCES REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "")
+    qt_add_shaders(${name} "${lower}_shaders"
+            BATCHABLE
+            PREFIX "/shaders"
+            BASE "${CMAKE_CURRENT_SOURCE_DIR}/${name}/Shaders"
+            GLSL "100es,120,150,300es,330"
+            FILES ${shaders})
 
-# The config window pulls in the shared chrome components (SettingsPage,
-# ConfigToolbar, ...), so Shared/*.qml joins the module now -- see main.cpp
-# for the Assets/Preferences/Theme singletons those components need.
-#
-# SiAmiga's module needs its own URI, for the same reason SiC64's does (see
-# the comment above qt_add_qml_module(SiC64, ...)).
-qt_add_qml_module(SiAmiga
-        URI siamigaUI
-        VERSION 1.0
-        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/SiAmiga/siamigaUI"
-        QML_FILES ${SIAMIGA_QML_SOURCES})
+    si_add_assets(${name})
 
-#
-# Si2600
-#
+    # The shared QML files become a part of the module, so they don't need an
+    # explicit import.
+    file(GLOB_RECURSE qml_sources CONFIGURE_DEPENDS
+            "${CMAKE_CURRENT_SOURCE_DIR}/${name}/*.qml"
+            "${CMAKE_CURRENT_SOURCE_DIR}/Shared/*.qml")
+    list(TRANSFORM qml_sources REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "")
 
-qt_add_executable(Si2600
-        MACOSX_BUNDLE
-        "Si2600/main.cpp")
+    qt_add_qml_module(${name}
+            URI ${ARG_URI}
+            VERSION 1.0
+            OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/${name}/${ARG_URI}"
+            QML_FILES ${qml_sources})
+endfunction()
 
-# The target name matches this source subdirectory's name, which would
-# otherwise collide with the build-tree mirror CMake creates for it. Give
-# the binary its own output directory to avoid that clash.
-set_target_properties(Si2600 PROPERTIES
-        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/Apps/bin"
-        MACOSX_BUNDLE_BUNDLE_NAME "Si2600"
-        MACOSX_BUNDLE_GUI_IDENTIFIER "${SI_BUNDLE_PREFIX}.Si2600"
-        MACOSX_BUNDLE_SHORT_VERSION_STRING "${SI_VERSION}"
-        MACOSX_BUNDLE_BUNDLE_VERSION "${SI_BUILD_VERSION}"
-        MACOSX_BUNDLE_COPYRIGHT "${SI_COPYRIGHT}")
-
-si_app_icon(Si2600 Si2600)
-
-# The binary dir carries the generated version.h, which config.h includes.
-target_include_directories(Si2600 PUBLIC
-        ${CMAKE_CURRENT_SOURCE_DIR}
-        ${CMAKE_CURRENT_BINARY_DIR})
-
-target_compile_options(Si2600 PRIVATE ${SI_MSVC_OPTIONS})
-
-target_link_libraries(Si2600 PRIVATE
-        Sulfur
-        Sulfurplugin
-        utlib
-        rvlib
-        TICore
-        shaderlib
-        Qt6::Core
-        Qt6::Concurrent
-        Qt6::Gui
-        Qt6::Multimedia
-        Qt6::Quick
-        Qt6::QuickControls2
-        Qt6::QuickDialogs2
-        Qt6::QuickEffects
-        SDL3::SDL3
-        rilib)
-
-# The merge shader of Si2600 (see the comment above SiAmiga's shaders)
-qt_add_shaders(Si2600 "si2600_shaders"
-        BATCHABLE
-        PREFIX "/shaders"
-        BASE "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/Shaders"
-        GLSL "100es,120,150,300es,330"
-        FILES
-        "Si2600/Shaders/si2600merge.vert"
-        "Si2600/Shaders/si2600merge.frag")
-
-si_add_assets(Si2600)
-
-file(GLOB_RECURSE SI2600_QML_SOURCES CONFIGURE_DEPENDS
-        "${CMAKE_CURRENT_SOURCE_DIR}/Si2600/*.qml"
-        "${CMAKE_CURRENT_SOURCE_DIR}/Shared/*.qml")
-list(TRANSFORM SI2600_QML_SOURCES REPLACE "${CMAKE_CURRENT_SOURCE_DIR}/" "")
-
-# The module needs its own URI, for the same reason SiC64's does (see the comment
-# above qt_add_qml_module(SiC64, ...)).
-qt_add_qml_module(Si2600
-        URI si2600UI
-        VERSION 1.0
-        OUTPUT_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/Si2600/si2600UI"
-        QML_FILES ${SI2600_QML_SOURCES})
+si_add_emulator(SiC64   ICON SiC64  URI sic64UI   CORE VCCore)
+si_add_emulator(SiAmiga ICON SiAm   URI siamigaUI CORE VACore)
+si_add_emulator(Si2600  ICON Si2600 URI si2600UI  CORE TICore)
 
 #
 # Subdirectories

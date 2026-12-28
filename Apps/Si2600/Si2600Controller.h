@@ -98,7 +98,7 @@ public:
     };
 
     // Launches the emulator thread
-    void initialize();
+    void initialize() override;
 
 
     //
@@ -113,6 +113,7 @@ protected:
     void corePowerOn() override { } // Done by loadVm()
     void coreExecScript(const std::string &command) override { core().retroShell.execScript(command); }
     void coreHalt() override { core().halt(); }
+    void coreRemoveListener() override { core().removeListener(); }
     void corePowerOff() override { core().powerOffAsync(); }
     void coreRun() override { core().runAsync(); }
     void corePause() override { core().pauseAsync(); }

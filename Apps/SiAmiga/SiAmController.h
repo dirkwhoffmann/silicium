@@ -117,7 +117,7 @@ public:
     static SiAmController &instance();
     static VAmiga &core();
 
-    void initialize();
+    void initialize() override;
 
     /* Folder inside the RVM that holds this machine's media. Everything the
      * machine owns lives here (see Amiga::writeWorkspace), so a file copied in
@@ -291,6 +291,7 @@ protected:
     void corePowerOn() override { core().powerOnAsync(); }
     void coreExecScript(const std::string &command) override { core().retroShell.execScriptAsync(command); }
     void coreHalt() override { core().halt(); }
+    void coreRemoveListener() override { core().removeListener(); }
     void corePowerOff() override { core().powerOffAsync(); }
     void coreRun() override { core().runAsync(); }
     void corePause() override { core().pauseAsync(); }
