@@ -180,8 +180,8 @@ SiC64KeyboardController::defaultC64KeyMap() {
     map.insert(0x29, (int)C64Key::colon.nr);
     map.insert(0x27, (int)C64Key::semicolon.nr);
     map.insert(0x2A, (int)C64Key::equal.nr);
-    map.insert(0x21, (int)C64Key::asterisk.nr);
-    map.insert(0x1E, (int)C64Key::at.nr);
+    map.insert(0x21, (int)C64Key::at.nr);
+    map.insert(0x1E, (int)C64Key::asterisk.nr);
     map.insert(0x7D, (int)C64Key::curUpDown.nr);
     map.insert(0x7C, (int)C64Key::curLeftRight.nr);
 

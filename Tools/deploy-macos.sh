@@ -112,7 +112,7 @@ set_launch_args()
 {
     case "$1" in
         SiC64)   launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/Bundled/norah.rvm") ;;
-        SiAmiga) launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/Bundled/rink-a-dink.rvm") ;;
+        SiAmiga) launch_args=("$ROOT_DIR/Apps/Silicium/Showcases/Archive/rink-a-dink.rvm") ;;
         Si2600)  launch_args=("$OUT_DIR/smoke-test.a26") ;;
         *)       launch_args=() ;;
     esac

@@ -141,8 +141,8 @@ Datasette::operator << (SerReader &worker)
     // Load size
     worker << numPulses;
 
-    // Make sure a corrupted value won't steal all memory
-    if (numPulses > 0x8FFFF) { numPulses = 0; }
+    // Make sure a corrupted value won't steal all memory. Long tapes have more than a million pulses.
+    if (numPulses < 0 || numPulses > 0xFFFFFF) { numPulses = 0; }
 
     // Create a new pulse buffer
     alloc(numPulses);

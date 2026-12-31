@@ -698,7 +698,7 @@ Console::parse(const RSCommand &cmd, const Tokens &args)
             auto last = inner.find_last_not_of(" \t");
             std.push_back(first == string::npos ? "" : inner.substr(first, last - first + 1));
 
-        } else if (token[0] == '-') {
+        } else if (token[0] == '-' && !(token.size() > 1 && std::isdigit(u8(token[1])))) {
             for (usize j = 1; j < token.size(); j++) flags.push_back(string("-") + token[j]);
         } else if (token.find('=') != std::string::npos) {
             keyVal.push_back(token);

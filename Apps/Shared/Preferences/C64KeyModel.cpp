@@ -248,7 +248,7 @@ C64KeyModel::build()
     addKey(keys, digit2,    {{None, {"2"}}, {Shift, {"\""}}, {Commodore, {"BRN"}}, {Control, {"WHT"}}},         2.5, 0);
     addKey(keys, digit3,    {{None, {"3"}}, {Shift, {"#"}}, {Commodore, {"PNK"}}, {Control, {"RED"}}},          3.5, 0);
     addKey(keys, digit4,    {{None, {"4"}}, {Shift, {"$"}}, {Commodore, {"DARK\nGRY"}}, {Control, {"CYN"}}},    4.5, 0);
-    addKey(keys, digit5,    {{None, {"5"}}, {Shift, {"%%"}}, {Commodore, {"GRY"}}, {Control, {"PUR"}}},         5.5, 0);
+    addKey(keys, digit5,    {{None, {"5"}}, {Shift, {"%"}}, {Commodore, {"GRY"}}, {Control, {"PUR"}}},         5.5, 0);
     addKey(keys, digit6,    {{None, {"6"}}, {Shift, {"&"}}, {Commodore, {"LIGHT\nGRN"}}, {Control, {"GRN"}}},  6.5, 0);
     addKey(keys, digit7,    {{None, {"7"}}, {Shift, {"'"}}, {Commodore, {"LIGHT\nBLU"}}, {Control, {"BLU"}}},  7.5, 0);
     addKey(keys, digit8,    {{None, {"8"}}, {Shift, {"("}}, {Commodore, {"LIGHT\nGRY"}}, {Control, {"YEL"}}},  8.5, 0);

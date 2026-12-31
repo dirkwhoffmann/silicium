@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Eon",
+    "meta": {
+        "author": "The Black Lotus",
+        "description": "Released in April 2019 by The Black Lotus, Eon is a demo for the Amiga 500 with 1 MB of RAM. It won first place in the Amiga demo competition at Revision 2019 and received two Meteoriks awards, for the best direction and the best low-end production. The demo tells its story with a mix of drawn scenes, lightning effects, and animated 3D characters. It comes on two disks. When a small disk symbol appears in the lower left corner after about two and a half minutes, insert Eon2.adf into drive Df0. You find it in the menu under Included Disks."
+    },
+    "platform": "AMIGA",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798675200,
+    "modified": 1798675200
+}

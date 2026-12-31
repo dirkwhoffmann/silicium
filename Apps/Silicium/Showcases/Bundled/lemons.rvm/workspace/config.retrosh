@@ -1,5 +1,7 @@
-mem set CHIP_RAM 512
+agnus set REVISION ECS_1MB
+mem set CHIP_RAM 1024
 mem set SLOW_RAM 512
-mem load rom kickslopstart-00-02-72.rom
+mem load rom aros-20260820-rom.bin
+mem load ext aros-20260820-ext.bin
 
 df0 insert df0.adf

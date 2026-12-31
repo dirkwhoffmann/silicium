@@ -184,6 +184,14 @@ Preferences::loadControlsSettings()
 
     QVariantMap keyMapVariant = s.value("c64KeyMap").toMap();
 
+    // Older versions have stored a default map with @ and * swapped
+    if (s.value("c64KeyMapVersion", 1).toInt() < 2 &&
+        keyMapVariant.value("33").toInt() == 29 && keyMapVariant.value("30").toInt() == 28) {
+
+        keyMapVariant.remove("33");
+        keyMapVariant.remove("30");
+    }
+
     resetC64KeyMapToDefaults();
     for (auto it = keyMapVariant.constBegin(); it != keyMapVariant.constEnd(); ++it) {
         c64KeyMap.insert(it.key().toUInt(), it.value().toInt());
@@ -251,8 +259,8 @@ Preferences::resetC64KeyMapToDefaults()
         {0x29, 44}, // colon
         {0x27, 45}, // semicolon
         {0x2A, 46}, // equal
-        {0x21, 29}, // asterisk
-        {0x1E, 28}, // at
+        {0x21, 28}, // at
+        {0x1E, 29}, // asterisk
         {0x7D, 62}, // curUpDown
         {0x7C, 63}, // curLeftRight
 
@@ -526,6 +534,7 @@ Preferences::saveControlsSettings()
         keyMapVariant.insert(QString::number(it.key()), it.value());
     }
     s.setValue("c64KeyMap", keyMapVariant);
+    s.setValue("c64KeyMapVersion", 2);
 
     s.endGroup();
 

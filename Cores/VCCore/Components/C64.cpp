@@ -2087,15 +2087,16 @@ C64::writeWorkspace(const fs::path &path)
     ss << "# Generated with VirtualC64 " << C64::build() << "\n";
     ss << "\n";
 
-    // Dump the current config
-    exportConfig(ss, false, workspaceExclusions);
-
-    // Export ROMs
-    ss << "\n# ROMs\n\n";
+    // Export ROMs. They come first, because a drive can only be connected if its ROM is present.
+    ss << "# ROMs\n\n";
     exportRom(RomType::C64_BASIC);
     exportRom(RomType::C64_KERNAL);
     exportRom(RomType::C64_CHAR);
     exportRom(RomType::C64_VC1541);
+    ss << "\n";
+
+    // Dump the current config
+    exportConfig(ss, false, workspaceExclusions);
 
     // Export media
     ss << "\n# Floppy disks\n\n";
