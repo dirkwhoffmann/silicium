@@ -671,6 +671,14 @@ RomManager::registerAmigaRoms()
         .vendor     = RomVendor::THAOLIA,
         .type       = RomType::AMIGA_KICKSTART
     },{
+        .crc        = CRC32_KICKSLOP_0_2_74,
+        .title      = "KickSlopStart Kickstart replacement",
+        .revision   = "Version 0.2.74",
+        .released   = { 2026, 12 },
+        .platform   = RomPlatform::Amiga,
+        .vendor     = RomVendor::THAOLIA,
+        .type       = RomType::AMIGA_KICKSTART
+    },{
         .crc        = CRC32_DIAG11,
         .title      = "Amiga DiagROM",
         .revision   = "Version 1.1",
