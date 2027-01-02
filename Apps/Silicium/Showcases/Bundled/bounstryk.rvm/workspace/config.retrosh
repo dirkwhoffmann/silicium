@@ -1,0 +1,5 @@
+cartridge attach bounstryk.bin
+
+# The left player is controlled by the user, the right one by the computer
+switch DIFF_A 1
+switch DIFF_B 0

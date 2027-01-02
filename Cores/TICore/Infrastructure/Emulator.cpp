@@ -578,7 +578,7 @@ Emulator::sendAndWait(const Command &cmd, const string &str)
     auto future = send(cmd, str);
 
     // The thread sleeps between frames, so nudge it rather than wait for it
-    wakeUp();
+    nudge();
 
     // Wait, but keep an eye on the thread, which might halt in the meantime
     while (future.wait_for(std::chrono::milliseconds(50)) != std::future_status::ready) {

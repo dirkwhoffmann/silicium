@@ -53,6 +53,9 @@ class SiAmPortController : public SiAmInspectorController {
     int m_potdat[2] = {};
     bool m_m0v[2] = {}, m_m0h[2] = {}, m_m1v[2] = {}, m_m1h[2] = {};
 
+    // Counted up with every update (see SiAmDeniseController::m_revision)
+    int m_revision = 0;
+
     // Serial port / UART
     int m_serper = 0;
     int m_baudRate = 0;
@@ -92,6 +95,10 @@ class SiAmPortController : public SiAmInspectorController {
     Q_INVOKABLE bool m0h(int nr) const { return nr >= 0 && nr < 2 && m_m0h[nr]; }
     Q_INVOKABLE bool m1v(int nr) const { return nr >= 0 && nr < 2 && m_m1v[nr]; }
     Q_INVOKABLE bool m1h(int nr) const { return nr >= 0 && nr < 2 && m_m1h[nr]; }
+
+    // Read this alongside the functions above to make a binding re-evaluate
+    Q_PROPERTY(int revision READ revision NOTIFY portsChanged)
+    int revision() const { return m_revision; }
 
     Q_PROPERTY(int serper READ serper NOTIFY portsChanged)
     Q_PROPERTY(int baudRate READ baudRate NOTIFY portsChanged)

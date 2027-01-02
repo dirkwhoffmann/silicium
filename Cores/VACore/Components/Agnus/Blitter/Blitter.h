@@ -402,7 +402,7 @@ public:
     bool decASH();
     
     u16 bltconASH()   const { return bltcon0 >> 12; }
-    u16 bltconLF()    const { return bltcon0 & 0xF; }
+    u16 bltconLF()    const { return bltcon0 & 0xFF; }
     u16 bltconUSE()   const { return (bltcon0 >> 8) & 0xF; }
     bool bltconUSEA() const { return bltcon0 & (1 << 11); }
     bool bltconUSEB() const { return bltcon0 & (1 << 10); }

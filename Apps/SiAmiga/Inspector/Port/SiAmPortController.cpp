@@ -113,5 +113,6 @@ SiAmPortController::refreshData()
     }
     if (m_serialOut.size() > 8192) m_serialOut = "...\n" + m_serialOut.sliced(m_serialOut.size() - 8000);
 
+    m_revision++;
     emit portsChanged();
 }

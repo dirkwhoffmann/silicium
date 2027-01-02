@@ -241,7 +241,7 @@ SiC64InspectorWindow {
                         SuLabeledByteView {
 
                             label: qsTr("PotX:")
-                            value: sid.volume
+                            value: sid.potX
                         }
 
                         HSpacer { }

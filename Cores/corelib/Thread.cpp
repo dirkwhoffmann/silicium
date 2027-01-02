@@ -21,14 +21,32 @@
 
 namespace corelib {
 
+// Marks the code of the emulator as active as long as the object exists (without threads)
+struct Activation {
+
+    bool &active;
+    explicit Activation(bool &active) : active(active) { active = true; }
+    ~Activation() { active = false; }
+};
+
 void
 Thread::launch()
 {
     assert(!isLaunched());
     assert(!isInitialized());
 
-    // Start the thread and enter the main function
-    thread = std::thread(&Thread::runLoop, this);
+    if constexpr (CORELIB_THREADS) {
+
+        // Start the thread and enter the main function
+        thread = std::thread(&Thread::runLoop, this);
+
+    } else {
+
+        launched = true;
+
+        Activation activation(active);
+        initialize();
+    }
 
     // Wait until the thread is fully initialized
     initLatch.wait();
@@ -156,10 +174,7 @@ Thread::runLoop()
          * frame: a thread that has suspended the emulator never overlaps
          * with it. The lock is not held while the thread sleeps.
          */
-        {   std::lock_guard<utl::ReentrantMutex> guard(lock);
-
-            update();
-        }
+        processCommands();
 
         // Compute missing frames
         execute();
@@ -169,6 +184,45 @@ Thread::runLoop()
 
         // Compute statistics
         computeStats();
+    }
+}
+
+void
+Thread::processCommands()
+{
+    std::lock_guard<utl::ReentrantMutex> guard(lock);
+
+    update();
+}
+
+void
+Thread::step()
+{
+    // Ignore calls by the emulator itself, and while it is suspended
+    if (active || isSuspended() || isHalted()) return;
+
+    Activation activation(active);
+
+    // In warp mode, compute as many frames as possible without blocking the client for too long
+    utl::Clock clock;
+    do {
+        processCommands();
+        execute();
+        computeStats();
+    } while (warp && isRunning() && clock.getElapsedTime().asMilliseconds() < 12);
+}
+
+void
+Thread::nudge()
+{
+    if constexpr (CORELIB_THREADS) {
+
+        wakeUp();
+
+    } else if (!active && !isSuspended() && !isHalted()) {
+
+        Activation activation(active);
+        processCommands();
     }
 }
 
@@ -366,7 +420,7 @@ void
 Thread::wakeUp()
 {
     // logmsg(LOG_RUN, "wakeup: %lld us\n", wakeupClock.restart().asMicroseconds());
-    Wakeable::wakeUp();
+    if constexpr (CORELIB_THREADS) Wakeable::wakeUp(); else step();
 }
 
 void

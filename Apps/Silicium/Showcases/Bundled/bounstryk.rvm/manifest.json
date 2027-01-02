@@ -1,0 +1,14 @@
+{
+    "format": "retro-virtual-machine",
+    "readOnly": true,
+    "name": "Bounstryk",
+    "meta": {
+        "author": "Egar Garcia",
+        "description": "Released for the Atari 2600 in 2026, Bounstryk is a homebrew sports game by Egar Garcia that combines a bouncing ball with the body checks of air hockey. Move with the joystick, hit the ball with the fire button, and get it past your opponent. Press the fire button to leave the title screen and to start a match. Game Select changes the number of goals needed to win and the size of the goals. The computer controls the right player. To play against a friend, set the right difficulty switch to B. The Color/BW switch pauses the match. The game is distributed under the Apache License, version 2.0. The source code is available at github.com/egar-garcia/bounstryk."
+    },
+    "platform": "ATARI2600",
+    "screenshot": "screenshot.png",
+    "version": "0.1b1",
+    "created": 1798822176,
+    "modified": 1798822176
+}

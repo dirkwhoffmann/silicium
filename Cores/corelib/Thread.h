@@ -21,6 +21,12 @@
 #include <atomic>
 #include <latch>
 
+/* Set to 0 on platforms without threads. The emulator then runs inside the thread
+ * of the client and computes the missing frames whenever wakeUp() is called. */
+#ifndef CORELIB_THREADS
+#define CORELIB_THREADS 1
+#endif
+
 namespace corelib {
 
 /** Requests a state change from within the emulator.
@@ -41,6 +47,10 @@ protected:
 
     // The thread object
     std::thread thread;
+
+    // Without threads: indicates if the emulator has been launched and if its code is being executed
+    bool launched = false;
+    bool active = false;
     
     // The current thread state
     ExecState state = ExecState::OFF;
@@ -94,7 +104,7 @@ public:
     const char *objectName() const override { return "Thread"; }
 
     // Checks the launch state
-    bool isLaunched() const { return thread.joinable(); }
+    bool isLaunched() const { return CORELIB_THREADS ? thread.joinable() : launched; }
 
 protected:
 
@@ -114,8 +124,8 @@ public:
 public:
 
     // Returns true if this functions is called inside or outside the emulator thread
-    bool isEmulatorThread() const { return std::this_thread::get_id() == thread.get_id(); }
-    bool isUserThread() const { return std::this_thread::get_id() != thread.get_id(); }
+    bool isEmulatorThread() const { return CORELIB_THREADS ? std::this_thread::get_id() == thread.get_id() : active; }
+    bool isUserThread() const { return !isEmulatorThread(); }
     
     // Performs a state change
     void switchState(ExecState newState);
@@ -142,6 +152,12 @@ private:
      *  This function is called when the thread is created.
      */
     void runLoop();
+
+    // Performs a single iteration of the main loop (without threads)
+    void step();
+
+    // Processes the command queue
+    void processCommands();
 
     // Computes all missing frames
     void execute();
@@ -242,9 +258,15 @@ public:
      *  Wakes up the emulator thread.
      */
     void wakeUp();
+
+    // Makes sure that pending commands are processed soon (without threads: immediately)
+    void nudge();
     
     // Wait until the thread has terminated
-    void join() { if (thread.joinable()) thread.join(); }
+    void join() {
+
+        if constexpr (CORELIB_THREADS) { if (thread.joinable()) thread.join(); } else { nudge(); }
+    }
 };
 
 }

@@ -53,7 +53,7 @@ SiC64CIAController::refreshData()
     m_portBDir  = info.portB.dir;
 
     m_portALabels = cia1
-        ? QStringList { "C0,JB0", "C1,JB1", "C2,JB2", "C3,JB4", "C4,BTNB", "C5", "C6", "C7" }
+        ? QStringList { "C0,JB0", "C1,JB1", "C2,JB2", "C3,JB3", "C4,BTNB", "C5", "C6", "C7" }
         : QStringList { "VA14", "VA15", "User M", "ATN", "CLK", "DATA", "CLK", "DATA" };
 
     m_portBLabels = cia1
